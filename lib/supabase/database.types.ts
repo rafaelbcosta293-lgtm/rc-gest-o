@@ -482,6 +482,10 @@ export type Pagamento = {
   inclui_seguro: boolean
   inclui_reativacao: boolean
   nota: string | null
+  // Voucher (oferta): o plano é o normal; isto só o assinala, com quem o
+  // ofereceu, para se contarem os vouchers à parte.
+  voucher: boolean
+  voucher_oferecido_por: string | null
   registado_por: string | null
   criado_em: string
   anulado_em: string | null

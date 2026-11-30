@@ -65,6 +65,9 @@ export async function criarPagamento(formData: FormData) {
       inclui_seguro: formData.get('inclui_seguro') === 'on',
       inclui_reativacao: formData.get('inclui_reativacao') === 'on',
       nota: campoOuNull(formData, 'nota'),
+      // Voucher: o plano é o normal; fica só assinalado, com quem o ofereceu.
+      voucher: formData.get('voucher') === 'on',
+      voucher_oferecido_por: formData.get('voucher') === 'on' ? campoOuNull(formData, 'voucher_oferecido_por') : null,
       registado_por: userData.user?.id ?? null,
       quem_fez: quemFez,
     }).select('id').single(),

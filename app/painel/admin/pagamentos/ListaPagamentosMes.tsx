@@ -14,6 +14,8 @@ export type LinhaPagamentoMes = {
   plano: string | null
   incluiSeguro: boolean
   incluiInscricao: boolean
+  voucher: boolean
+  voucherOferecidoPor: string | null
   estudioNome: string | null
   estudioSlug: string | null
 }
@@ -46,10 +48,14 @@ export default function ListaPagamentosMes({
   const [filtro, setFiltro] = useState('')
   const [campo, setCampo] = useState<Campo>('data')
   const [direcao, setDirecao] = useState<Direcao>('desc')
+  // "Só vouchers": o resumo todo (total, métodos, planos) e a lista
+  // passam a ser só dos pagamentos assinalados como voucher.
+  const [soVouchers, setSoVouchers] = useState(false)
 
   const linhasFiltradas = useMemo(() => {
     const alvo = filtro ? normalizarTexto(filtro) : null
-    const filtradas = alvo ? linhas.filter((l) => normalizarTexto(l.nome).includes(alvo)) : linhas
+    const base = soVouchers ? linhas.filter((l) => l.voucher) : linhas
+    const filtradas = alvo ? base.filter((l) => normalizarTexto(l.nome).includes(alvo)) : base
     return [...filtradas].sort((a, b) => {
       const cmp =
         campo === 'nome'
@@ -57,7 +63,7 @@ export default function ListaPagamentosMes({
           : a.dataPagamento.localeCompare(b.dataPagamento)
       return direcao === 'asc' ? cmp : -cmp
     })
-  }, [linhas, filtro, campo, direcao])
+  }, [linhas, filtro, campo, direcao, soVouchers])
 
   // Resumo do mês: sempre sobre o que está filtrado (procurar por um
   // nome também restringe o resumo a essa pessoa) — não sobre a lista
@@ -68,6 +74,8 @@ export default function ListaPagamentosMes({
   const porPlano = contarPor(linhasFiltradas, (l) => l.plano ?? 'Sem plano')
   const totalSeguros = linhasFiltradas.filter((l) => l.incluiSeguro).length
   const totalInscricoes = linhasFiltradas.filter((l) => l.incluiInscricao).length
+  const vouchers = linhasFiltradas.filter((l) => l.voucher)
+  const valorVouchers = vouchers.reduce((soma, l) => soma + l.valor, 0)
 
   function mudarCampo(novoCampo: Campo) {
     setCampo(novoCampo)
@@ -77,7 +85,7 @@ export default function ListaPagamentosMes({
   return (
     <div className="mt-6">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Resumo do {periodo}</h2>
-      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Total recebido</h3>
           <p className="mt-2 font-mono text-2xl font-bold text-foreground">{fmtEuro(total)}</p>
@@ -125,6 +133,11 @@ export default function ListaPagamentosMes({
           <p className="mt-2 font-mono text-2xl font-bold text-foreground">{totalInscricoes}</p>
           <p className="mt-1 text-xs text-muted">pagamentos com inscrição incluída</p>
         </div>
+        <div className="rounded-2xl border border-violet-300 bg-surface p-4 shadow-card dark:border-violet-800">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Vouchers</h3>
+          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{vouchers.length}</p>
+          <p className="mt-1 text-xs text-muted">{fmtEuro(valorVouchers)} em vouchers</p>
+        </div>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -135,6 +148,18 @@ export default function ListaPagamentosMes({
           placeholder="Procurar por nome…"
           className="flex-1 basis-60 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
         />
+        <button
+          type="button"
+          aria-pressed={soVouchers}
+          onClick={() => setSoVouchers((v) => !v)}
+          className={`rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
+            soVouchers
+              ? 'border-violet-500 bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-100'
+              : 'border-border-subtle text-muted hover:border-border-strong hover:bg-brand/[.06]'
+          }`}
+        >
+          Só vouchers
+        </button>
         <select
           value={campo}
           onChange={(e) => mudarCampo(e.target.value as Campo)}
@@ -160,14 +185,15 @@ export default function ListaPagamentosMes({
 
       {linhasFiltradas.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
-          {filtro ? 'Nenhum pagamento com esse nome.' : `Sem pagamentos registados neste ${periodo}.`}
+          {filtro ? 'Nenhum pagamento com esse nome.' : soVouchers ? `Sem vouchers registados neste ${periodo}.` : `Sem pagamentos registados neste ${periodo}.`}
         </div>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-2xl border border-border-subtle shadow-card">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-[760px] text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-border-subtle/40 text-left text-xs font-semibold uppercase tracking-wider text-muted">
                 <th className="px-4 py-2.5">Nome</th>
+                <th className="px-4 py-2.5">Plano</th>
                 <th className="px-4 py-2.5">Data</th>
                 <th className="px-4 py-2.5">Método</th>
                 <th className="px-4 py-2.5 text-right">Valor</th>
@@ -185,6 +211,14 @@ export default function ListaPagamentosMes({
                           style={{ background: l.estudioSlug ? corEstudio(l.estudioSlug).cor : undefined }}
                         />
                         {l.estudioNome}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-left text-muted">
+                    {l.plano ?? '—'}
+                    {l.voucher && (
+                      <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+                        Voucher{l.voucherOferecidoPor ? ` · ${l.voucherOferecidoPor}` : ''}
                       </span>
                     )}
                   </td>

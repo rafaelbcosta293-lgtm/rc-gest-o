@@ -172,6 +172,11 @@ export default async function PagamentosClientePage({
             <span className={`font-medium text-foreground ${p.anulado_em ? 'line-through' : ''}`}>
               {p.plano?.nome ?? 'sem plano'}
             </span>
+            {p.voucher && (
+              <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+                Voucher{p.voucher_oferecido_por ? ` · oferecido por ${p.voucher_oferecido_por}` : ''}
+              </span>
+            )}
             <span className="text-xs text-muted">{p.metodo}</span>
             <span className="text-xs text-muted">
               pago {fmt(p.data_pagamento)} · válido até {fmt(p.valido_ate)}

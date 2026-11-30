@@ -19,6 +19,8 @@ type PagamentoRow = {
   data_pagamento: string
   inclui_seguro: boolean
   inclui_inscricao: boolean
+  voucher: boolean
+  voucher_oferecido_por: string | null
   clientes: { nome: string; estudio_id: number } | null
   plano: { nome: string } | null
 }
@@ -113,7 +115,7 @@ export default async function AdminPagamentosPage({
           supabase
             .from('pagamentos_ativos')
             .select(
-              'id, valor, metodo, data_pagamento, inclui_seguro, inclui_inscricao, clientes!inner(nome, estudio_id), plano:planos(nome)'
+              'id, valor, metodo, data_pagamento, inclui_seguro, inclui_inscricao, voucher, voucher_oferecido_por, clientes!inner(nome, estudio_id), plano:planos(nome)'
             )
             .in('clientes.estudio_id', idsEstudios)
             .gte('data_pagamento', periodo.inicio)
@@ -143,6 +145,8 @@ export default async function AdminPagamentosPage({
         plano: p.plano?.nome ?? null,
         incluiSeguro: p.inclui_seguro,
         incluiInscricao: p.inclui_inscricao,
+        voucher: p.voucher,
+        voucherOferecidoPor: p.voucher_oferecido_por,
         estudioNome: est?.nome ?? null,
         estudioSlug: est?.slug ?? null,
       }

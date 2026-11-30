@@ -49,7 +49,8 @@ export default function ListaPagamentosMes({
   const [campo, setCampo] = useState<Campo>('data')
   const [direcao, setDirecao] = useState<Direcao>('desc')
   // "Só vouchers": o resumo todo (total, métodos, planos) e a lista
-  // passam a ser só dos pagamentos assinalados como voucher.
+  // passam a ser só das mensalidades pagas com um voucher (a 0 €: o
+  // dinheiro contou no dia em que o voucher foi vendido).
   const [soVouchers, setSoVouchers] = useState(false)
 
   const linhasFiltradas = useMemo(() => {
@@ -75,7 +76,6 @@ export default function ListaPagamentosMes({
   const totalSeguros = linhasFiltradas.filter((l) => l.incluiSeguro).length
   const totalInscricoes = linhasFiltradas.filter((l) => l.incluiInscricao).length
   const vouchers = linhasFiltradas.filter((l) => l.voucher)
-  const valorVouchers = vouchers.reduce((soma, l) => soma + l.valor, 0)
 
   function mudarCampo(novoCampo: Campo) {
     setCampo(novoCampo)
@@ -134,9 +134,9 @@ export default function ListaPagamentosMes({
           <p className="mt-1 text-xs text-muted">pagamentos com inscrição incluída</p>
         </div>
         <div className="rounded-2xl border border-violet-300 bg-surface p-4 shadow-card dark:border-violet-800">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Vouchers</h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Vouchers usados</h3>
           <p className="mt-2 font-mono text-2xl font-bold text-foreground">{vouchers.length}</p>
-          <p className="mt-1 text-xs text-muted">{fmtEuro(valorVouchers)} em vouchers</p>
+          <p className="mt-1 text-xs text-muted">mensalidades pagas com voucher (o dinheiro conta na venda — ver Vouchers)</p>
         </div>
       </div>
 

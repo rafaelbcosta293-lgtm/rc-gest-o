@@ -8,7 +8,11 @@ import { segurosPorPagar } from '@/lib/data/clientes'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import VendaProdutoForm, { type ProdutoVenda } from './VendaProdutoForm'
-import { anularVendaProduto, registarVendaProduto } from './actions'
+import VoucherForm, { type PlanoVoucher } from './VoucherForm'
+import { anularVendaProduto, anularVoucher, registarVendaProduto, venderVoucher } from './actions'
+import { estadoDoVoucher, voucherDisponivel } from '@/lib/data/vouchers'
+import { carregarServicos } from '@/lib/data/servicos'
+import { dadosQuemFez } from '@/lib/data/quemFez'
 import ListaPagamentos, { type LinhaPagamentoAtraso, type LinhaSeguro, type LinhaInativo } from './ListaPagamentos'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -33,10 +37,10 @@ export default async function PagamentosPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ venda?: string; erroVenda?: string }>
+  searchParams: Promise<{ venda?: string; erroVenda?: string; voucher?: string; erroVoucher?: string }>
 }) {
   const { estudio: slug } = await params
-  const { venda, erroVenda } = await searchParams
+  const { venda, erroVenda, voucher: voucherFeito, erroVoucher } = await searchParams
 
   const supabase = await createClient()
   const estudio = await getEstudioPorSlug(supabase, slug)
@@ -52,8 +56,10 @@ export default async function PagamentosPage({
   //   por si só, já o reativa);
   // · os produtos à venda e as vendas de hoje deste estúdio;
   // · o último pagamento de cada cliente;
-  // · os pagamentos com seguro e com reativação (para o seguro a renovar).
+  // · os pagamentos com seguro e com reativação (para o seguro a renovar);
+  // · os planos (o que um voucher pode valer) e os vouchers por usar.
   const hojeLisboa = hojeEmLisboa()
+  const quemFezAVir = dadosQuemFez()
   const [
     { data, error },
     { data: produtosData },
@@ -61,6 +67,9 @@ export default async function PagamentosPage({
     { data: pagamentosData, error: erroPagamentosDetalhe },
     { data: segurosPagosData, error: erroSegurosPagos },
     { data: reativacoesData, error: erroReativacoesSeguro },
+    { data: planosData },
+    { data: vouchersData },
+    servicos,
   ] = await Promise.all([
     supabase.from('clientes').select('id, nome, estado, inicio_contrato, cliente_pt').eq('estudio_id', estudio.id).order('nome'),
     supabase.from('produtos').select('id, nome, valor, categoria:produto_categorias(nome, ordem)').eq('ativo', true).order('nome'),
@@ -86,7 +95,18 @@ export default async function PagamentosPage({
       .select('cliente_id, data_pagamento, clientes!inner(estudio_id)')
       .eq('clientes.estudio_id', estudio.id)
       .eq('inclui_reativacao', true),
+    supabase.from('planos').select('id, nome, valor, servico_id').eq('ativo', true).order('valor'),
+    supabase
+      .from('vouchers')
+      .select('id, codigo, valor, data_venda, comprador_nome, comprador_telefone, beneficiario_nome, usar_ate, nota, usado_em, anulado_em, plano:planos(nome)')
+      .eq('estudio_id', estudio.id)
+      .is('usado_em', null)
+      .is('anulado_em', null)
+      .order('data_venda', { ascending: false })
+      .order('codigo', { ascending: false }),
+    carregarServicos(supabase),
   ])
+  const { pessoas, euId } = await quemFezAVir
 
   if (error || erroPagamentosDetalhe || erroSegurosPagos || erroReativacoesSeguro) {
     throw new Error((error ?? erroPagamentosDetalhe ?? erroSegurosPagos ?? erroReativacoesSeguro)!.message)
@@ -110,6 +130,25 @@ export default async function PagamentosPage({
     cliente: umDe(v.cliente as unknown as { nome: string } | { nome: string }[] | null)?.nome ?? null,
   }))
   const totalVendasHoje = vendasHoje.reduce((s, v) => s + v.valor, 0)
+  const planosVoucher: PlanoVoucher[] = (planosData ?? []).map((p) => ({
+    id: p.id as string,
+    nome: p.nome as string,
+    valor: Number(p.valor),
+    servico_id: p.servico_id as number,
+  }))
+  const vouchersPorUsar = (vouchersData ?? []).filter(voucherDisponivel).map((v) => ({
+    id: v.id as string,
+    codigo: v.codigo as string,
+    valor: Number(v.valor),
+    dataVenda: v.data_venda as string,
+    comprador: v.comprador_nome as string,
+    telefone: v.comprador_telefone as string | null,
+    beneficiario: v.beneficiario_nome as string | null,
+    usarAte: v.usar_ate as string | null,
+    nota: v.nota as string | null,
+    plano: umDe(v.plano as unknown as { nome: string } | { nome: string }[] | null)?.nome ?? '—',
+    prazoPassou: estadoDoVoucher(v, hojeLisboa) === 'expirado',
+  }))
   const hoje = hojeLisboa
 
   const ultimoPagamentoPorCliente = new Map<string, PagamentoDetalhe>()
@@ -239,6 +278,96 @@ export default async function PagamentosPage({
         segurosARenovar={linhasSeguros}
         inativos={linhasInativos}
       />
+
+      <section id="vouchers" className="mt-10 scroll-mt-24">
+        <h2 className="text-lg font-bold text-foreground">Vouchers de oferta</h2>
+        <p className="mt-1 text-sm text-muted">
+          Para quem compra uma oferta para outra pessoa — não é preciso ser cliente. O dinheiro entra nas contas de hoje; quando a
+          pessoa vier treinar, usa-se o voucher na ficha de pagamentos dela (fica com o plano sem pagar outra vez).
+        </p>
+        {erroVoucher && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVoucher}</p>}
+        {voucherFeito === 'anulado' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Voucher anulado.</p>}
+        {voucherFeito && voucherFeito !== 'anulado' && (
+          <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">
+            Voucher vendido. Código: <strong className="font-mono">{voucherFeito}</strong> — escreve-o no voucher que entregas.
+          </p>
+        )}
+
+        <div className="mt-3">
+          <VoucherForm
+            slug={slug}
+            estudioId={estudio.id}
+            planos={planosVoucher}
+            servicos={servicos}
+            pessoas={pessoas}
+            euId={euId}
+            action={venderVoucher}
+          />
+        </div>
+
+        {vouchersPorUsar.length > 0 && (
+          <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
+                  <th className="px-4 py-2 font-semibold">Por usar ({vouchersPorUsar.length})</th>
+                  <th className="px-4 py-2 font-semibold">Vale</th>
+                  <th className="px-4 py-2 font-semibold">Comprou</th>
+                  <th className="px-4 py-2 font-semibold">Para</th>
+                  <th className="px-4 py-2 font-semibold">Vendido</th>
+                  <th className="px-4 py-2 text-right font-semibold">Pago</th>
+                  <th className="px-4 py-2" />
+                </tr>
+              </thead>
+              <tbody>
+                {vouchersPorUsar.map((v) => (
+                  <tr key={v.id} className="border-b border-border-subtle/60 last:border-0">
+                    <td className="px-4 py-2 font-mono font-semibold text-foreground">{v.codigo}</td>
+                    <td className="px-4 py-2 text-foreground">
+                      {v.plano}
+                      {v.nota && <span className="block text-xs text-muted">{v.nota}</span>}
+                    </td>
+                    <td className="px-4 py-2 text-muted">
+                      {v.comprador}
+                      {v.telefone && <span className="block text-xs">{v.telefone}</span>}
+                    </td>
+                    <td className="px-4 py-2 text-muted">{v.beneficiario ?? '—'}</td>
+                    <td className="px-4 py-2 text-muted">
+                      {fmt(v.dataVenda)}
+                      {v.usarAte && (
+                        <span className={`block text-xs ${v.prazoPassou ? 'font-semibold text-red-600' : ''}`}>
+                          {v.prazoPassou ? 'prazo passou em' : 'usar até'} {fmt(v.usarAte)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono font-semibold text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
+                    <td className="px-4 py-2 text-right">
+                      <ConfirmarAcao
+                        action={anularVoucher}
+                        confirmacao={`Anular o voucher ${v.codigo} (${v.valor.toFixed(2).replace('.', ',')} €)? A venda deixa de contar nas contas e a administração recebe um alerta.`}
+                        className="flex items-center justify-end gap-1.5"
+                      >
+                        <input type="hidden" name="estudio_slug" value={slug} />
+                        <input type="hidden" name="id" value={v.id} />
+                        <input
+                          name="motivo"
+                          required
+                          placeholder="Motivo"
+                          aria-label={`Motivo para anular o voucher ${v.codigo}`}
+                          className="w-28 rounded-md border border-border-subtle bg-surface px-2 py-1 text-xs outline-none focus:border-brand"
+                        />
+                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
+                          Anular
+                        </SubmitButton>
+                      </ConfirmarAcao>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section id="vendas" className="mt-10 scroll-mt-24">
         <h2 className="text-lg font-bold text-foreground">Venda de produtos</h2>

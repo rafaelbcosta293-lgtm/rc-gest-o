@@ -52,8 +52,6 @@ export default function PagamentoForm({
   // sempre (abaixo), para nunca sair um pedido sem o instrutor dar por
   // isso conscientemente.
   const [pedirFatura, setPedirFatura] = useState(true)
-  // Voucher (oferta): o plano escolhido é o normal — só fica assinalado.
-  const [voucher, setVoucher] = useState(false)
   const { marcarSujo } = useAvisoSairSemGuardar()
 
   // Valor e desconto seguem sempre o preço do plano um em função do
@@ -240,30 +238,7 @@ export default function PagamentoForm({
         <label className="flex items-center gap-1">
           <input type="checkbox" name="inclui_reativacao" /> Inclui reativação
         </label>
-        <label className="flex items-center gap-1 font-semibold">
-          <input type="checkbox" name="voucher" checked={voucher} onChange={(e) => setVoucher(e.target.checked)} /> É um voucher
-        </label>
       </div>
-
-      {/* Voucher: escolhe-se em cima o plano que o voucher vale (como num
-          pagamento normal) e diz-se aqui quem o ofereceu. */}
-      {voucher && (
-        <div className="flex flex-col gap-0.5 rounded-xl border border-violet-300 bg-violet-50/60 p-2 dark:border-violet-800 dark:bg-violet-950/40">
-          <label htmlFor="voucher_oferecido_por" className={labelCls}>
-            Voucher oferecido por (opcional)
-          </label>
-          <input
-            id="voucher_oferecido_por"
-            name="voucher_oferecido_por"
-            maxLength={120}
-            placeholder="Quem comprou ou ofereceu o voucher"
-            className={inputCls}
-          />
-          <p className="text-[11px] text-muted">
-            O plano, o valor e a validade preenchem-se em cima, como num pagamento normal. Fica assinalado como voucher nas contas da Administração.
-          </p>
-        </div>
-      )}
 
       <div className="flex flex-col gap-0.5">
         <label className={labelCls}>Nota</label>

@@ -65,9 +65,6 @@ export async function criarPagamento(formData: FormData) {
       inclui_seguro: formData.get('inclui_seguro') === 'on',
       inclui_reativacao: formData.get('inclui_reativacao') === 'on',
       nota: campoOuNull(formData, 'nota'),
-      // Voucher: o plano é o normal; fica só assinalado, com quem o ofereceu.
-      voucher: formData.get('voucher') === 'on',
-      voucher_oferecido_por: formData.get('voucher') === 'on' ? campoOuNull(formData, 'voucher_oferecido_por') : null,
       registado_por: userData.user?.id ?? null,
       quem_fez: quemFez,
     }).select('id').single(),
@@ -89,19 +86,7 @@ export async function criarPagamento(formData: FormData) {
   //
   // Pagamento de outro serviço (aulas de grupo, nutrição): ativa a
   // inscrição nesse serviço e não mexe no estado nem na frequência de PT.
-  if ((plano?.servico_id ?? SERVICO_PT) === SERVICO_PT) {
-    await supabase
-      .from('clientes')
-      .update({
-        estado: 'Ativo',
-        estado_automatico: true,
-        cliente_pt: true,
-        ...(plano?.sessoes_por_semana != null ? { frequencia_semanal: plano.sessoes_por_semana } : {}),
-      })
-      .eq('id', clienteId)
-  } else {
-    await ativarNoServico(supabase, clienteId, plano!.servico_id, dataPagamento)
-  }
+  await ativarPeloPlano(supabase, clienteId, plano, dataPagamento)
 
   // "Pedir fatura": só cria um pedido pendente para a Administração
   // validar — nunca emite nada daqui. O NIF indicado fica na ficha.
@@ -338,6 +323,14 @@ export async function anularVendaProduto(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  // A venda de um voucher anula-se pelo voucher (que só se deixa anular
+  // enquanto não foi usado) — nunca só a linha do dinheiro.
+  const { data: voucher } = await supabase.from('vouchers').select('id').eq('receita_id', id).maybeSingle()
+  if (voucher) {
+    const { error: erroVoucher } = await supabase.rpc('anular_voucher', { p_voucher: voucher.id, p_motivo: 'Venda anulada' })
+    if (erroVoucher) voltarVendas(slug, { erroVenda: erroVoucher.message })
+    voltarVendas(slug, { venda: 'anulada' })
+  }
   const { error } = await supabase
     .from('receitas_outras')
     .update({ anulado_em: new Date().toISOString(), anulado_por: user?.id ?? null, motivo_anulacao: 'Venda anulada' })
@@ -345,6 +338,152 @@ export async function anularVendaProduto(formData: FormData) {
     .eq('origem', 'venda')
   if (error) voltarVendas(slug, { erroVenda: error.message })
   voltarVendas(slug, { venda: 'anulada' })
+}
+
+// ── Vouchers de oferta ───────────────────────────────────────────────
+// Vendem-se a quem normalmente não é cliente: fica o nome de quem compra
+// e (se se souber) de quem vai receber. O dinheiro conta no dia da venda
+// (receitas_outras, categoria Voucher). Mais tarde, na ficha de quem o
+// vem usar, o voucher vira um pagamento do plano a 0 €.
+
+function voltarVouchers(slug: string, params: Record<string, string> = {}): never {
+  const qs = new URLSearchParams(params).toString()
+  revalidatePath(`/painel/${slug}/pagamentos`)
+  revalidatePath(`/painel/${slug}/fecho-caixa`)
+  revalidatePath('/painel/admin', 'layout')
+  redirect(`/painel/${slug}/pagamentos${qs ? `?${qs}` : ''}#vouchers`)
+}
+
+const dataOuNull = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)
+
+export async function venderVoucher(formData: FormData) {
+  const slug = formData.get('estudio_slug') as string
+  const estudioId = Number(formData.get('estudio_id'))
+  const planoId = campoOuNull(formData, 'plano_id')
+  const metodo = campoOuNull(formData, 'metodo')
+  const comprador = campoOuNull(formData, 'comprador_nome')
+  const valorTexto = campoOuNull(formData, 'valor')
+  if (!estudioId || !planoId || !metodo || !comprador || !valorTexto) {
+    voltarVouchers(slug, { erroVoucher: 'Escolhe o plano, o valor, o método e o nome de quem compra.' })
+  }
+  if (!METODOS_VENDA.includes(metodo)) voltarVouchers(slug, { erroVoucher: 'Método de pagamento inválido.' })
+  const valor = Number(valorTexto.replace(/\s/g, '').replace(',', '.'))
+  if (!Number.isFinite(valor) || valor < 0) voltarVouchers(slug, { erroVoucher: 'O valor não é válido.' })
+
+  const supabase = await createClient()
+  const quemFez = await lerQuemFez(formData)
+  const { data: codigo, error } = await supabase.rpc('vender_voucher', {
+    p_estudio: estudioId,
+    p_plano: planoId,
+    p_valor: Math.round(valor * 100) / 100,
+    p_metodo: metodo,
+    p_comprador: comprador.slice(0, 120),
+    p_telefone: campoOuNull(formData, 'comprador_telefone')?.slice(0, 30) ?? null,
+    p_beneficiario: campoOuNull(formData, 'beneficiario_nome')?.slice(0, 120) ?? null,
+    p_usar_ate: dataOuNull(campoOuNull(formData, 'usar_ate')),
+    p_nota: campoOuNull(formData, 'nota')?.slice(0, 300) ?? null,
+    p_quem_fez: quemFez,
+  })
+  if (error) voltarVouchers(slug, { erroVoucher: error.message })
+  voltarVouchers(slug, { voucher: String(codigo) })
+}
+
+export async function anularVoucher(formData: FormData) {
+  const slug = formData.get('estudio_slug') as string
+  const id = formData.get('id') as string
+  const motivo = campoOuNull(formData, 'motivo')
+  const supabase = await createClient()
+  const { data: voucher } = await supabase
+    .from('vouchers')
+    .select('codigo, estudio_id, valor, comprador_nome')
+    .eq('id', id)
+    .maybeSingle()
+  const { error } = await supabase.rpc('anular_voucher', { p_voucher: id, p_motivo: motivo })
+  if (error) voltarVouchers(slug, { erroVoucher: error.message })
+
+  // Como num pagamento anulado: a administração fica sempre a saber.
+  if (voucher) {
+    await supabase.from('alerts').insert({
+      estudio_id: voucher.estudio_id,
+      regra_chave: 'pagamento_anulado',
+      severidade: 'Crítico' as const,
+      titulo: `Voucher ${voucher.codigo} anulado (${Number(voucher.valor).toFixed(2).replace('.', ',')} €)`,
+      descricao: `Comprado por ${voucher.comprador_nome}. ${motivo ? `Motivo indicado: ${motivo}.` : 'Sem motivo indicado.'} A venda deixou de contar no fecho de caixa.`,
+    })
+  }
+  voltarVouchers(slug, { voucher: 'anulado' })
+}
+
+// Na ficha de pagamentos do cliente: gasta um voucher por usar e dá ao
+// cliente o plano que o voucher vale, válido até à data indicada.
+export async function usarVoucher(formData: FormData) {
+  const estudioSlug = formData.get('estudio_slug') as string
+  const clienteId = formData.get('cliente_id') as string
+  const voucherId = campoOuNull(formData, 'voucher_id')
+  const validoAte = dataOuNull(campoOuNull(formData, 'valido_ate'))
+  function voltar(erro?: string): never {
+    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}${erro ? `?error=${encodeURIComponent(erro)}` : ''}`)
+  }
+  if (!voucherId || !validoAte) voltar('Escolhe o voucher e até quando fica válido.')
+
+  const supabase = await createClient()
+  const quemFez = await lerQuemFez(formData)
+  const [{ data: cliente }, { data: voucher }] = await Promise.all([
+    supabase.from('clientes').select('estudio_id').eq('id', clienteId).maybeSingle(),
+    supabase
+      .from('vouchers')
+      .select('estudio_id, plano:planos(sessoes_por_semana, servico_id)')
+      .eq('id', voucherId)
+      .maybeSingle(),
+  ])
+  if (!cliente || !voucher) voltar('Voucher não encontrado.')
+  if (voucher.estudio_id !== cliente.estudio_id) voltar('Este voucher foi vendido noutro estúdio.')
+
+  const { error } = await supabase.rpc('usar_voucher', {
+    p_voucher: voucherId,
+    p_cliente: clienteId,
+    p_valido_ate: validoAte,
+    p_quem_fez: quemFez,
+  })
+  if (error) voltar(error.message)
+
+  const plano = voucher.plano as unknown as
+    | { sessoes_por_semana: number | null; servico_id: number | null }
+    | { sessoes_por_semana: number | null; servico_id: number | null }[]
+    | null
+  await ativarPeloPlano(supabase, clienteId, Array.isArray(plano) ? (plano[0] ?? null) : plano, hojeEmLisboa())
+
+  revalidatePath(`/painel/${estudioSlug}/pagamentos`)
+  revalidatePath(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
+  revalidatePath(`/painel/${estudioSlug}/clientes`)
+  revalidatePath(`/painel/${estudioSlug}/clientes/${clienteId}`)
+  revalidatePath('/painel/admin', 'layout')
+  voltar()
+}
+
+// O que um pagamento de mensalidade faz ao cliente (seja pago na hora,
+// seja com um voucher): Treino Personalizado → fica Ativo e com a
+// frequência do plano; outro serviço → ativa a inscrição nesse serviço.
+async function ativarPeloPlano(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  clienteId: string,
+  plano: { sessoes_por_semana: number | null; servico_id: number | null } | null,
+  dataPagamento: string
+) {
+  const servicoId = plano?.servico_id ?? SERVICO_PT
+  if (servicoId === SERVICO_PT) {
+    await supabase
+      .from('clientes')
+      .update({
+        estado: 'Ativo',
+        estado_automatico: true,
+        cliente_pt: true,
+        ...(plano?.sessoes_por_semana != null ? { frequencia_semanal: plano.sessoes_por_semana } : {}),
+      })
+      .eq('id', clienteId)
+  } else {
+    await ativarNoServico(supabase, clienteId, servicoId, dataPagamento)
+  }
 }
 
 // Ativa (ou cria) a inscrição de um cliente noutro serviço, ao pagar a

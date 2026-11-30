@@ -25,6 +25,7 @@ import {
   type LucideIcon,
   Target,
   ClipboardCheck,
+  Gift,
 } from 'lucide-react'
 import PillNavLink, { estaAtivoPill } from '@/components/PillNavLink'
 import BarraAjustavel, { formaPilula, useModoBarra } from '@/components/BarraAjustavel'
@@ -65,6 +66,7 @@ const GRUPOS: Grupo[] = [
     pastas: [
       { href: '/painel/admin/financeiro', label: 'Financeiro', icone: Wallet, filtravel: true },
       { href: '/painel/admin/pagamentos', label: 'Pagamentos', icone: Receipt, filtravel: true },
+      { href: '/painel/admin/vouchers', label: 'Vouchers', icone: Gift, filtravel: true },
       { href: '/painel/admin/despesas', label: 'Despesas', icone: ReceiptText, filtravel: true },
       { href: '/painel/admin/faturas', label: 'Faturas', icone: CreditCard, filtravel: true },
       { href: '/painel/admin/simulador', label: 'Simulador', icone: Calculator, filtravel: false },

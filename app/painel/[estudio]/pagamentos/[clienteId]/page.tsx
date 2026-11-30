@@ -7,7 +7,9 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { fmt } from '@/lib/data/presencas'
-import { criarPagamento, anularPagamento, registarPagamentoSeguro } from '../actions'
+import { criarPagamento, anularPagamento, registarPagamentoSeguro, usarVoucher } from '../actions'
+import { estadoDoVoucher, rotuloVoucher } from '@/lib/data/vouchers'
+import UsarVoucherForm from '../UsarVoucherForm'
 import PagamentoForm from '../PagamentoForm'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
@@ -41,6 +43,7 @@ export default async function PagamentosClientePage({
     { data: cliente },
     { data: pagamentosData, error: erroPagamentos },
     { data: planosData },
+    { data: vouchersData },
   ] = await Promise.all([
     getEstudioPorSlug(supabase, slug),
     supabase.from('clientes').select('id, nome, estudio_id, nif').eq('id', clienteId).maybeSingle(),
@@ -50,6 +53,14 @@ export default async function PagamentosClientePage({
       .eq('cliente_id', clienteId)
       .order('data_pagamento', { ascending: false }),
     supabase.from('planos').select('*').eq('ativo', true).order('valor'),
+    // Vouchers por usar (a RLS já só deixa ver os dos estúdios da conta;
+    // filtra-se pelo estúdio do cliente mais abaixo).
+    supabase
+      .from('vouchers')
+      .select('id, codigo, estudio_id, comprador_nome, beneficiario_nome, usar_ate, usado_em, anulado_em, plano:planos(nome)')
+      .is('usado_em', null)
+      .is('anulado_em', null)
+      .order('data_venda', { ascending: false }),
   ])
   const { pessoas, euId } = await quemFezAVir
   const servicos = await carregarServicos(supabase)
@@ -71,6 +82,16 @@ export default async function PagamentosClientePage({
     null
   )
   const emDia = validoAte !== null && validoAte >= hoje
+  const vouchers = (vouchersData ?? [])
+    .filter((v) => v.estudio_id === estudio.id)
+    .map((v) => {
+      const plano = v.plano as unknown as { nome: string } | { nome: string }[] | null
+      return {
+        id: v.id as string,
+        rotulo: rotuloVoucher(v, (Array.isArray(plano) ? plano[0]?.nome : plano?.nome) ?? null),
+        prazoPassou: estadoDoVoucher(v, hoje) === 'expirado',
+      }
+    })
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -115,6 +136,33 @@ export default async function PagamentosClientePage({
         euId={euId}
         servicos={servicos}
       />
+
+      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Usar um voucher</h2>
+      {vouchers.length === 0 ? (
+        <p className="mt-1 text-xs text-muted">
+          Não há vouchers por usar neste estúdio. Vendem-se em{' '}
+          <Link href={`/painel/${slug}/pagamentos#vouchers`} className="font-semibold underline">
+            Pagamentos → Vouchers de oferta
+          </Link>
+          .
+        </p>
+      ) : (
+        <>
+          <p className="mt-1 text-xs text-muted">
+            Se esta pessoa traz um voucher: escolhe-o pelo código. Fica com o plano do voucher sem pagar outra vez (o dinheiro já
+            contou no dia em que foi vendido).
+          </p>
+          <UsarVoucherForm
+            estudioSlug={slug}
+            clienteId={clienteId}
+            vouchers={vouchers}
+            validadeAtual={validoAte}
+            pessoas={pessoas}
+            euId={euId}
+            action={usarVoucher}
+          />
+        </>
+      )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
         Registar só o seguro

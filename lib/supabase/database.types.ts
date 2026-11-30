@@ -482,8 +482,9 @@ export type Pagamento = {
   inclui_seguro: boolean
   inclui_reativacao: boolean
   nota: string | null
-  // Voucher (oferta): o plano é o normal; isto só o assinala, com quem o
-  // ofereceu, para se contarem os vouchers à parte.
+  // Mensalidade paga com um voucher de oferta (ver lib/data/vouchers.ts):
+  // vale 0 € — o dinheiro contou no dia em que o voucher foi vendido — e
+  // fica com o nome de quem o comprou.
   voucher: boolean
   voucher_oferecido_por: string | null
   registado_por: string | null

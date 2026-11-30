@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   avaliarLeads,
   avaliarClientes,
   reconciliarAlertas,
+  REGRAS_DO_MOTOR,
   semanasDeTreino,
   type LeadParaAlertas,
   type ClienteParaAlertas,
@@ -243,6 +246,26 @@ describe('reconciliarAlertas', () => {
   it('resolve automaticamente um alerta ativo cuja condição deixou de se verificar', () => {
     const r = reconciliarAlertas([existente({})], [], '2026-03-05')
     expect(r.paraResolver).toEqual(['a1'])
+  })
+
+  it('nunca fecha alertas que não nascem do motor (pagamento anulado, fecho de caixa, SMS offline)', () => {
+    const r = reconciliarAlertas(
+      [
+        existente({ id: 'p1', regraChave: 'pagamento_anulado', leadId: null, clienteId: 'c1' }),
+        existente({ id: 'f1', regraChave: 'fecho_caixa_diferenca', leadId: null }),
+        existente({ id: 's1', regraChave: 'sms_gateway_offline', leadId: null }),
+        existente({ id: 'x1', regraChave: null, leadId: null }),
+      ],
+      [],
+      '2026-03-05'
+    )
+    expect(r.paraResolver).toEqual([])
+  })
+
+  it('todas as regras que o motor produz estão na lista das que ele próprio fecha', () => {
+    const fonte = readFileSync(join(__dirname, 'alertas.ts'), 'utf8')
+    const produzidas = new Set([...fonte.matchAll(/regraChave: '([a-z_]+)'/g)].map((m) => m[1]))
+    expect([...produzidas].sort()).toEqual([...REGRAS_DO_MOTOR].sort())
   })
 
   it('nunca toca num alerta adiado para o futuro, mesmo que a condição continue ou pare', () => {

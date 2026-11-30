@@ -237,7 +237,7 @@ export async function anularPagamento(formData: FormData) {
   }
 
   if (cliente) {
-    await supabase.from('alerts').insert({
+    const { error: erroAlerta } = await supabase.from('alerts').insert({
       estudio_id: cliente.estudio_id,
       regra_chave: 'pagamento_anulado',
       severidade: 'Crítico' as const,
@@ -247,6 +247,9 @@ export async function anularPagamento(formData: FormData) {
         : 'Sem motivo indicado. Confirma na ficha do cliente quem anulou e quando.',
       cliente_id: clienteId,
     })
+    // Este aviso esteve muito tempo a falhar sem ninguém dar por isso
+    // (faltava a regra na base de dados): que fique ao menos nos registos.
+    if (erroAlerta) console.error(`Alerta de pagamento anulado não criado: ${erroAlerta.message}`)
   }
 
   revalidatePath(`/painel/${estudioSlug}/pagamentos`)
@@ -403,13 +406,14 @@ export async function anularVoucher(formData: FormData) {
 
   // Como num pagamento anulado: a administração fica sempre a saber.
   if (voucher) {
-    await supabase.from('alerts').insert({
+    const { error: erroAlerta } = await supabase.from('alerts').insert({
       estudio_id: voucher.estudio_id,
       regra_chave: 'pagamento_anulado',
       severidade: 'Crítico' as const,
       titulo: `Voucher ${voucher.codigo} anulado (${Number(voucher.valor).toFixed(2).replace('.', ',')} €)`,
       descricao: `Comprado por ${voucher.comprador_nome}. ${motivo ? `Motivo indicado: ${motivo}.` : 'Sem motivo indicado.'} A venda deixou de contar no fecho de caixa.`,
     })
+    if (erroAlerta) console.error(`Alerta de voucher anulado não criado: ${erroAlerta.message}`)
   }
   voltarVouchers(slug, { voucher: 'anulado' })
 }

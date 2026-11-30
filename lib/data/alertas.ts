@@ -339,9 +339,30 @@ function chaveAlerta(a: { regraChave: string | null; leadId?: string | null; cli
   return `${a.regraChave ?? ''}:${a.leadId ?? ''}:${a.clienteId ?? ''}`
 }
 
+// As regras que o motor avalia sozinho (avaliarLeads / avaliarClientes).
+// Só os alertas destas regras se resolvem automaticamente: os outros
+// (pagamento anulado, fecho de caixa com diferença, SMS offline…) nascem
+// de uma ação e só saem quando alguém os resolve.
+export const REGRAS_DO_MOTOR: ReadonlySet<string> = new Set([
+  'lead_sem_contacto',
+  'lead_sem_seguimento',
+  'experimental_amanha',
+  'experimental_falhada_sem_reagendar',
+  'experimental_sem_decisao',
+  'cliente_sem_treino_agendado',
+  'cliente_limite_desmarcacoes',
+  'fim_experiencia_proximo',
+  'reavaliacao_atrasada',
+  'reavaliacao_proxima',
+  'aniversario_hoje',
+  'mensalidade_em_atraso',
+  'plano_a_expirar',
+])
+
 // Nunca duplica um alerta já aberto para a mesma regra+lead/cliente,
 // resolve automaticamente o que deixou de se verificar, e nunca toca
 // num alerta adiado para uma data futura — é isso que "adiar" significa.
+// Alertas de regras que o motor não avalia ficam de fora (nunca os fecha).
 export function reconciliarAlertas(
   existentes: AlertaExistente[],
   candidatos: AlertaCandidato[],
@@ -351,7 +372,9 @@ export function reconciliarAlertas(
     existentes.filter((e) => e.estado === 'Adiado' && e.adiadoAte && e.adiadoAte > hojeISO).map(chaveAlerta)
   )
 
-  const consideraveis = existentes.filter((e) => !adiadosNoFuturo.has(chaveAlerta(e)))
+  const consideraveis = existentes.filter(
+    (e) => e.regraChave != null && REGRAS_DO_MOTOR.has(e.regraChave) && !adiadosNoFuturo.has(chaveAlerta(e))
+  )
   const ativos = consideraveis.filter((e) => e.estado !== 'Resolvido')
   const chavesAtivas = new Set(ativos.map(chaveAlerta))
   const candidatosPorChave = new Map(candidatos.map((c) => [chaveAlerta(c), c]))

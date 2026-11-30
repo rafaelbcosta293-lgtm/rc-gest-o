@@ -1,7 +1,7 @@
 import Link from '@/components/LinkRapido'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { notFound } from 'next/navigation'
-import { UsersRound, AlertTriangle, BellRing, Cake, CreditCard, Megaphone, FileText } from 'lucide-react'
+import { UsersRound, AlertTriangle, BellRing, Cake, CalendarX, CreditCard, Megaphone, FileText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
@@ -136,6 +136,20 @@ export default async function EstudioPage({
   const alertasVisiveis = ehGestao
     ? todosAlertas
     : todosAlertas.filter((a) => a.papel_destinatario && a.papel_destinatario === sessao.perfil?.papel)
+  // Clientes sem treinos marcados (alerta "cliente sem treinos na
+  // semana"): aparecem aqui, no ecrã principal, com o nome de cada um —
+  // é a equipa do estúdio que tem de lhes ligar e marcar. Os adiados
+  // ficam de fora até à data para que foram adiados.
+  const nomePorCliente = new Map((clientes ?? []).map((c) => [c.id as string, c.nome as string]))
+  const nomeCurtoDe = (nome: string) => {
+    const partes = nome.trim().split(/\s+/)
+    return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1]}` : partes[0]
+  }
+  const semTreinos = alertasVisiveis
+    .filter((a) => a.regra_chave === 'cliente_sem_treino_agendado' && a.estado !== 'Adiado' && a.cliente_id)
+    .map((a) => ({ id: a.cliente_id as string, nome: nomeCurtoDe(nomePorCliente.get(a.cliente_id as string) ?? a.titulo.split(':')[0]) }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
+
   // Aniversários: toda a gente, com ou sem mensalidade ativa (como na
   // página de Aniversários e no SMS automático), e o dia de hoje visto
   // de Lisboa — o servidor está em UTC.
@@ -232,6 +246,27 @@ export default async function EstudioPage({
           aviso={leadsNovas > 0}
         />
       </div>
+
+      {/* Clientes sem treinos marcados: à vista de todos, por cima da
+          Agenda. Tocar no nome abre a ficha do cliente; some sozinho
+          quando o treino fica marcado. */}
+      {semTreinos.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+          <Link href={`/painel/${slug}/alertas?tipo=cliente_sem_treino_agendado`} className="inline-flex items-center gap-1.5 font-bold hover:underline">
+            <CalendarX className="h-4 w-4 shrink-0" />
+            {semTreinos.length === 1 ? '1 cliente sem treinos marcados:' : `${semTreinos.length} clientes sem treinos marcados:`}
+          </Link>
+          {semTreinos.map((c) => (
+            <Link
+              key={c.id}
+              href={`/painel/${slug}/clientes/${c.id}`}
+              className="rounded-full border border-red-300 bg-white/70 px-2.5 py-0.5 text-xs font-semibold hover:bg-white dark:border-red-800 dark:bg-red-900/40 dark:hover:bg-red-900"
+            >
+              {c.nome}
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="mt-3">{await agendaPromise}</div>
     </div>

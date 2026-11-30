@@ -16,6 +16,7 @@ import {
   dataDeAmanhaEmLisboa,
   preencherTemplateLembrete,
   proximoDiaAlvoLembrete,
+  carregarPendentesLembrete,
 } from '@/lib/data/lembretesSms'
 import PortaSenha from '@/components/PortaSenha'
 import SubmitButton from '@/components/SubmitButton'
@@ -86,17 +87,11 @@ export default async function LembretesSmsPage({
         // O dia visado pode não ser "amanhã" — ver proximoDiaAlvoLembrete
         // (hoje só muda para o Fátima, à véspera de um domingo).
         const diaAlvo = proximoDiaAlvoLembrete(amanha, estudio.slug)
-        const [{ data: estadoData, error: erroEstado }, { data: pendentesData }, { data: falhasData }] = await Promise.all([
+        const [{ data: estadoData, error: erroEstado }, pendentesLista, { data: falhasData }] = await Promise.all([
           supabase.from('estado_sms_gateway').select('*').eq('estudio_id', estudio.id).single(),
-          supabase
-            .from('agenda_eventos')
-            .select('hora_inicio, titulo, telefone, cliente:clientes(nome, telefone)')
-            .eq('estudio_id', estudio.id)
-            .in('tipo', ['Treino', 'Sessão experimental'])
-            .eq('estado', 'Agendado')
-            .eq('data', diaAlvo)
-            .eq('lembrete_enviado', false)
-            .order('hora_inicio'),
+          // Os mesmos que o envio vai buscar: todos os eventos da Agenda
+          // com a quem avisar e as inscrições nas aulas de grupo.
+          carregarPendentesLembrete(supabase, estudio.id, diaAlvo),
           supabase
             .from('sms_gateway_falhas')
             .select('ocorrido_em, origem, mensagem')
@@ -105,21 +100,10 @@ export default async function LembretesSmsPage({
             .limit(5),
         ])
         if (erroEstado) throw new Error(erroEstado.message)
-        type Pendente = {
-          hora_inicio: string
-          titulo: string | null
-          telefone: string | null
-          cliente: { nome: string; telefone: string | null } | { nome: string; telefone: string | null }[] | null
-        }
-        const pendentesLista = (pendentesData ?? []) as unknown as Pendente[]
         // Quem não vai receber por não ter número válido na ficha.
         const semNumero = pendentesLista
-          .map((p) => {
-            const c = Array.isArray(p.cliente) ? p.cliente[0] : p.cliente
-            return { nome: c?.nome ?? p.titulo ?? '—', telefone: c ? c.telefone : p.telefone, hora: p.hora_inicio.slice(0, 5) }
-          })
-          .filter((p) => !normalizarTelefoneSms(p.telefone))
-          .map((p) => `${p.nome} (${p.hora})`)
+          .filter((p) => !normalizarTelefoneSms(p.destino.telefone))
+          .map((p) => `${p.destino.nome} (${p.hora_inicio.slice(0, 5)})`)
         const falhas = (falhasData ?? []) as { ocorrido_em: string; origem: string; mensagem: string }[]
         return { estudio, estado: estadoData as EstadoSmsGateway, pendentes: pendentesLista.length, semNumero, falhas }
       })
@@ -153,7 +137,10 @@ export default async function LembretesSmsPage({
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Lembretes SMS</h1>
       <p className="mt-1 text-sm text-muted">
-        Todos os dias às 10:00, avisa por SMS quem tem treino agendado para o dia seguinte. Volta a passar pela
+        Todos os dias às 10:00, avisa por SMS quem tem alguma coisa marcada para o dia seguinte: treinos, avaliações,
+        sessões experimentais e visitas, e as aulas de grupo (Treino Acompanhado, Pilates) em que a pessoa está
+        inscrita. A mensagem é a mesma para todos — onde o modelo diz “o seu treino”, passa a dizer “a sua
+        avaliação”, “a sua aula de Pilates”, etc. Volta a passar pela
         agenda perto do meio-dia, a meio da tarde e ao fim do dia para enviar os lembretes das marcações feitas
         entretanto (ou os que falharam) — quem já recebeu não recebe outra vez. Se o telemóvel não responder, cada
         passagem tenta de novo sozinha (3 vezes, com cerca de 1 minuto entre elas) e, se continuar sem resposta,

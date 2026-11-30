@@ -103,6 +103,31 @@ export function gerarExtensaoSerie(
   return datas
 }
 
+// O mesmo, mas sem recriar o que já tinha sido gerado antes: só ficam as
+// datas depois de "geradaAte" (a última data que o cron ou a criação da
+// série já geraram). Se alguém apagou as últimas ocorrências de uma
+// série, elas não voltam a nascer — a série continua mais à frente, no
+// mesmo dia da semana. Sem "geradaAte" (séries antigas) é igual a
+// gerarExtensaoSerie.
+export function datasNovasDaSerie(
+  ultimaDataExistente: string,
+  repeticao: RepeticaoSerieAgenda,
+  hoje: string,
+  geradaAte: string | null | undefined
+): string[] {
+  const datas = gerarExtensaoSerie(ultimaDataExistente, repeticao, hoje)
+  return geradaAte ? datas.filter((d) => d > geradaAte) : datas
+}
+
+// Quem treina num treino em simultâneo que se repete: os clientes da
+// ocorrência mais recente que os tem (as linhas vêm por data, da mais
+// recente para a mais antiga). Sem nenhuma, é um treino sem cliente.
+export function participantesDaUltimaOcorrencia(linhas: { cliente_id: string; data: string }[]): (string | null)[] {
+  if (linhas.length === 0) return [null]
+  const ultima = linhas.reduce((max, l) => (l.data > max ? l.data : max), linhas[0].data)
+  return [...new Set(linhas.filter((l) => l.data === ultima).map((l) => l.cliente_id))]
+}
+
 // Usada pelo cron de presenças (app/api/cron/presencas-agenda) para
 // decidir quando um evento passa a "Concluído", e pelas ações de
 // mover/redimensionar/editar (app/painel/[estudio]/agenda/actions.ts)

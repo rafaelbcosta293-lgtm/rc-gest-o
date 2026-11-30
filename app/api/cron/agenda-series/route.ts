@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/admin'
-import { gerarExtensaoSerie } from '@/lib/data/agenda'
+import { randomUUID } from 'crypto'
+import { datasNovasDaSerie, participantesDaUltimaOcorrencia } from '@/lib/data/agenda'
 import { gerarAulas } from '@/lib/data/aulas'
 import type { AgendaSerie } from '@/lib/supabase/database.types'
 import { instrutorHerdado } from '@/lib/data/controloInstrutores'
@@ -44,30 +45,57 @@ export async function GET(request: Request) {
       .limit(1)
       .maybeSingle()
     if (erroUltima) return Response.json({ error: erroUltima.message }, { status: 500 })
-    if (!ultimaData) continue // sem nenhuma ocorrência ainda — nada para estender a partir daqui
+    if (!ultimaData) {
+      // Já não resta nenhuma ocorrência (foram todas apagadas): a série
+      // acabou — desliga-se, em vez de ficar ativa sem nada para mostrar.
+      await admin.from('agenda_series').update({ ativa: false }).eq('id', serie.id)
+      continue
+    }
 
-    const novasDatas = gerarExtensaoSerie(ultimaData.data, serie.repeticao, hoje).filter(
+    // Só datas depois do que já foi gerado antes (gerada_ate): o que
+    // alguém apagou no fim da série não volta a nascer.
+    const novasDatas = datasNovasDaSerie(ultimaData.data, serie.repeticao, hoje, serie.gerada_ate).filter(
       (data) => !fechados.has(`${serie.estudio_id}|${data}`)
     )
     if (novasDatas.length === 0) continue
 
-    const linhas = novasDatas.map((data) => ({
-      estudio_id: serie.estudio_id,
-      servico_id: serie.servico_id ?? 1,
-      cliente_id: serie.cliente_id,
-      // Um treino nasce sempre sem instrutor: atribui-o quem o dá.
-      pt_id: instrutorHerdado(serie.tipo, serie.pt_id),
-      tipo: serie.tipo,
-      titulo: serie.titulo,
-      data,
-      hora_inicio: serie.hora_inicio,
-      duracao_min: serie.duracao_min,
-      serie_id: serie.id,
-      nota: serie.nota,
-      criado_por: serie.criado_por,
-    }))
+    // Num treino em simultâneo (dupla, trio) o modelo da série não tem
+    // cliente: as pessoas vêm da última ocorrência que as tem.
+    let clientes: (string | null)[] = [serie.cliente_id]
+    if (!serie.cliente_id) {
+      const { data: comClientes, error: erroClientes } = await admin
+        .from('agenda_eventos')
+        .select('cliente_id, data')
+        .eq('serie_id', serie.id)
+        .not('cliente_id', 'is', null)
+        .order('data', { ascending: false })
+        .limit(12)
+      if (erroClientes) return Response.json({ error: erroClientes.message }, { status: 500 })
+      clientes = participantesDaUltimaOcorrencia((comClientes ?? []) as { cliente_id: string; data: string }[])
+    }
+
+    const linhas = novasDatas.flatMap((data) => {
+      const grupoId = clientes.length > 1 ? randomUUID() : null
+      return clientes.map((clienteId) => ({
+        estudio_id: serie.estudio_id,
+        servico_id: serie.servico_id ?? 1,
+        cliente_id: clienteId,
+        // Um treino nasce sempre sem instrutor: atribui-o quem o dá.
+        pt_id: instrutorHerdado(serie.tipo, serie.pt_id),
+        tipo: serie.tipo,
+        titulo: serie.titulo,
+        data,
+        hora_inicio: serie.hora_inicio,
+        duracao_min: serie.duracao_min,
+        serie_id: serie.id,
+        grupo_id: grupoId,
+        nota: serie.nota,
+        criado_por: serie.criado_por,
+      }))
+    })
     const { error: erroInserir } = await admin.from('agenda_eventos').insert(linhas)
     if (erroInserir) return Response.json({ error: erroInserir.message }, { status: 500 })
+    await admin.from('agenda_series').update({ gerada_ate: novasDatas[novasDatas.length - 1] }).eq('id', serie.id)
     totalGeradas += linhas.length
   }
 

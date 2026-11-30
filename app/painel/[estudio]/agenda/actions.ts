@@ -458,6 +458,7 @@ export async function criarEvento(formData: FormData) {
         repeticao: repeticao === 'quinzenal' ? 'quinzenal' : 'semanal',
         nota,
         ativa: limite.modo === 'indefinido',
+        gerada_ate: ocorrencias[ocorrencias.length - 1],
         criado_por: sessao.userId,
       })
       .select('id')
@@ -827,6 +828,25 @@ export async function reativarEvento(formData: FormData) {
 // o histórico), filtrando pelo serie_id partilhado por toda a série.
 export type EscopoApagar = 'um' | 'seguintes' | 'anteriores' | 'serie'
 
+// Depois de apagar ocorrências de uma série: se se apagou "este e os
+// seguintes" ou "toda a série", ou se já não sobra nenhuma ocorrência de
+// hoje em diante, a repetição acabou — desliga-se a série, para o cron
+// (app/api/cron/agenda-series) não voltar a criar os treinos apagados.
+async function desligarSerieSeAcabou(supabase: SupabaseClient, serieId: string | null, escopo: EscopoApagar): Promise<string | null> {
+  if (!serieId) return null
+  if (escopo !== 'seguintes' && escopo !== 'serie') {
+    const { count, error } = await supabase
+      .from('agenda_eventos')
+      .select('id', { count: 'exact', head: true })
+      .eq('serie_id', serieId)
+      .gte('data', hojeEmLisboa())
+    if (error) return error.message
+    if ((count ?? 0) > 0) return null
+  }
+  const { error } = await supabase.from('agenda_series').update({ ativa: false }).eq('id', serieId)
+  return error?.message ?? null
+}
+
 export async function apagarEvento(formData: FormData) {
   const estudioSlug = formData.get('estudio_slug') as string
   const id = formData.get('id') as string
@@ -865,6 +885,10 @@ export async function apagarEvento(formData: FormData) {
 
   if (error) {
     redirect(`/painel/${estudioSlug}/agenda/${id}?error=${encodeURIComponent(error.message)}`)
+  }
+  const erroSerie = await desligarSerieSeAcabou(supabase, serieId, escopo)
+  if (erroSerie) {
+    redirect(`/painel/${estudioSlug}/agenda?vista=dia&data=${data}&error=${encodeURIComponent(erroSerie)}`)
   }
 
   revalidatePath(`/painel/${estudioSlug}/agenda`)
@@ -940,6 +964,7 @@ export async function criarEventoRapido(
         repeticao: input.repeticao === 'quinzenal' ? 'quinzenal' : 'semanal',
         nota: input.nota,
         ativa: input.limite.modo === 'indefinido',
+        gerada_ate: ocorrencias[ocorrencias.length - 1],
         criado_por: sessao.userId,
       })
       .select('id')
@@ -1517,6 +1542,8 @@ export async function apagarEventoRapido(input: {
     .delete()
     .in('id', (eventosParaApagar ?? []).map((e) => e.id))
   if (error) return { error: error.message }
+  const erroSerie = await desligarSerieSeAcabou(supabase, input.serieId, input.escopo)
+  if (erroSerie) return { error: erroSerie }
 
   revalidatePath(`/painel/${input.estudioSlug}/agenda`)
   return { ok: true }

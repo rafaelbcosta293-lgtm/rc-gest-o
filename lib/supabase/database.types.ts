@@ -597,6 +597,8 @@ export type AgendaSerie = {
   repeticao: RepeticaoSerieAgenda
   nota: string | null
   ativa: boolean
+  // Última data já gerada para esta série (o cron só gera depois dela).
+  gerada_ate: string | null
   criado_por: string | null
   criado_em: string
 }

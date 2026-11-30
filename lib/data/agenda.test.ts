@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   gerarOcorrencias,
   gerarExtensaoSerie,
+  datasNovasDaSerie,
+  participantesDaUltimaOcorrencia,
   corTipoEvento,
   eventoJaTerminou,
   pesquisarEventosAgenda,
@@ -221,5 +223,38 @@ describe('limparMotivoDesmarcacao', () => {
   })
   it('limita o tamanho', () => {
     expect(limparMotivoDesmarcacao('a'.repeat(500))).toHaveLength(MAX_MOTIVO_DESMARCACAO)
+  })
+})
+
+describe('datasNovasDaSerie', () => {
+  it('não recria o que foi apagado no fim da série', () => {
+    // Geradas até 1 jun; alguém apagou 25 mai e 1 jun (a última que resta é 18 mai).
+    expect(datasNovasDaSerie('2026-05-18', 'semanal', '2026-03-09', '2026-06-01')).toEqual([])
+    // Uma semana depois, a janela já chega a 8 jun: nasce só esse.
+    expect(datasNovasDaSerie('2026-05-18', 'semanal', '2026-03-16', '2026-06-01')).toEqual(['2026-06-08'])
+  })
+  it('segue o dia da semana das ocorrências que existem (série mudada de dia)', () => {
+    // Mudou de terça para segunda: a última é segunda, 1 jun; gerada_ate ficou na terça, 2 jun.
+    expect(datasNovasDaSerie('2026-06-01', 'semanal', '2026-03-09', '2026-06-02')).toEqual([])
+    expect(datasNovasDaSerie('2026-06-01', 'semanal', '2026-03-16', '2026-06-02')).toEqual(['2026-06-08'])
+  })
+  it('sem gerada_ate (série antiga) continua da última ocorrência', () => {
+    expect(datasNovasDaSerie('2026-05-25', 'semanal', '2026-03-09', null)).toEqual(['2026-06-01'])
+  })
+})
+
+describe('participantesDaUltimaOcorrencia', () => {
+  it('as pessoas da ocorrência mais recente com clientes', () => {
+    expect(
+      participantesDaUltimaOcorrencia([
+        { cliente_id: 'a', data: '2026-06-08' },
+        { cliente_id: 'b', data: '2026-06-08' },
+        { cliente_id: 'a', data: '2026-06-01' },
+        { cliente_id: 'c', data: '2026-06-01' },
+      ])
+    ).toEqual(['a', 'b'])
+  })
+  it('sem nenhuma, é um treino sem cliente', () => {
+    expect(participantesDaUltimaOcorrencia([])).toEqual([null])
   })
 })

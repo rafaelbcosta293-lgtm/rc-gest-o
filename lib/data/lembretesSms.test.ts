@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  adaptarAoEvento,
+  oQueLembrar,
+  oQueLembrarDaAula,
   dataDeAmanhaEmLisboa,
   nomeDiaSemana,
   preencherTemplateLembrete,
@@ -155,5 +158,47 @@ describe('modelo próprio do sábado', () => {
     expect(templateSabadoDerivado('Lembramos que amanhã, {dia_semana}, dia {dia_mes}')).toBe(
       'Lembramos que na próxima {dia_semana}, dia {dia_mes}'
     )
+  })
+})
+
+describe('lembretes de outros eventos (avaliação, aulas, visitas)', () => {
+  const modelo = 'Bom dia {nome}! Lembramos que amanhã, {dia_semana}, dia {dia_mes}, às {hora}, tem o seu treino no RC Private Fitness Studio.'
+
+  it('um treino (ou treino experimental) fica com a mensagem tal como está', () => {
+    expect(oQueLembrar({ tipo: 'Treino' })).toBeNull()
+    expect(oQueLembrar({ tipo: 'Sessão experimental', visita_tipo: 'Treino experimental' })).toBeNull()
+    expect(adaptarAoEvento(modelo, null)).toBe(modelo)
+  })
+
+  it('avaliação, visita e aula de grupo trocam "o seu treino" e acertam o género', () => {
+    expect(adaptarAoEvento(modelo, oQueLembrar({ tipo: 'Avaliação' }))).toContain('tem a sua avaliação no RC')
+    expect(adaptarAoEvento(modelo, oQueLembrar({ tipo: 'Sessão experimental', visita_tipo: 'Visita de condições' }))).toContain('tem a sua visita no RC')
+    expect(adaptarAoEvento(modelo, oQueLembrarDaAula('Pilates'))).toContain('tem a sua aula de Pilates no RC')
+    expect(adaptarAoEvento(modelo, oQueLembrarDaAula('Treino Acompanhado'))).toContain('tem a sua aula de Treino Acompanhado no RC')
+    expect(adaptarAoEvento(modelo, oQueLembrar({ tipo: 'Outro' }))).toContain('tem a sua marcação no RC')
+  })
+
+  it('funciona com "tu", com contrações e sem possessivo', () => {
+    const aula = oQueLembrarDaAula('Pilates')
+    expect(adaptarAoEvento('Lembramos que o teu treino é amanhã.', aula)).toBe('Lembramos que a tua aula de Pilates é amanhã.')
+    expect(adaptarAoEvento('Não te esqueças do teu treino!', aula)).toBe('Não te esqueças da tua aula de Pilates!')
+    expect(adaptarAoEvento('Até amanhã no treino.', aula)).toBe('Até amanhã na aula de Pilates.')
+    expect(adaptarAoEvento('Treino marcado para amanhã.', { artigo: 'a', nome: 'avaliação' })).toBe('Avaliação marcada para amanhã.'.replace('marcada', 'marcado'))
+  })
+
+  it('não mexe em palavras que só contêm "treino" nem em modelos sem a palavra', () => {
+    const aula = oQueLembrarDaAula('Pilates')
+    expect(adaptarAoEvento('Bons treinos, {nome}!', aula)).toBe('Bons treinos, {nome}!')
+    expect(adaptarAoEvento('Contamos consigo amanhã às {hora}.', aula)).toBe('Contamos consigo amanhã às {hora}.')
+  })
+
+  it('a mensagem completa de uma avaliação', () => {
+    expect(
+      preencherTemplateLembrete(modelo, { nome: 'Ana Silva', data: '2026-12-01', horaInicio: '09:30:00', oQue: oQueLembrar({ tipo: 'Avaliação' }) })
+    ).toBe('Bom dia Ana! Lembramos que amanhã, terça-feira, dia 1, às 09:30, tem a sua avaliação no RC Private Fitness Studio.')
+  })
+
+  it('aula sem nome de serviço', () => {
+    expect(oQueLembrarDaAula(null)).toEqual({ artigo: 'a', nome: 'aula' })
   })
 })

@@ -53,6 +53,43 @@ export function nomeDiaSemana(dataISO: string): string {
   return NOMES_DIA_SEMANA[indice]
 }
 
+// O que o lembrete anuncia quando não é um treino: a mensagem é a mesma
+// (o modelo escrito na Administração), só que "o seu treino" passa a "a
+// sua avaliação", "a sua aula de Pilates", etc. null = é um treino, a
+// mensagem fica como está.
+export type OQueLembrar = { artigo: 'o' | 'a'; nome: string }
+
+export function oQueLembrar(evento: { tipo: string; visita_tipo?: string | null }): OQueLembrar | null {
+  if (evento.tipo === 'Avaliação') return { artigo: 'a', nome: 'avaliação' }
+  if (evento.tipo === 'Sessão experimental') return evento.visita_tipo === 'Visita de condições' ? { artigo: 'a', nome: 'visita' } : null
+  if (evento.tipo === 'Reunião') return { artigo: 'a', nome: 'reunião' }
+  if (evento.tipo === 'Outro') return { artigo: 'a', nome: 'marcação' }
+  return null
+}
+
+export const oQueLembrarDaAula = (servicoNome: string | null | undefined): OQueLembrar => ({
+  artigo: 'a',
+  nome: servicoNome?.trim() ? `aula de ${servicoNome.trim()}` : 'aula',
+})
+
+const ARTIGO_NO_FEMININO: Record<string, string> = { o: 'a', do: 'da', no: 'na', ao: 'à', pelo: 'pela' }
+const POSSESSIVO_NO_FEMININO: Record<string, string> = { teu: 'tua', seu: 'sua' }
+
+// Troca "treino" (com o artigo e o possessivo que tiver: "o seu treino",
+// "do teu treino", "ao treino"…) pelo que o evento é, acertando o género.
+// Um modelo que não fale em "treino" fica igual.
+export function adaptarAoEvento(template: string, oQue: OQueLembrar | null): string {
+  if (!oQue) return template
+  return template.replace(/(?<![\p{L}\d])(?:(o|do|no|ao|pelo)\s+)?(?:(teu|seu)\s+)?treino(?![\p{L}\d])/giu, (tudo, artigo?: string, possessivo?: string) => {
+    const feminino = oQue.artigo === 'a'
+    const art = artigo ? (feminino ? ARTIGO_NO_FEMININO[artigo.toLowerCase()] : artigo.toLowerCase()) : null
+    const poss = possessivo ? (feminino ? POSSESSIVO_NO_FEMININO[possessivo.toLowerCase()] : possessivo.toLowerCase()) : null
+    const novo = [art, poss, oQue.nome].filter(Boolean).join(' ')
+    const comMaiuscula = tudo[0] !== tudo[0].toLowerCase()
+    return comMaiuscula ? novo[0].toUpperCase() + novo.slice(1) : novo
+  })
+}
+
 export function preencherTemplateLembrete(
   template: string,
   dados: {
@@ -61,6 +98,8 @@ export function preencherTemplateLembrete(
     horaInicio: string
     nomePreferido?: string | null
     naoEAmanha?: boolean
+    // Quando não é um treino (avaliação, aula de grupo, visita…).
+    oQue?: OQueLembrar | null
     // Modelo próprio para quando o treino não é amanhã (lembrete de
     // sábado para segunda). Sem ele, usa o diário com "amanhã" trocado.
     templateSabado?: string | null
@@ -73,7 +112,7 @@ export function preencherTemplateLembrete(
       ? dados.templateSabado
       : trocarAmanhaPorProximo(template, dados.data)
     : template
-  return base
+  return adaptarAoEvento(base, dados.oQue ?? null)
     .replaceAll('{nome}', primeiroNomeExibicao(dados.nome, dados.nomePreferido))
     .replaceAll('{dia_semana}', nomeDiaSemana(dados.data))
     .replaceAll('{dia_mes}', String(diaMes))
@@ -129,17 +168,19 @@ type EventoParaLembrete = {
   hora_inicio: string
   titulo: string | null
   telefone: string | null
+  visita_tipo: string | null
   cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
 }
 
-// Um Treino tem cliente (nome/telefone vêm da ficha); uma Sessão
-// experimental não — a pessoa ainda não é cliente, por isso o nome e o
-// telemóvel ficam guardados diretamente no próprio evento, preenchidos
-// ao agendar (ver CamposSessaoExperimental). Só um cliente pode ter
-// nome preferido — uma lead ainda não tem ficha onde o guardar.
-function destinoLembrete(
-  evento: EventoParaLembrete
-): { nome: string; telefone: string | null; nomePreferido: string | null } | null {
+type DestinoLembrete = { nome: string; telefone: string | null; nomePreferido: string | null }
+
+// Um evento com cliente (treino, avaliação, …) usa o nome/telefone da
+// ficha; uma Sessão experimental não — a pessoa ainda não é cliente,
+// por isso o nome e o telemóvel ficam guardados diretamente no próprio
+// evento, preenchidos ao agendar (ver CamposSessaoExperimental). Só um
+// cliente pode ter nome preferido — uma lead ainda não tem ficha onde o
+// guardar. Um evento sem ninguém (reunião interna) não tem a quem avisar.
+function destinoLembrete(evento: EventoParaLembrete): DestinoLembrete | null {
   if (evento.cliente) {
     return { nome: evento.cliente.nome, telefone: evento.cliente.telefone, nomePreferido: evento.cliente.nome_preferido }
   }
@@ -147,6 +188,70 @@ function destinoLembrete(
     return { nome: evento.titulo, telefone: evento.telefone, nomePreferido: null }
   }
   return null
+}
+
+// Um lembrete por enviar: de um evento da Agenda (qualquer tipo, desde
+// que tenha a quem avisar) ou de uma inscrição numa aula de grupo
+// (Treino Acompanhado, Pilates…).
+export type PendenteLembrete = {
+  origem: 'evento' | 'aula'
+  // id do evento, ou da inscrição na aula.
+  id: string
+  data: string
+  hora_inicio: string
+  destino: DestinoLembrete
+  oQue: OQueLembrar | null
+}
+
+type InscricaoParaLembrete = {
+  id: string
+  cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
+  aula: { data: string; hora_inicio: string; servico: { nome: string } | null } | null
+}
+
+// Tudo o que ainda falta avisar num estúdio, para um dia, pela ordem da
+// hora. Usado pelo envio (cron e botão de reenvio) e pela página
+// "Lembretes SMS" — assim os dois contam exatamente o mesmo.
+export async function carregarPendentesLembrete(db: SupabaseClient, estudioId: number, dia: string): Promise<PendenteLembrete[]> {
+  const [{ data: eventosData, error: erroEventos }, { data: inscricoesData, error: erroInscricoes }] = await Promise.all([
+    db
+      .from('agenda_eventos')
+      .select('id, tipo, data, hora_inicio, titulo, telefone, visita_tipo, cliente:clientes(nome, telefone, nome_preferido)')
+      .eq('estudio_id', estudioId)
+      .eq('estado', 'Agendado')
+      .eq('data', dia)
+      .eq('lembrete_enviado', false)
+      .order('hora_inicio'),
+    db
+      .from('aulas_inscricoes')
+      .select('id, cliente:clientes(nome, telefone, nome_preferido), aula:aulas!inner(data, hora_inicio, servico:servicos(nome))')
+      .eq('estado', 'Inscrito')
+      .eq('lembrete_enviado', false)
+      .eq('aula.estudio_id', estudioId)
+      .eq('aula.data', dia)
+      .eq('aula.estado', 'Aberta'),
+  ])
+  if (erroEventos) throw new Error(erroEventos.message)
+  if (erroInscricoes) throw new Error(erroInscricoes.message)
+
+  const pendentes: PendenteLembrete[] = []
+  for (const evento of (eventosData ?? []) as unknown as EventoParaLembrete[]) {
+    const destino = destinoLembrete(evento)
+    if (!destino) continue
+    pendentes.push({ origem: 'evento', id: evento.id, data: evento.data, hora_inicio: evento.hora_inicio, destino, oQue: oQueLembrar(evento) })
+  }
+  for (const inscricao of (inscricoesData ?? []) as unknown as InscricaoParaLembrete[]) {
+    if (!inscricao.cliente || !inscricao.aula) continue
+    pendentes.push({
+      origem: 'aula',
+      id: inscricao.id,
+      data: inscricao.aula.data,
+      hora_inicio: inscricao.aula.hora_inicio,
+      destino: { nome: inscricao.cliente.nome, telefone: inscricao.cliente.telefone, nomePreferido: inscricao.cliente.nome_preferido },
+      oQue: oQueLembrarDaAula(inscricao.aula.servico?.nome),
+    })
+  }
+  return pendentes.sort((a, b) => a.hora_inicio.localeCompare(b.hora_inicio))
 }
 
 export type ResultadoProcessamentoLembretes = {
@@ -191,32 +296,14 @@ async function processarLembretesDoEstudio(
   // nunca sair.
   const diaAlvo = proximoDiaAlvoLembrete(amanha, estudio.slug)
 
-  const [{ data: eventosData, error: erroEventos }, estadoInicial] = await Promise.all([
-    admin
-      .from('agenda_eventos')
-      .select('id, tipo, data, hora_inicio, titulo, telefone, cliente:clientes(nome, telefone, nome_preferido)')
-      .eq('estudio_id', estudio.id)
-      .in('tipo', ['Treino', 'Sessão experimental'])
-      .eq('estado', 'Agendado')
-      .eq('data', diaAlvo)
-      .eq('lembrete_enviado', false)
-      .order('hora_inicio'),
+  // Tudo o que está marcado para esse dia: treinos, avaliações, sessões
+  // experimentais e visitas, e as inscrições nas aulas de grupo.
+  const [pendentes, estadoInicial] = await Promise.all([
+    carregarPendentesLembrete(admin, estudio.id, diaAlvo),
     obterEstadoGateway(admin, estudio.id),
   ])
 
-  if (erroEventos) throw new Error(erroEventos.message)
-
   let estado = estadoInicial
-  const pendentes = ((eventosData ?? []) as unknown as EventoParaLembrete[])
-    .map((evento) => ({ evento, destino: destinoLembrete(evento) }))
-    .filter(
-      (
-        x
-      ): x is {
-        evento: EventoParaLembrete
-        destino: { nome: string; telefone: string | null; nomePreferido: string | null }
-      } => x.destino !== null
-    )
 
   let enviados = 0
   let falhasPorNumero = 0
@@ -237,7 +324,8 @@ async function processarLembretesDoEstudio(
   // o mais tarde: os eventos já vêm ordenados por hora e cada mensagem
   // leva uma prioridade abaixo da anterior, para o telemóvel as enviar
   // por essa mesma ordem (sem isto, a fila dele não a respeita).
-  for (const [indice, { evento, destino }] of aEnviar.entries()) {
+  for (const [indice, evento] of aEnviar.entries()) {
+    const destino = evento.destino
     const texto = preencherTemplateLembrete(templates.diario, {
       nome: destino.nome,
       data: evento.data,
@@ -245,6 +333,7 @@ async function processarLembretesDoEstudio(
       nomePreferido: destino.nomePreferido,
       naoEAmanha: diaAlvo !== amanha,
       templateSabado: templates.sabado,
+      oQue: evento.oQue,
     })
     let resultado = await enviarSms(estudio.slug, destino.telefone ?? '', texto, { prioridade: prioridadePorOrdem(indice) })
     // O telemóvel não respondeu: antes de dar a passagem como falhada,
@@ -259,7 +348,7 @@ async function processarLembretesDoEstudio(
 
     if (resultado.ok) {
       await admin
-        .from('agenda_eventos')
+        .from(evento.origem === 'aula' ? 'aulas_inscricoes' : 'agenda_eventos')
         .update({ lembrete_enviado: true, lembrete_enviado_em: new Date().toISOString() })
         .eq('id', evento.id)
       enviados++
@@ -275,7 +364,7 @@ async function processarLembretesDoEstudio(
     }
 
     falhasPorNumero++
-    console.error(`Lembrete SMS não enviado para o evento ${evento.id} (${estudio.slug}): ${resultado.mensagem}`)
+    console.error(`Lembrete SMS não enviado (${evento.origem} ${evento.id}, ${estudio.slug}): ${resultado.mensagem}`)
   }
 
   return {

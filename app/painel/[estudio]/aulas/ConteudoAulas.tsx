@@ -24,6 +24,7 @@ import type { AulaNaAgenda } from '../agenda/AgendaInterativa'
 import MapaAulas, { type ServicoDoMapa } from './MapaAulas'
 import { criarAulaAvulsa, guardarHorarioAula, guardarJanelaReserva, terminarHorarioAula } from './actions'
 import JanelaAula, { type ClienteOpcaoAula, type InscritoNaJanela } from './JanelaAula'
+import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import SubmitButton from '@/components/SubmitButton'
 
 const campoCls = 'rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-brand'
@@ -145,26 +146,34 @@ export default async function ConteudoAulas({
   const aberta = sp.aula ? ((aulasData ?? []) as Aula[]).find((a) => a.id === sp.aula) ?? null : null
   let janela: React.ReactNode = null
   if (aberta) {
-    const [{ data: insc }, { data: clientesData }, { data: noServico }] = await Promise.all([
-      supabase.from('aulas_inscricoes').select('id, cliente_id, estado, origem, criado_em').eq('aula_id', aberta.id).order('criado_em'),
+    const [{ data: insc }, { data: clientesData }, { data: noServico }, { data: leadsData }] = await Promise.all([
+      supabase
+        .from('aulas_inscricoes')
+        .select('id, cliente_id, convidado_nome, estado, origem, criado_em')
+        .eq('aula_id', aberta.id)
+        .order('criado_em'),
       supabase.from('clientes').select('id, nome').eq('estudio_id', estudio.id).neq('estado', 'Inativo').order('nome'),
       supabase.from('clientes_servicos').select('cliente_id, estado').eq('servico_id', aberta.servico_id),
+      // Leads do CRM, para pôr na aula quem vem experimentar.
+      supabase.from('leads').select('id, nome, telefone').eq('estudio_id', estudio.id).neq('estado', 'Perdida').order('nome'),
     ])
     const estadoServico = new Map((noServico ?? []).map((c) => [c.cliente_id as string, c.estado as string]))
     const nomes = new Map((clientesData ?? []).map((c) => [c.id as string, c.nome as string]))
     // Nomes de quem está inscrito mas já não aparece na lista (inativos).
-    const emFalta = (insc ?? []).map((i) => i.cliente_id as string).filter((id) => !nomes.has(id))
+    const emFalta = (insc ?? []).map((i) => i.cliente_id as string | null).filter((id): id is string => !!id && !nomes.has(id))
     if (emFalta.length) {
       const { data: extra } = await supabase.from('clientes').select('id, nome').in('id', emFalta)
       for (const c of extra ?? []) nomes.set(c.id as string, c.nome as string)
     }
     const inscritos: InscritoNaJanela[] = (insc ?? []).map((i) => ({
       id: i.id as string,
-      clienteId: i.cliente_id as string,
-      nome: nomes.get(i.cliente_id as string) ?? '—',
+      clienteId: (i.cliente_id as string | null) ?? null,
+      // Sem ficha de cliente: é alguém em sessão experimental.
+      experimental: !i.cliente_id,
+      nome: i.cliente_id ? (nomes.get(i.cliente_id as string) ?? '—') : ((i.convidado_nome as string | null) ?? '—'),
       estado: i.estado as InscritoNaJanela['estado'],
       origem: i.origem as 'equipa' | 'cliente',
-      estadoServico: estadoServico.get(i.cliente_id as string) ?? null,
+      estadoServico: i.cliente_id ? (estadoServico.get(i.cliente_id as string) ?? null) : null,
     }))
     // Primeiro quem está inscrito no serviço (ativos à frente), depois os outros.
     const ordem = (e: string | null) => (e === 'Ativo' ? 0 : e === 'Pendente' ? 1 : e ? 2 : 3)
@@ -192,6 +201,8 @@ export default async function ConteudoAulas({
         }}
         inscritos={inscritos}
         clientes={clientes}
+        leads={(leadsData ?? []) as LeadOpcao[]}
+        estudioId={estudio.id}
         instrutores={equipa}
         podeEscrever={podeEscrever}
         basePath={basePath}

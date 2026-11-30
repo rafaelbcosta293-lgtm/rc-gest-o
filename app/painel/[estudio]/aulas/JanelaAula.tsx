@@ -2,11 +2,13 @@
 
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Repeat, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
+import { Check, Repeat, Sparkles, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
+import CamposSessaoExperimental, { type LeadOpcao } from '@/components/CamposSessaoExperimental'
 import { normalizarTexto } from '@/lib/texto'
 import {
   apagarAulaRapido,
   cancelarAula,
+  inscreverExperimentalNaAula,
   inscreverNaAula,
   mudarAulaRapido,
   mudarInscricao,
@@ -18,7 +20,9 @@ import type { EscopoAula, EstadoInscricao } from '@/lib/data/aulas'
 
 export type InscritoNaJanela = {
   id: string
-  clienteId: string
+  // null = pessoa em sessão experimental (ainda não é cliente).
+  clienteId: string | null
+  experimental: boolean
   nome: string
   estado: EstadoInscricao
   origem: 'equipa' | 'cliente'
@@ -73,6 +77,8 @@ export default function JanelaAula({
   aula,
   inscritos,
   clientes,
+  leads,
+  estudioId,
   instrutores,
   podeEscrever,
   basePath,
@@ -83,6 +89,9 @@ export default function JanelaAula({
   aula: AulaNaJanela
   inscritos: InscritoNaJanela[]
   clientes: ClienteOpcaoAula[]
+  // Leads do CRM, para a sessão experimental de quem ainda não é cliente.
+  leads: LeadOpcao[]
+  estudioId: number
   instrutores: { id: string; nome: string }[]
   podeEscrever: boolean
   basePath: string
@@ -96,11 +105,13 @@ export default function JanelaAula({
   const [editar, setEditar] = useState(false)
   const [escopo, setEscopo] = useState<EscopoAula>('um')
   const [apagar, setApagar] = useState(false)
+  // Formulário "sessão experimental" (pessoa que ainda não é cliente).
+  const [experimental, setExperimental] = useState(false)
   const repete = !!aula.horarioId
 
   const ativos = inscritos.filter((i) => i.estado !== 'Cancelada')
   const cheia = ativos.length >= aula.lotacao
-  const jaInscritos = new Set(ativos.map((i) => i.clienteId))
+  const jaInscritos = new Set(ativos.map((i) => i.clienteId).filter((id): id is string => !!id))
 
   const sugestoes = useMemo(() => {
     const alvo = normalizarTexto(pesquisa)
@@ -236,10 +247,17 @@ export default function JanelaAula({
               <li key={i.id} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
                 <span className={`flex-1 font-medium ${i.estado === 'Cancelada' ? 'text-muted line-through' : 'text-foreground'}`}>
                   {i.nome}
+                  {i.experimental && (
+                    <span className="ml-1.5 rounded-full bg-violet-100 px-1.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+                      Experimental
+                    </span>
+                  )}
                   {i.estadoServico && i.estadoServico !== 'Ativo' && (
                     <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">({i.estadoServico} no serviço)</span>
                   )}
-                  {!i.estadoServico && <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">(sem inscrição no serviço)</span>}
+                  {!i.experimental && !i.estadoServico && (
+                    <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">(sem inscrição no serviço)</span>
+                  )}
                   {i.origem === 'cliente' && <span className="ml-1.5 text-[11px] text-muted">· pela app</span>}
                 </span>
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${ESTILO_INSCRICAO[i.estado]}`}>{i.estado}</span>
@@ -349,6 +367,60 @@ export default function JanelaAula({
                     ))}
                     {sugestoes.length === 0 && <li className="px-2 py-1.5 text-sm text-muted">Nenhum cliente encontrado.</li>}
                   </ul>
+
+                  {/* Quem vem experimentar e ainda não é cliente: fica na
+                      aula com o nome e o telemóvel (ou a lead do CRM) e
+                      ocupa um lugar como os outros. */}
+                  {!experimental ? (
+                    <button
+                      type="button"
+                      onClick={() => setExperimental(true)}
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-400 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-800 hover:bg-violet-100 pointer-coarse:py-2.5 pointer-coarse:text-sm dark:bg-violet-950 dark:text-violet-200"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" /> Sessão experimental (não é cliente)
+                    </button>
+                  ) : (
+                    <form
+                      className="mt-2 flex flex-col gap-3 rounded-lg border border-violet-300 bg-violet-50/60 p-3 dark:border-violet-800 dark:bg-violet-950/40"
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        const f = new FormData(e.currentTarget)
+                        const nome = String(f.get('titulo') ?? '').trim()
+                        if (!nome) {
+                          setErro('Escreve o nome da pessoa que vem experimentar.')
+                          return
+                        }
+                        setErro(null)
+                        iniciar(async () => {
+                          const r = await inscreverExperimentalNaAula({
+                            estudioSlug,
+                            aulaId: aula.id,
+                            nome,
+                            telefone: String(f.get('telefone') ?? '').trim() || null,
+                            leadId: String(f.get('lead_id') ?? '') || null,
+                          })
+                          if ('error' in r) setErro(r.error)
+                          else {
+                            setExperimental(false)
+                            router.refresh()
+                          }
+                        })
+                      }}
+                    >
+                      <p className="text-xs font-semibold text-violet-900 dark:text-violet-200">
+                        Sessão experimental — pessoa que ainda não é cliente. Conta para a lotação da aula.
+                      </p>
+                      <CamposSessaoExperimental leads={leads} estudioSlug={estudioSlug} estudioId={estudioId} semTipoDeVisita />
+                      <div className="flex gap-2">
+                        <button type="submit" className="rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-black hover:bg-brand-strong pointer-coarse:py-2.5">
+                          Adicionar à aula
+                        </button>
+                        <button type="button" onClick={() => setExperimental(false)} className={botaoCls}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </form>
+                  )}
                 </>
               )}
             </div>

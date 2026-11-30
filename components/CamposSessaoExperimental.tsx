@@ -27,6 +27,7 @@ export default function CamposSessaoExperimental({
   defaultTelefone = '',
   defaultLeadId = '',
   defaultVisitaTipo = null,
+  semTipoDeVisita = false,
 }: {
   leads: LeadOpcao[]
   estudioSlug: string
@@ -36,6 +37,8 @@ export default function CamposSessaoExperimental({
   defaultLeadId?: string
   // Treino experimental (por omissão) ou visita para conhecer as condições.
   defaultVisitaTipo?: string | null
+  // Numa aula de grupo é sempre uma aula experimental: não se pergunta.
+  semTipoDeVisita?: boolean
 }) {
   const [nome, setNome] = useState(defaultNome)
   const [telefone, setTelefone] = useState(defaultTelefone)
@@ -125,6 +128,7 @@ export default function CamposSessaoExperimental({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {/* Treino experimental ou visita para conhecer as condições — o
           relatório comercial conta cada um à parte. */}
+      {!semTipoDeVisita && (
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <span className="text-xs font-semibold text-muted">Tipo de visita</span>
         <div className="grid grid-cols-2 gap-1 rounded-full bg-border-subtle p-1">
@@ -149,6 +153,7 @@ export default function CamposSessaoExperimental({
         </div>
         <input type="hidden" name="visita_tipo" value={visitaTipo} />
       </div>
+      )}
       <div ref={containerRef} className="relative flex flex-col gap-1.5">
         <label className="text-xs font-semibold text-muted">Nome</label>
         <input

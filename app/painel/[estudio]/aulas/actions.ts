@@ -7,6 +7,8 @@ import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { ehContaFixa } from '@/lib/data/acessos'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { gerarAulas, type EscopoAula, type EstadoInscricao } from '@/lib/data/aulas'
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { registarContactoExperimental } from '@/lib/data/contactoExperimental'
 
 export type ResultadoAula = { ok: true } | { error: string }
 
@@ -30,6 +32,77 @@ export async function inscreverNaAula(input: { estudioSlug: string; aulaId: stri
   return { ok: true }
 }
 
+// ── Sessão experimental numa aula (a pessoa ainda não é cliente) ─────
+
+// A visita guardada na ficha da lead acompanha a aula em que ela vem
+// experimentar — é por aí que o CRM e o relatório comercial contam a
+// marcação (como numa sessão experimental da Agenda).
+async function marcarVisitaDaLead(supabase: SupabaseClient, leadId: string, aulaId: string): Promise<string | null> {
+  const { data: aula } = await supabase.from('aulas').select('data, hora_inicio').eq('id', aulaId).maybeSingle()
+  if (!aula) return null
+  const { error } = await supabase
+    .from('leads')
+    .update({ visita_data: aula.data, visita_hora: aula.hora_inicio, visita_marcada_em: hojeEmLisboa(), estado: 'Experimental agendada' })
+    .eq('id', leadId)
+  return error?.message ?? null
+}
+
+// Ao tirar a pessoa da aula (remover ou desistir), a visita sai da ficha
+// da lead — só se ainda for a desta aula (pode entretanto ter sido
+// remarcada para outro dia).
+async function limparVisitaDaInscricao(supabase: SupabaseClient, inscricaoId: string): Promise<void> {
+  const { data: i } = await supabase
+    .from('aulas_inscricoes')
+    .select('lead_id, aula:aulas(data, hora_inicio)')
+    .eq('id', inscricaoId)
+    .maybeSingle()
+  const inscricao = i as unknown as { lead_id: string | null; aula: { data: string; hora_inicio: string } | null } | null
+  if (!inscricao?.lead_id || !inscricao.aula) return
+  const { data: lead } = await supabase.from('leads').select('visita_data, visita_hora').eq('id', inscricao.lead_id).maybeSingle()
+  if (!lead || lead.visita_data !== inscricao.aula.data || lead.visita_hora?.slice(0, 5) !== inscricao.aula.hora_inicio.slice(0, 5)) return
+  await supabase.from('leads').update({ visita_data: null, visita_hora: null, visita_marcada_em: null }).eq('id', inscricao.lead_id)
+}
+
+// Depois de mudar o dia ou a hora de uma aula: as leads que lá vêm
+// experimentar ficam com a visita no dia/hora novos.
+async function acertarVisitasDaAula(supabase: SupabaseClient, aulaId: string): Promise<void> {
+  const { data } = await supabase.from('aulas_inscricoes').select('lead_id').eq('aula_id', aulaId).neq('estado', 'Cancelada').not('lead_id', 'is', null)
+  for (const i of (data ?? []) as { lead_id: string }[]) await marcarVisitaDaLead(supabase, i.lead_id, aulaId)
+}
+
+// Põe na aula uma pessoa que vem experimentar e ainda não é cliente:
+// ocupa um lugar como qualquer inscrito (a vaga é garantida pela base de
+// dados). Com lead do CRM, a visita fica marcada na ficha dela.
+export async function inscreverExperimentalNaAula(input: {
+  estudioSlug: string
+  aulaId: string
+  nome: string
+  telefone: string | null
+  leadId: string | null
+}): Promise<ResultadoAula> {
+  if (!(await podeEscrever())) return { error: 'A tua conta só pode ver as aulas.' }
+  const nome = input.nome.trim()
+  if (!nome) return { error: 'Escreve o nome da pessoa.' }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('inscrever_experimental_em_aula', {
+    p_aula: input.aulaId,
+    p_nome: nome,
+    p_telefone: input.telefone?.trim() || null,
+    p_lead: input.leadId || null,
+  })
+  if (error) return { error: error.message }
+  if (input.leadId) {
+    const erroLead = await marcarVisitaDaLead(supabase, input.leadId, input.aulaId)
+    if (erroLead) console.error('[aulas] visita da lead não ficou marcada:', erroLead)
+    // Marcar a experimental a uma lead da lista = contacto com sucesso.
+    const sessao = await getSessaoAtual()
+    const erroContacto = await registarContactoExperimental(supabase, input.leadId, sessao.userId)
+    if (erroContacto) console.error('[aulas] contacto da experimental não registado:', erroContacto)
+  }
+  revalidatePath(`/painel/${input.estudioSlug}`, 'layout')
+  return { ok: true }
+}
+
 // Presente / Faltou / Inscrito (desfazer) / Cancelada (liberta a vaga).
 export async function mudarInscricao(input: { estudioSlug: string; inscricaoId: string; estado: EstadoInscricao }): Promise<ResultadoAula> {
   if (!(await podeEscrever())) return { error: 'A tua conta só pode ver as aulas.' }
@@ -38,14 +111,24 @@ export async function mudarInscricao(input: { estudioSlug: string; inscricaoId: 
   if (input.estado === 'Inscrito') {
     // Voltar a "Inscrito" depois de cancelada ocupa outra vez um lugar:
     // passa pela função que confere a lotação.
-    const { data: i } = await supabase.from('aulas_inscricoes').select('aula_id, cliente_id, estado').eq('id', input.inscricaoId).maybeSingle()
-    if (i?.estado === 'Cancelada') {
+    const { data: i } = await supabase.from('aulas_inscricoes').select('aula_id, cliente_id, lead_id, estado').eq('id', input.inscricaoId).maybeSingle()
+    if (i?.estado === 'Cancelada' && i.cliente_id) {
       const { error } = await supabase.rpc('inscrever_em_aula', { p_aula: i.aula_id, p_cliente: i.cliente_id, p_origem: 'equipa' })
       if (error) return { error: error.message }
       revalidatePath(`/painel/${input.estudioSlug}`, 'layout')
       return { ok: true }
     }
+    if (i?.estado === 'Cancelada') {
+      // Pessoa em sessão experimental: confere-se aqui se ainda há lugar.
+      const [{ data: aula }, { count }] = await Promise.all([
+        supabase.from('aulas').select('lotacao').eq('id', i.aula_id).maybeSingle(),
+        supabase.from('aulas_inscricoes').select('id', { count: 'exact', head: true }).eq('aula_id', i.aula_id).neq('estado', 'Cancelada'),
+      ])
+      if (aula && (count ?? 0) >= aula.lotacao) return { error: `A aula está cheia (${count} de ${aula.lotacao}).` }
+      if (i.lead_id) await marcarVisitaDaLead(supabase, i.lead_id, i.aula_id)
+    }
   }
+  if (input.estado === 'Cancelada') await limparVisitaDaInscricao(supabase, input.inscricaoId)
   const { error } = await supabase
     .from('aulas_inscricoes')
     .update({ estado: input.estado, atualizado_em: new Date().toISOString() })
@@ -60,6 +143,7 @@ export async function mudarInscricao(input: { estudioSlug: string; inscricaoId: 
 export async function removerInscricao(input: { estudioSlug: string; inscricaoId: string }): Promise<ResultadoAula> {
   if (!(await podeEscrever())) return { error: 'A tua conta só pode ver as aulas.' }
   const supabase = await createClient()
+  await limparVisitaDaInscricao(supabase, input.inscricaoId)
   const { error, count } = await supabase.from('aulas_inscricoes').delete({ count: 'exact' }).eq('id', input.inscricaoId)
   if (error) return { error: error.message }
   if (!count) return { error: 'Não foi possível remover esta inscrição.' }
@@ -141,6 +225,7 @@ export async function mudarAulaRapido(input: {
   const r = (data ?? {}) as { estudio_id?: number; retiradas?: number }
   // Um horário novo (ou mudado) abre logo as aulas das semanas seguintes.
   if (input.escopo !== 'um' && r.estudio_id) await gerarAulas(supabase, r.estudio_id, hojeEmLisboa())
+  await acertarVisitasDaAula(supabase, input.aulaId)
   revalidatePath(`/painel/${input.estudioSlug}`, 'layout')
   return { ok: true, retiradas: r.retiradas ?? 0 }
 }

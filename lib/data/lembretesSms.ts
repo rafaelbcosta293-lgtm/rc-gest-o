@@ -205,8 +205,23 @@ export type PendenteLembrete = {
 
 type InscricaoParaLembrete = {
   id: string
+  // Pessoa em sessão experimental (ainda sem ficha de cliente).
+  convidado_nome: string | null
+  convidado_telefone: string | null
   cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
   aula: { data: string; hora_inicio: string; servico: { nome: string } | null } | null
+}
+
+// Numa aula: o cliente inscrito, ou a pessoa que vem experimentar (nome
+// e telemóvel guardados na própria inscrição).
+export function destinoDaInscricao(i: {
+  convidado_nome: string | null
+  convidado_telefone: string | null
+  cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
+}): DestinoLembrete | null {
+  if (i.cliente) return { nome: i.cliente.nome, telefone: i.cliente.telefone, nomePreferido: i.cliente.nome_preferido }
+  if (i.convidado_nome?.trim()) return { nome: i.convidado_nome.trim(), telefone: i.convidado_telefone, nomePreferido: null }
+  return null
 }
 
 // Tudo o que ainda falta avisar num estúdio, para um dia, pela ordem da
@@ -224,7 +239,7 @@ export async function carregarPendentesLembrete(db: SupabaseClient, estudioId: n
       .order('hora_inicio'),
     db
       .from('aulas_inscricoes')
-      .select('id, cliente:clientes(nome, telefone, nome_preferido), aula:aulas!inner(data, hora_inicio, servico:servicos(nome))')
+      .select('id, convidado_nome, convidado_telefone, cliente:clientes(nome, telefone, nome_preferido), aula:aulas!inner(data, hora_inicio, servico:servicos(nome))')
       .eq('estado', 'Inscrito')
       .eq('lembrete_enviado', false)
       .eq('aula.estudio_id', estudioId)
@@ -241,13 +256,15 @@ export async function carregarPendentesLembrete(db: SupabaseClient, estudioId: n
     pendentes.push({ origem: 'evento', id: evento.id, data: evento.data, hora_inicio: evento.hora_inicio, destino, oQue: oQueLembrar(evento) })
   }
   for (const inscricao of (inscricoesData ?? []) as unknown as InscricaoParaLembrete[]) {
-    if (!inscricao.cliente || !inscricao.aula) continue
+    if (!inscricao.aula) continue
+    const destino = destinoDaInscricao(inscricao)
+    if (!destino) continue
     pendentes.push({
       origem: 'aula',
       id: inscricao.id,
       data: inscricao.aula.data,
       hora_inicio: inscricao.aula.hora_inicio,
-      destino: { nome: inscricao.cliente.nome, telefone: inscricao.cliente.telefone, nomePreferido: inscricao.cliente.nome_preferido },
+      destino,
       oQue: oQueLembrarDaAula(inscricao.aula.servico?.nome),
     })
   }

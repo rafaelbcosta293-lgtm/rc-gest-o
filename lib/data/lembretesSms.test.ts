@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  destinoDaInscricao,
   adaptarAoEvento,
   oQueLembrar,
   oQueLembrarDaAula,
@@ -200,5 +201,25 @@ describe('lembretes de outros eventos (avaliação, aulas, visitas)', () => {
 
   it('aula sem nome de serviço', () => {
     expect(oQueLembrarDaAula(null)).toEqual({ artigo: 'a', nome: 'aula' })
+  })
+})
+
+describe('destinoDaInscricao (aulas de grupo)', () => {
+  it('cliente inscrito: nome e telefone da ficha', () => {
+    expect(destinoDaInscricao({ convidado_nome: null, convidado_telefone: null, cliente: { nome: 'Ana Silva', telefone: '912345678', nome_preferido: 'Aninhas' } })).toEqual({
+      nome: 'Ana Silva',
+      telefone: '912345678',
+      nomePreferido: 'Aninhas',
+    })
+  })
+  it('sessão experimental: nome e telefone guardados na inscrição', () => {
+    expect(destinoDaInscricao({ convidado_nome: ' Rita Costa ', convidado_telefone: '961111111', cliente: null })).toEqual({
+      nome: 'Rita Costa',
+      telefone: '961111111',
+      nomePreferido: null,
+    })
+  })
+  it('sem ninguém, não há a quem avisar', () => {
+    expect(destinoDaInscricao({ convidado_nome: null, convidado_telefone: null, cliente: null })).toBeNull()
   })
 })

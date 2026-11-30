@@ -49,7 +49,8 @@ export type Aula = {
 export type InscricaoAula = {
   id: string
   aula_id: string
-  cliente_id: string
+  // null = pessoa em sessão experimental (ainda não é cliente).
+  cliente_id: string | null
   estado: EstadoInscricao
   origem: 'equipa' | 'cliente'
 }

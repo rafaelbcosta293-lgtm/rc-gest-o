@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { useVerificacaoPeriodica } from '@/components/useVerificacaoPeriodica'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { createPortal } from 'react-dom'
@@ -301,11 +302,20 @@ function PerguntaSerie({
   )
 }
 
+// De quanto em quanto tempo a Agenda aberta vai ver quem já fez
+// check-in no tablet (só com o separador à vista e a ver o dia de hoje).
+const INTERVALO_CHEGADAS_MS = 60_000
+
+const hojeNoBrowser = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export default function AgendaInterativa({
   slug,
   estudioId,
   dias,
-  eventos,
+  eventos: eventosDaPagina,
   clientes,
   outroEstudio,
   clientesOutroEstudio,
@@ -338,6 +348,25 @@ export default function AgendaInterativa({
   const [aPendente, iniciarTransicao] = useTransition()
   const [erro, setErro] = useState<string | null>(null)
   const pxPorMinuto = NIVEIS_ZOOM[zoomIndice]
+
+  // Check-ins feitos no tablet depois de a página abrir: a Agenda vai
+  // buscá-los sozinha (evento → hora de chegada), para a barra verde
+  // aparecer no treino sem ninguém ter de recarregar a página.
+  const [chegadas, setChegadas] = useState<Record<string, string | null>>({})
+  useVerificacaoPeriodica(async () => {
+    if (!dias.includes(hojeNoBrowser())) return
+    try {
+      const resposta = await fetch('/api/agenda/checkins', { cache: 'no-store' })
+      if (!resposta.ok) return
+      setChegadas((await resposta.json()) as Record<string, string | null>)
+    } catch {
+      // sem rede por um momento: tenta outra vez na próxima volta
+    }
+  }, INTERVALO_CHEGADAS_MS)
+  const eventos = useMemo(
+    () => eventosDaPagina.map((e) => (!e.checkin_em && chegadas[e.id] ? { ...e, checkin_em: chegadas[e.id] } : e)),
+    [eventosDaPagina, chegadas]
+  )
 
   function fechar() {
     setModal({ aberto: false })

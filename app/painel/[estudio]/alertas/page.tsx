@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { PALETA } from '@/lib/data/constantes'
+import { Barra } from '@/components/Barra'
 import { marcarVisto, resolverAlerta, adiarAlerta } from './actions'
 import BotaoQuemFez from '@/components/BotaoQuemFez'
 import { dadosQuemFez } from '@/lib/data/quemFez'
@@ -30,10 +31,10 @@ export default async function AlertasPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; tipo?: string }>
 }) {
   const { estudio: slug } = await params
-  const { error } = await searchParams
+  const { error, tipo: tipoPedido } = await searchParams
 
   const supabase = await createClient()
   const [estudio, sessao, { pessoas, euId }] = await Promise.all([getEstudioPorSlug(supabase, slug), getSessaoAtual(), dadosQuemFez()])
@@ -41,16 +42,16 @@ export default async function AlertasPage({
     notFound()
   }
 
-  const { data, error: erroAlertas } = await supabase
-    .from('alerts')
-    .select('*')
-    .eq('estudio_id', estudio.id)
-    .neq('estado', 'Resolvido')
-    .order('criado_em', { ascending: false })
+  const [{ data, error: erroAlertas }, { data: regrasData }] = await Promise.all([
+    supabase.from('alerts').select('*').eq('estudio_id', estudio.id).neq('estado', 'Resolvido').order('criado_em', { ascending: false }),
+    // Os nomes dos tipos de alerta, para os filtros no topo.
+    supabase.from('alert_rules').select('chave, nome'),
+  ])
 
   if (erroAlertas) {
     throw new Error(erroAlertas.message)
   }
+  const nomeDaRegra = new Map((regrasData ?? []).map((r) => [r.chave as string, r.nome as string]))
 
   const { ehGestao } = papeisDaSessao(sessao)
   // Adiar abre já com "daqui a uma semana" (pode mudar-se).
@@ -59,9 +60,27 @@ export default async function AlertasPage({
   // Quem não gere o estúdio só vê os alertas destinados ao seu papel
   // (ex.: PT só vê "mensalidade em atraso") — os restantes, sem papel
   // definido, ficam só visíveis à gestão.
-  const alertas = ehGestao
+  const alertasVisiveis = ehGestao
     ? todosAlertas
     : todosAlertas.filter((a) => a.papel_destinatario && a.papel_destinatario === sessao.perfil?.papel)
+
+  // Filtro por tipo de alerta (?tipo=…): com dezenas de alertas abertos,
+  // um tipo com poucos — "cliente sem treinos na semana", por exemplo —
+  // perdia-se no meio dos outros. Os mais graves vêm primeiro.
+  const chaveDe = (a: AlertaRegistado) => a.regra_chave ?? 'outro'
+  const tipos = [...new Set(alertasVisiveis.map(chaveDe))]
+    .map((chave) => {
+      const doTipo = alertasVisiveis.filter((a) => chaveDe(a) === chave)
+      return {
+        chave,
+        nome: nomeDaRegra.get(chave) ?? 'Outros',
+        total: doTipo.length,
+        gravidade: Math.min(...doTipo.map((a) => ORDEM_SEVERIDADE.indexOf(a.severidade))),
+      }
+    })
+    .sort((a, b) => a.gravidade - b.gravidade || a.total - b.total || a.nome.localeCompare(b.nome, 'pt'))
+  const tipo = tipos.some((t) => t.chave === tipoPedido) ? tipoPedido : undefined
+  const alertas = tipo ? alertasVisiveis.filter((a) => chaveDe(a) === tipo) : alertasVisiveis
 
   const porSeveridade = new Map<SeveridadeAlerta, AlertaRegistado[]>()
   for (const a of alertas) {
@@ -83,10 +102,31 @@ export default async function AlertasPage({
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Centro de alertas</h1>
           <p className="mt-1 text-sm text-muted">
-            {estudio.nome} · {alertas.length} {alertas.length === 1 ? 'alerta aberto' : 'alertas abertos'}
+            {estudio.nome} · {alertasVisiveis.length} {alertasVisiveis.length === 1 ? 'alerta aberto' : 'alertas abertos'}
           </p>
         </div>
       </div>
+
+      {tipos.length > 1 && (
+        <Barra rotulo="Tipo de alerta" className="mt-4 em-linhas">
+          <div className="barra-linha desliza">
+            <Link href={`/painel/${slug}/alertas`} className={`barra-item ${tipo ? '' : 'ativo'}`} aria-current={tipo ? undefined : 'page'}>
+              Todos <span className="text-muted">{alertasVisiveis.length}</span>
+            </Link>
+            {tipos.map((t) => (
+              <Link
+                key={t.chave}
+                href={`/painel/${slug}/alertas?tipo=${t.chave}`}
+                className={`barra-item ${tipo === t.chave ? 'ativo' : ''}`}
+                aria-current={tipo === t.chave ? 'page' : undefined}
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: COR_SEVERIDADE[ORDEM_SEVERIDADE[t.gravidade]].tx }} />
+                {t.nome} <span className="text-muted">{t.total}</span>
+              </Link>
+            ))}
+          </div>
+        </Barra>
+      )}
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">

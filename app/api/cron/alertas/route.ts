@@ -21,8 +21,10 @@ export const dynamic = 'force-dynamic'
 
 // Regras que, por área, só interessam a um papel específico — as
 // restantes ficam visíveis só para quem gere o estúdio (admin/
-// studio_manager), que já vê tudo independentemente disto. O PT, por
-// pedido da especificação, só vê "mensalidade em atraso".
+// studio_manager), que já vê tudo independentemente disto. O PT (e as
+// contas do estúdio, RC Fátima / RC Leiria, que têm esse papel) vê
+// "mensalidade em atraso" e "cliente sem treinos marcados" — é a equipa
+// do estúdio que tem de ligar ao cliente e marcar.
 const PAPEL_POR_REGRA: Record<string, string> = {
   lead_sem_contacto: 'comercial',
   lead_sem_seguimento: 'comercial',
@@ -30,6 +32,7 @@ const PAPEL_POR_REGRA: Record<string, string> = {
   experimental_falhada_sem_reagendar: 'comercial',
   experimental_sem_decisao: 'comercial',
   mensalidade_em_atraso: 'pt',
+  cliente_sem_treino_agendado: 'pt',
 }
 
 // Aproximação de "acumuladas" sem uma janela fixa na especificação:

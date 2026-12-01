@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   montarRascunho,
+  montarRascunhoDeVenda,
+  CONSUMIDOR_FINAL,
   nifValido,
   precoSemIva,
   totalRascunho,
@@ -78,6 +80,66 @@ describe('montarRascunho', () => {
     expect(r.linhas).toEqual([
       expect.objectContaining({ tipo: 'mensalidade', preco_com_iva: 180 }),
     ])
+  })
+})
+
+describe('pagamento só do seguro', () => {
+  it('fatura só o seguro, pelo valor pago — o plano que lá está não foi pago agora', () => {
+    const r = montarRascunho({
+      pagamento: { ...pagamento, valor: 20, inclui_inscricao: false, inclui_seguro: true, mensalidade: false },
+      plano: { nome: 'Express 4', valor: 110, servicoChave: 'pt' },
+      cliente,
+      config,
+    })
+    expect(r.linhas).toHaveLength(1)
+    expect(r.linhas[0]).toMatchObject({ tipo: 'seguro', preco_com_iva: 20 })
+    expect(totalRascunho(r)).toBe(20)
+  })
+})
+
+describe('montarRascunhoDeVenda', () => {
+  const venda = { descricao: 'Água 0,5 L', valor: 1.5, quantidade: 1, metodo: 'MB Way', data: '2026-12-01' }
+  it('produto a quem não é cliente: consumidor final, uma linha "outro" por escolher', () => {
+    const r = montarRascunhoDeVenda({ venda, comprador: { nome: null, nif: null }, config })
+    expect(r.cliente).toMatchObject({ nome: CONSUMIDOR_FINAL, nif: null })
+    expect(r.linhas).toEqual([
+      { tipo: 'outro', descricao: 'Água 0,5 L', produto_referencia: null, quantidade: 1, preco_com_iva: 1.5, iva: 23 },
+    ])
+    expect(r.documento).toMatchObject({ tipo: 'FR', data: '2026-12-01', metodo: 'MB Way', zsgo_metodo_id: '7' })
+  })
+  it('várias unidades: quantidade e preço unitário quando a conta dá certa', () => {
+    const r = montarRascunhoDeVenda({
+      venda: { ...venda, descricao: '3 × Água 0,5 L', valor: 4.5, quantidade: 3 },
+      comprador: { nome: 'Rui', nif: '123456789' },
+      config,
+    })
+    expect(r.linhas[0]).toMatchObject({ descricao: 'Água 0,5 L', quantidade: 3, preco_com_iva: 1.5 })
+    expect(totalRascunho(r)).toBe(4.5)
+    expect(r.cliente).toMatchObject({ nome: 'Rui', nif: '123456789' })
+  })
+  it('várias unidades com total acertado à mão: uma linha com o total', () => {
+    const r = montarRascunhoDeVenda({
+      venda: { ...venda, descricao: '3 × Água 0,5 L', valor: 4, quantidade: 3 },
+      comprador: { nome: null, nif: null },
+      config,
+    })
+    expect(r.linhas[0]).toMatchObject({ descricao: '3 × Água 0,5 L', quantidade: 1, preco_com_iva: 4 })
+  })
+  it('voucher: usa o artigo da mensalidade do serviço do plano e o nome de quem comprou', () => {
+    const r = montarRascunhoDeVenda({
+      venda: { descricao: 'V26-0001 · Express 4 · comprado por Ana', valor: 100, quantidade: 1, metodo: 'Numerário', data: '2026-12-01' },
+      voucher: { codigo: 'V26-0001', plano: 'Express 4', servicoChave: 'pt' },
+      comprador: { nome: 'Ana', nif: null },
+      config,
+    })
+    expect(r.linhas[0]).toMatchObject({
+      tipo: 'mensalidade',
+      descricao: 'Voucher V26-0001 — Express 4',
+      produto_referencia: 'MENS',
+      preco_com_iva: 100,
+      servico_chave: 'pt',
+    })
+    expect(r.documento.zsgo_metodo_id).toBeNull()
   })
 })
 

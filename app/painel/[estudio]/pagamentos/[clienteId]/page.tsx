@@ -7,7 +7,9 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { fmt } from '@/lib/data/presencas'
-import { criarPagamento, anularPagamento, registarPagamentoSeguro, usarVoucher } from '../actions'
+import { criarPagamento, anularPagamento, pedirFaturaDoPagamento, registarPagamentoSeguro, usarVoucher } from '../actions'
+import { EstadoFatura } from '../FaturaDaVenda'
+import { estadosDasFaturas } from '@/lib/data/pedidosFatura'
 import { estadoDoVoucher, rotuloVoucher } from '@/lib/data/vouchers'
 import UsarVoucherForm from '../UsarVoucherForm'
 import PagamentoForm from '../PagamentoForm'
@@ -74,6 +76,7 @@ export default async function PagamentosClientePage({
   }
 
   const pagamentos = (pagamentosData ?? []) as unknown as PagamentoComExtras[]
+  const faturas = await estadosDasFaturas(supabase, 'pagamento_id', pagamentos.map((p) => p.id))
   const planos = (planosData ?? []) as Plano[]
   // Um pagamento anulado não conta para a validade — é como se nunca
   // tivesse existido para efeitos de "em dia/atrasado".
@@ -195,6 +198,9 @@ export default async function PagamentosClientePage({
           />
         </div>
         <QuemFez pessoas={pessoas} euId={euId} rotulo="Recebido por" />
+        <label className="flex items-center gap-2 py-2 text-xs font-medium text-foreground/80">
+          <input type="checkbox" name="pedir_fatura" defaultChecked /> Pedir fatura à Administração
+        </label>
         <SubmitButton
           pendingText="A guardar…"
           className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
@@ -242,6 +248,23 @@ export default async function PagamentosClientePage({
             )}
             {(p.quem ?? p.registado) && (
               <span className="text-xs text-zinc-400">· {p.quem ? `recebido por ${p.quem.nome}` : p.registado!.nome}</span>
+            )}
+            <EstadoFatura fatura={faturas.get(p.id)} />
+            {/* Qualquer pagamento pode pedir fatura — também os que foram
+                registados sem ela, ou cujo pedido foi rejeitado. Menos os
+                feitos com voucher (a fatura é da venda do voucher). */}
+            {!p.anulado_em && !p.voucher && Number(p.valor) > 0 && (!faturas.get(p.id) || faturas.get(p.id)!.estado === 'rejeitada') && (
+              <form action={pedirFaturaDoPagamento}>
+                <input type="hidden" name="estudio_slug" value={slug} />
+                <input type="hidden" name="cliente_id" value={clienteId} />
+                <input type="hidden" name="id" value={p.id} />
+                <SubmitButton
+                  pendingText="A pedir…"
+                  className="rounded-full border border-border-strong px-2.5 py-0.5 text-[11px] font-bold hover:bg-foreground/[.08]"
+                >
+                  Pedir fatura
+                </SubmitButton>
+              </form>
             )}
             {p.nota && (
               <span className="w-full text-xs text-muted">{p.nota}</span>

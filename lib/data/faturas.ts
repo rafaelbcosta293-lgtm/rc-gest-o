@@ -133,6 +133,9 @@ export type DadosParaRascunho = {
     inclui_seguro: boolean
     inclui_reativacao: boolean
     nota: string | null
+    // false = pagamento só de um extra (ex.: "registar só o seguro"): o
+    // plano que lá está é só o do último pagamento, não foi pago agora.
+    mensalidade?: boolean
   }
   plano: { nome: string; valor: number; servicoChave?: string | null } | null
   cliente: {
@@ -175,13 +178,18 @@ export function montarRascunho(d: DadosParaRascunho): RascunhoFatura {
   const periodo = `${MESES_PT[(mes ?? 1) - 1]} ${ano}`
 
   const linhas: LinhaRascunho[] = []
-  if (d.plano) {
+  if (p.mensalidade === false) {
+    // Só o extra, pelo valor que foi mesmo pago.
+    linhas.push(p.inclui_seguro ? linha('seguro', 'Seguro anual', Number(p.valor)) : linha('outro', p.nota || 'Pagamento', Number(p.valor)))
+  } else if (d.plano) {
     const precoComDesconto = Number(d.plano.valor) - (p.desconto || 0)
     linhas.push(linha('mensalidade', `Mensalidade ${d.plano.nome} — ${periodo}`, precoComDesconto))
   }
-  if (p.inclui_inscricao) linhas.push(linha('inscricao', 'Taxa de inscrição', numeroConfig(config.taxa_inscricao)))
-  if (p.inclui_seguro) linhas.push(linha('seguro', 'Seguro anual', numeroConfig(config.seguro_anual)))
-  if (p.inclui_reativacao) linhas.push(linha('reativacao', 'Taxa de reativação', numeroConfig(config.taxa_reativacao)))
+  if (p.mensalidade !== false) {
+    if (p.inclui_inscricao) linhas.push(linha('inscricao', 'Taxa de inscrição', numeroConfig(config.taxa_inscricao)))
+    if (p.inclui_seguro) linhas.push(linha('seguro', 'Seguro anual', numeroConfig(config.seguro_anual)))
+    if (p.inclui_reativacao) linhas.push(linha('reativacao', 'Taxa de reativação', numeroConfig(config.taxa_reativacao)))
+  }
   // Sem nada selecionado (não devia acontecer): uma linha com o valor pago.
   if (linhas.length === 0) linhas.push(linha('mensalidade', `Mensalidade — ${periodo}`, Number(p.valor)))
 
@@ -203,6 +211,73 @@ export function montarRascunho(d: DadosParaRascunho): RascunhoFatura {
       enviar_email: false,
     },
     linhas,
+  }
+}
+
+// Nome que vai na fatura quando quem compra não quis dizer quem é.
+export const CONSUMIDOR_FINAL = 'Consumidor final'
+
+export type DadosParaRascunhoDeVenda = {
+  venda: { descricao: string; valor: number; quantidade: number; metodo: string | null; data: string }
+  // Voucher: vende-se já o plano, por isso usa o artigo da mensalidade
+  // desse serviço. Produto (bar, merchandising…): artigo a escolher.
+  voucher?: { codigo: string; plano: string; servicoChave: string | null } | null
+  comprador: {
+    nome: string | null
+    nif: string | null
+    morada?: string | null
+    codigo_postal?: string | null
+    cidade?: string | null
+    email?: string | null
+  }
+  config: Record<string, string | null>
+}
+
+// Rascunho da fatura de uma venda que não é um pagamento de cliente
+// (produto ou voucher): uma linha só, com o que foi pago.
+export function montarRascunhoDeVenda(d: DadosParaRascunhoDeVenda): RascunhoFatura {
+  const { venda: v, config } = d
+  const total = arredondar(Number(v.valor))
+  // Divide pela quantidade só quando dá um preço certo ao cêntimo.
+  const unitario = arredondar(total / (v.quantidade || 1))
+  const certo = v.quantidade > 1 && arredondar(unitario * v.quantidade) === total
+  const linha: LinhaRascunho = d.voucher
+    ? {
+        tipo: 'mensalidade',
+        descricao: `Voucher ${d.voucher.codigo} — ${d.voucher.plano}`,
+        produto_referencia: config[chaveProduto('mensalidade', d.voucher.servicoChave)] || null,
+        quantidade: 1,
+        preco_com_iva: total,
+        iva: IVA_POR_OMISSAO,
+        ...(d.voucher.servicoChave ? { servico_chave: d.voucher.servicoChave } : {}),
+      }
+    : {
+        tipo: 'outro',
+        // "2 × Água" → "Água" quando a quantidade vai na sua coluna.
+        descricao: certo ? v.descricao.replace(/^\d+\s*×\s*/, '') : v.descricao,
+        produto_referencia: null,
+        quantidade: certo ? v.quantidade : 1,
+        preco_com_iva: certo ? unitario : total,
+        iva: IVA_POR_OMISSAO,
+      }
+  return {
+    cliente: {
+      nome: d.comprador.nome?.trim() || CONSUMIDOR_FINAL,
+      nif: normalizarNif(d.comprador.nif),
+      morada: d.comprador.morada ?? null,
+      codigo_postal: d.comprador.codigo_postal ?? null,
+      cidade: d.comprador.cidade ?? null,
+      email: d.comprador.email ?? null,
+    },
+    documento: {
+      tipo: 'FR',
+      data: v.data,
+      metodo: v.metodo,
+      zsgo_metodo_id: v.metodo ? config[chaveMetodo(v.metodo)] || null : null,
+      notas: null,
+      enviar_email: false,
+    },
+    linhas: [linha],
   }
 }
 

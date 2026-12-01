@@ -13,6 +13,7 @@ import {
   chaveMetodo,
   normalizarNif,
   nifValido,
+  CONSUMIDOR_FINAL,
   type RascunhoFatura,
 } from '@/lib/data/faturas'
 import {
@@ -26,6 +27,8 @@ import {
 import { normalizarTexto } from '@/lib/texto'
 
 const PAGINA = '/painel/admin/faturas'
+// Código, no ZS Go, do cliente "Consumidor final" das vendas de balcão.
+const CHAVE_CONSUMIDOR_FINAL = 'zsgo_cliente_consumidor_final'
 
 function voltar(id: string, params: Record<string, string>): never {
   const q = new URLSearchParams(params).toString()
@@ -104,7 +107,7 @@ export async function emitirPedidoFatura(formData: FormData) {
     .update({ estado: 'a_emitir', ultimo_erro: null, atualizado_em: new Date().toISOString() })
     .eq('id', id)
     .in('estado', ['pendente', 'erro'])
-    .select('id, pagamento_id, cliente_id, cliente:clientes(nif, zsgo_cliente_codigo)')
+    .select('id, pagamento_id, receita_id, cliente_id, cliente:clientes(nif, zsgo_cliente_codigo)')
     .maybeSingle()
 
   if (erroTrinco) voltar(id, { error: erroTrinco.message })
@@ -136,9 +139,20 @@ export async function emitirPedidoFatura(formData: FormData) {
     clienteApp?.zsgo_cliente_codigo && normalizarNif(clienteApp.nif) === nif
       ? clienteApp.zsgo_cliente_codigo
       : null
+  // Venda a quem não é cliente, sem nome nem NIF: usa-se sempre o mesmo
+  // "Consumidor final" do ZS Go (criado na primeira vez e lembrado), em
+  // vez de nascer um cliente novo no ZS Go a cada venda de balcão.
+  const anonimo = !trancado.cliente_id && !nif && rascunho.cliente.nome.trim() === CONSUMIDOR_FINAL
+  if (anonimo) {
+    const { data: lembrado } = await supabase.from('config').select('valor').eq('chave', CHAVE_CONSUMIDOR_FINAL).maybeSingle()
+    codigoCliente = (lembrado?.valor as string | null) || null
+  }
   try {
     if (!codigoCliente && nif) codigoCliente = await procurarClientePorNif(nif)
-    if (!codigoCliente) codigoCliente = await criarCliente({ ...rascunho.cliente, nif })
+    if (!codigoCliente) {
+      codigoCliente = await criarCliente({ ...rascunho.cliente, nif })
+      if (anonimo) await supabase.from('config').upsert({ chave: CHAVE_CONSUMIDOR_FINAL, valor: codigoCliente }, { onConflict: 'chave' })
+    }
   } catch (e) {
     const err = e instanceof ErroZsgo ? e : null
     await falhar(
@@ -147,10 +161,14 @@ export async function emitirPedidoFatura(formData: FormData) {
     )
   }
 
-  await supabase
-    .from('clientes')
-    .update({ nif, zsgo_cliente_codigo: codigoCliente })
-    .eq('id', trancado.cliente_id)
+  // Venda a quem não é cliente (produto ou voucher): não há ficha onde
+  // guardar o NIF nem o código do ZS Go.
+  if (trancado.cliente_id) {
+    await supabase
+      .from('clientes')
+      .update({ nif, zsgo_cliente_codigo: codigoCliente })
+      .eq('id', trancado.cliente_id)
+  }
 
   // 4) Emite o documento.
   let resultado: Awaited<ReturnType<typeof emitirDocumentoVenda>> | null = null
@@ -160,7 +178,7 @@ export async function emitirPedidoFatura(formData: FormData) {
       tipo: rascunho.documento.tipo,
       data: rascunho.documento.data,
       metodoPagamentoId: rascunho.documento.zsgo_metodo_id,
-      referencia: `RC-${String(trancado.pagamento_id).slice(0, 8)}`,
+      referencia: `RC-${String(trancado.pagamento_id ?? trancado.receita_id).slice(0, 8)}`,
       notas: rascunho.documento.notas,
       linhas: rascunho.linhas.map((l) => ({
         product_reference: l.produto_referencia as string,

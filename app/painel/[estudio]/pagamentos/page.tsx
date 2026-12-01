@@ -9,7 +9,9 @@ import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import VendaProdutoForm, { type ProdutoVenda } from './VendaProdutoForm'
 import VoucherForm, { type PlanoVoucher } from './VoucherForm'
-import { anularVendaProduto, anularVoucher, registarVendaProduto, venderVoucher } from './actions'
+import { anularVendaProduto, anularVoucher, pedirFaturaDaVenda, registarVendaProduto, venderVoucher } from './actions'
+import FaturaDaVenda from './FaturaDaVenda'
+import { estadosDasFaturas } from '@/lib/data/pedidosFatura'
 import { estadoDoVoucher, voucherDisponivel } from '@/lib/data/vouchers'
 import { carregarServicos } from '@/lib/data/servicos'
 import { dadosQuemFez } from '@/lib/data/quemFez'
@@ -37,10 +39,10 @@ export default async function PagamentosPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ venda?: string; erroVenda?: string; voucher?: string; erroVoucher?: string }>
+  searchParams: Promise<{ venda?: string; erroVenda?: string; voucher?: string; erroVoucher?: string; fatura?: string }>
 }) {
   const { estudio: slug } = await params
-  const { venda, erroVenda, voucher: voucherFeito, erroVoucher } = await searchParams
+  const { venda, erroVenda, voucher: voucherFeito, erroVoucher, fatura: faturaPedida } = await searchParams
 
   const supabase = await createClient()
   const estudio = await getEstudioPorSlug(supabase, slug)
@@ -98,7 +100,7 @@ export default async function PagamentosPage({
     supabase.from('planos').select('id, nome, valor, servico_id').eq('ativo', true).order('valor'),
     supabase
       .from('vouchers')
-      .select('id, codigo, valor, data_venda, comprador_nome, comprador_telefone, beneficiario_nome, usar_ate, nota, usado_em, anulado_em, plano:planos(nome)')
+      .select('id, codigo, valor, data_venda, comprador_nome, comprador_telefone, beneficiario_nome, usar_ate, nota, usado_em, anulado_em, receita_id, plano:planos(nome)')
       .eq('estudio_id', estudio.id)
       .is('usado_em', null)
       .is('anulado_em', null)
@@ -148,7 +150,13 @@ export default async function PagamentosPage({
     nota: v.nota as string | null,
     plano: umDe(v.plano as unknown as { nome: string } | { nome: string }[] | null)?.nome ?? '—',
     prazoPassou: estadoDoVoucher(v, hojeLisboa) === 'expirado',
+    receitaId: v.receita_id as string | null,
   }))
+  // Fatura de cada venda de hoje e de cada voucher por usar.
+  const faturas = await estadosDasFaturas(supabase, 'receita_id', [
+    ...vendasHoje.map((v) => v.id),
+    ...vouchersPorUsar.flatMap((v) => (v.receitaId ? [v.receitaId] : [])),
+  ])
   const hoje = hojeLisboa
 
   const ultimoPagamentoPorCliente = new Map<string, PagamentoDetalhe>()
@@ -287,9 +295,13 @@ export default async function PagamentosPage({
         </p>
         {erroVoucher && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVoucher}</p>}
         {voucherFeito === 'anulado' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Voucher anulado.</p>}
-        {voucherFeito && voucherFeito !== 'anulado' && (
+        {voucherFeito === 'fatura' && (
+          <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Fatura pedida à Administração.</p>
+        )}
+        {voucherFeito && voucherFeito !== 'anulado' && voucherFeito !== 'fatura' && (
           <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">
             Voucher vendido. Código: <strong className="font-mono">{voucherFeito}</strong> — escreve-o no voucher que entregas.
+            {faturaPedida === 'pedida' && ' Fatura pedida à Administração.'}
           </p>
         )}
 
@@ -316,6 +328,7 @@ export default async function PagamentosPage({
                   <th className="px-4 py-2 font-semibold">Para</th>
                   <th className="px-4 py-2 font-semibold">Vendido</th>
                   <th className="px-4 py-2 text-right font-semibold">Pago</th>
+                  <th className="px-4 py-2 text-right font-semibold">Fatura</th>
                   <th className="px-4 py-2" />
                 </tr>
               </thead>
@@ -341,6 +354,18 @@ export default async function PagamentosPage({
                       )}
                     </td>
                     <td className="px-4 py-2 text-right font-mono font-semibold text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
+                    <td className="px-4 py-2 text-right">
+                      {v.receitaId && (
+                        <FaturaDaVenda
+                          slug={slug}
+                          receitaId={v.receitaId}
+                          fatura={faturas.get(v.receitaId)}
+                          nomeSugerido={v.comprador}
+                          ancora="vouchers"
+                          action={pedirFaturaDaVenda}
+                        />
+                      )}
+                    </td>
                     <td className="px-4 py-2 text-right">
                       <ConfirmarAcao
                         action={anularVoucher}
@@ -377,6 +402,7 @@ export default async function PagamentosPage({
         {erroVenda && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVenda}</p>}
         {venda === 'ok' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda registada.</p>}
         {venda === 'anulada' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda anulada.</p>}
+        {venda === 'fatura' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Fatura pedida à Administração.</p>}
 
         <div className="mt-3">
           {produtos.length === 0 ? (
@@ -404,6 +430,7 @@ export default async function PagamentosPage({
                   <th className="px-4 py-2 font-semibold">Cliente</th>
                   <th className="px-4 py-2 font-semibold">Método</th>
                   <th className="px-4 py-2 text-right font-semibold">Valor</th>
+                  <th className="px-4 py-2 text-right font-semibold">Fatura</th>
                   <th className="px-4 py-2" />
                 </tr>
               </thead>
@@ -417,6 +444,16 @@ export default async function PagamentosPage({
                     <td className="px-4 py-2 text-muted">{v.cliente ?? '—'}</td>
                     <td className="px-4 py-2 text-muted">{v.metodo}</td>
                     <td className="px-4 py-2 text-right font-mono font-semibold text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
+                    <td className="px-4 py-2 text-right">
+                      <FaturaDaVenda
+                        slug={slug}
+                        receitaId={v.id}
+                        fatura={faturas.get(v.id)}
+                        nomeSugerido={v.cliente}
+                        ancora={v.categoria === 'Voucher' ? 'vouchers' : 'vendas'}
+                        action={pedirFaturaDaVenda}
+                      />
+                    </td>
                     <td className="px-4 py-2 text-right">
                       <ConfirmarAcao action={anularVendaProduto} confirmacao={`Anular a venda de ${v.descricao}?`}>
                         <input type="hidden" name="estudio_slug" value={slug} />
@@ -433,7 +470,7 @@ export default async function PagamentosPage({
                     Total de hoje
                   </td>
                   <td className="px-4 py-2 text-right font-mono">{totalVendasHoje.toFixed(2).replace('.', ',')} €</td>
-                  <td />
+                  <td colSpan={2} />
                 </tr>
               </tbody>
             </table>

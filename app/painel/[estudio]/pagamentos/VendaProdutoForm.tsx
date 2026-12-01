@@ -33,6 +33,8 @@ export default function VendaProdutoForm({
   const [quantidade, setQuantidade] = useState(1)
   // null = total automático (preço × quantidade).
   const [totalManual, setTotalManual] = useState<string | null>(null)
+  // Nas vendas de balcão a fatura é a exceção: só quando o cliente a pede.
+  const [pedirFatura, setPedirFatura] = useState(false)
 
   const produto = produtos.find((p) => p.id === produtoId)
   const automatico = produto ? Math.round(produto.valor * quantidade * 100) / 100 : 0
@@ -115,6 +117,30 @@ export default function VendaProdutoForm({
         <SubmitButton pendingText="A registar…" className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
           Registar venda
         </SubmitButton>
+      </div>
+
+      {/* Fatura: não emite nada — só avisa a Administração. */}
+      <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-2">
+        <label className="flex items-center gap-2 py-2 text-xs font-medium text-foreground/80">
+          <input type="checkbox" name="pedir_fatura" checked={pedirFatura} onChange={(e) => setPedirFatura(e.target.checked)} />
+          Pedir fatura à Administração
+        </label>
+        {pedirFatura && (
+          <>
+            <div className="flex min-w-0 flex-1 basis-40 flex-col gap-0.5">
+              <label htmlFor="venda_nif" className={labelCls}>
+                NIF
+              </label>
+              <input id="venda_nif" name="nif" inputMode="numeric" maxLength={11} placeholder="Em branco = consumidor final" className={inputCls} />
+            </div>
+            <div className="flex min-w-0 flex-1 basis-52 flex-col gap-0.5">
+              <label htmlFor="venda_nome_fatura" className={labelCls}>
+                Nome na fatura (se não for cliente)
+              </label>
+              <input id="venda_nome_fatura" name="nome_fatura" maxLength={120} placeholder="Em branco = consumidor final" className={inputCls} />
+            </div>
+          </>
+        )}
       </div>
     </form>
   )

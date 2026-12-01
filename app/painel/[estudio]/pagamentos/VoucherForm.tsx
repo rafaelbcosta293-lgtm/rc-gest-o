@@ -36,6 +36,17 @@ export default function VoucherForm({
   // null = o preço do plano; escrever no campo passa a mandar.
   const [valorManual, setValorManual] = useState<string | null>(null)
   const plano = planos.find((p) => p.id === planoId)
+  // Como nos pagamentos: vem marcado (o normal é pedir fatura) e
+  // confirma-se sempre ao vender — a resposta é que decide.
+  const [pedirFatura, setPedirFatura] = useState(true)
+
+  function aoVender(formData: FormData) {
+    const querFatura = window.confirm(
+      'Pedir fatura à Administração para este voucher?\n\n"OK" pede a fatura (o normal) · "Cancelar" regista a venda sem pedir fatura.'
+    )
+    formData.set('pedir_fatura', querFatura ? 'on' : '')
+    return action(formData)
+  }
   const opcao = (p: PlanoVoucher) => (
     <option key={p.id} value={p.id}>
       {p.nome} · {p.valor}€
@@ -43,7 +54,7 @@ export default function VoucherForm({
   )
 
   return (
-    <form action={action} className="rounded-xl border border-violet-300 bg-surface p-4 dark:border-violet-800">
+    <form action={aoVender} className="rounded-xl border border-violet-300 bg-surface p-4 dark:border-violet-800">
       <input type="hidden" name="estudio_slug" value={slug} />
       <input type="hidden" name="estudio_id" value={estudioId} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -132,6 +143,30 @@ export default function VoucherForm({
           </label>
           <input id="voucher_nota" name="nota" maxLength={300} placeholder="Ex.: prenda de Natal" className={inputCls} />
         </div>
+        {/* Fatura a quem compra: não emite nada — só avisa a Administração. */}
+        <div className="rounded-xl border border-border-subtle p-2 sm:col-span-2 lg:col-span-4">
+          <label className="flex items-center gap-2 text-xs font-medium text-foreground/80">
+            <input type="checkbox" name="pedir_fatura" checked={pedirFatura} onChange={(e) => setPedirFatura(e.target.checked)} />
+            Pedir fatura à Administração (em nome de quem compra)
+          </label>
+          {pedirFatura && (
+            <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+              <div className="flex flex-col gap-0.5">
+                <label htmlFor="voucher_nif" className={labelCls}>
+                  NIF de quem compra
+                </label>
+                <input id="voucher_nif" name="nif" inputMode="numeric" maxLength={11} placeholder="Em branco = consumidor final" className={inputCls} />
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <label htmlFor="voucher_nota_fatura" className={labelCls}>
+                  Nota para a Administração
+                </label>
+                <input id="voucher_nota_fatura" name="nota_fatura" maxLength={300} placeholder="Opcional" className={inputCls} />
+              </div>
+            </div>
+          )}
+        </div>
+
         <QuemFez
           pessoas={pessoas}
           euId={euId}

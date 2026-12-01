@@ -40,8 +40,11 @@ type PedidoRow = {
   zsgo_numero: string | null
   zsgo_pdf_url: string | null
   estudio_id: number
-  cliente_id: string
+  // Pedido de um pagamento de cliente (pagamento) ou de uma venda de
+  // produto / voucher (receita) — nas vendas pode não haver cliente.
+  cliente_id: string | null
   pagamento: { valor: number; data_pagamento: string; metodo: string | null; anulado_em: string | null } | null
+  receita: { valor: number; data: string; metodo: string | null; anulado_em: string | null; categoria: string } | null
   pedido: { nome: string } | null
 }
 
@@ -83,7 +86,7 @@ export default async function AdminFaturasPage({
       ? supabase
           .from('pedidos_fatura')
           .select(
-            'id, estado, rascunho, nota_pedido, pedido_em, resolvido_em, motivo_rejeicao, ultimo_erro, zsgo_numero, zsgo_pdf_url, estudio_id, cliente_id, pagamento:pagamentos(valor, data_pagamento, metodo, anulado_em), pedido:perfis!pedido_por(nome)'
+            'id, estado, rascunho, nota_pedido, pedido_em, resolvido_em, motivo_rejeicao, ultimo_erro, zsgo_numero, zsgo_pdf_url, estudio_id, cliente_id, pagamento:pagamentos(valor, data_pagamento, metodo, anulado_em), receita:receitas_outras(valor, data, metodo, anulado_em, categoria), pedido:perfis!pedido_por(nome)'
           )
           .in('estudio_id', idsEstudios)
           .in('estado', [...separador.estados])
@@ -129,7 +132,7 @@ export default async function AdminFaturasPage({
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Faturas</h1>
       <p className="mt-1 text-sm text-muted">
-        Pedidos feitos pela equipa no registo do pagamento. Nada é emitido sem validares aqui — revê e
+        Pedidos feitos pela equipa ao registar um pagamento, uma venda ou um voucher. Nada é emitido sem validares aqui — revê e
         corrige o rascunho, depois emite no ZS Go
         {series.length > 0 ? ` (série ${series.join(', ')})` : ''} ou rejeita.
       </p>
@@ -166,19 +169,30 @@ export default async function AdminFaturasPage({
       <div className="mt-6 flex flex-col gap-3">
         {pedidos.map((p) => {
           const r = p.rascunho
-          const valorPago = Number(p.pagamento?.valor ?? 0)
+          const valorPago = Number(p.pagamento?.valor ?? p.receita?.valor ?? 0)
+          const dataPaga = p.pagamento?.data_pagamento ?? p.receita?.data ?? null
+          const metodoPago = p.pagamento?.metodo ?? p.receita?.metodo ?? null
+          const anulado = p.pagamento?.anulado_em ?? p.receita?.anulado_em ?? null
+          const slugEstudio = estudios.find((e) => e.id === p.estudio_id)?.slug ?? ''
           const cabecalho = (
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <Link
-                href={`/painel/${estudios.find((e) => e.id === p.estudio_id)?.slug ?? ''}/pagamentos/${p.cliente_id}`}
-                className="text-base font-semibold text-foreground hover:underline"
-              >
-                {r.cliente.nome}
-              </Link>
+              {p.cliente_id ? (
+                <Link href={`/painel/${slugEstudio}/pagamentos/${p.cliente_id}`} className="text-base font-semibold text-foreground hover:underline">
+                  {r.cliente.nome}
+                </Link>
+              ) : (
+                <span className="text-base font-semibold text-foreground">{r.cliente.nome}</span>
+              )}
+              {p.receita && (
+                <span className="rounded-full bg-violet-950 px-2 py-0.5 text-[11px] font-semibold text-violet-200">
+                  {p.receita.categoria === 'Voucher' ? 'Voucher' : `Venda · ${p.receita.categoria}`}
+                  {p.cliente_id ? '' : ' · não é cliente'}
+                </span>
+              )}
               <span className="text-xs text-muted">{nomeEstudio.get(p.estudio_id)}</span>
               <span className="text-xs text-muted">
-                pago {p.pagamento ? fmt(p.pagamento.data_pagamento) : '—'} · {fmtEuro(valorPago)}
-                {p.pagamento?.metodo ? ` · ${p.pagamento.metodo}` : ''}
+                pago {dataPaga ? fmt(dataPaga) : '—'} · {fmtEuro(valorPago)}
+                {metodoPago ? ` · ${metodoPago}` : ''}
               </span>
               <span className="text-xs text-muted">
                 pedido por {p.pedido?.nome ?? '—'} em {fmt(p.pedido_em.slice(0, 10))}
@@ -222,9 +236,9 @@ export default async function AdminFaturasPage({
             <div key={p.id} id={`pedido-${p.id}`} className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
               {cabecalho}
               {p.nota_pedido && <p className="mt-1 text-xs text-amber-300">Nota da equipa: {p.nota_pedido}</p>}
-              {p.pagamento?.anulado_em && (
+              {anulado && (
                 <p className="mt-2 rounded-md bg-red-950 px-3 py-2 text-xs text-red-300">
-                  Atenção: este pagamento foi anulado depois do pedido.
+                  Atenção: {p.receita ? 'esta venda foi anulada' : 'este pagamento foi anulado'} depois do pedido.
                 </p>
               )}
               {p.estado === 'erro' && p.ultimo_erro && (

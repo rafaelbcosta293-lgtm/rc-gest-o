@@ -5,7 +5,7 @@ import { lerQuemFez } from '@/lib/data/quemFez'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { criarPedidoFatura } from '@/lib/data/pedidosFatura'
+import { criarPedidoFatura, criarPedidoFaturaDeVenda } from '@/lib/data/pedidosFatura'
 import { normalizarNif, nifValido } from '@/lib/data/faturas'
 import { calcularTransicaoAutomatica } from '@/lib/data/estadoClientes'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -144,7 +144,7 @@ export async function registarPagamentoSeguro(formData: FormData) {
     redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(erroUltimo.message)}`)
   }
 
-  const { error } = await supabase.from('pagamentos').insert({
+  const { data: inserido, error } = await supabase.from('pagamentos').insert({
     cliente_id: clienteId,
     plano_id: ultimoPagamento?.plano_id ?? null,
     valor,
@@ -157,7 +157,7 @@ export async function registarPagamentoSeguro(formData: FormData) {
     nota: 'Pagamento do seguro',
     registado_por: userData.user?.id ?? null,
     quem_fez: quemFez,
-  })
+  }).select('id').single()
 
   if (error) {
     redirect(
@@ -165,9 +165,37 @@ export async function registarPagamentoSeguro(formData: FormData) {
     )
   }
 
+  // Fatura do seguro: só o pedido (a Administração é que emite).
+  let erroFatura: string | null = null
+  if (formData.get('pedir_fatura') === 'on' && inserido?.id) {
+    erroFatura = await criarPedidoFatura(supabase, { pagamentoId: inserido.id, pedidoPor: userData.user?.id ?? null })
+  }
+
   revalidatePath(`/painel/${estudioSlug}/pagamentos`)
   revalidatePath(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
+  revalidatePath('/painel/admin', 'layout')
+  if (erroFatura) {
+    redirect(
+      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(
+        `Seguro registado, mas o pedido de fatura falhou: ${erroFatura}`
+      )}`
+    )
+  }
   redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
+}
+
+// "Pedir fatura" de um pagamento que já estava registado sem ela (ou
+// cujo pedido foi rejeitado) — a partir do histórico do cliente.
+export async function pedirFaturaDoPagamento(formData: FormData) {
+  const estudioSlug = formData.get('estudio_slug') as string
+  const clienteId = formData.get('cliente_id') as string
+  const id = formData.get('id') as string
+  const supabase = await createClient()
+  const { data: userData } = await supabase.auth.getUser()
+  const erro = await criarPedidoFatura(supabase, { pagamentoId: id, pedidoPor: userData.user?.id ?? null })
+  revalidatePath(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
+  revalidatePath('/painel/admin', 'layout')
+  redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}${erro ? `?error=${encodeURIComponent(erro)}` : ''}`)
 }
 
 // Nunca apaga a sério — fica a linha, marcada como anulada (quem,
@@ -303,7 +331,10 @@ export async function registarVendaProduto(formData: FormData) {
   const nomeCategoria = (Array.isArray(categoria) ? categoria[0]?.nome : categoria?.nome) ?? 'Produtos'
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date())
 
-  const { error } = await supabase.from('receitas_outras').insert({
+  const fatura = faturaDoFormulario(formData)
+  if (fatura.erro) voltarVendas(slug, { erroVenda: fatura.erro })
+
+  const { data: inserida, error } = await supabase.from('receitas_outras').insert({
     estudio_id: estudioId,
     data: hoje,
     categoria: nomeCategoria,
@@ -314,9 +345,71 @@ export async function registarVendaProduto(formData: FormData) {
     produto_id: produto.id,
     quantidade,
     cliente_id: clienteId,
-  })
+  }).select('id').single()
   if (error) voltarVendas(slug, { erroVenda: error.message })
+
+  if (fatura.pedir && inserida?.id) {
+    const erroFatura = await pedirFaturaDeVenda(supabase, inserida.id, clienteId, fatura)
+    if (erroFatura) voltarVendas(slug, { erroVenda: `Venda registada, mas o pedido de fatura falhou: ${erroFatura}` })
+    voltarVendas(slug, { venda: 'fatura' })
+  }
   voltarVendas(slug, { venda: 'ok' })
+}
+
+// Os campos "Pedir fatura" de uma venda (produto ou voucher): se foi
+// pedida, o nome para a fatura, o NIF (validado) e a nota para a
+// Administração.
+type FaturaDoFormulario = { pedir: boolean; nome: string | null; nif: string | null; nota: string | null; erro: string | null }
+function faturaDoFormulario(formData: FormData, pedirSempre = false): FaturaDoFormulario {
+  const pedir = pedirSempre || formData.get('pedir_fatura') === 'on'
+  const nif = normalizarNif(campoOuNull(formData, 'nif'))
+  return {
+    pedir,
+    nome: campoOuNull(formData, 'nome_fatura')?.slice(0, 120) ?? null,
+    nif,
+    nota: campoOuNull(formData, 'nota_fatura')?.slice(0, 300) ?? null,
+    erro:
+      pedir && nif && !nifValido(nif)
+        ? `O NIF ${nif} não é válido — corrige-o ou deixa em branco (consumidor final).`
+        : null,
+  }
+}
+
+// Cria o pedido de fatura de uma venda. Se a venda ficou associada a um
+// cliente e foi indicado um NIF, esse NIF fica também na ficha.
+async function pedirFaturaDeVenda(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  receitaId: string,
+  clienteId: string | null,
+  fatura: Pick<FaturaDoFormulario, 'nome' | 'nif' | 'nota'>
+) {
+  const { data: userData } = await supabase.auth.getUser()
+  if (clienteId && fatura.nif) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
+  return criarPedidoFaturaDeVenda(supabase, {
+    receitaId,
+    pedidoPor: userData.user?.id ?? null,
+    nome: fatura.nome,
+    nif: fatura.nif,
+    nota: fatura.nota,
+  })
+}
+
+// "Pedir fatura" de uma venda já registada (produto ou voucher) — a
+// partir das listas de Pagamentos.
+export async function pedirFaturaDaVenda(formData: FormData) {
+  const slug = formData.get('estudio_slug') as string
+  const receitaId = formData.get('receita_id') as string
+  const paraVouchers = formData.get('ancora') === 'vouchers'
+  const voltar = paraVouchers ? voltarVouchers : voltarVendas
+  const chaveErro = paraVouchers ? 'erroVoucher' : 'erroVenda'
+  const fatura = faturaDoFormulario(formData, true)
+  if (fatura.erro) voltar(slug, { [chaveErro]: fatura.erro })
+
+  const supabase = await createClient()
+  const { data: venda } = await supabase.from('receitas_outras').select('cliente_id').eq('id', receitaId).maybeSingle()
+  const erro = await pedirFaturaDeVenda(supabase, receitaId, (venda?.cliente_id as string | null) ?? null, fatura)
+  if (erro) voltar(slug, { [chaveErro]: erro })
+  voltar(slug, paraVouchers ? { voucher: 'fatura' } : { venda: 'fatura' })
 }
 
 export async function anularVendaProduto(formData: FormData) {
@@ -372,6 +465,8 @@ export async function venderVoucher(formData: FormData) {
   if (!METODOS_VENDA.includes(metodo)) voltarVouchers(slug, { erroVoucher: 'Método de pagamento inválido.' })
   const valor = Number(valorTexto.replace(/\s/g, '').replace(',', '.'))
   if (!Number.isFinite(valor) || valor < 0) voltarVouchers(slug, { erroVoucher: 'O valor não é válido.' })
+  const fatura = faturaDoFormulario(formData)
+  if (fatura.erro) voltarVouchers(slug, { erroVoucher: fatura.erro })
 
   const supabase = await createClient()
   const quemFez = await lerQuemFez(formData)
@@ -388,6 +483,19 @@ export async function venderVoucher(formData: FormData) {
     p_quem_fez: quemFez,
   })
   if (error) voltarVouchers(slug, { erroVoucher: error.message })
+
+  // Fatura a quem comprou: o pedido nasce da venda (a pessoa pode nem
+  // ter ficha) — o nome é o de quem compra, o NIF é o que foi indicado.
+  if (fatura.pedir) {
+    const { data: vendido } = await supabase.from('vouchers').select('receita_id').eq('codigo', String(codigo)).maybeSingle()
+    const erroFatura = vendido?.receita_id
+      ? await pedirFaturaDeVenda(supabase, vendido.receita_id as string, null, { ...fatura, nome: comprador })
+      : 'não foi possível encontrar a venda do voucher.'
+    if (erroFatura) {
+      voltarVouchers(slug, { voucher: String(codigo), erroVoucher: `Voucher vendido, mas o pedido de fatura falhou: ${erroFatura}` })
+    }
+    voltarVouchers(slug, { voucher: String(codigo), fatura: 'pedida' })
+  }
   voltarVouchers(slug, { voucher: String(codigo) })
 }
 

@@ -412,7 +412,7 @@ export default async function AgendaConteudo({
       </Barra>
 
       {diasAvisados.length > 0 && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-amber-700 dark:text-amber-400">
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
           {diasAvisados.map((data) => {
             const nome = nomesFeriado.get(data)
             const fechado = data in diasFechados
@@ -455,7 +455,7 @@ export default async function AgendaConteudo({
             </span>
           )}
           {semPlano > 0 && (
-            <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
+            <span className="inline-flex items-center gap-1">
               <ClipboardX className="h-3.5 w-3.5 shrink-0" />
               {semPlano === 1 ? '1 treino sem plano de treino' : `${semPlano} treinos sem plano de treino`} (até amanhã)
             </span>

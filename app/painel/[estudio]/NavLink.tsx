@@ -49,7 +49,7 @@ export function NavLinkInicio({ slug, comTexto = false }: { slug: string; comTex
 }
 
 export function NavLinkTopBar({ href, id, aviso = 0 }: { href: string; id: string; aviso?: number }) {
-  const { icone: Icone, cor, nome } = moduloPorId(id)
+  const { icone: Icone, nome } = moduloPorId(id)
   const ativo = estaAtivo(usePathname(), href)
   const modo = useModoBarra()
   const soIcone = modo === 'icones'
@@ -59,8 +59,8 @@ export function NavLinkTopBar({ href, id, aviso = 0 }: { href: string; id: strin
       title={soIcone ? (aviso > 0 ? `${nome} (${aviso})` : nome) : undefined}
       className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'border border-border-subtle hover:border-border-strong hover:bg-foreground/[.05]'}`}
       style={{
-        background: ativo ? PALETA[cor].bg : undefined,
-        color: ativo ? PALETA[cor].tx : undefined,
+        background: ativo ? 'var(--brand)' : undefined,
+        color: ativo ? '#000' : undefined,
       }}
     >
       <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -95,7 +95,7 @@ export function NavLinkComSubpastas({
 }) {
   const pathname = usePathname()
   const clientesHref = `/painel/${slug}/${id}`
-  const { icone: Icone, cor, nome } = moduloPorId(id)
+  const { icone: Icone, nome } = moduloPorId(id)
   const subModulos = subpastas.map((sub) => moduloPorId(sub))
   const modo = useModoBarra()
   const soIcone = modo === 'icones'
@@ -139,8 +139,8 @@ export function NavLinkComSubpastas({
         title={soIcone ? nome : undefined}
         className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'border border-border-subtle hover:border-border-strong hover:bg-foreground/[.05]'}`}
         style={{
-          background: ativo ? PALETA[cor].bg : undefined,
-          color: ativo ? PALETA[cor].tx : undefined,
+          background: ativo ? 'var(--brand)' : undefined,
+          color: ativo ? '#000' : undefined,
         }}
       >
         <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -220,7 +220,6 @@ export function NavLinkPastaHorarios({
   // Mala de trabalho: lê-se bem em tamanho pequeno e identifica a pasta com a equipa (o
   // despertador das Escalas não dizia "Instrutores").
   const Icone = BriefcaseBusiness
-  const { cor } = moduloPorId('horarios')
   const ativo = itens.some((i) => estaAtivo(pathname, i.href))
 
   const [aberto, setAberto] = useState(false)
@@ -252,8 +251,8 @@ export function NavLinkPastaHorarios({
         aria-expanded={aberto}
         className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'border border-border-subtle hover:border-border-strong hover:bg-foreground/[.05]'}`}
         style={{
-          background: ativo ? PALETA[cor].bg : undefined,
-          color: ativo ? PALETA[cor].tx : undefined,
+          background: ativo ? 'var(--brand)' : undefined,
+          color: ativo ? '#000' : undefined,
         }}
       >
         <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />

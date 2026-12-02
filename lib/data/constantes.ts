@@ -24,7 +24,27 @@ import { CANAIS_LEAD, CANAL_WALK_IN } from './relatorioComercial'
 // instrutores). Antes havia duas variantes de âmbar/laranja ligeiramente
 // diferentes a competir lado a lado — unificado para a app parecer um
 // sistema só, não vários painéis pintados à parte.
+//
+// Paleta reduzida (pedido do dono): só branco, preto/cinzento e dourado;
+// o vermelho fica para os alertas. As famílias mantêm os nomes de sempre
+// (para não mexer em quem as usa), mas verde, azul, roxo e teal são
+// agora o mesmo cinzento, e laranja e âmbar o mesmo dourado.
+const CINZA = { bg: '#EFEFF1', tx: '#3F3F46' } as const
+const OURO = { bg: '#F6ECD0', tx: '#7A5F14' } as const
 export const PALETA = {
+  teal: CINZA,
+  roxo: CINZA,
+  azul: CINZA,
+  laranja: OURO,
+  ambar: OURO,
+  verde: CINZA,
+  vermelho: { bg: '#FBE4E3', tx: '#B3261E' },
+  neutro: CINZA,
+} as const
+
+// A única exceção: nos Horários a cor identifica a pessoa (quem está em
+// cada turno), por isso os instrutores mantêm as cores de sempre.
+const CORES_PESSOAS = {
   teal: { bg: '#DFF5F3', tx: '#0D7D7C' },
   roxo: { bg: '#EBE6F8', tx: '#5B3FA0' },
   azul: { bg: '#E2EEFC', tx: '#1D5FA8' },
@@ -39,10 +59,10 @@ export const PALETA = {
 // da base de dados, tabela "estudios"). Um estúdio novo que não esteja
 // aqui usa a cor por omissão.
 const CORES_ESTUDIO: Record<string, { cor: string; bg: string }> = {
-  fatima: { cor: PALETA.teal.tx, bg: PALETA.teal.bg },
-  leiria: { cor: PALETA.laranja.tx, bg: PALETA.laranja.bg },
+  fatima: { cor: '#A8853A', bg: OURO.bg },
+  leiria: { cor: '#71717B', bg: CINZA.bg },
 }
-const COR_ESTUDIO_OMISSAO = { cor: PALETA.roxo.tx, bg: PALETA.roxo.bg }
+const COR_ESTUDIO_OMISSAO = { cor: CINZA.tx, bg: CINZA.bg }
 
 export function corEstudio(slug: string) {
   return CORES_ESTUDIO[slug] ?? COR_ESTUDIO_OMISSAO
@@ -54,10 +74,10 @@ export function corEstudio(slug: string) {
 // (checks de luminância, croma, distinção CVD e contraste) para o fundo
 // escuro e o claro, em vez de escolhida a olho.
 export const CORES_GRAFICO_ESTUDIO: Record<string, string> = {
-  fatima: '#13A89A',
-  leiria: '#D5680A',
+  fatima: '#C4A04E',
+  leiria: '#71717B',
 }
-const COR_GRAFICO_OMISSAO = '#8B5CF6'
+const COR_GRAFICO_OMISSAO = '#27272A'
 
 export function corGraficoEstudio(slug: string) {
   return CORES_GRAFICO_ESTUDIO[slug] ?? COR_GRAFICO_OMISSAO
@@ -74,7 +94,7 @@ export const TELEFONE_ESTUDIO: Record<string, string> = {
 }
 
 export const ALERTAS = {
-  Nenhum: { ...PALETA.verde, dot: '#1E9A52', label: 'Sem alertas' },
+  Nenhum: { ...PALETA.verde, dot: '#71717B', label: 'Sem alertas' },
   Lesão: { ...PALETA.vermelho, dot: PALETA.vermelho.tx, label: 'Lesão' },
   Doença: { ...PALETA.laranja, dot: PALETA.laranja.tx, label: 'Doença' },
   'Prova/Evento': { ...PALETA.roxo, dot: PALETA.roxo.tx, label: 'Prova a chegar' },
@@ -185,11 +205,11 @@ export const OBJETIVOS_LEAD = [
 // que sobram — nunca uma das fixas.
 const CASTANHO_CLARO = { bg: '#F2E8DA', tx: '#9A7A52' } as const
 const CORES_FIXAS_INSTRUTOR: Record<string, { bg: string; tx: string }> = {
-  carolina: PALETA.laranja,
-  miguel: PALETA.azul,
+  carolina: CORES_PESSOAS.laranja,
+  miguel: CORES_PESSOAS.azul,
   rafael: CASTANHO_CLARO,
 }
-const PALETA_INSTRUTORES = [PALETA.teal, PALETA.roxo, PALETA.verde, PALETA.vermelho, PALETA.ambar, PALETA.neutro] as const
+const PALETA_INSTRUTORES = [CORES_PESSOAS.teal, CORES_PESSOAS.roxo, CORES_PESSOAS.verde, CORES_PESSOAS.vermelho, CORES_PESSOAS.ambar, CORES_PESSOAS.neutro] as const
 
 const primeiroNome = (nome: string) =>
   nome
@@ -210,7 +230,7 @@ export type BlocoTipo = (typeof BLOCOS)[number]
 
 export const BLOCO_COR: Record<BlocoTipo, string> = {
   Aquecimento: PALETA.teal.tx,
-  Principal: '#1F3864',
+  Principal: '#18181B',
   Acessório: PALETA.roxo.tx,
   Final: PALETA.verde.tx,
 }

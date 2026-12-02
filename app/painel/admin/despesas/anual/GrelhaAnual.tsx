@@ -228,7 +228,7 @@ export default function GrelhaAnual({
                                     invalido
                                       ? { background: '#fee2e2', borderColor: '#ef4444', color: '#b91c1c' }
                                       : mudou
-                                        ? { background: '#fef3c7', borderColor: '#f59e0b', color: '#18181b' }
+                                        ? { background: '#f6ecd0', borderColor: '#c4a04e', color: '#18181b' }
                                         : { background: '#ffffff', borderColor: '#d4d4d8', color: l.porPagar[i] ? '#b45309' : '#18181b' }
                                   }
                                   className="w-full min-w-[68px] rounded border px-1 py-1 text-right font-mono outline-none focus:ring-2 focus:ring-brand"

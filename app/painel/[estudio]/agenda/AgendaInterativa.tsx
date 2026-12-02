@@ -203,14 +203,21 @@ export const ZOOM_INICIAL = 3
 // ficha do evento), onde o objetivo é distinguir tipos, não aqui, onde
 // o objetivo é um aspeto leve e uniforme.
 const EVENTO_TEXTO = '#FFFFFF'
-// Blocos ao estilo Google Calendar: cor sólida por tipo, texto branco,
-// cantos arredondados e um fio claro à volta (separa blocos vizinhos).
+// Blocos na paleta da app (branco, preto e dourado — sem cores por
+// tipo): treinos a preto com letra branca, avaliações a dourado,
+// reuniões a branco e o resto a cinzento claro, estes três com letra
+// preta. Os alertas dentro do bloco continuam a vermelho.
 const COR_BLOCO: Record<string, string> = {
-  Treino: '#7F7366',
-  'Sessão experimental': '#7F7366',
-  Avaliação: '#2F6FB5',
-  Reunião: '#0B6B43',
-  Outro: '#B8860B',
+  Treino: '#2F2F33',
+  'Sessão experimental': '#2F2F33',
+  Avaliação: '#D9B96A',
+  Reunião: '#FFFFFF',
+  Outro: '#E4E4E7',
+}
+const COR_TEXTO_BLOCO: Record<string, string> = {
+  Avaliação: '#18181B',
+  Reunião: '#18181B',
+  Outro: '#18181B',
 }
 // Desmarcados: quase da cor do fundo, texto e contorno cinza-claro —
 // estão lá para consulta, sem competir com os treinos que aconteceram.
@@ -1708,7 +1715,7 @@ function ColunaDia({
                     ? 'cursor-grabbing opacity-30'
                     : `cursor-grab ${passado ? 'opacity-[.72] hover:opacity-100' : ''}`
             } ${somenteLeitura && passado ? 'opacity-[.72]' : ''} ${emSelecionado ? 'ring-2 ring-brand ring-offset-1' : ''} ${
-              cancelado ? 'hover:!z-30 hover:!text-[#8A4A45] hover:shadow-lg' : ''
+              cancelado ? 'hover:!z-30 hover:!text-zinc-700 hover:shadow-lg' : ''
             }`}
             style={{
               // iPad: manter o dedo não abre o menu/lupa do sistema.
@@ -1727,15 +1734,16 @@ function ColunaDia({
               // Entre ativos, a coluna da direita fica por cima (escadinha).
               zIndex: cancelado ? nivel : 5 + coluna,
               background: cancelado ? COR_BLOCO_CANCELADO : (COR_BLOCO[evento.tipo] ?? COR_BLOCO.Treino),
-              color: cancelado ? COR_TEXTO_CANCELADO : EVENTO_TEXTO,
+              color: cancelado ? COR_TEXTO_CANCELADO : (COR_TEXTO_BLOCO[evento.tipo] ?? EVENTO_TEXTO),
               // Contorno escuro a vincar cada bloco ativo; o desmarcado
               // fica com um contorno quase invisível e só a margem
               // direita num rosa suave — é a aba que fica à vista por
               // trás dos outros.
               border: `1px solid ${cancelado ? COR_CONTORNO_CANCELADO : COR_CONTORNO_BLOCO}`,
               ...(cancelado ? { borderRight: `3px solid ${COR_ABA_CANCELADO}` } : {}),
-              // Cliente já fez check-in no tablet: barra verde à esquerda.
-              ...(!cancelado && chegadas.length ? { boxShadow: 'inset 4px 0 0 #16a34a' } : {}),
+              // Cliente já fez check-in no tablet: barra dourada à esquerda
+              // (preta nos blocos que já são dourados).
+              ...(!cancelado && chegadas.length ? { boxShadow: `inset 5px 0 0 ${evento.tipo === 'Avaliação' ? '#18181b' : '#d9b96a'}` } : {}),
             }}
           >
             {/* Conteúdo num wrapper à parte, só este com overflow-hidden
@@ -1794,8 +1802,9 @@ function ColunaDia({
             )}
             {/* Sinais no canto superior direito, numa só fila (da direita
                 para a esquerda): aviso do cliente, nota, e os dois do
-                controlo dos instrutores — treino sem instrutor (vermelho)
-                e sem plano de treino (laranja). Num bloco estreito
+                controlo dos instrutores — treino sem instrutor e sem plano de
+                treino, ambos a vermelho (são alertas; distinguem-se pelo
+                ícone, ou pela bolinha cheia/vazia). Num bloco estreito
                 (vários treinos à mesma hora) os do controlo passam a
                 bolinhas, para não taparem o nome. */}
             {(avisos || nota || faltas.instrutor || faltas.plano) && (
@@ -1813,9 +1822,9 @@ function ColunaDia({
                   )}
                   {faltas.plano && (
                     <span title={faltas.plano} aria-label={faltas.plano} data-sinal="plano">
-                      <span className="block h-2 w-2 rounded-full bg-amber-500 ring-1 ring-white @[96px]:hidden" />
+                      <span className="block h-2 w-2 rounded-full border-2 border-red-600 bg-white @[96px]:hidden" />
                       <span className="hidden rounded-sm bg-white/90 p-px @[96px]:block">
-                        <ClipboardX className="h-3 w-3 text-amber-600" strokeWidth={2.5} />
+                        <ClipboardX className="h-3 w-3 text-red-600" strokeWidth={2.5} />
                       </span>
                     </span>
                   )}

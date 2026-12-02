@@ -244,7 +244,7 @@ export default async function LeadsPage({
                 className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-sm hover:bg-brand/[.06]"
               >
                 <span className="text-foreground">{l.nome}</span>
-                <span className="text-xs font-medium text-[#5B3FA0] dark:text-[#C9B8F0]">
+                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                   Visita{l.visita_hora ? ` às ${l.visita_hora.slice(0, 5)}` : ''}
                 </span>
               </Link>

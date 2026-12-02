@@ -40,17 +40,18 @@ import StatCard from '@/components/StatCard'
 import GraficoFinanceiro from '@/components/GraficoFinanceiro'
 import ExportarCsvButton from '@/components/ExportarCsvButton'
 
-// Cores das séries (passos validados para fundo escuro — a
-// Administração é sempre escura). Estúdios usam a sua cor própria.
+// Cores das séries, dentro da paleta da app (os gráficos ficam em cartões
+// brancos): dourado, preto e cinzentos; o vermelho só para perdas. Os
+// nomes das chaves ficaram os de antes para não mexer em quem as usa.
 const COR = {
-  azul: '#3987e5',
-  laranja: '#d95926',
-  aqua: '#199e70',
-  amarelo: '#c98500',
-  magenta: '#d55181',
-  verde: '#0ca30c',
-  violeta: '#9085e9',
-  vermelho: '#e66767',
+  azul: '#c4a04e',
+  laranja: '#27272a',
+  aqua: '#71717b',
+  amarelo: '#e4c97f',
+  magenta: '#a1a1aa',
+  verde: '#52525c',
+  violeta: '#d4d4d8',
+  vermelho: '#e7000b',
   cinza: '#7c8594',
 }
 const CORES_MIX = [COR.azul, COR.laranja, COR.aqua, COR.amarelo, COR.magenta, COR.verde, COR.violeta, COR.vermelho]
@@ -1140,7 +1141,7 @@ function CelulaSazonal({
 }) {
   const conteudo = (
     <>
-      <span className="absolute inset-0" style={{ background: '#22d3ee', opacity: intensidade != null ? 0.08 + 0.62 * intensidade : 0.03 }} />
+      <span className="absolute inset-0" style={{ background: '#c4a04e', opacity: intensidade != null ? 0.08 + 0.62 * intensidade : 0.03 }} />
       <span className="relative">{children}</span>
     </>
   )

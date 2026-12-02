@@ -39,7 +39,7 @@ export default function ContactoRapido({
         </a>
 
         <details className="group">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-[#25D366] px-4 py-2 text-sm font-medium text-[#1C8A4B] transition-colors hover:bg-[#25D366]/10">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-zinc-400 bg-surface px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100">
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </summary>
           <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border-subtle p-3">
@@ -53,7 +53,7 @@ export default function ContactoRapido({
               href={linkWhatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="self-start rounded-full bg-[#25D366] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1C8A4B]"
+              className="self-start rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
             >
               Abrir conversa
             </a>

@@ -52,15 +52,17 @@
   --brand-strong: #bfa35d;
   --brand-ring: rgba(217, 185, 106, 0.45);
 
-  /* Acento "tech" — ciano, para a camada analítica (gráficos,
+  /* (Paleta reduzida: o acento deixou de ser ciano e passou a um tom do
+     dourado da marca — os valores abaixo já são dourados.)
+     Acento "tech" — para a camada analítica (gráficos,
      indicadores ao vivo, tendências) e para o brilho das pílulas/barras
      ativas — nunca compete com o dourado como cor de ação, só acompanha
      dados, performance e navegação. Mais escuro que o "glow" para ter
      contraste em fundo claro. */
-  --accent: #0e7490;
-  --accent-glow: #22d3ee;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --accent-ring: rgba(34, 211, 238, 0.4);
+  --accent: #806421;
+  --accent-glow: #c4a04e;
+  --accent-soft: rgba(217, 185, 106, 0.2);
+  --accent-ring: rgba(217, 185, 106, 0.5);
 
   /* Sombras em várias camadas (contacto + médio + ambiente), suaves e
      difusas — o relevo aqui vem do desfoque/vidro dos cartões, não de
@@ -80,9 +82,9 @@
     0 1px 1px rgba(24, 24, 27, 0.05),
     0 8px 16px -6px rgba(24, 24, 27, 0.12);
   --shadow-glow-value:
-    0 0 0 1px rgba(34, 211, 238, 0.14),
-    0 2px 8px -2px rgba(34, 211, 238, 0.22),
-    0 14px 32px -8px rgba(34, 211, 238, 0.3);
+    0 0 0 1px rgba(217, 185, 106, 0.14),
+    0 2px 8px -2px rgba(217, 185, 106, 0.22),
+    0 14px 32px -8px rgba(217, 185, 106, 0.3);
   /* A mesma pílula "pop", mas com um brilho dourado por cima — para os
      estados ativos da navegação principal (Admin/Coordenação), que usam
      a cor da marca em vez do acento ciano dos dados. */
@@ -105,7 +107,7 @@
      por detrás do vidro dos cartões — em vez de um fundo plano. */
   --bg-glow:
     radial-gradient(ellipse 1000px 480px at 12% -8%, rgba(217, 185, 106, 0.14), transparent 60%),
-    radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(34, 211, 238, 0.1), transparent 60%);
+    radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(217, 185, 106, 0.1), transparent 60%);
 }
 
 /* "Tech" — fundo escuro fixo tipo "centro de comando", vidro esmerilado
@@ -120,10 +122,10 @@
   --surface: #18181b;
   --muted: #9ca3af;
 
-  --accent: #22d3ee;
-  --accent-glow: #67e8f9;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --accent-ring: rgba(34, 211, 238, 0.45);
+  --accent: #d9b96a;
+  --accent-glow: #e4c97f;
+  --accent-soft: rgba(217, 185, 106, 0.16);
+  --accent-ring: rgba(217, 185, 106, 0.5);
 
   --shadow-card-value:
     0 1px 0 rgba(255, 255, 255, 0.06) inset,
@@ -140,9 +142,9 @@
     0 1px 2px rgba(0, 0, 0, 0.4),
     0 8px 20px -6px rgba(0, 0, 0, 0.55);
   --shadow-glow-value:
-    0 0 0 1px rgba(34, 211, 238, 0.26),
-    0 2px 10px -2px rgba(34, 211, 238, 0.4),
-    0 16px 40px -6px rgba(34, 211, 238, 0.6);
+    0 0 0 1px rgba(217, 185, 106, 0.26),
+    0 2px 10px -2px rgba(217, 185, 106, 0.4),
+    0 16px 40px -6px rgba(217, 185, 106, 0.6);
   --shadow-glow-brand-value:
     var(--shadow-pop-value),
     0 0 0 1px rgba(217, 185, 106, 0.35),
@@ -157,7 +159,7 @@
 
   --bg-glow:
     radial-gradient(ellipse 1000px 480px at 12% -8%, rgba(217, 185, 106, 0.12), transparent 60%),
-    radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(34, 211, 238, 0.09), transparent 60%);
+    radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(217, 185, 106, 0.09), transparent 60%);
 }
 
 /* "Contraste" — o tema dos estúdios. Fundo quase preto para tudo o que é
@@ -171,17 +173,20 @@
      campos): as mesmas variáveis voltam aos valores claros, para tudo o
      que está lá dentro — nenhuma página precisa de saber em que nível
      está, usa sempre text-foreground / text-muted / border-*.
-   Dentro de uma ilha (bege), os controlos (bg-surface) ficam brancos. */
+   Paleta: branco, preto e dourado; o vermelho fica só para os alertas
+   (ver a redefinição das famílias de cor no @theme, mais abaixo). */
 .contraste {
   --background: #0f0e0c;
-  --foreground: #f5f2ea;
-  --surface: #f6f2e9;
-  --muted: #aba69c;
+  --foreground: #f5f5f4;
+  --surface: #ffffff;
+  --muted: #a8a8a8;
 
-  --accent: #22d3ee;
-  --accent-glow: #67e8f9;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --accent-ring: rgba(34, 211, 238, 0.45);
+  /* O acento (era ciano) passa a ser o dourado da marca. */
+  --accent: #d9b96a;
+  --accent-glow: #e4c97f;
+  --accent-soft: rgba(217, 185, 106, 0.16);
+  --accent-ring: rgba(217, 185, 106, 0.5);
+  --shadow-glow-value: 0 0 0 1px rgba(217, 185, 106, 0.3), 0 6px 18px -4px rgba(217, 185, 106, 0.35);
 
   --border-subtle: rgba(255, 255, 255, 0.14);
   --border-strong: rgba(255, 255, 255, 0.3);
@@ -191,7 +196,20 @@
   --shadow-pop-value: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 18px -8px rgba(0, 0, 0, 0.65);
   --shadow-deep-value: 0 1px 3px rgba(0, 0, 0, 0.5), 0 12px 28px -8px rgba(0, 0, 0, 0.6);
 
-  --bg-glow: radial-gradient(ellipse 1100px 520px at 10% -10%, rgba(217, 185, 106, 0.09), transparent 60%);
+  --bg-glow: radial-gradient(ellipse 1100px 520px at 10% -10%, rgba(217, 185, 106, 0.07), transparent 60%);
+
+  /* No fundo escuro, os vermelhos claros (200–400, usados na letra dos
+     alertas) liam-se a cor-de-rosa: aqui são vermelho vivo. Dentro das
+     superfícies claras voltam aos valores normais (ver mais abaixo). */
+  --color-red-200: #ff8f92;
+  --color-red-300: #ff5f63;
+  --color-red-400: #ff4a50;
+  --color-rose-200: #ff8f92;
+  --color-rose-300: #ff5f63;
+  --color-rose-400: #ff4a50;
+  --color-pink-200: #ff8f92;
+  --color-pink-300: #ff5f63;
+  --color-pink-400: #ff4a50;
 
   background: var(--bg-glow), var(--background);
   background-attachment: fixed;
@@ -203,17 +221,27 @@ body:has(.contraste) {
 }
 
 .contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {
-  --background: #ebe6da;
+  --background: #f1f1f2;
   --foreground: #18181b;
-  --muted: #5d626c;
+  --muted: #5f5f66;
 
-  --accent: #0e7490;
-  --accent-glow: #22d3ee;
-  --accent-soft: rgba(14, 116, 144, 0.1);
-  --accent-ring: rgba(34, 211, 238, 0.4);
+  --accent: #806421;
+  --accent-glow: #c4a04e;
+  --accent-soft: rgba(217, 185, 106, 0.22);
+  --accent-ring: rgba(217, 185, 106, 0.55);
 
-  --border-subtle: rgba(24, 24, 27, 0.13);
-  --border-strong: rgba(24, 24, 27, 0.26);
+  --border-subtle: rgba(24, 24, 27, 0.15);
+  --border-strong: rgba(24, 24, 27, 0.32);
+
+  --color-red-200: #ffc9c9;
+  --color-red-300: #ffa2a2;
+  --color-red-400: #ff6467;
+  --color-rose-200: #ffc9c9;
+  --color-rose-300: #ffa2a2;
+  --color-rose-400: #ff6467;
+  --color-pink-200: #ffc9c9;
+  --color-pink-300: #ffa2a2;
+  --color-pink-400: #ff6467;
 
   --shadow-card-value: 0 1px 1px rgba(24, 24, 27, 0.05), 0 8px 18px -8px rgba(24, 24, 27, 0.14);
   --shadow-card-hover-value: 0 2px 2px rgba(24, 24, 27, 0.06), 0 14px 26px -10px rgba(24, 24, 27, 0.2);
@@ -222,8 +250,7 @@ body:has(.contraste) {
 
   color: var(--foreground);
 }
-/* Dentro de uma superfície clara, o que é controlo (outra superfície) fica
-   branco — bege para o cartão, branco para o que se toca lá dentro. */
+/* Dentro de uma superfície clara, as superfícies de dentro são brancas. */
 .contraste :where(.bg-surface, .bg-white, .ilha, .barra):not(:where(.dark, .dark *)) * {
   --surface: #ffffff;
 }
@@ -249,6 +276,240 @@ body:has(.contraste) {
     background-color: #ffffff;
     color-scheme: light;
   }
+}
+
+/* ── Paleta reduzida ────────────────────────────────────────────────
+   A app usa só branco, preto (cinzentos) e o dourado da marca; o
+   vermelho fica reservado aos alertas. Em vez de trocar centenas de
+   classes página a página, redefinem-se aqui as famílias de cor do
+   Tailwind:
+   · verdes, azuis, roxos, cianos… → cinzentos (zinc);
+   · âmbar, laranja e amarelo → dourado da marca;
+   · rosa → vermelho.
+   Assim "text-teal-700" ou "bg-amber-50" continuam válidos, mas dão
+   sempre um tom da paleta. Uma cor fora dela tem de ser escrita de
+   propósito (em hexadecimal). */
+@theme {
+  --color-teal-50: #fafafa;
+  --color-teal-100: #f4f4f5;
+  --color-teal-200: #e4e4e7;
+  --color-teal-300: #d4d4d8;
+  --color-teal-400: #9f9fa9;
+  --color-teal-500: #71717b;
+  --color-teal-600: #52525c;
+  --color-teal-700: #3f3f46;
+  --color-teal-800: #27272a;
+  --color-teal-900: #18181b;
+  --color-teal-950: #09090b;
+  --color-emerald-50: #fafafa;
+  --color-emerald-100: #f4f4f5;
+  --color-emerald-200: #e4e4e7;
+  --color-emerald-300: #d4d4d8;
+  --color-emerald-400: #9f9fa9;
+  --color-emerald-500: #71717b;
+  --color-emerald-600: #52525c;
+  --color-emerald-700: #3f3f46;
+  --color-emerald-800: #27272a;
+  --color-emerald-900: #18181b;
+  --color-emerald-950: #09090b;
+  --color-green-50: #fafafa;
+  --color-green-100: #f4f4f5;
+  --color-green-200: #e4e4e7;
+  --color-green-300: #d4d4d8;
+  --color-green-400: #9f9fa9;
+  --color-green-500: #71717b;
+  --color-green-600: #52525c;
+  --color-green-700: #3f3f46;
+  --color-green-800: #27272a;
+  --color-green-900: #18181b;
+  --color-green-950: #09090b;
+  --color-lime-50: #fafafa;
+  --color-lime-100: #f4f4f5;
+  --color-lime-200: #e4e4e7;
+  --color-lime-300: #d4d4d8;
+  --color-lime-400: #9f9fa9;
+  --color-lime-500: #71717b;
+  --color-lime-600: #52525c;
+  --color-lime-700: #3f3f46;
+  --color-lime-800: #27272a;
+  --color-lime-900: #18181b;
+  --color-lime-950: #09090b;
+  --color-cyan-50: #fafafa;
+  --color-cyan-100: #f4f4f5;
+  --color-cyan-200: #e4e4e7;
+  --color-cyan-300: #d4d4d8;
+  --color-cyan-400: #9f9fa9;
+  --color-cyan-500: #71717b;
+  --color-cyan-600: #52525c;
+  --color-cyan-700: #3f3f46;
+  --color-cyan-800: #27272a;
+  --color-cyan-900: #18181b;
+  --color-cyan-950: #09090b;
+  --color-sky-50: #fafafa;
+  --color-sky-100: #f4f4f5;
+  --color-sky-200: #e4e4e7;
+  --color-sky-300: #d4d4d8;
+  --color-sky-400: #9f9fa9;
+  --color-sky-500: #71717b;
+  --color-sky-600: #52525c;
+  --color-sky-700: #3f3f46;
+  --color-sky-800: #27272a;
+  --color-sky-900: #18181b;
+  --color-sky-950: #09090b;
+  --color-blue-50: #fafafa;
+  --color-blue-100: #f4f4f5;
+  --color-blue-200: #e4e4e7;
+  --color-blue-300: #d4d4d8;
+  --color-blue-400: #9f9fa9;
+  --color-blue-500: #71717b;
+  --color-blue-600: #52525c;
+  --color-blue-700: #3f3f46;
+  --color-blue-800: #27272a;
+  --color-blue-900: #18181b;
+  --color-blue-950: #09090b;
+  --color-indigo-50: #fafafa;
+  --color-indigo-100: #f4f4f5;
+  --color-indigo-200: #e4e4e7;
+  --color-indigo-300: #d4d4d8;
+  --color-indigo-400: #9f9fa9;
+  --color-indigo-500: #71717b;
+  --color-indigo-600: #52525c;
+  --color-indigo-700: #3f3f46;
+  --color-indigo-800: #27272a;
+  --color-indigo-900: #18181b;
+  --color-indigo-950: #09090b;
+  --color-violet-50: #fafafa;
+  --color-violet-100: #f4f4f5;
+  --color-violet-200: #e4e4e7;
+  --color-violet-300: #d4d4d8;
+  --color-violet-400: #9f9fa9;
+  --color-violet-500: #71717b;
+  --color-violet-600: #52525c;
+  --color-violet-700: #3f3f46;
+  --color-violet-800: #27272a;
+  --color-violet-900: #18181b;
+  --color-violet-950: #09090b;
+  --color-purple-50: #fafafa;
+  --color-purple-100: #f4f4f5;
+  --color-purple-200: #e4e4e7;
+  --color-purple-300: #d4d4d8;
+  --color-purple-400: #9f9fa9;
+  --color-purple-500: #71717b;
+  --color-purple-600: #52525c;
+  --color-purple-700: #3f3f46;
+  --color-purple-800: #27272a;
+  --color-purple-900: #18181b;
+  --color-purple-950: #09090b;
+  --color-fuchsia-50: #fafafa;
+  --color-fuchsia-100: #f4f4f5;
+  --color-fuchsia-200: #e4e4e7;
+  --color-fuchsia-300: #d4d4d8;
+  --color-fuchsia-400: #9f9fa9;
+  --color-fuchsia-500: #71717b;
+  --color-fuchsia-600: #52525c;
+  --color-fuchsia-700: #3f3f46;
+  --color-fuchsia-800: #27272a;
+  --color-fuchsia-900: #18181b;
+  --color-fuchsia-950: #09090b;
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #9f9fa9;
+  --color-slate-500: #71717b;
+  --color-slate-600: #52525c;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #27272a;
+  --color-slate-900: #18181b;
+  --color-slate-950: #09090b;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f4f4f5;
+  --color-gray-200: #e4e4e7;
+  --color-gray-300: #d4d4d8;
+  --color-gray-400: #9f9fa9;
+  --color-gray-500: #71717b;
+  --color-gray-600: #52525c;
+  --color-gray-700: #3f3f46;
+  --color-gray-800: #27272a;
+  --color-gray-900: #18181b;
+  --color-gray-950: #09090b;
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f4f4f5;
+  --color-neutral-200: #e4e4e7;
+  --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #9f9fa9;
+  --color-neutral-500: #71717b;
+  --color-neutral-600: #52525c;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
+  --color-neutral-900: #18181b;
+  --color-neutral-950: #09090b;
+  --color-stone-50: #fafafa;
+  --color-stone-100: #f4f4f5;
+  --color-stone-200: #e4e4e7;
+  --color-stone-300: #d4d4d8;
+  --color-stone-400: #9f9fa9;
+  --color-stone-500: #71717b;
+  --color-stone-600: #52525c;
+  --color-stone-700: #3f3f46;
+  --color-stone-800: #27272a;
+  --color-stone-900: #18181b;
+  --color-stone-950: #09090b;
+  --color-amber-50: #fbf7ec;
+  --color-amber-100: #f6ecd0;
+  --color-amber-200: #eedba6;
+  --color-amber-300: #e4c97f;
+  --color-amber-400: #d9b96a;
+  --color-amber-500: #c4a04e;
+  --color-amber-600: #a8853a;
+  --color-amber-700: #806421;
+  --color-amber-800: #66501c;
+  --color-amber-900: #54421b;
+  --color-amber-950: #2e240e;
+  --color-orange-50: #fbf7ec;
+  --color-orange-100: #f6ecd0;
+  --color-orange-200: #eedba6;
+  --color-orange-300: #e4c97f;
+  --color-orange-400: #d9b96a;
+  --color-orange-500: #c4a04e;
+  --color-orange-600: #a8853a;
+  --color-orange-700: #806421;
+  --color-orange-800: #66501c;
+  --color-orange-900: #54421b;
+  --color-orange-950: #2e240e;
+  --color-yellow-50: #fbf7ec;
+  --color-yellow-100: #f6ecd0;
+  --color-yellow-200: #eedba6;
+  --color-yellow-300: #e4c97f;
+  --color-yellow-400: #d9b96a;
+  --color-yellow-500: #c4a04e;
+  --color-yellow-600: #a8853a;
+  --color-yellow-700: #806421;
+  --color-yellow-800: #66501c;
+  --color-yellow-900: #54421b;
+  --color-yellow-950: #2e240e;
+  --color-rose-50: #fef2f2;
+  --color-rose-100: #ffe2e2;
+  --color-rose-200: #ffc9c9;
+  --color-rose-300: #ffa2a2;
+  --color-rose-400: #ff6467;
+  --color-rose-500: #fb2c36;
+  --color-rose-600: #e7000b;
+  --color-rose-700: #c10007;
+  --color-rose-800: #9f0712;
+  --color-rose-900: #82181a;
+  --color-rose-950: #460809;
+  --color-pink-50: #fef2f2;
+  --color-pink-100: #ffe2e2;
+  --color-pink-200: #ffc9c9;
+  --color-pink-300: #ffa2a2;
+  --color-pink-400: #ff6467;
+  --color-pink-500: #fb2c36;
+  --color-pink-600: #e7000b;
+  --color-pink-700: #c10007;
+  --color-pink-800: #9f0712;
+  --color-pink-900: #82181a;
+  --color-pink-950: #460809;
 }
 
 @theme inline {
@@ -536,6 +797,10 @@ html[data-a-navegar]::after {
 .dark .viz-tarefas {
   --viz-serie: #3987e5;
   --viz-trilho: color-mix(in srgb, #3987e5 22%, transparent);
+}
+.contraste .viz-tarefas {
+  --viz-serie: #c4a04e;
+  --viz-trilho: color-mix(in srgb, #c4a04e 22%, transparent);
 }
 
 /* Telemóvel: o iPhone amplia a página sozinho ao tocar num campo com

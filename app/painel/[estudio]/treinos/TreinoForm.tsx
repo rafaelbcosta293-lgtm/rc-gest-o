@@ -64,7 +64,7 @@ type EstadoLinha = 'a guardar' | 'guardado' | 'erro'
 // ruído visual do que informação, numa página já cheia de linhas.
 const COR_ESTADO: Record<EstadoLinha, string> = {
   'a guardar': '#A1A1AA',
-  guardado: '#16A34A',
+  guardado: '#C4A04E',
   erro: '#DC2626',
 }
 const TITULO_ESTADO: Record<EstadoLinha, string> = {

@@ -18,7 +18,7 @@ export default async function AvisoCheckinSemMensalidade({
   const lista = await carregarCheckinsSemMensalidade(supabase, estudioId)
   if (lista.length === 0) return null
   return (
-    <div role="status" className="flex flex-wrap items-start gap-x-3 gap-y-1 bg-sky-100 px-4 py-2 text-sm text-sky-950 dark:bg-sky-950 dark:text-sky-100">
+    <div role="status" className="flex flex-wrap items-start gap-x-3 gap-y-1 border-t border-white/25 bg-red-600 px-4 py-2 text-sm text-white">
       <Wallet className="mt-0.5 h-4 w-4 shrink-0" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">Check-in recusado por mensalidade em falta: </span>

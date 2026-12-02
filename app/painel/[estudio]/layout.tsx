@@ -46,7 +46,7 @@ const SUBPASTAS_HORARIOS = new Set(['assiduidade', 'ferias'])
 // das classes.)
 const COR_ESTUDIO: Record<string, { etiqueta: string; fio: string }> = {
   fatima: { etiqueta: 'bg-brand text-black', fio: 'var(--brand)' },
-  leiria: { etiqueta: 'bg-blue-600 text-white', fio: '#2563eb' },
+  leiria: { etiqueta: 'bg-white text-black', fio: '#ffffff' },
 }
 const COR_OUTRO_ESTUDIO = { etiqueta: 'bg-zinc-600 text-white', fio: '#71717a' }
 

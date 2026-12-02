@@ -230,8 +230,8 @@ export default async function LeadPage({
       )}
 
       {!lead.cliente_id && lead.estado !== 'Perdida' && (
-        <details className="ilha mt-3 rounded-xl border border-[#5B3FA0]/30 bg-[#EBE6F8] p-4 dark:bg-[#2A2240]">
-          <summary className="cursor-pointer text-sm font-semibold text-[#5B3FA0] dark:text-[#C9B8F0]">
+        <details className="ilha mt-3 rounded-xl border border-zinc-300 bg-zinc-100 p-4 dark:bg-zinc-900">
+          <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
             Agendar visita ou treino experimental
           </summary>
           <form action={agendarExperimental} className="mt-3 flex flex-wrap items-end gap-3">
@@ -274,7 +274,7 @@ export default async function LeadPage({
             </div>
             <SubmitButton
               pendingText="A agendar…"
-              className="rounded-full bg-[#5B3FA0] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#4A3283]"
+              className="rounded-full bg-zinc-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
             >
               Agendar e marcar na Agenda
             </SubmitButton>

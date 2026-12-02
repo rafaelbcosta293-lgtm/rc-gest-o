@@ -14,7 +14,7 @@ export const TIPOS_EVENTO_AGENDA: TipoEventoAgenda[] = [
 const COR_TIPO_EVENTO: Record<TipoEventoAgenda, keyof typeof PALETA> = {
   Treino: 'teal',
   'Sessão experimental': 'teal',
-  Avaliação: 'azul',
+  Avaliação: 'ambar',
   Reunião: 'roxo',
   Outro: 'neutro',
 }

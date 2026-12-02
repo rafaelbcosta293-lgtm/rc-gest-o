@@ -122,7 +122,7 @@ export default async function PainelPage({
             href="/painel/coordenacao"
             className="group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E2EEFC] text-[#1D5FA8] shadow-pop">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700 shadow-pop">
               <Network className="h-5 w-5" strokeWidth={2.25} />
             </span>
             <h2 className="mt-5 text-2xl font-bold tracking-tight text-foreground">
@@ -141,7 +141,7 @@ export default async function PainelPage({
             href="/painel/admin"
             className="group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EBE6F8] text-[#5B3FA0] shadow-pop">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700 shadow-pop">
               <ShieldCheck className="h-5 w-5" strokeWidth={2.25} />
             </span>
             <h2 className="mt-5 text-2xl font-bold tracking-tight text-foreground">

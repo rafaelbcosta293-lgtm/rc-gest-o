@@ -266,7 +266,7 @@ export default function LeadsKanban({
                         </span>
                       )}
                       {l.visita_data && (
-                        <span className="self-start rounded-full bg-[#E9E5F7] px-2 py-0.5 text-[11px] font-medium text-[#5B3FA0]">
+                        <span className="self-start rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
                           Visita {fmt(l.visita_data)}
                           {l.visita_hora ? ` ${l.visita_hora.slice(0, 5)}` : ''}
                         </span>

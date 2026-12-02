@@ -283,7 +283,7 @@ export default function SimuladorForm({
               rotulosCurtos={proxMeses.map((m) => rotuloMes(m, true))}
               linhas={[
                 { nome: 'Com os rácios atuais', cor: '#7c8594', valores: trajReal.map((p) => Math.round(p.clientes)), tracejado: true },
-                { nome: 'Simulado', cor: '#3987e5', valores: trajSim.map((p) => Math.round(p.clientes)) },
+                { nome: 'Simulado', cor: '#c4a04e', valores: trajSim.map((p) => Math.round(p.clientes)) },
               ]}
             />
           </div>
@@ -297,7 +297,7 @@ export default function SimuladorForm({
               rotulosCurtos={proxMeses.map((m) => rotuloMes(m, true))}
               linhas={[
                 { nome: 'Com os rácios atuais', cor: '#7c8594', valores: trajReal.map((p) => Math.round(p.receita)), tracejado: true },
-                { nome: 'Simulado', cor: '#199e70', valores: trajSim.map((p) => Math.round(p.receita)) },
+                { nome: 'Simulado', cor: '#c4a04e', valores: trajSim.map((p) => Math.round(p.receita)) },
               ]}
             />
           </div>

@@ -112,7 +112,7 @@ function LinhaCliente({
       <span className="flex flex-1 items-center gap-1.5">
         {children}
         {pct != null && (
-          <AnelProgresso size={28} strokeWidth={3} percent={pct} color={pct >= 100 ? '#1E7145' : '#0E9594'}>
+          <AnelProgresso size={28} strokeWidth={3} percent={pct} color={pct >= 100 ? '#18181B' : '#C4A04E'}>
             <span className="text-[9px] font-semibold text-foreground">{pct}%</span>
           </AnelProgresso>
         )}

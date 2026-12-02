@@ -43,7 +43,8 @@ export default function ListaAvaliacoes({
         {linhasFiltradas.map((l) => (
           <Link
             key={l.id}
-            href={`/painel/${slug}/avaliacoes/${l.id}`}
+            // Sem nenhuma avaliação, o histórico estaria vazio: abre logo a nova.
+            href={`/painel/${slug}/avaliacoes/${l.id}${l.ultimaData ? '' : '/nova'}`}
             className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface p-4 transition-colors hover:border-black/30"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">

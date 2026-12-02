@@ -268,7 +268,7 @@ async function PainelHorariosEstudio({
       </div>
 
       <details className="mt-6 rounded-xl border border-border-subtle">
-        <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-[#5B3FA0]">
+        <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-[#5B3FA0] dark:text-[#C9B8F0]">
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5B3FA0]" />
           Instrutores
         </summary>

@@ -323,7 +323,7 @@ export function NavLinkBloqueado({ id, titulo }: { id: string; titulo: string })
 // Telemóvel (<768px): barra fixa no fundo, ao estilo iOS — ícone +
 // legenda pequena, sempre ao alcance do polegar.
 export function NavLinkPhone({ href, id, aviso = 0 }: { href: string; id: string; aviso?: number }) {
-  const { icone: Icone, cor, nome, curto } = moduloPorId(id)
+  const { icone: Icone, nome, curto } = moduloPorId(id)
   const ativo = estaAtivo(usePathname(), href)
   return (
     <Link

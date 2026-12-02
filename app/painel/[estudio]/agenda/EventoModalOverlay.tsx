@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from '@/components/LinkRapido'
-import { X, Trash2, Ban, RotateCcw, ClipboardCheck, ClipboardX } from 'lucide-react'
+import { X, Trash2, Ban, RotateCcw, ClipboardCheck, ClipboardX, Gauge } from 'lucide-react'
 import ClienteCombobox, { type ClienteOpcao } from '@/components/ClienteCombobox'
 import CamposSessaoExperimental, { type LeadOpcao } from '@/components/CamposSessaoExperimental'
 import { MAX_MOTIVO_DESMARCACAO, MOTIVOS_DESMARCACAO, TIPOS_EVENTO_AGENDA } from '@/lib/data/agenda'
@@ -566,6 +566,26 @@ export default function EventoModalOverlay({
                   )
                 })}
               {erroPlano && <p className="text-xs text-red-600">{erroPlano}</p>}
+            </div>
+          )}
+
+          {/* Evento de avaliação: um toque abre a avaliação nova do cliente,
+              já com o dia e o instrutor deste evento. */}
+          {modal.modo === 'editar' && modal.evento.tipo === 'Avaliação' && modal.evento.estado !== 'Cancelado' && (
+            <div className="flex flex-col gap-1.5">
+              {modal.grupo
+                .filter((g) => g.cliente && g.cliente.estudio_id === estudioId)
+                .map((g) => (
+                  <Link
+                    key={g.id}
+                    href={`/painel/${slug}/avaliacoes/${g.cliente!.id}/nova?data=${modal.evento.data}${modal.evento.pt_id ? `&pt=${modal.evento.pt_id}` : ''}`}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border-strong bg-surface px-4 py-2.5 text-sm font-bold text-foreground pointer-coarse:py-3"
+                  >
+                    <Gauge className="h-4 w-4" />
+                    Fazer avaliação
+                    {modal.grupo.length > 1 ? ` · ${g.cliente!.nome_preferido || g.cliente!.nome.split(' ')[0]}` : ''}
+                  </Link>
+                ))}
             </div>
           )}
 

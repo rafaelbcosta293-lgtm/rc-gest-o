@@ -541,7 +541,7 @@ export default function TreinoForm({
             {CABECALHOS_GRID.map((h, i) => (
               <span
                 key={i}
-                className="hidden border-b-2 border-border-strong bg-zinc-50 px-1 py-2 text-center text-[10px] font-bold tracking-wide text-muted uppercase md:block pointer-coarse:py-2.5 pointer-coarse:text-[11px] dark:bg-white/[.03]"
+                className="ilha hidden border-b-2 border-border-strong bg-zinc-50 px-1 py-2 text-center text-[10px] font-bold tracking-wide text-muted uppercase md:block pointer-coarse:py-2.5 pointer-coarse:text-[11px] dark:bg-white/[.03]"
               >
                 {h}
               </span>
@@ -646,7 +646,7 @@ export default function TreinoForm({
               type="button"
               onClick={() => adicionarLinha(b)}
               style={{ color: BLOCO_COR[b] }}
-              className="rounded-md border border-dashed border-border-strong px-3 py-1.5 text-xs font-semibold max-md:flex-1 max-md:rounded-xl max-md:py-2.5 max-md:text-sm pointer-coarse:rounded-xl pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm"
+              className="rounded-md border border-dashed border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold max-md:flex-1 max-md:rounded-xl max-md:py-2.5 max-md:text-sm pointer-coarse:rounded-xl pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm"
             >
               + {b}
             </button>

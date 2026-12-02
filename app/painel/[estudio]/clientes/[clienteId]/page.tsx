@@ -15,7 +15,7 @@ import { fmt, intervaloMes, MESES } from '@/lib/data/presencas'
 import ApagarClienteModal from './ApagarClienteModal'
 import CartaoAppCliente from './CartaoAppCliente'
 import type { Cliente, EstadoPagamento } from '@/lib/supabase/database.types'
-import { ArrowLeft, Pencil } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Pencil } from 'lucide-react'
 import { moradaCompleta } from '@/lib/data/fichaCliente'
 
 type AvaliacaoResumo = {
@@ -238,18 +238,20 @@ export default async function FichaCompletaClientePage({
         {c.notas && <p className="mt-1 italic">“{c.notas}”</p>}
       </div>
 
+      {/* Resumo de cada área do cliente: cada cartão abre essa área (os
+          mesmos destinos dos separadores de cima, com o essencial à vista). */}
+      <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
       {/* Avaliações */}
-      <section className="mt-8 rounded-xl border border-border-subtle p-4">
+      <Link
+        href={`/painel/${slug}/avaliacoes/${clienteId}`}
+        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+      >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Avaliações
+            <span className="font-mono text-[11px] font-semibold normal-case tracking-normal">{totalAvaliacoes ?? 0}</span>
           </h2>
-          <Link
-            href={`/painel/${slug}/avaliacoes/${clienteId}`}
-            className="text-xs font-medium text-muted underline"
-          >
-            Ver histórico ({totalAvaliacoes ?? 0})
-          </Link>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
         {avaliacao ? (
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-foreground/80">
@@ -266,20 +268,19 @@ export default async function FichaCompletaClientePage({
             Próxima reavaliação: {fmt(avaliacao.proxima_reavaliacao)}
           </p>
         )}
-      </section>
+      </Link>
 
       {/* Planos de treino */}
-      <section className="mt-4 rounded-xl border border-border-subtle p-4">
+      <Link
+        href={`/painel/${slug}/treinos/${clienteId}`}
+        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+      >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Planos de treino
+            <span className="font-mono text-[11px] font-semibold normal-case tracking-normal">{totalSessoes ?? 0}</span>
           </h2>
-          <Link
-            href={`/painel/${slug}/treinos/${clienteId}`}
-            className="text-xs font-medium text-muted underline"
-          >
-            Ver histórico ({totalSessoes ?? 0})
-          </Link>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
         {sessoes.length === 0 && <p className="mt-2 text-sm text-muted">Sem treinos registados.</p>}
         <div className="mt-2 flex flex-col gap-1.5">
@@ -291,39 +292,35 @@ export default async function FichaCompletaClientePage({
             </div>
           ))}
         </div>
-      </section>
+      </Link>
 
       {/* Presenças */}
-      <section className="mt-4 rounded-xl border border-border-subtle p-4">
+      <Link
+        href={`/painel/${slug}/presencas/${clienteId}`}
+        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+      >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Presenças · {MESES[mes - 1]}
           </h2>
-          <Link
-            href={`/painel/${slug}/presencas/${clienteId}`}
-            className="text-xs font-medium text-muted underline"
-          >
-            Ver detalhe
-          </Link>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
         <div className="mt-2 flex gap-4 text-sm">
           <span className="text-green-700 dark:text-green-400">{feitos} feitos</span>
           <span className="text-red-700 dark:text-red-400">{faltas} faltas</span>
         </div>
-      </section>
+      </Link>
 
       {/* Pagamentos */}
-      <section className="mt-4 rounded-xl border border-border-subtle p-4">
+      <Link
+        href={`/painel/${slug}/pagamentos/${clienteId}`}
+        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+      >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Pagamento
           </h2>
-          <Link
-            href={`/painel/${slug}/pagamentos/${clienteId}`}
-            className="text-xs font-medium text-muted underline"
-          >
-            Ver detalhe
-          </Link>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
         {estadoPagamento ? (
           <p
@@ -336,7 +333,8 @@ export default async function FichaCompletaClientePage({
         ) : (
           <p className="mt-2 text-sm text-muted">Sem pagamentos registados.</p>
         )}
-      </section>
+      </Link>
+      </div>
 
       <CartaoAppCliente slug={slug} clienteId={clienteId} podeGerir={ehGestao} aviso={{ app: avisoApp, link: linkApp, motivo: motivoApp }} />
     </div>

@@ -190,7 +190,7 @@ export default async function AulasVirtuaisPage({
                       <input type="hidden" name="publicar" value={a.publicada ? '0' : '1'} />
                       <SubmitButton
                         pendingText="…"
-                        className="gap-1 rounded-full border border-border-strong px-3 py-1.5 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                        className="gap-1 rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:py-2.5 pointer-coarse:text-sm"
                       >
                         {a.publicada ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         {a.publicada ? 'Esconder' : 'Publicar'}

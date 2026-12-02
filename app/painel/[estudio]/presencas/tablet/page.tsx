@@ -92,8 +92,8 @@ export default async function TabletCheckinPage({
                   </div>
                   <p className="mt-2 break-all rounded-lg bg-background px-3 py-2 font-mono text-xs text-muted">{url}</p>
                   <div className="mt-2 flex flex-wrap gap-3 text-sm">
-                    <CopiarTexto texto={url} rotulo="Copiar link" className="font-semibold text-brand hover:underline" />
-                    <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+                    <CopiarTexto texto={url} rotulo="Copiar link" className="font-semibold text-foreground underline decoration-brand decoration-2 underline-offset-2" />
+                    <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-foreground underline decoration-brand decoration-2 underline-offset-2">
                       Abrir <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>

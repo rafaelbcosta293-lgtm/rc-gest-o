@@ -31,7 +31,8 @@ export default async function CoordenacaoLayout({ children }: { children: React.
   }
 
   return (
-    <div className="flex min-h-full flex-col">
+    // O mesmo tema dos estúdios: fundo escuro, o que se toca em claro.
+    <div className="contraste flex min-h-full flex-col">
       {/* Faixa + barra num único wrapper sticky — ver nota equivalente
           em app/painel/[estudio]/layout.tsx. */}
       <div className="sticky top-0 z-10 flex flex-col">

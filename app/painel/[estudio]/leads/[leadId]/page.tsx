@@ -184,7 +184,7 @@ export default async function LeadPage({
           ✓ Ganha — ver ficha de cliente
         </Link>
       ) : (
-        <details className="mt-4 rounded-xl border border-teal-300 bg-teal-50 p-4 dark:bg-teal-950">
+        <details className="ilha mt-4 rounded-xl border border-teal-300 bg-teal-50 p-4 dark:bg-teal-950">
           <summary className="cursor-pointer text-sm font-semibold text-teal-800 dark:text-teal-200">
             Converter em cliente
           </summary>
@@ -230,7 +230,7 @@ export default async function LeadPage({
       )}
 
       {!lead.cliente_id && lead.estado !== 'Perdida' && (
-        <details className="mt-3 rounded-xl border border-[#5B3FA0]/30 bg-[#EBE6F8] p-4 dark:bg-[#2A2240]">
+        <details className="ilha mt-3 rounded-xl border border-[#5B3FA0]/30 bg-[#EBE6F8] p-4 dark:bg-[#2A2240]">
           <summary className="cursor-pointer text-sm font-semibold text-[#5B3FA0] dark:text-[#C9B8F0]">
             Agendar visita ou treino experimental
           </summary>

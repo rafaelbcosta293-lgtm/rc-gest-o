@@ -1,7 +1,5 @@
 import JanelaClientes from '@/app/painel/[estudio]/treinos/JanelaClientes'
 import { BotaoAbrirJanela } from '@/components/janela/Janela'
-import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
@@ -71,12 +69,6 @@ export default async function TreinosPage({
   return (
     <JanelaClientes slug={slug}>
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link
-        href={`/painel/${slug}`}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Voltar
-      </Link>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>

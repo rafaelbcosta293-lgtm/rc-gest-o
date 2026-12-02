@@ -2,7 +2,7 @@ import JanelaClientes from '@/app/painel/[estudio]/treinos/JanelaClientes'
 import { BotaoAbrirJanela } from '@/components/janela/Janela'
 import Link from '@/components/LinkRapido'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, Cake, Plus, ArrowUp, ArrowDown, TrendingUp } from 'lucide-react'
+import { Cake, Plus, ArrowUp, ArrowDown, TrendingUp } from 'lucide-react'
 import { Barra, BarraEspaco, BarraSeparador } from '@/components/Barra'
 import BarraEscolha from '@/components/BarraEscolha'
 import { createClient } from '@/lib/supabase/server'
@@ -329,12 +329,6 @@ export default async function ClientesPage({
   return (
     <JanelaClientes slug={slug}>
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link
-        href={`/painel/${slug}`}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Voltar
-      </Link>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>

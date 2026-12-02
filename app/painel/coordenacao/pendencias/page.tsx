@@ -160,7 +160,7 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`lead-${l.id}`}
           href={`/painel/${slug}/leads/${l.id}`}
-          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
         >
           <span className="text-foreground">{l.nome} · lead parada</span>
           <span className="text-xs text-amber-700 dark:text-amber-300">
@@ -172,7 +172,7 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`reav-${r.cliente_id}`}
           href={`/painel/${slug}/avaliacoes/${r.cliente_id}`}
-          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
         >
           <span className="text-foreground">{r.nome} · reavaliação</span>
           <span className="text-xs text-amber-700 dark:text-amber-300">
@@ -184,7 +184,7 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`pag-${p.cliente_id}`}
           href={`/painel/${slug}/pagamentos/${p.cliente_id}`}
-          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
         >
           <span className="text-foreground">{p.nome} · pagamento</span>
           <span className="text-xs text-amber-700 dark:text-amber-300">
@@ -196,7 +196,7 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`inativo-${c.cliente_id}`}
           href={`/painel/${slug}/clientes/${c.cliente_id}`}
-          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
         >
           <span className="text-foreground">{c.nome} · Cliente Inativo / Sem Agendamento</span>
           <span className="text-xs text-amber-700 dark:text-amber-300">{c.dias_sem_treino} dias sem treinar</span>
@@ -206,7 +206,7 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`seguro-${c.id}`}
           href={`/painel/${slug}/pagamentos/${c.id}`}
-          className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
         >
           <span className="text-foreground">{c.nome} · renovação de seguro</span>
           <span className="text-xs text-amber-700 dark:text-amber-300">

@@ -247,7 +247,7 @@ export default async function PagamentosClientePage({
               </span>
             )}
             {(p.quem ?? p.registado) && (
-              <span className="text-xs text-zinc-400">· {p.quem ? `recebido por ${p.quem.nome}` : p.registado!.nome}</span>
+              <span className="text-xs text-muted">· {p.quem ? `recebido por ${p.quem.nome}` : p.registado!.nome}</span>
             )}
             <EstadoFatura fatura={faturas.get(p.id)} />
             {/* Qualquer pagamento pode pedir fatura — também os que foram

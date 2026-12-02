@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { PALETA } from '@/lib/data/constantes'
 
 // Mesma paleta usada em alertas, estados e leads — para que uma secção
@@ -27,10 +27,12 @@ export default function TituloSeccao({
   return (
     <h2
       id={id}
-      className="mt-8 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
-      style={{ color: CORES_SECCAO[cor] }}
+      // Num fundo escuro (Administração, estúdios) a cor de cada família é
+      // escura de mais para se ler: usa-se a mesma cor, aclarada.
+      className="mt-8 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-(--tx) dark:text-(--tx-claro)"
+      style={{ '--tx': CORES_SECCAO[cor], '--tx-claro': `color-mix(in oklab, ${CORES_SECCAO[cor]} 45%, white)` } as CSSProperties}
     >
-      <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: CORES_SECCAO[cor] }} />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {children}
     </h2>
   )

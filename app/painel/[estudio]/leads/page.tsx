@@ -1,6 +1,6 @@
 import { carregarCustoPorLead, custoPorLeadDoMes, explicarCustoPorLead } from '@/lib/data/custoPorLead'
 import Link from '@/components/LinkRapido'
-import { ArrowLeft, TrendingUp, Clock3, UserCheck, Phone, Handshake, BarChart3, Upload, Plus } from 'lucide-react'
+import { TrendingUp, Clock3, UserCheck, Phone, Handshake, BarChart3, Upload, Plus } from 'lucide-react'
 import { Barra } from '@/components/Barra'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -102,12 +102,6 @@ export default async function LeadsPage({
   return (
     <JanelaLeads slug={slug}>
     <div className="mx-auto max-w-[1600px] px-4 py-10">
-      <Link
-        href={`/painel/${slug}`}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Voltar
-      </Link>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>

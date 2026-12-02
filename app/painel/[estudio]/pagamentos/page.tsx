@@ -1,5 +1,3 @@
-import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
@@ -263,12 +261,6 @@ export default async function PagamentosPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link
-        href={`/painel/${slug}`}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Voltar
-      </Link>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Pagamentos</h1>
       <p className="mt-1 text-sm text-muted">

@@ -5,16 +5,17 @@ import { getEstudioPorSlug, getEquipaDoEstudio } from '@/lib/data/estudios'
 import { criarAvaliacao } from '../../actions'
 import AvaliacaoForm from '../../AvaliacaoForm'
 import { ArrowLeft } from 'lucide-react'
+import { dadosQuemFez } from '@/lib/data/quemFez'
 
 export default async function NovaAvaliacaoPage({
   params,
   searchParams,
 }: {
   params: Promise<{ estudio: string; clienteId: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; data?: string; pt?: string }>
 }) {
   const { estudio: slug, clienteId } = await params
-  const { error } = await searchParams
+  const { error, data: dataDoEvento, pt: ptDoEvento } = await searchParams
 
   const supabase = await createClient()
   const [estudio, { data: cliente }, { data: ultima }] = await Promise.all([
@@ -35,7 +36,7 @@ export default async function NovaAvaliacaoPage({
     notFound()
   }
 
-  const pts = await getEquipaDoEstudio(supabase, estudio.id)
+  const [pts, { euId }] = await Promise.all([getEquipaDoEstudio(supabase, estudio.id), dadosQuemFez()])
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10">
@@ -56,6 +57,8 @@ export default async function NovaAvaliacaoPage({
         clienteId={clienteId}
         pts={pts}
         alturaSugerida={ultima?.altura_cm ?? null}
+        dataSugerida={dataDoEvento && /^\d{4}-\d{2}-\d{2}$/.test(dataDoEvento) ? dataDoEvento : null}
+        ptSugerido={ptDoEvento ?? euId}
         action={criarAvaliacao}
         error={error}
       />

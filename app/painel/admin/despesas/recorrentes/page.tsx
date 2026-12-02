@@ -294,7 +294,7 @@ export default async function RecorrentesPage({
                           >
                             <input type="hidden" name="id" value={r.id} />
                             <input type="hidden" name="voltar" value={aqui} />
-                            <button type="submit" className="rounded-full px-2 py-1 text-xs font-semibold text-red-300 hover:bg-red-500/10">
+                            <button type="submit" className="rounded-full px-2 py-1 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/10">
                               Eliminar
                             </button>
                           </ConfirmarAcao>

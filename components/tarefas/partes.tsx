@@ -34,7 +34,7 @@ export type Contexto = {
 
 const COR_PRIORIDADE: Record<Prioridade, string> = {
   alta: 'text-red-600 dark:text-red-400',
-  media: 'text-amber-600 dark:text-amber-400',
+  media: 'text-amber-700 dark:text-amber-400',
   baixa: 'text-muted',
 }
 const NOME_PRIORIDADE: Record<Prioridade, string> = {

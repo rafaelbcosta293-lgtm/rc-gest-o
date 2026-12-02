@@ -25,9 +25,9 @@ const ROTULO_ESTADO: Record<EstadoFecho, string> = {
   Aprovado: 'Aprovado',
 }
 const COR_ESTADO: Record<EstadoFecho, string> = {
-  Rascunho: 'bg-zinc-500/15 text-zinc-300',
-  Submetido: 'bg-amber-500/20 text-amber-200',
-  Aprovado: 'bg-emerald-500/15 text-emerald-300',
+  Rascunho: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-300',
+  Submetido: 'bg-amber-500/20 text-amber-800 dark:text-amber-200',
+  Aprovado: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
 }
 const MENSAGENS_OK: Record<string, string> = {
   aprovado: 'Horas do mês aprovadas.',
@@ -79,8 +79,8 @@ export default async function HorasDaEquipaPage({
         contabilista para os recibos de vencimento.
       </p>
 
-      {sp.ok && MENSAGENS_OK[sp.ok] && <p className="mt-4 rounded-md bg-teal-950 px-3 py-2 text-sm text-teal-300">{MENSAGENS_OK[sp.ok]}</p>}
-      {sp.error && <p className="mt-4 rounded-md bg-red-950 px-3 py-2 text-sm text-red-300">{sp.error}</p>}
+      {sp.ok && MENSAGENS_OK[sp.ok] && <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[sp.ok]}</p>}
+      {sp.error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{sp.error}</p>}
 
       <Barra rotulo="Mês" className="mt-6">
         <BarraPeriodo
@@ -100,10 +100,10 @@ export default async function HorasDaEquipaPage({
       </Barra>
 
       <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Numero rotulo="Por aprovar" valor={String(porAprovar)} cor={porAprovar ? 'text-amber-300' : undefined} nota={porAprovar ? 'meses submetidos' : 'nada à espera'} />
+        <Numero rotulo="Por aprovar" valor={String(porAprovar)} cor={porAprovar ? 'text-amber-700 dark:text-amber-300' : undefined} nota={porAprovar ? 'meses submetidos' : 'nada à espera'} />
         <Numero rotulo="Por submeter" valor={String(porSubmeter)} nota={`de ${linhas.length} instrutor${linhas.length === 1 ? '' : 'es'}`} />
         <Numero rotulo="Horas feitas" valor={formatarHoras(totalFeitas)} nota="equipa toda" />
-        <Numero rotulo="Horas extra" valor={formatarHoras(totalExtra)} cor={totalExtra > 0 ? 'text-emerald-300' : undefined} />
+        <Numero rotulo="Horas extra" valor={formatarHoras(totalExtra)} cor={totalExtra > 0 ? 'text-emerald-700 dark:text-emerald-300' : undefined} />
         <Numero rotulo="Dias de férias" valor={String(totalFerias)} />
       </div>
 
@@ -140,10 +140,10 @@ export default async function HorasDaEquipaPage({
                     </td>
                     <td className="px-4 py-3 text-right font-mono font-semibold text-foreground">{formatarHoras(r.horasRealizadas)}</td>
                     <td className="px-4 py-3 text-right font-mono text-muted">{formatarHoras(r.horasEsperadas)}</td>
-                    <td className={`px-4 py-3 text-right font-mono font-semibold ${r.horasExtra > 0 ? 'text-emerald-300' : 'text-muted'}`}>
+                    <td className={`px-4 py-3 text-right font-mono font-semibold ${r.horasExtra > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted'}`}>
                       {formatarHoras(r.horasExtra)}
                     </td>
-                    <td className={`px-4 py-3 text-right font-mono ${r.saldo < 0 && !mesEmCurso ? 'font-semibold text-red-300' : 'text-muted'}`}>
+                    <td className={`px-4 py-3 text-right font-mono ${r.saldo < 0 && !mesEmCurso ? 'font-semibold text-red-700 dark:text-red-300' : 'text-muted'}`}>
                       {r.saldo < 0 ? formatarHoras(-r.saldo) : '—'}
                     </td>
                     <td className="px-4 py-3">
@@ -156,7 +156,7 @@ export default async function HorasDaEquipaPage({
                         <span className="text-muted">—</span>
                       )}
                     </td>
-                    <td className={`px-4 py-3 text-right font-mono ${r.diasSemRegisto.length ? 'font-semibold text-amber-300' : 'text-muted'}`}>
+                    <td className={`px-4 py-3 text-right font-mono ${r.diasSemRegisto.length ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-muted'}`}>
                       {r.diasSemRegisto.length || '—'}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">

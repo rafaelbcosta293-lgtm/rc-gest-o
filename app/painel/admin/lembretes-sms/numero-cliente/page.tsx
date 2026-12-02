@@ -75,7 +75,7 @@ export default async function NumeroClienteSmsPage({
               </div>
             )}
             <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-semibold text-brand">Ver a lista ({lista.length})</summary>
+              <summary className="cursor-pointer font-semibold text-[#7a5f14] dark:text-brand">Ver a lista ({lista.length})</summary>
               <ul className="mt-2 grid gap-x-4 gap-y-0.5 text-xs text-muted sm:grid-cols-2">
                 {lista.map((d) => (
                   <li key={d.id}>
@@ -93,7 +93,7 @@ export default async function NumeroClienteSmsPage({
                 className="mt-4"
               >
                 <input type="hidden" name="estudio_slug" value={estudio.slug} />
-                <button type="submit" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+                <button type="submit" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-black hover:opacity-90">
                   Enviar {pendentes.length} SMS ({estudio.nome})
                 </button>
               </ConfirmarAcao>

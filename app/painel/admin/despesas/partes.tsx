@@ -23,10 +23,10 @@ const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', '
 export const nomeMes = (mes: string) => `${NOMES_MES[Number(mes.slice(5, 7)) - 1]} de ${mes.slice(0, 4)}`
 
 const COR_ESTADO: Record<EstadoDespesa, string> = {
-  paga: 'bg-emerald-500/15 text-emerald-300',
-  em_atraso: 'bg-red-500/15 text-red-300',
-  a_vencer: 'bg-amber-500/15 text-amber-300',
-  por_pagar: 'bg-zinc-500/15 text-zinc-300',
+  paga: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  em_atraso: 'bg-red-500/15 text-red-700 dark:text-red-300',
+  a_vencer: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  por_pagar: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-300',
 }
 
 export function EtiquetaEstado({ estado }: { estado: EstadoDespesa }) {
@@ -78,8 +78,8 @@ export function Mensagens({ error, ok }: { error?: string; ok?: string }) {
   }
   return (
     <>
-      {error && <p className="mt-4 rounded-md bg-red-950 px-3 py-2 text-sm text-red-300">{error}</p>}
-      {ok && TEXTOS[ok] && <p className="mt-4 rounded-md bg-emerald-950 px-3 py-2 text-sm text-emerald-300">{TEXTOS[ok]}</p>}
+      {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {ok && TEXTOS[ok] && <p className="mt-4 rounded-md bg-emerald-50 dark:bg-emerald-950 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">{TEXTOS[ok]}</p>}
     </>
   )
 }

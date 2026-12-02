@@ -56,7 +56,7 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
           }`}
         >
           <span
-            className="shrink-0 cursor-grab text-zinc-400 active:cursor-grabbing"
+            className="shrink-0 cursor-grab text-zinc-600 dark:text-zinc-400 active:cursor-grabbing"
             title="Arrastar para reordenar"
           >
             <GripVertical className="h-4 w-4" />
@@ -104,7 +104,7 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
             <SubmitButton
               pendingText="…"
               aria-label="Eliminar plano"
-              className="shrink-0 text-lg text-zinc-400 hover:text-red-600"
+              className="shrink-0 text-lg text-zinc-600 dark:text-zinc-400 hover:text-red-600"
             >
               ×
             </SubmitButton>

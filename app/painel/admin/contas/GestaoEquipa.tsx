@@ -187,17 +187,17 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                     !p.ativo
-                      ? 'bg-zinc-800 text-zinc-300'
+                      ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
                       : p.semConta
-                        ? 'bg-zinc-800 text-zinc-300'
-                        : 'bg-emerald-950 text-emerald-300'
+                        ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+                        : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                   }`}
                 >
                   {!p.ativo ? 'Desativado' : p.semConta ? 'Perfil (sem acesso)' : 'Conta'}
                 </span>
                 {!p.semConta && <span className="font-mono text-xs text-muted">{p.email}</span>}
                 {p.ativo && !p.semConta && !p.ultimoLogin && (
-                  <span className="rounded-full bg-amber-950 px-2 py-0.5 text-xs font-semibold text-amber-300">Nunca entrou</span>
+                  <span className="rounded-full bg-amber-50 dark:bg-amber-950 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">Nunca entrou</span>
                 )}
                 <span className="text-xs text-muted">{nomePapel.get(p.papel) ?? p.papel}</span>
                 <span className="ml-auto text-xs text-muted">
@@ -284,7 +284,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                     confirmacao={`Eliminar ${p.nome} de vez? Não dá para desfazer. Sai da equipa e a conta de acesso é apagada (deixa de poder entrar e o email fica livre). As escalas passadas, o registo de horas, as férias e as ausências ficam guardados no histórico.`}
                   >
                     <input type="hidden" name="id" value={p.id} />
-                    <button type="submit" className="rounded-full border border-red-800 px-3 py-1.5 text-xs font-semibold text-red-400 hover:bg-red-950">
+                    <button type="submit" className="rounded-full border border-red-300 dark:border-red-800 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950">
                       Eliminar de vez
                     </button>
                   </ConfirmarAcao>

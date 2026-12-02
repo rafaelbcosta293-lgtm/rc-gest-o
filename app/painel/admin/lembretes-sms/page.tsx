@@ -161,7 +161,7 @@ export default async function LembretesSmsPage({
           <strong className="text-foreground">SMS com o nº de cliente</strong>
           <span className="text-muted"> — mensagem única para o check-in no tablet</span>
         </span>
-        <span className="font-semibold text-brand">Abrir →</span>
+        <span className="font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
       </Link>
 
       <TituloSeccao cor="teal">Estado do gateway, por estúdio</TituloSeccao>
@@ -250,7 +250,7 @@ export default async function LembretesSmsPage({
           <p className="text-sm font-bold text-foreground">Mensagem padrão (todos os dias, para o dia seguinte)</p>
           <p className="text-xs text-muted">Enviada às 10:00 a quem tem treino amanhã.</p>
         </div>
-        {guardado === 'diario' && <p className="text-xs font-semibold text-teal-400">Modelo padrão guardado.</p>}
+        {guardado === 'diario' && <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">Modelo padrão guardado.</p>}
         <TemplateForm valorInicial={template} tipo="diario" />
         <PreVisualizacao texto={textoPreview} />
 
@@ -261,7 +261,7 @@ export default async function LembretesSmsPage({
             mensagem padrão com &quot;amanhã&quot; trocado por &quot;na próxima&quot;.
           </p>
         </div>
-        {guardado === 'sabado' && <p className="text-xs font-semibold text-teal-400">Modelo de sábado guardado.</p>}
+        {guardado === 'sabado' && <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">Modelo de sábado guardado.</p>}
         <TemplateForm valorInicial={templateSabado ?? templateSabadoDerivado(template)} tipo="sabado" placeholder={templateSabadoDerivado(template)} />
         <PreVisualizacao texto={textoPreviewSabado} />
 

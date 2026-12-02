@@ -90,12 +90,12 @@ export default function FaturaEditor({
               NIF {semNif ? '— consumidor final' : nifLimpo || '—'}
             </span>
             {faltaArtigo && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-500">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 dark:text-amber-500">
                 <TriangleAlert className="h-3 w-3" /> artigo por escolher
               </span>
             )}
             {Math.abs(diferenca) >= 0.01 && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-500">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 dark:text-amber-500">
                 <TriangleAlert className="h-3 w-3" /> diferença {fmtEuro(diferenca)}
               </span>
             )}
@@ -328,7 +328,7 @@ export default function FaturaEditor({
                 </span>
                 <span className="text-muted">Valor pago: {fmtEuro(valorPago)}</span>
                 {Math.abs(diferenca) >= 0.01 && (
-                  <span className="inline-flex items-center gap-1 text-amber-500">
+                  <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-500">
                     <TriangleAlert className="h-3.5 w-3.5" />
                     Diferença de {fmtEuro(diferenca)}
                   </span>

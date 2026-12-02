@@ -130,7 +130,7 @@ export default async function DespesasPage({
 
       {avisos.length > 0 && (
         <div className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <p className="text-sm font-bold text-amber-200">
+          <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
             {avisos.length} despesa{avisos.length === 1 ? '' : 's'} a pagar ·{' '}
             {eur(avisos.reduce((s, a) => s + a.valor, 0))}
           </p>
@@ -173,17 +173,17 @@ export default async function DespesasPage({
 
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Numero label="Total do mês" valor={eur(balanco.total)} />
-        <Numero label="Já pago" valor={eur(balanco.pago)} cor="text-emerald-300" />
+        <Numero label="Já pago" valor={eur(balanco.pago)} cor="text-emerald-700 dark:text-emerald-300" />
         <Numero
           label="Por pagar"
           valor={eur(balanco.porPagar)}
-          cor={balanco.porPagar > 0 ? 'text-amber-300' : undefined}
+          cor={balanco.porPagar > 0 ? 'text-amber-700 dark:text-amber-300' : undefined}
           nota={balanco.nPorPagar ? `${balanco.nPorPagar} despesa${balanco.nPorPagar === 1 ? '' : 's'}` : 'nada em falta'}
         />
         <Numero
           label="Em atraso"
           valor={eur(balanco.emAtraso)}
-          cor={balanco.emAtraso > 0 ? 'text-red-300' : undefined}
+          cor={balanco.emAtraso > 0 ? 'text-red-700 dark:text-red-300' : undefined}
           nota={balanco.nEmAtraso ? `${balanco.nEmAtraso} já venceu` : 'nada vencido'}
         />
       </div>
@@ -240,7 +240,7 @@ export default async function DespesasPage({
                   <td className="px-4 py-2 text-foreground">{c.categoria}</td>
                   <td className="px-4 py-2 text-right font-mono text-foreground">{eur(c.total)}</td>
                   <td className="px-4 py-2 text-right font-mono text-muted">{eur(c.pago)}</td>
-                  <td className={`px-4 py-2 text-right font-mono ${c.porPagar > 0 ? 'font-bold text-amber-300' : 'text-muted'}`}>
+                  <td className={`px-4 py-2 text-right font-mono ${c.porPagar > 0 ? 'font-bold text-amber-700 dark:text-amber-300' : 'text-muted'}`}>
                     {eur(c.porPagar)}
                   </td>
                 </tr>
@@ -280,7 +280,7 @@ export default async function DespesasPage({
                     <span className="min-w-40 flex-1 text-foreground">
                       {d.subcategoria ?? (fixa ? 'Acerto com o total do Excel' : '—')}
                       {d.descricao && <span className="text-muted"> · {d.descricao}</span>}
-                      {d.recorrente_id && <span className="ml-1.5 text-[11px] font-semibold text-brand">recorrente</span>}
+                      {d.recorrente_id && <span className="ml-1.5 text-[11px] font-semibold text-[#7a5f14] dark:text-brand">recorrente</span>}
                       {variosEstudios && <span className="ml-1.5 text-[11px] text-muted">{nomeEstudio.get(d.estudio_id)}</span>}
                     </span>
                     {!fixa && <EtiquetaEstado estado={estado} />}
@@ -304,7 +304,7 @@ export default async function DespesasPage({
                         >
                           <input type="hidden" name="id" value={d.id} />
                           <input type="hidden" name="voltar" value={aqui} />
-                          <button type="submit" className="rounded-full px-2 py-1 text-xs font-semibold text-red-300 hover:bg-red-500/10">
+                          <button type="submit" className="rounded-full px-2 py-1 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/10">
                             Anular
                           </button>
                         </ConfirmarAcao>

@@ -33,16 +33,16 @@ const MENSAGENS_OK: Record<string, string> = {
 // os lembretes têm cor por tipo e ficam apagados depois de feitos.
 function estiloItem(item: ItemCalendario, hoje: string): string {
   if (item.origem === 'despesa') {
-    if (item.estado === 'paga') return 'bg-emerald-500/15 text-emerald-300'
-    if (item.estado === 'em_atraso') return 'bg-red-500/25 text-red-200'
-    return 'bg-amber-500/20 text-amber-200'
+    if (item.estado === 'paga') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+    if (item.estado === 'em_atraso') return 'bg-red-500/25 text-red-800 dark:text-red-200'
+    return 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
   }
   if (item.origem === 'prevista') return 'border border-dashed border-border-strong text-muted'
   if (item.feito) return 'bg-foreground/[.06] text-muted line-through'
-  if (item.data < hoje) return 'bg-red-500/25 text-red-200'
-  if (item.tipo === 'pagamento') return 'bg-brand/25 text-brand'
-  if (item.tipo === 'outro') return 'bg-violet-500/20 text-violet-200'
-  return 'bg-cyan-500/20 text-cyan-200'
+  if (item.data < hoje) return 'bg-red-500/25 text-red-800 dark:text-red-200'
+  if (item.tipo === 'pagamento') return 'bg-brand/25 text-[#7a5f14] dark:text-brand'
+  if (item.tipo === 'outro') return 'bg-violet-500/20 text-violet-800 dark:text-violet-200'
+  return 'bg-cyan-500/20 text-cyan-800 dark:text-cyan-200'
 }
 
 function descricaoItem(item: ItemCalendario): string {
@@ -111,7 +111,7 @@ function Acoes({ item, voltar }: { item: ItemCalendario; voltar: string }) {
       >
         <input type="hidden" name="lembrete_id" value={item.lembreteId} />
         <input type="hidden" name="voltar" value={voltar} />
-        <button type="submit" className="text-xs text-red-400 underline hover:text-red-300">
+        <button type="submit" className="text-xs text-red-700 dark:text-red-400 underline hover:text-red-700 dark:hover:text-red-300">
           Eliminar
         </button>
       </ConfirmarAcao>
@@ -213,9 +213,9 @@ export default function VistaCalendario({
       </p>
 
       {ok && MENSAGENS_OK[ok] && (
-        <p className="mt-4 rounded-md bg-teal-950 px-3 py-2 text-sm text-teal-300">{MENSAGENS_OK[ok]}</p>
+        <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[ok]}</p>
       )}
-      {error && <p className="mt-4 rounded-md bg-red-950 px-3 py-2 text-sm text-red-300">{error}</p>}
+      {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         {/* Mês */}
@@ -367,7 +367,7 @@ export default function VistaCalendario({
           </section>
 
           <section className="rounded-xl border border-border-subtle bg-surface p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-red-300">Por tratar ({atrasados.length})</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-300">Por tratar ({atrasados.length})</h2>
             {atrasados.length === 0 ? (
               <p className="mt-2 text-sm text-muted">Nada em atraso nem para hoje.</p>
             ) : (

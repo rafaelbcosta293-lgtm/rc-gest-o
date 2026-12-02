@@ -588,7 +588,7 @@ export default async function FinanceiroPage({
       {/* Conclusões */}
       <Cartao className="mt-6">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Lightbulb className="h-4 w-4 text-amber-400" /> Conclusões-chave
+          <Lightbulb className="h-4 w-4 text-amber-700 dark:text-amber-400" /> Conclusões-chave
         </h2>
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {conclusoes.map((c, i) => (
@@ -923,7 +923,7 @@ export default async function FinanceiroPage({
                       <td key={e.id} className="px-3 py-2 text-right tabular-nums">{eur(a.porEst.get(e.id) ?? 0)}</td>
                     ))}
                     <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">{eur(a.total)}</td>
-                    <td className={`px-3 py-2 text-right tabular-nums ${v == null ? 'text-muted' : v >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{pct(v, 0)}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums ${v == null ? 'text-muted' : v >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{pct(v, 0)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{eur(a.mediaMensal)}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">{eur(a.desc)}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">{a.npag.toLocaleString('pt-PT')}</td>
@@ -934,7 +934,7 @@ export default async function FinanceiroPage({
                       {a.treinos ? a.treinos.toLocaleString('pt-PT') : '—'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">{a.despesas ? eur(a.despesas) : '—'}</td>
-                    <td className={`px-3 py-2 text-right font-semibold tabular-nums ${!a.despesas ? 'text-muted' : a.resultado >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <td className={`px-3 py-2 text-right font-semibold tabular-nums ${!a.despesas ? 'text-muted' : a.resultado >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
                       {a.despesas ? eur(a.resultado) : '—'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">{a.despesas && a.total ? pctSimples(a.resultado / a.total, 0) : '—'}</td>
@@ -1040,7 +1040,7 @@ export default async function FinanceiroPage({
               <tr>
                 <td className="font-semibold text-muted">Índice</td>
                 {indices.map((v, i) => (
-                  <td key={i} className={`text-center font-mono tabular-nums ${v >= 1 ? 'text-emerald-400' : 'text-red-400'}`}>{Math.round(v * 100)}</td>
+                  <td key={i} className={`text-center font-mono tabular-nums ${v >= 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{Math.round(v * 100)}</td>
                 ))}
               </tr>
             </tbody>

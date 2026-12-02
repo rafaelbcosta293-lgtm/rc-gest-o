@@ -41,11 +41,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    // "dark" fica só aqui — a Administração é a única zona da app com o
-    // tema escuro/"tech"; o resto continua no modelo claro/vidro.
-    // "campos-claros": todas as caixas de texto da área ficam brancas,
-    // para se destacarem do fundo preto (ver app/globals.css).
-    <div className="dark tema-proprio campos-claros flex min-h-full flex-col">
+    // "contraste": o mesmo tema dos estúdios e da Coordenação — fundo
+    // escuro, tudo o que se toca ou edita em claro (ver app/globals.css).
+    // Só a barra de cima fica toda escura ("dark").
+    // "campos-claros": todas as caixas de texto da área ficam brancas.
+    <div className="contraste campos-claros flex min-h-full flex-col">
       {/* Faixa + barra num único wrapper sticky — ver nota equivalente
           em app/painel/[estudio]/layout.tsx. */}
       <div className="sticky top-0 z-10 flex flex-col">
@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <AvisoAcessos supabase={supabase} />
           <AvisosHorario supabase={supabase} userId={sessao.userId} email={sessao.email} />
         </Suspense>
-        <header className="shadow-deep flex items-center gap-3 border-b border-border-subtle bg-surface/80 px-4 py-3 backdrop-blur-xl">
+        <header className="dark tema-proprio shadow-deep flex items-center gap-3 border-b border-border-subtle bg-surface/80 px-4 py-3 backdrop-blur-xl">
           <Link href="/painel" className="flex shrink-0 items-center">
             <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="h-9 w-auto" priority />
           </Link>

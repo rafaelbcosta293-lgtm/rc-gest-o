@@ -32,7 +32,7 @@ export default function CopiarResumo({ texto }: { texto: string }) {
         {estado === 'copiado' ? <Check className="h-4 w-4" strokeWidth={3} /> : <Copy className="h-4 w-4" />}
         {estado === 'copiado' ? 'Copiado' : 'Copiar resumo para o contabilista'}
       </button>
-      {estado === 'manual' && <p className="mt-2 text-xs text-amber-300">Não foi possível copiar sozinho — o texto está selecionado em baixo, usa Ctrl+C.</p>}
+      {estado === 'manual' && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Não foi possível copiar sozinho — o texto está selecionado em baixo, usa Ctrl+C.</p>}
       <textarea
         id="resumo-contabilista"
         readOnly

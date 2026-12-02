@@ -191,7 +191,7 @@ export default function SimuladorForm({
                     className="mt-1.5 w-full"
                     aria-label={c.label}
                   />
-                  <p className={`mt-0.5 text-[11px] ${semDados ? 'text-amber-400' : 'text-muted'}`}>
+                  <p className={`mt-0.5 text-[11px] ${semDados ? 'text-amber-700 dark:text-amber-400' : 'text-muted'}`}>
                     {semDados ? 'Sem dados reais — valor de referência' : `Real: ${fmtRacio(real, c.formato)}`}
                     {v !== real && (
                       <button type="button" onClick={() => mudarRacio(c.chave, real)} className="ml-2 underline hover:text-foreground">
@@ -259,8 +259,8 @@ export default function SimuladorForm({
                       l.delta == null || Math.abs(l.delta) < 0.0005
                         ? 'text-muted'
                         : (l.delta > 0) !== !!l.inverter
-                          ? 'text-emerald-400'
-                          : 'text-red-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
+                          : 'text-red-700 dark:text-red-400'
                     }`}
                   >
                     {l.delta == null ? '' : `${l.delta > 0 ? '+' : ''}${(l.delta * 100).toFixed(0)}%`}
@@ -367,7 +367,7 @@ export default function SimuladorForm({
                         <button
                           type="submit"
                           aria-label="Apagar cenário"
-                          className="rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                          className="rounded-full p-1.5 text-zinc-600 dark:text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

@@ -128,16 +128,16 @@ export default function GrelhaAnual({
         )}
       />
 
-      <div className="sticky top-[60px] z-20 flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-surface/95 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[60px] z-20 flex flex-wrap items-center gap-3 ilha rounded-xl border border-border-subtle bg-surface/95 px-4 py-2 backdrop-blur">
         <label className="flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={esconderVazias} onChange={(e) => setEsconderVazias(e.target.checked)} className="h-3.5 w-3.5 accent-[var(--accent)]" />
           Esconder linhas sem valores
         </label>
         <span className="ml-auto text-xs text-muted">
           {invalidas ? (
-            <span className="font-semibold text-red-300">Há valores que não são números.</span>
+            <span className="font-semibold text-red-700 dark:text-red-300">Há valores que não são números.</span>
           ) : alteracoes.length ? (
-            <span className="font-semibold text-amber-300">
+            <span className="font-semibold text-amber-700 dark:text-amber-300">
               {alteracoes.length} célula{alteracoes.length === 1 ? '' : 's'} por guardar
             </span>
           ) : (

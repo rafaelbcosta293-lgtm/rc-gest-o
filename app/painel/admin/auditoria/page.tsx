@@ -10,7 +10,7 @@ import type { RegistoAuditoria } from '@/lib/supabase/database.types'
 const TABELAS = ['pagamentos', 'planos', 'config'] as const
 const COR_ACAO: Record<string, string> = {
   INSERT: 'text-emerald-600 dark:text-emerald-400',
-  UPDATE: 'text-amber-600 dark:text-amber-400',
+  UPDATE: 'text-amber-700 dark:text-amber-400',
   DELETE: 'text-red-600 dark:text-red-400',
 }
 

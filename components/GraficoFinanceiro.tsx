@@ -237,7 +237,7 @@ export default function GraficoFinanceiro({
 
         {ativo !== null && (
           <div
-            className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-lg border border-border-subtle bg-surface/95 px-3 py-2 text-xs shadow-card backdrop-blur"
+            className="pointer-events-none absolute top-2 z-10 min-w-40 ilha rounded-lg border border-border-subtle bg-surface/95 px-3 py-2 text-xs shadow-card backdrop-blur"
             style={tooltipEsquerda ? { right: largura - xCentro(ativo) + 12 } : { left: xCentro(ativo) + 12 }}
           >
             <p className="mb-1 font-semibold text-foreground">{rotulos[ativo]}</p>

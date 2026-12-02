@@ -81,10 +81,11 @@ describe('gerarExtensaoSerie', () => {
 })
 
 describe('corTipoEvento', () => {
-  it('os tipos de evento usam só os tons da paleta (cinzento ou dourado) — o vermelho fica para os alertas', () => {
-    const tipos = ['Treino', 'Sessão experimental', 'Avaliação', 'Reunião', 'Outro'] as const
-    for (const t of tipos) expect(['#3F3F46', '#7A5F14']).toContain(corTipoEvento(t).tx)
-    expect(corTipoEvento('Avaliação').tx).toBe('#7A5F14')
+  it('devolve uma cor diferente por tipo de evento', () => {
+    const cores = new Set(
+      (['Treino', 'Avaliação', 'Reunião', 'Outro'] as const).map((t) => corTipoEvento(t).tx)
+    )
+    expect(cores.size).toBe(4)
   })
 })
 

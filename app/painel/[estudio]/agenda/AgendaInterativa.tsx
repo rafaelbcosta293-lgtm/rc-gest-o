@@ -203,21 +203,17 @@ export const ZOOM_INICIAL = 3
 // ficha do evento), onde o objetivo é distinguir tipos, não aqui, onde
 // o objetivo é um aspeto leve e uniforme.
 const EVENTO_TEXTO = '#FFFFFF'
-// Blocos na paleta da app (branco, preto e dourado — sem cores por
-// tipo): treinos a preto com letra branca, avaliações a dourado,
-// reuniões a branco e o resto a cinzento claro, estes três com letra
-// preta. Os alertas dentro do bloco continuam a vermelho.
+// Blocos ao estilo Google Calendar: cor sólida por tipo, texto branco,
+// cantos arredondados e um fio claro à volta (separa blocos vizinhos).
+// A Agenda é a exceção à paleta reduzida da app (pedido do dono): aqui a
+// cor distingue o tipo de evento, por isso as cores vão escritas em
+// hexadecimal — não passam pelas famílias de cor redefinidas no tema.
 const COR_BLOCO: Record<string, string> = {
-  Treino: '#2F2F33',
-  'Sessão experimental': '#2F2F33',
-  Avaliação: '#D9B96A',
-  Reunião: '#FFFFFF',
-  Outro: '#E4E4E7',
-}
-const COR_TEXTO_BLOCO: Record<string, string> = {
-  Avaliação: '#18181B',
-  Reunião: '#18181B',
-  Outro: '#18181B',
+  Treino: '#7F7366',
+  'Sessão experimental': '#7F7366',
+  Avaliação: '#2F6FB5',
+  Reunião: '#0B6B43',
+  Outro: '#B8860B',
 }
 // Desmarcados: quase da cor do fundo, texto e contorno cinza-claro —
 // estão lá para consulta, sem competir com os treinos que aconteceram.
@@ -1551,8 +1547,10 @@ function ColunaDia({
         }${a.instrutorNome ? ` · ${a.instrutorNome}` : ''}`
         const cores =
           a.servicoChave === 'pilates'
-            ? 'border-fuchsia-300 border-l-fuchsia-500 bg-fuchsia-50 text-fuchsia-950 hover:bg-fuchsia-100 dark:bg-fuchsia-950/60 dark:text-fuchsia-100'
-            : 'border-sky-300 border-l-sky-500 bg-sky-50 text-sky-950 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-100'
+            ? // Pilates (rosa-lilás) e Treino Acompanhado (azul claro), em
+              // hexadecimal para manterem a cor (ver COR_BLOCO).
+              'border-[#f0abfc] border-l-[#d946ef] bg-[#fdf4ff] text-[#4a044e] hover:bg-[#fae8ff]'
+            : 'border-[#7dd3fc] border-l-[#0ea5e9] bg-[#f0f9ff] text-[#082f49] hover:bg-[#e0f2fe]'
         const estilo = {
           top: minutosDoDia(a.hora_inicio) * pxPorMinuto,
           height: Math.max(a.duracao_min * pxPorMinuto, ALTURA_MIN_BLOCO) - 2,
@@ -1734,16 +1732,15 @@ function ColunaDia({
               // Entre ativos, a coluna da direita fica por cima (escadinha).
               zIndex: cancelado ? nivel : 5 + coluna,
               background: cancelado ? COR_BLOCO_CANCELADO : (COR_BLOCO[evento.tipo] ?? COR_BLOCO.Treino),
-              color: cancelado ? COR_TEXTO_CANCELADO : (COR_TEXTO_BLOCO[evento.tipo] ?? EVENTO_TEXTO),
+              color: cancelado ? COR_TEXTO_CANCELADO : EVENTO_TEXTO,
               // Contorno escuro a vincar cada bloco ativo; o desmarcado
               // fica com um contorno quase invisível e só a margem
               // direita num rosa suave — é a aba que fica à vista por
               // trás dos outros.
               border: `1px solid ${cancelado ? COR_CONTORNO_CANCELADO : COR_CONTORNO_BLOCO}`,
               ...(cancelado ? { borderRight: `3px solid ${COR_ABA_CANCELADO}` } : {}),
-              // Cliente já fez check-in no tablet: barra dourada à esquerda
-              // (preta nos blocos que já são dourados).
-              ...(!cancelado && chegadas.length ? { boxShadow: `inset 5px 0 0 ${evento.tipo === 'Avaliação' ? '#18181b' : '#d9b96a'}` } : {}),
+              // Cliente já fez check-in no tablet: barra verde à esquerda.
+              ...(!cancelado && chegadas.length ? { boxShadow: 'inset 4px 0 0 #16a34a' } : {}),
             }}
           >
             {/* Conteúdo num wrapper à parte, só este com overflow-hidden
@@ -1817,7 +1814,7 @@ function ColunaDia({
                   )}
                   {nota && (
                     <span title={`Nota: ${nota}`} aria-label={`Nota: ${nota}`} className="rounded-sm bg-white/90 p-px">
-                      <StickyNote className="h-3 w-3 text-blue-600" strokeWidth={2.5} />
+                      <StickyNote className="h-3 w-3 text-[#2563eb]" strokeWidth={2.5} />
                     </span>
                   )}
                   {faltas.plano && (

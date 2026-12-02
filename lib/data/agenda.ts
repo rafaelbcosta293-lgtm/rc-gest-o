@@ -1,5 +1,4 @@
 import { somarDias } from '@/lib/data/horarios'
-import { PALETA } from '@/lib/data/constantes'
 import { normalizarTexto } from '@/lib/texto'
 import type { EstadoEventoAgenda, RepeticaoSerieAgenda, TipoEventoAgenda } from '@/lib/supabase/database.types'
 
@@ -11,16 +10,26 @@ export const TIPOS_EVENTO_AGENDA: TipoEventoAgenda[] = [
   'Outro',
 ]
 
-const COR_TIPO_EVENTO: Record<TipoEventoAgenda, keyof typeof PALETA> = {
+// A Agenda mantém uma cor por tipo de evento (é a exceção à paleta
+// reduzida da app): estes pares são os de sempre, escritos aqui para não
+// dependerem da PALETA, que agora só tem cinzento, dourado e vermelho.
+const CORES_TIPO_EVENTO = {
+  teal: { bg: '#DFF5F3', tx: '#0D7D7C' },
+  azul: { bg: '#E2EEFC', tx: '#1D5FA8' },
+  roxo: { bg: '#EBE6F8', tx: '#5B3FA0' },
+  neutro: { bg: '#EEF1F5', tx: '#5B6472' },
+} as const
+
+const COR_TIPO_EVENTO: Record<TipoEventoAgenda, keyof typeof CORES_TIPO_EVENTO> = {
   Treino: 'teal',
   'Sessão experimental': 'teal',
-  Avaliação: 'ambar',
+  Avaliação: 'azul',
   Reunião: 'roxo',
   Outro: 'neutro',
 }
 
 export function corTipoEvento(tipo: TipoEventoAgenda) {
-  return PALETA[COR_TIPO_EVENTO[tipo]]
+  return CORES_TIPO_EVENTO[COR_TIPO_EVENTO[tipo]]
 }
 
 // "SE - Nome" (ou "Visita - Nome", quando a pessoa vem só conhecer as

@@ -17,7 +17,7 @@ import CamposRepeticao from './CamposRepeticao'
 const campoCls =
   'w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-sm text-foreground outline-none focus:border-brand'
 const rotuloCls = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-muted'
-const botaoSecCls = 'rounded-full border border-border-strong px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-brand/[.08] disabled:opacity-50'
+const botaoSecCls = 'rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-brand/[.08] disabled:opacity-50'
 
 export type DadosDaJanela = {
   // As tarefas que estão no ecrã (para abrir logo, sem ir buscar nada).

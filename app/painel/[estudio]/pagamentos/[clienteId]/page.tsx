@@ -203,7 +203,7 @@ export default async function PagamentosClientePage({
         </label>
         <SubmitButton
           pendingText="A guardar…"
-          className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+          className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
         >
           Registar seguro
         </SubmitButton>
@@ -260,7 +260,7 @@ export default async function PagamentosClientePage({
                 <input type="hidden" name="id" value={p.id} />
                 <SubmitButton
                   pendingText="A pedir…"
-                  className="rounded-full border border-border-strong px-2.5 py-0.5 text-[11px] font-bold hover:bg-foreground/[.08]"
+                  className="rounded-full border border-border-strong bg-surface px-2.5 py-0.5 text-[11px] font-bold hover:bg-foreground/[.08]"
                 >
                   Pedir fatura
                 </SubmitButton>

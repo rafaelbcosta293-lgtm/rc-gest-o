@@ -92,7 +92,7 @@ function Calendario({
           >
             {dia !== null && (
               <>
-                <span className="text-[11px] text-zinc-400">{dia}</span>
+                <span className="text-[11px] text-zinc-500">{dia}</span>
                 <div className="mt-0.5 flex flex-col gap-0.5">
                   {(porDia.get(dia) ?? []).map((c) => (
                     <span
@@ -284,7 +284,7 @@ export default async function AniversariosPage({
               {mensagem && (
                 <CopiarTexto
                   texto={mensagem}
-                  className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                  className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
                 />
               )}
 
@@ -365,7 +365,7 @@ export default async function AniversariosPage({
             <input type="hidden" name="estudio_slug" value={slug} />
             <SubmitButton
               pendingText="A reenviar…"
-              className="self-start rounded-full border border-border-strong px-4 py-1.5 text-xs font-bold hover:bg-brand/[.08]"
+              className="self-start rounded-full border border-border-strong bg-surface px-4 py-1.5 text-xs font-bold hover:bg-brand/[.08]"
             >
               Tentar Reenvio de Parabéns Pendentes
             </SubmitButton>
@@ -375,7 +375,7 @@ export default async function AniversariosPage({
 
       {ehGestao && (
         <details className="mt-4 rounded-xl border border-border-subtle">
-          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-[#5B3FA0]">
+          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-[#5B3FA0] dark:text-[#C9B8F0]">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5B3FA0]" />
             Editar mensagens
           </summary>

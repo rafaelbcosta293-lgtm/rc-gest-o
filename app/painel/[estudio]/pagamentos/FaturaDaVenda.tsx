@@ -51,7 +51,7 @@ export default function FaturaDaVenda({
     // O formulário abre dentro da própria linha (não por cima): a tabela
     // corta tudo o que saia dela, e assim nunca fica escondido.
     <details className="text-right">
-      <summary className="inline-block cursor-pointer list-none whitespace-nowrap rounded-full border border-border-strong px-3 py-1 text-xs font-bold text-foreground hover:bg-foreground/[.06] [&::-webkit-details-marker]:hidden">
+      <summary className="inline-block cursor-pointer list-none whitespace-nowrap rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-bold text-foreground hover:bg-foreground/[.06] [&::-webkit-details-marker]:hidden">
         Pedir fatura
       </summary>
       <form

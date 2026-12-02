@@ -99,7 +99,7 @@ export default async function FichaClientePage({
           )}
         </div>
         <div className="flex gap-2">
-          <BotaoAbrirJanela alvo={clienteId} className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]">
+          <BotaoAbrirJanela alvo={clienteId} className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]">
             Editar ficha
           </BotaoAbrirJanela>
           {/* Um toque abre logo o plano: fica ligado ao próximo treino

@@ -381,7 +381,7 @@ export default async function FechoCaixaPage({
                 <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem corrige" className="flex flex-col gap-1 text-xs text-muted" campoCls={inputCls} />
                 <SubmitButton
                   pendingText="…"
-                  className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                  className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
                 >
                   Guardar
                 </SubmitButton>
@@ -465,7 +465,7 @@ export default async function FechoCaixaPage({
           <input name="descricao" placeholder="Descrição" className={`${inputCls} w-36`} />
           <SubmitButton
             pendingText="…"
-            className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+            className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
           >
             Registar
           </SubmitButton>
@@ -486,7 +486,7 @@ export default async function FechoCaixaPage({
           <input name="descricao" placeholder="Descrição" className={`${inputCls} w-36`} />
           <SubmitButton
             pendingText="…"
-            className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+            className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
           >
             Registar
           </SubmitButton>

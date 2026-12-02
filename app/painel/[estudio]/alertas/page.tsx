@@ -186,7 +186,7 @@ export default async function AlertasPage({
                             <input type="hidden" name="id" value={a.id} />
                             <SubmitButton
                               pendingText="…"
-                              className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                              className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
                             >
                               Marcar visto
                             </SubmitButton>
@@ -199,12 +199,12 @@ export default async function AlertasPage({
                           euId={euId}
                           pergunta="Quem resolveu?"
                           title="Resolver — indica quem resolveu"
-                          className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                          className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
                         >
                           Resolver
                         </BotaoQuemFez>
                         <details className="group [&[open]]:w-full">
-                          <summary className="inline-block cursor-pointer list-none rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]">
+                          <summary className="inline-block cursor-pointer list-none rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]">
                             Adiar…
                           </summary>
                           <form
@@ -223,7 +223,7 @@ export default async function AlertasPage({
                             />
                             <SubmitButton
                               pendingText="…"
-                              className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                              className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
                             >
                               Confirmar
                             </SubmitButton>

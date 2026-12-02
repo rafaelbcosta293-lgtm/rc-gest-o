@@ -42,7 +42,7 @@ export default function ItemModeloForm({
         defaultValue={item.item}
         className="min-w-[160px] flex-1 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-brand"
       />
-      <SubmitButton pendingText="…" className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]">
+      <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]">
         Guardar
       </SubmitButton>
       <SubmitButton

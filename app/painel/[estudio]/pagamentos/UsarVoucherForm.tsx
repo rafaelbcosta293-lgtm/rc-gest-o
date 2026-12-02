@@ -83,7 +83,7 @@ export default function UsarVoucherForm({
       <QuemFez pessoas={pessoas} euId={euId} rotulo="Registado por" className="flex flex-col gap-1.5 text-sm font-medium text-foreground/80" />
       <SubmitButton
         pendingText="A guardar…"
-        className="mt-[26px] rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+        className="mt-[26px] rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
       >
         Usar voucher
       </SubmitButton>

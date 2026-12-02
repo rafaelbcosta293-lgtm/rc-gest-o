@@ -125,7 +125,7 @@ export default async function PresencasClientePage({
       </div>
 
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-4">
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-zinc-400">
+        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted">
           {DIAS_SEMANA.map((d) => (
             <span key={d}>{d}</span>
           ))}
@@ -147,7 +147,7 @@ export default async function PresencasClientePage({
                 }`}
                 style={st ? { background: st.bg, color: st.tx } : undefined}
               >
-                <span className={!st ? 'text-zinc-300 dark:text-zinc-700' : undefined}>
+                <span className={!st ? 'text-zinc-500' : undefined}>
                   {numero}
                 </span>
               </div>

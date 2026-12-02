@@ -59,7 +59,7 @@ export default async function PainelPage({
     (clientes ?? []).filter((c) => c.estudio_id === estudioId && c.estado === 'Ativo').length
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-8 px-4 py-16">
+    <div className="contraste flex flex-1 flex-col items-center justify-center gap-8 px-4 py-16">
       <div className="text-center">
         <h1 className="text-4xl font-bold tracking-tight text-foreground">
           Em que estúdio estás?

@@ -70,7 +70,7 @@ export default function EditarEventoForm({
                 onChange={() => setTipo(t)}
                 className="peer sr-only"
               />
-              <span className="block cursor-pointer rounded-full px-1 py-1.5 text-center text-[10px] font-semibold text-muted transition-all peer-checked:bg-surface peer-checked:text-foreground peer-checked:shadow-pop">
+              <span className="block cursor-pointer rounded-full px-1 py-1.5 text-center text-[10px] font-semibold text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
                 {t}
               </span>
             </label>

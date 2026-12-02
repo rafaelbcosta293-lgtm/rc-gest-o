@@ -494,7 +494,7 @@ export default function ListaPagamentos({
                     href={`/painel/${slug}/pagamentos/${l.clienteId}`}
                     nome={l.nome}
                     colunas={<span className="text-red-700 dark:text-red-300">{l.situacaoLabel}</span>}
-                    corFundo="bg-red-50 hover:bg-red-100/70 dark:bg-red-950/40 dark:hover:bg-red-950/70"
+                    corFundo="ilha bg-red-50 hover:bg-red-100/70 dark:bg-red-950/40 dark:hover:bg-red-950/70"
                     corBorda="border-t border-red-200 dark:border-red-900"
                     primeira={i === 0}
                     onContextMenu={abrirMenuEstado(l)}
@@ -522,7 +522,7 @@ export default function ListaPagamentos({
                       colunas={
                         <ColunaData valor={fmt(l.dataReferencia)} cor="text-amber-700 dark:text-amber-300" />
                       }
-                      corFundo="bg-amber-50 hover:bg-amber-100/70 dark:bg-amber-950/40 dark:hover:bg-amber-950/70"
+                      corFundo="ilha bg-amber-50 hover:bg-amber-100/70 dark:bg-amber-950/40 dark:hover:bg-amber-950/70"
                       corBorda="border-t border-amber-200 dark:border-amber-900"
                       primeira={i === 0}
                       onContextMenu={abrirMenuEstado(l)}
@@ -565,7 +565,7 @@ export default function ListaPagamentos({
                         <ColunaData valor={fmt(l.dataReferencia)} cor="text-teal-700 dark:text-teal-400" />
                       </>
                     }
-                    corFundo="bg-surface hover:bg-brand/[.06]"
+                    corFundo="ilha bg-surface hover:bg-brand/[.06]"
                     corBorda="border-t border-border-subtle"
                     primeira={i === 0}
                     onContextMenu={abrirMenuEstado(l)}
@@ -597,7 +597,7 @@ export default function ListaPagamentos({
               href={`/painel/${slug}/pagamentos/${l.clienteId}`}
               nome={l.nome}
               colunas={<span className="text-muted">{l.semPagarDesdeLabel}</span>}
-              corFundo="bg-surface hover:bg-brand/[.06]"
+              corFundo="ilha bg-surface hover:bg-brand/[.06]"
               corBorda="border-t border-border-subtle"
               primeira={i === 0}
               onContextMenu={abrirMenuEstado(l)}

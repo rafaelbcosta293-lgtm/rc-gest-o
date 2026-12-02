@@ -381,7 +381,7 @@ export default async function PagamentosPage({
                           aria-label={`Motivo para anular o voucher ${v.codigo}`}
                           className="w-28 rounded-md border border-border-subtle bg-surface px-2 py-1 text-xs outline-none focus:border-brand"
                         />
-                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
+                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
                           Anular
                         </SubmitButton>
                       </ConfirmarAcao>
@@ -458,7 +458,7 @@ export default async function PagamentosPage({
                       <ConfirmarAcao action={anularVendaProduto} confirmacao={`Anular a venda de ${v.descricao}?`}>
                         <input type="hidden" name="estudio_slug" value={slug} />
                         <input type="hidden" name="id" value={v.id} />
-                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
+                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
                           Anular
                         </SubmitButton>
                       </ConfirmarAcao>

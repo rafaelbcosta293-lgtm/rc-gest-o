@@ -133,7 +133,9 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
   }
 
   return (
-    <div className="flex min-h-full flex-col">
+    // "contraste": o tema dos estúdios — fundo escuro, tudo o que é
+    // clicável ou editável em claro (ver app/globals.css).
+    <div className="contraste flex min-h-full flex-col">
       {/* A faixa e as barras de topo partilham um único wrapper
           "sticky" — cada uma sticky à parte faria a barra tapar a
           faixa ao fazer scroll (duas sticky top-0 ocupam o mesmo

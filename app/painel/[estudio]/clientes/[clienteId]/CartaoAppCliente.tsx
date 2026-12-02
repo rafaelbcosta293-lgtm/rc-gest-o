@@ -68,7 +68,7 @@ export default async function CartaoAppCliente({
             <form action={desativarAcessoApp}>
               <input type="hidden" name="estudio_slug" value={slug} />
               <input type="hidden" name="cliente_id" value={clienteId} />
-              <button className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]">
+              <button className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]">
                 Tirar acesso
               </button>
             </form>

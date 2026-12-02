@@ -59,7 +59,7 @@ export default function ImportarLeadsForm({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+          className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
         >
           Escolher ficheiro .csv
         </button>

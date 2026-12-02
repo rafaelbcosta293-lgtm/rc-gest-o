@@ -80,7 +80,7 @@ export default function GestaoServico({
                 <span className="text-xs text-red-700 dark:text-red-300">{c.validoAte ? `venceu a ${fmt(c.validoAte)}` : 'ainda sem pagamentos'}</span>
                 <Link
                   href={`/painel/${slug}/pagamentos/${c.clienteId}`}
-                  className="rounded-full border border-border-strong px-2.5 py-1 text-xs font-semibold hover:bg-brand/[.08]"
+                  className="rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold hover:bg-brand/[.08]"
                 >
                   Registar pagamento
                 </Link>

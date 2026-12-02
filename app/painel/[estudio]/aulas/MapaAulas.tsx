@@ -326,7 +326,7 @@ function NovaAula({
             <button
               type="button"
               onClick={onFechar}
-              className="rounded-full border border-border-strong px-4 py-2 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:py-2.5 pointer-coarse:text-sm"
+              className="rounded-full border border-border-strong bg-surface px-4 py-2 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:py-2.5 pointer-coarse:text-sm"
             >
               Cancelar
             </button>

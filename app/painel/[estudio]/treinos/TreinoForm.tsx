@@ -507,7 +507,7 @@ export default function TreinoForm({
               onClick={copiarAnterior}
               disabled={aCopiar}
               title={`Preenche este plano com os exercícios do plano de ${diaSemAno(planoAnterior.data)}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08] disabled:opacity-60 pointer-coarse:py-2.5"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08] disabled:opacity-60 pointer-coarse:py-2.5"
             >
               <CopyPlus className="h-4 w-4" />
               <span className="whitespace-nowrap">{aCopiar ? 'A copiar…' : 'Copiar plano anterior'}</span>
@@ -717,7 +717,7 @@ export default function TreinoForm({
       )}
       <section
         className={`rounded-2xl border-2 p-4 ${
-          jaAconteceu ? 'border-brand/60 bg-surface' : 'border-dashed border-border-subtle bg-surface/60'
+          jaAconteceu ? 'border-brand/60 bg-surface' : 'border-dashed border-border-strong bg-surface'
         }`}
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">

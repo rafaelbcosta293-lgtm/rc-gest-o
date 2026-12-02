@@ -349,7 +349,7 @@ export default async function LeadPage({
         </div>
         <SubmitButton
           pendingText="A registar…"
-          className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+          className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
         >
           Registar
         </SubmitButton>
@@ -386,7 +386,7 @@ export default async function LeadPage({
                 <input type="hidden" name="lead_id" value={lead.id} />
                 <SubmitButton
                   pendingText="A mover…"
-                  className="rounded-full border border-border-strong px-4 py-2 text-sm font-medium transition-colors hover:bg-foreground/[.08]"
+                  className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-medium transition-colors hover:bg-foreground/[.08]"
                 >
                   Mover para {e.nome}
                 </SubmitButton>

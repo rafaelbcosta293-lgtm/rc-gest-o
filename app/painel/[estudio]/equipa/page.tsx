@@ -63,7 +63,7 @@ export default async function EquipaPage({
 
       <Link
         href={`/painel/${slug}/equipa/operacional`}
-        className="mt-3 inline-block rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+        className="mt-3 inline-block rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
       >
         Painel operacional
       </Link>
@@ -115,7 +115,7 @@ export default async function EquipaPage({
                   </select>
                   <SubmitButton
                     pendingText="…"
-                    className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+                    className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
                   >
                     Guardar
                   </SubmitButton>

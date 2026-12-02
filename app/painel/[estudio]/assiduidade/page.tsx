@@ -454,7 +454,7 @@ export default async function RegistoHorasPage({
                     <form action={reverFechoHoras}>
                       {ocultos}
                       <input type="hidden" name="decisao" value="reabrir" />
-                      <SubmitButton pendingText="…" className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold text-foreground hover:bg-brand/[.08]">
+                      <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold text-foreground hover:bg-brand/[.08]">
                         Reabrir para correções
                       </SubmitButton>
                     </form>
@@ -492,7 +492,7 @@ export default async function RegistoHorasPage({
                       </select>
                     </label>
                   </div>
-                  <SubmitButton pendingText="…" className="mt-3 rounded-full border border-border-strong px-4 py-2 text-sm font-bold text-foreground hover:bg-brand/[.08]">
+                  <SubmitButton pendingText="…" className="mt-3 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold text-foreground hover:bg-brand/[.08]">
                     Guardar contrato
                   </SubmitButton>
                 </form>

@@ -167,7 +167,7 @@ export default async function ChecklistPage({
                   </label>
                   <SubmitButton
                     pendingText="A iniciar…"
-                    className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+                    className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
                   >
                     Iniciar {tipo.toLowerCase()}
                   </SubmitButton>
@@ -219,7 +219,7 @@ export default async function ChecklistPage({
 
       {ehGestao && (
         <details className="mt-10 rounded-xl border border-border-subtle">
-          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-[#5B3FA0]">
+          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-[#5B3FA0] dark:text-[#C9B8F0]">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5B3FA0]" />
             Editar checklist
           </summary>
@@ -250,7 +250,7 @@ export default async function ChecklistPage({
                 >
                   <input type="hidden" name="estudio_slug" value={slug} />
                   <input type="hidden" name="modo" value="substituir" />
-                  <button type="submit" className="rounded-full border border-border-strong px-4 py-1.5 text-xs font-semibold hover:bg-foreground/[.08]">
+                  <button type="submit" className="rounded-full border border-border-strong bg-surface px-4 py-1.5 text-xs font-semibold hover:bg-foreground/[.08]">
                     Usar só a checklist do formulário
                   </button>
                 </ConfirmarAcao>

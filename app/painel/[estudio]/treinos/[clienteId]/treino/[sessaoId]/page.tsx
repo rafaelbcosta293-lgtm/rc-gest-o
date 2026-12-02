@@ -188,7 +188,7 @@ export default async function EditarTreinoPage({
               </select>
               <SubmitButton
                 pendingText="A associar…"
-                className="rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold text-foreground hover:bg-foreground/[.08] pointer-coarse:py-2.5"
+                className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold text-foreground hover:bg-foreground/[.08] pointer-coarse:py-2.5"
               >
                 Associar
               </SubmitButton>

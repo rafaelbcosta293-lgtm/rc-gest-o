@@ -387,7 +387,7 @@ export default async function ConteudoAulas({
                 <input type="hidden" name="estudio_slug" value={slug} />
                 <input type="hidden" name="id" value={h.id} />
                 <input type="hidden" name="voltar" value={aqui} />
-                <SubmitButton pendingText="…" className="rounded-full border border-border-strong px-3 py-1 text-xs font-semibold hover:bg-red-50 hover:text-red-700">
+                <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-semibold hover:bg-red-50 hover:text-red-700">
                   Terminar
                 </SubmitButton>
               </form>

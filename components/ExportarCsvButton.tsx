@@ -35,7 +35,7 @@ export default function ExportarCsvButton({
       disabled={linhas.length === 0}
       className={
         className ??
-        'inline-flex items-center gap-1.5 rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-foreground/[.08] disabled:cursor-not-allowed disabled:opacity-50'
+        'inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08] disabled:cursor-not-allowed disabled:opacity-50'
       }
     >
       <Download className="h-4 w-4" /> Exportar CSV

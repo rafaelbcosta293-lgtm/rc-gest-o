@@ -193,7 +193,7 @@ export default function LeadForm({
             {TEMPERATURAS.map((t) => (
               <label
                 key={t}
-                className="flex-1 cursor-pointer rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 text-center text-sm has-checked:border-accent has-checked:bg-accent-soft has-checked:font-medium"
+                className="flex-1 cursor-pointer rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 text-center text-sm has-checked:border-brand has-checked:bg-brand has-checked:font-bold"
               >
                 <input
                   type="radio"

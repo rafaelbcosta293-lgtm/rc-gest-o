@@ -171,7 +171,7 @@ export default function EventoModalOverlay({
                 type="button"
                 onClick={onPararSerie}
                 disabled={aPendente}
-                className="shrink-0 rounded-full border border-border-strong px-2.5 py-1 text-xs font-bold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm hover:bg-foreground/[.08] disabled:opacity-60"
+                className="shrink-0 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-bold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm hover:bg-foreground/[.08] disabled:opacity-60"
               >
                 Parar repetição
               </button>
@@ -249,7 +249,7 @@ export default function EventoModalOverlay({
                   onChange={() => setTipo(t)}
                   className="peer sr-only"
                 />
-                <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[9px] font-semibold pointer-coarse:py-2 pointer-coarse:text-xs text-muted transition-all peer-checked:bg-surface peer-checked:text-foreground peer-checked:shadow-pop">
+                <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[9px] font-semibold pointer-coarse:py-2 pointer-coarse:text-xs text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
                   {t}
                 </span>
               </label>
@@ -444,7 +444,7 @@ export default function EventoModalOverlay({
                       onChange={() => setEscopoEditar(o.valor)}
                       className="peer sr-only"
                     />
-                    <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[10px] font-semibold pointer-coarse:py-2 pointer-coarse:text-[13px] text-muted transition-all peer-checked:bg-surface peer-checked:text-foreground peer-checked:shadow-pop">
+                    <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[10px] font-semibold pointer-coarse:py-2 pointer-coarse:text-[13px] text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
                       {o.label}
                     </span>
                   </label>
@@ -498,7 +498,7 @@ export default function EventoModalOverlay({
                           onChange={() => setLimiteModo(o.valor)}
                           className="peer sr-only"
                         />
-                        <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[10px] font-semibold pointer-coarse:py-2 pointer-coarse:text-[13px] text-muted transition-all peer-checked:bg-surface peer-checked:text-foreground peer-checked:shadow-pop">
+                        <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[10px] font-semibold pointer-coarse:py-2 pointer-coarse:text-[13px] text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
                           {o.label}
                         </span>
                       </label>

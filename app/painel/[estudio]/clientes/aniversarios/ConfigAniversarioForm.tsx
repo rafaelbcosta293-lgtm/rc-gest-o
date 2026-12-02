@@ -31,7 +31,7 @@ export default function ConfigAniversarioForm({
       />
       <SubmitButton
         pendingText="…"
-        className="self-start rounded-full border border-border-strong px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+        className="self-start rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
       >
         Guardar
       </SubmitButton>

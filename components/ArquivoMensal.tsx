@@ -34,7 +34,7 @@ export default async function ArquivoMensal({
 }) {
   const arquivo = await listarArquivo(tipo)
   const noArquivo = arquivo.find((a) => a.mes === mesISO)
-  const botao = 'rounded-full border border-border-strong px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-brand/[.08]'
+  const botao = 'rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-brand/[.08]'
   return (
     <section id="arquivo" className="mt-8 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-4">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Arquivo mensal em PDF</h2>

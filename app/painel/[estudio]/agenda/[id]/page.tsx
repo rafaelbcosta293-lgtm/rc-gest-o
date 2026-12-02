@@ -141,7 +141,7 @@ export default async function EventoAgendaPage({
             <input type="hidden" name="serie_id" value={evento.serie_id} />
             <SubmitButton
               pendingText="…"
-              className="shrink-0 rounded-full border border-border-strong px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+              className="shrink-0 rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
             >
               Parar repetição
             </SubmitButton>
@@ -258,7 +258,7 @@ export default async function EventoAgendaPage({
             <input type="hidden" name="id" value={evento.id} />
             <SubmitButton
               pendingText="…"
-              className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold hover:bg-brand/[.08]"
+              className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-brand/[.08]"
             >
               Reativar
             </SubmitButton>
@@ -269,14 +269,14 @@ export default async function EventoAgendaPage({
           <ApagarEventoComEscopo
             action={apagarEvento}
             campos={{ estudio_slug: slug, id: evento.id, data: evento.data, serie_id: evento.serie_id }}
-            className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950"
+            className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950"
           />
         ) : (
           <ApagarComConfirmacao
             action={apagarEvento}
             confirmacao="Tens a certeza que queres apagar este evento? Esta ação não pode ser desfeita."
             campos={{ estudio_slug: slug, id: evento.id, data: evento.data }}
-            className="rounded-full border border-border-strong px-4 py-2 text-sm font-bold text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950"
+            className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950"
           >
             Apagar
           </ApagarComConfirmacao>

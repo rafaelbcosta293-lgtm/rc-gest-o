@@ -206,8 +206,8 @@ const EVENTO_TEXTO = '#FFFFFF'
 // Blocos ao estilo Google Calendar: cor sólida por tipo, texto branco,
 // cantos arredondados e um fio claro à volta (separa blocos vizinhos).
 const COR_BLOCO: Record<string, string> = {
-  Treino: '#A79B8E',
-  'Sessão experimental': '#A79B8E',
+  Treino: '#7F7366',
+  'Sessão experimental': '#7F7366',
   Avaliação: '#2F6FB5',
   Reunião: '#0B6B43',
   Outro: '#B8860B',

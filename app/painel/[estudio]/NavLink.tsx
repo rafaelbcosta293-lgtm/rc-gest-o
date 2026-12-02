@@ -63,7 +63,7 @@ export function NavLinkTopBar({ href, id, aviso = 0 }: { href: string; id: strin
         color: ativo ? PALETA[cor].tx : undefined,
       }}
     >
-      <Icone className="h-3.5 w-3.5" strokeWidth={2.25} style={{ color: ativo ? undefined : PALETA[cor].tx }} />
+      <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
       {!soIcone && nome}
       {aviso > 0 && <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold leading-5 text-black">{aviso}</span>}
     </Link>
@@ -143,7 +143,7 @@ export function NavLinkComSubpastas({
           color: ativo ? PALETA[cor].tx : undefined,
         }}
       >
-        <Icone className="h-3.5 w-3.5" strokeWidth={2.25} style={{ color: ativo ? undefined : PALETA[cor].tx }} />
+        <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
         {!soIcone && nome}
         {totalAvisos > 0 && <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold leading-5 text-black">{totalAvisos}</span>}
         {modo === 'nomes' && <ChevronDown className="h-3 w-3 opacity-60" strokeWidth={2.5} />}
@@ -256,7 +256,7 @@ export function NavLinkPastaHorarios({
           color: ativo ? PALETA[cor].tx : undefined,
         }}
       >
-        <Icone className="h-3.5 w-3.5" strokeWidth={2.25} style={{ color: ativo ? undefined : PALETA[cor].tx }} />
+        <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
         {!soIcone && 'Instrutores'}
         {modo === 'nomes' && <ChevronDown className="h-3 w-3 opacity-60" strokeWidth={2.5} />}
       </Link>
@@ -331,7 +331,7 @@ export function NavLinkPhone({ href, id, aviso = 0 }: { href: string; id: string
       aria-label={nome}
       aria-current={ativo ? 'page' : undefined}
       className="relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5"
-      style={{ color: ativo ? PALETA[cor].tx : 'var(--muted)' }}
+      style={{ color: ativo ? 'var(--brand)' : 'var(--muted)' }}
     >
       <Icone className="h-[22px] w-[22px]" strokeWidth={ativo ? 2.75 : 2.25} />
       {aviso > 0 && <span className="absolute top-0 left-1/2 ml-1.5 rounded-full bg-brand px-1.5 text-[10px] leading-4 font-bold text-black">{aviso}</span>}

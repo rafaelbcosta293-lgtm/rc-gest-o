@@ -47,7 +47,7 @@ export default async function AulasPage({
       antes={
         <div className="mt-4 flex flex-col gap-3">
           {resumos.map(({ servico, resumo }) => (
-            <section key={servico.id} className="rounded-xl border border-border-subtle bg-surface/60 p-3">
+            <section key={servico.id} className="rounded-xl border border-border-subtle p-3">
               <Link
                 href={`/painel/${slug}/${servico.chave}`}
                 className="mb-2 inline-flex items-center gap-1 text-sm font-bold text-foreground hover:underline"

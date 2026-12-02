@@ -58,7 +58,7 @@ const ESTILO_INSCRICAO: Record<EstadoInscricao, string> = {
 const campoCls =
   'rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
 const botaoCls =
-  'rounded-full border border-border-strong px-3 py-1.5 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm'
+  'rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm'
 
 const ESCOPOS: { valor: EscopoAula; rotulo: string }[] = [
   { valor: 'um', rotulo: 'Só esta' },
@@ -289,7 +289,7 @@ export default function JanelaAula({
                         title="Voltar a inscrever"
                         disabled={cheia}
                         onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Inscrito' }))}
-                        className="rounded-full border border-border-strong px-2 py-1 text-[11px] font-semibold hover:bg-brand/[.08] disabled:opacity-40"
+                        className="rounded-full border border-border-strong bg-surface px-2 py-1 text-[11px] font-semibold hover:bg-brand/[.08] disabled:opacity-40"
                       >
                         Reinscrever
                       </button>
@@ -300,7 +300,7 @@ export default function JanelaAula({
                             type="button"
                             title="Desfazer (volta a Inscrito)"
                             onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Inscrito' }))}
-                            className="rounded-full border border-border-strong px-2 py-1 text-[11px] font-semibold hover:bg-brand/[.08]"
+                            className="rounded-full border border-border-strong bg-surface px-2 py-1 text-[11px] font-semibold hover:bg-brand/[.08]"
                           >
                             Desfazer
                           </button>

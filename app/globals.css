@@ -5,7 +5,33 @@
    variante "dark:" do Tailwind segue esta mesma classe, por isso todas
    as variantes "dark:" já escritas em cada página (há dezenas) também
    trocam sozinhas, sem tocar em cada página uma a uma. */
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  /* Tema "contraste" (ver mais abaixo): o que assenta diretamente no
+     fundo escuro usa as variantes "dark:"; o que está dentro de uma
+     superfície clara (cartão, campo, barra) fica com as cores claras. */
+  &:where(.contraste, .contraste *):not(
+      :where(
+          .dark,
+          .dark *,
+          .bg-surface,
+          .bg-surface *,
+          .bg-white,
+          .bg-white *,
+          .ilha,
+          .ilha *,
+          .barra,
+          .barra *,
+          input,
+          select,
+          textarea
+        )
+    ) {
+    @slot;
+  }
+}
 
 :root {
   /* "Vidro" — fundo claro e quente, cartões em vidro esmerilado
@@ -132,6 +158,97 @@
   --bg-glow:
     radial-gradient(ellipse 1000px 480px at 12% -8%, rgba(217, 185, 106, 0.12), transparent 60%),
     radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(34, 211, 238, 0.09), transparent 60%);
+}
+
+/* "Contraste" — o tema dos estúdios. Fundo quase preto para tudo o que é
+   só para ler; tudo aquilo em que se toca ou se escreve (cartões, linhas,
+   campos, botões, a Agenda) é uma superfície clara por cima. Assim o olho
+   vai direto ao que se pode fazer.
+
+   Funciona em dois níveis de variáveis:
+   · no contentor ".contraste": as cores de quem assenta no fundo escuro;
+   · em cada superfície clara ("ilha": bg-surface, bg-white, .ilha, .barra,
+     campos): as mesmas variáveis voltam aos valores claros, para tudo o
+     que está lá dentro — nenhuma página precisa de saber em que nível
+     está, usa sempre text-foreground / text-muted / border-*.
+   Dentro de uma ilha (bege), os controlos (bg-surface) ficam brancos. */
+.contraste {
+  --background: #0f0e0c;
+  --foreground: #f5f2ea;
+  --surface: #f6f2e9;
+  --muted: #aba69c;
+
+  --accent: #22d3ee;
+  --accent-glow: #67e8f9;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --accent-ring: rgba(34, 211, 238, 0.45);
+
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.3);
+
+  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 28px -10px rgba(0, 0, 0, 0.7);
+  --shadow-card-hover-value: 0 2px 4px rgba(0, 0, 0, 0.55), 0 18px 36px -10px rgba(0, 0, 0, 0.8);
+  --shadow-pop-value: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 18px -8px rgba(0, 0, 0, 0.65);
+  --shadow-deep-value: 0 1px 3px rgba(0, 0, 0, 0.5), 0 12px 28px -8px rgba(0, 0, 0, 0.6);
+
+  --bg-glow: radial-gradient(ellipse 1100px 520px at 10% -10%, rgba(217, 185, 106, 0.09), transparent 60%);
+
+  background: var(--bg-glow), var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+}
+/* O fundo por trás do contentor (quando se puxa a página além do fim). */
+body:has(.contraste) {
+  background: #0f0e0c;
+}
+
+.contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {
+  --background: #ebe6da;
+  --foreground: #18181b;
+  --muted: #5d626c;
+
+  --accent: #0e7490;
+  --accent-glow: #22d3ee;
+  --accent-soft: rgba(14, 116, 144, 0.1);
+  --accent-ring: rgba(34, 211, 238, 0.4);
+
+  --border-subtle: rgba(24, 24, 27, 0.13);
+  --border-strong: rgba(24, 24, 27, 0.26);
+
+  --shadow-card-value: 0 1px 1px rgba(24, 24, 27, 0.05), 0 8px 18px -8px rgba(24, 24, 27, 0.14);
+  --shadow-card-hover-value: 0 2px 2px rgba(24, 24, 27, 0.06), 0 14px 26px -10px rgba(24, 24, 27, 0.2);
+  --shadow-pop-value: 0 1px 1px rgba(24, 24, 27, 0.06), 0 6px 14px -6px rgba(24, 24, 27, 0.16);
+  --shadow-deep-value: 0 1px 3px rgba(24, 24, 27, 0.07), 0 10px 22px -8px rgba(24, 24, 27, 0.16);
+
+  color: var(--foreground);
+}
+/* Dentro de uma superfície clara, o que é controlo (outra superfície) fica
+   branco — bege para o cartão, branco para o que se toca lá dentro. */
+.contraste :where(.bg-surface, .bg-white, .ilha, .barra):not(:where(.dark, .dark *)) * {
+  --surface: #ffffff;
+}
+/* Um botão claro pousado no fundo escuro não pode ficar transparente ao
+   passar por cima (ou depois de um toque, no tablet): escurece um pouco a
+   própria superfície, em vez do "hover:bg-…/[.08]" de cada botão, que
+   deixava a letra escura sobre o preto. */
+.contraste
+  :where(.bg-surface, .bg-white, .ilha):where(a, button, summary, label, [role='button']):not(:where(.dark, .dark *)):hover {
+  background-color: color-mix(in oklab, var(--surface) 88%, var(--foreground));
+}
+
+/* Campos: brancos, de letra escura, com os controlos do browser (datas,
+   setas) em tons claros. Fica na camada de base para as classes de cada
+   campo (fundos de aviso, células de tabela) continuarem a ganhar. */
+@layer base {
+  .contraste
+    :where(
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']),
+      select,
+      textarea
+    ):not(:where(.dark, .dark *)) {
+    background-color: #ffffff;
+    color-scheme: light;
+  }
 }
 
 @theme inline {

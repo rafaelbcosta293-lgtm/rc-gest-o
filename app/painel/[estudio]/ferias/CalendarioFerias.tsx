@@ -145,7 +145,7 @@ export default function CalendarioFerias({
       <form
         ref={formRef}
         action={pedirFerias}
-        className={`sticky bottom-20 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-border-subtle bg-surface/95 p-4 shadow-card backdrop-blur md:bottom-4 ${
+        className={`sticky bottom-20 z-10 mt-4 flex flex-wrap items-center gap-3 rounded-2xl ilha border border-border-subtle bg-surface/95 p-4 shadow-card backdrop-blur md:bottom-4 ${
           selecionados.length === 0 ? 'hidden' : ''
         }`}
       >

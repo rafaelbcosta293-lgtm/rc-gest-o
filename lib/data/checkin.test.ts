@@ -12,16 +12,16 @@ describe('check-in no tablet', () => {
     expect(lerResultado(null)).toEqual({ estado: 'erro' })
     expect(lerResultado({ estado: 'outro' })).toEqual({ estado: 'erro' })
   })
-  it('mensalidade em falta: não regista e pede para aguardar pelo instrutor', () => {
+  it('mensalidade em falta: não regista e o que fica em grande é o motivo, em poucas palavras', () => {
     const r = lerResultado({ estado: 'sem_mensalidade', tipo: 'treino', hora: '09:00', expirou_em: '30/11/2026' })
     expect(r).toEqual({ estado: 'sem_mensalidade', tipo: 'treino', hora: '09:00', expirouEm: '30/11/2026' })
     const m = mensagemCheckin(r)
-    expect(m.titulo).toBe('Não foi possível registar a sua presença')
-    expect(m.texto).toBe('A sua mensalidade expirou a 30/11/2026. Aguarde aqui pelo seu instrutor para a regularizar.')
+    expect(m.titulo).toBe('Mensalidade por regularizar')
+    expect(m.texto).toBe('Presença não registada')
   })
-  it('sem histórico de mensalidade', () => {
+  it('sem histórico de mensalidade: a mesma mensagem curta', () => {
     const r = lerResultado({ estado: 'sem_mensalidade', tipo: 'aula', hora: '18:30', expirou_em: null })
-    expect(mensagemCheckin(r).texto).toBe('Não encontrámos uma mensalidade ativa. Aguarde aqui pelo seu instrutor para a regularizar.')
+    expect(mensagemCheckin(r).titulo).toBe('Mensalidade por regularizar')
   })
   it('a mensagem nunca tem dados do cliente e a recusa é sempre igual', () => {
     expect(mensagemCheckin({ estado: 'ok', tipo: 'aula', hora: '18:30', repetido: false }).texto).toBe('Aula das 18:30. Bom treino!')

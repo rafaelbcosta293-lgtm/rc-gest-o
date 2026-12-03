@@ -164,9 +164,10 @@ function Tecla({ children, onClick, ...resto }: { children: React.ReactNode; onC
   )
 }
 
-// Presença não registada por falta de mensalidade em dia: aviso simpático
-// com a data em que expirou; o instrutor trata do pagamento. Desaparece
-// sozinho ao fim de 10 s.
+// Presença não registada por falta de mensalidade em dia. Quase sem
+// texto: uma linha pequena a dizer o que aconteceu e, em grande, o
+// motivo — é a única coisa que as pessoas leem. O instrutor é avisado
+// na Agenda e trata do resto. Desaparece sozinho ao fim de 10 s.
 function MensalidadeEmFalta({
   resultado,
   onFechar,
@@ -178,8 +179,8 @@ function MensalidadeEmFalta({
   return (
     <div role="status" aria-live="polite" className="mt-8 w-full max-w-md rounded-3xl bg-white px-6 py-10 text-center shadow-lg ring-1 ring-sky-200">
       <HeartHandshake className="mx-auto h-14 w-14 text-sky-600" />
-      <p className="mt-4 text-2xl font-bold">{msg.titulo}</p>
-      <p className="mt-3 text-lg text-zinc-700">{msg.texto}</p>
+      <p className="mt-4 text-sm font-semibold uppercase tracking-[0.16em] text-zinc-500">{msg.texto}</p>
+      <p className="mt-2 text-4xl font-extrabold leading-tight tracking-tight text-balance">{msg.titulo}</p>
       <button type="button" onClick={onFechar} className="mt-8 h-14 w-full rounded-2xl bg-zinc-900 text-lg font-bold text-white active:scale-[.98]">
         Concluir
       </button>

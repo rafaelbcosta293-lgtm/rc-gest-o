@@ -27,14 +27,11 @@ export function mensagemCheckin(r: ResultadoCheckin): { tom: 'ok' | 'info' | 'av
         titulo: r.repetido ? 'Presença já estava registada' : 'Presença registada',
         texto: `${r.tipo === 'aula' ? 'Aula' : 'Treino'} das ${r.hora}. Bom treino!`,
       }
+    // Curto de propósito: no tablet as pessoas só leem o que está em
+    // grande, por isso o título é o MOTIVO (em 3 palavras) e o resto fica
+    // numa linha pequena por cima. Sem frases a explicar.
     case 'sem_mensalidade':
-      return {
-        tom: 'info',
-        titulo: 'Não foi possível registar a sua presença',
-        texto:
-          (r.expirouEm ? `A sua mensalidade expirou a ${r.expirouEm}.` : 'Não encontrámos uma mensalidade ativa.') +
-          ' Aguarde aqui pelo seu instrutor para a regularizar.',
-      }
+      return { tom: 'info', titulo: 'Mensalidade por regularizar', texto: 'Presença não registada' }
     case 'recusado':
       return { tom: 'aviso', titulo: 'Não encontrámos um treino agora', texto: 'Confirme o número ou fale com o seu treinador.' }
     case 'bloqueado':

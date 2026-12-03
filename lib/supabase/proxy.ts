@@ -25,6 +25,7 @@ const PUBLIC_API_PATHS = [
   '/api/cron/lembretes-sms-tarde',
   '/api/cron/lembretes-sms-noite',
   '/api/cron/aniversarios-sms',
+  '/api/cron/sms-avulsos',
   '/api/cron/backup',
   '/api/cron/registos-instrutores',
   '/api/cron/app-clientes',

@@ -13,7 +13,9 @@ const CAMINHO_ENVIO = '/3rdparty/v1/message'
 const TIMEOUT_MS = 15_000
 
 export type ResultadoEnvioSms =
-  | { ok: true }
+  // "id" é o número que o telemóvel dá à mensagem — serve para lhe
+  // perguntar depois se ela saiu mesmo (ver estadoDoSms).
+  | { ok: true; id?: string }
   | { ok: false; tipo: 'offline'; mensagem: string }
   | { ok: false; tipo: 'rejeitado'; mensagem: string }
   | { ok: false; tipo: 'configuracao'; mensagem: string }
@@ -101,7 +103,8 @@ export async function enviarSms(
     })
 
     if (resposta.ok) {
-      return { ok: true }
+      const dados = (await resposta.json().catch(() => null)) as { id?: unknown } | null
+      return typeof dados?.id === 'string' && dados.id ? { ok: true, id: dados.id } : { ok: true }
     }
 
     const corpo = await resposta.text().catch(() => '')
@@ -125,6 +128,52 @@ export async function enviarSms(
     // rede, ou o endereço deixou de responder.
     const mensagem = erro instanceof Error ? erro.message : String(erro)
     return { ok: false, tipo: 'offline', mensagem }
+  } finally {
+    clearTimeout(temporizador)
+  }
+}
+
+// O que o telemóvel diz de uma mensagem que já aceitou: ainda na fila
+// dele ('a_aguardar'), saiu ('enviado') ou não conseguiu ('falhou').
+export type EstadoDoSms =
+  | { ok: true; estado: 'a_aguardar' | 'enviado' | 'falhou'; detalhe: string }
+  | { ok: false; mensagem: string }
+
+// Traduz o estado do SMS Gate (Pending, Processed, Sent, Delivered,
+// Failed). "Processed" ainda não é envio: o telemóvel só pegou nela.
+export function lerEstadoDoGateway(estado: unknown): 'a_aguardar' | 'enviado' | 'falhou' {
+  if (estado === 'Sent' || estado === 'Delivered') return 'enviado'
+  if (estado === 'Failed') return 'falhou'
+  return 'a_aguardar'
+}
+
+// Pergunta ao telemóvel o que aconteceu a uma mensagem que ele aceitou.
+export async function estadoDoSms(estudioSlug: string, id: string): Promise<EstadoDoSms> {
+  const { url, utilizador, password } = credenciaisDoEstudio(estudioSlug)
+  if (!url || !utilizador || !password) return { ok: false, mensagem: 'Gateway por configurar.' }
+
+  const autenticacao = Buffer.from(`${utilizador}:${password}`).toString('base64')
+  const controlador = new AbortController()
+  const temporizador = setTimeout(() => controlador.abort(), TIMEOUT_MS)
+  try {
+    const resposta = await fetch(`${url.replace(/\/$/, '')}${CAMINHO_ENVIO}/${encodeURIComponent(id)}`, {
+      headers: { Authorization: `Basic ${autenticacao}` },
+      signal: controlador.signal,
+    })
+    if (!resposta.ok) {
+      const corpo = await resposta.text().catch(() => '')
+      return { ok: false, mensagem: `HTTP ${resposta.status}: ${corpo}`.slice(0, 300) }
+    }
+    const dados = (await resposta.json().catch(() => null)) as {
+      state?: unknown
+      recipients?: { state?: unknown; error?: unknown }[]
+    } | null
+    const destinatario = dados?.recipients?.[0]
+    const bruto = destinatario?.state ?? dados?.state
+    const erro = typeof destinatario?.error === 'string' ? destinatario.error : ''
+    return { ok: true, estado: lerEstadoDoGateway(bruto), detalhe: [String(bruto ?? '?'), erro].filter(Boolean).join(' — ') }
+  } catch (erro) {
+    return { ok: false, mensagem: erro instanceof Error ? erro.message : String(erro) }
   } finally {
     clearTimeout(temporizador)
   }

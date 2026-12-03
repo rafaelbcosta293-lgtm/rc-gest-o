@@ -15,7 +15,7 @@ import { hojeEmLisboa } from '@/lib/data/hoje'
 const ORDEM_SEVERIDADE: SeveridadeAlerta[] = ['Crítico', 'Atenção', 'Info']
 const COR_SEVERIDADE: Record<SeveridadeAlerta, { bg: string; tx: string }> = {
   Crítico: PALETA.vermelho,
-  Atenção: PALETA.ambar,
+  Atenção: PALETA.vermelho,
   Info: PALETA.azul,
 }
 

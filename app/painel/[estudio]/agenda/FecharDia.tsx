@@ -42,8 +42,8 @@ export default function FecharDia({
         disabled={aGravar}
         className={`rounded-full px-2 py-0.5 text-[11px] font-bold transition-colors disabled:opacity-50 ${
           fechado
-            ? 'border border-amber-600/40 text-amber-800 hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-950'
-            : 'bg-amber-600 text-white hover:bg-amber-700'
+            ? 'border border-border-strong bg-surface text-foreground'
+            : 'bg-brand text-black hover:bg-brand-strong'
         }`}
       >
         {aGravar ? 'A gravar…' : fechado ? 'Reabrir o dia' : 'Fechar o estúdio neste dia'}

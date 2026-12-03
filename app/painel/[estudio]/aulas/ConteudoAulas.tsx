@@ -295,14 +295,14 @@ export default async function ConteudoAulas({
               key={d}
               className={`min-h-28 rounded-xl border p-2 ${
                 d === hoje ? 'border-brand' : 'border-border-subtle'
-              } ${fechados.has(d) ? 'bg-amber-50/60 dark:bg-amber-950/30' : 'bg-surface'}`}
+              } ${fechados.has(d) ? 'bg-[#fffbeb]/60 dark:bg-[#461901]/30' : 'bg-surface'}`}
             >
               <div className="flex items-baseline justify-between text-xs">
                 <span className="font-semibold text-foreground">{DIAS_SEMANA[i]}</span>
                 <span className="text-muted">{fmt(d).slice(0, 5)}</span>
               </div>
               {fechados.has(d) && (
-                <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300">
+                <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#973c00] dark:text-[#ffd230]">
                   <CalendarOff className="h-3 w-3" /> Fechado
                 </p>
               )}

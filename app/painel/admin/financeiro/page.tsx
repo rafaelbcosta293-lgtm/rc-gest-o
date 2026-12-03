@@ -667,7 +667,7 @@ export default async function FinanceiroPage({
           />
           <StatCard
             label="Pagos até ao dia 8"
-            cor={taxaAteDia8 >= 0.8 ? PALETA.verde : PALETA.ambar}
+            cor={taxaAteDia8 >= 0.8 ? PALETA.verde : PALETA.vermelho}
             valor={Math.round(taxaAteDia8 * 100)}
             sufixo="%"
             formula="Pagamentos do período feitos até ao dia 8 do mês ÷ total de pagamentos do período."
@@ -718,7 +718,7 @@ export default async function FinanceiroPage({
             <StatCard label="ARPU" valor={eur2(arpu)} sufixo={`${mrr.cobertos} cobertos · ${ativosFicha} ativos`} formula="MRR ÷ clientes cobertos hoje por um pagamento válido." />
             <StatCard
               label="Churn mensal (12m)"
-              cor={churnMedio <= 0.05 ? PALETA.verde : churnMedio <= 0.1 ? PALETA.ambar : PALETA.vermelho}
+              cor={churnMedio <= 0.05 ? PALETA.verde : churnMedio <= 0.1 ? PALETA.vermelho : PALETA.vermelho}
               valor={pctSimples(churnMedio)}
               formula="Média dos últimos 12 meses fechados de: clientes perdidos no mês ÷ clientes cobertos no mês anterior."
             />

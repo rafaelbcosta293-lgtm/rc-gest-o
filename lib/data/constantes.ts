@@ -96,9 +96,9 @@ export const TELEFONE_ESTUDIO: Record<string, string> = {
 export const ALERTAS = {
   Nenhum: { ...PALETA.verde, dot: '#71717B', label: 'Sem alertas' },
   Lesão: { ...PALETA.vermelho, dot: PALETA.vermelho.tx, label: 'Lesão' },
-  Doença: { ...PALETA.laranja, dot: PALETA.laranja.tx, label: 'Doença' },
+  Doença: { ...PALETA.vermelho, dot: PALETA.vermelho.tx, label: 'Doença' },
   'Prova/Evento': { ...PALETA.roxo, dot: PALETA.roxo.tx, label: 'Prova a chegar' },
-  Limitação: { ...PALETA.ambar, dot: PALETA.ambar.tx, label: 'Limitação' },
+  Limitação: { ...PALETA.vermelho, dot: PALETA.vermelho.tx, label: 'Limitação' },
 } as const
 
 export type AlertaTipo = keyof typeof ALERTAS
@@ -151,8 +151,8 @@ export const PRESENCAS = {
 // agendamentos ou o envio de mensagens.
 export const ESTADOS_CLIENTE = {
   Ativo: { ...PALETA.verde, label: 'Ativo' },
-  Pendente: { ...PALETA.laranja, label: 'Pendente' },
-  Suspenso: { ...PALETA.ambar, label: 'Suspenso' },
+  Pendente: { ...PALETA.vermelho, label: 'Pendente' },
+  Suspenso: { ...PALETA.neutro, label: 'Suspenso' },
   Inativo: { ...PALETA.neutro, label: 'Inativo' },
 } as const
 

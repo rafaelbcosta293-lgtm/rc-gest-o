@@ -177,10 +177,10 @@ function CalendarioMes({
               title={diasFechados[dia] ? `Estúdio fechado — ${diasFechados[dia]}` : undefined}
               className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg hover:bg-brand/[.06] ${
                 dia === hoje ? 'ring-2 ring-brand ring-offset-1' : ''
-              } ${diasFechados[dia] ? 'bg-amber-100/70 dark:bg-amber-950/60' : ''}`}
+              } ${diasFechados[dia] ? 'bg-[#fef3c6]/70 dark:bg-[#461901]/60' : ''}`}
             >
               <span className="text-[10px] text-muted">{numero}</span>
-              {diasFechados[dia] && <span className="text-[9px] font-bold text-amber-800 dark:text-amber-300">Fechado</span>}
+              {diasFechados[dia] && <span className="text-[9px] font-bold text-[#973c00] dark:text-[#ffd230]">Fechado</span>}
               <PontosDia eventos={porDia.get(dia) ?? []} />
             </Link>
           )

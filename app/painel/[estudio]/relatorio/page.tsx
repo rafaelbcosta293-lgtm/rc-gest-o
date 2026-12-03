@@ -13,7 +13,7 @@ import { hojeEmLisboa } from '@/lib/data/hoje'
 
 const COR_SEMAFORO: Record<Semaforo, { bg: string; tx: string }> = {
   verde: PALETA.verde,
-  ambar: PALETA.ambar,
+  ambar: PALETA.vermelho,
   vermelho: PALETA.vermelho,
 }
 
@@ -123,7 +123,7 @@ export default async function RelatorioMensalPage({
       <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard cor={PALETA.verde} label="Novos" valor={resumoMes.novos} />
         <StatCard cor={PALETA.vermelho} label="Cancelados" valor={resumoMes.cancelados} />
-        <StatCard cor={PALETA.ambar} label="Suspensos" valor={resumoMes.suspensos} />
+        <StatCard cor={PALETA.neutro} label="Suspensos" valor={resumoMes.suspensos} />
         <StatCard cor={PALETA.teal} label="Reativados" valor={resumoMes.reativados} />
       </div>
 
@@ -164,7 +164,7 @@ export default async function RelatorioMensalPage({
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Alertas em aberto</h2>
       <div className="mt-2 flex gap-3">
         <StatCard cor={PALETA.vermelho} label="Críticos" valor={criticos} />
-        <StatCard cor={PALETA.ambar} label="Atenção" valor={atencao} />
+        <StatCard cor={PALETA.vermelho} label="Atenção" valor={atencao} />
       </div>
       <Link
         href={`/painel/${slug}/alertas`}

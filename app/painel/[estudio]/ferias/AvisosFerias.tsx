@@ -72,7 +72,7 @@ export default async function AvisosFerias({
       {!!pendentes && (
         <Link
           href={`/painel/${slug}/ferias`}
-          className="bg-amber-500 px-4 py-2 text-sm font-semibold text-black hover:bg-amber-400"
+          className="border-t border-white/25 bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
         >
           {pendentes === 1 ? '1 pedido de férias aguarda' : `${pendentes} pedidos de férias aguardam`} a tua aprovação →
         </Link>

@@ -122,10 +122,10 @@ export default async function OperacionalPage({
 
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Avaliações feitas" valor={reavaliacoes.feitas} />
-        <StatCard cor={PALETA.ambar} label="Reavaliações a vencer" valor={reavaliacoes.aVencer} />
+        <StatCard cor={PALETA.vermelho} label="Reavaliações a vencer" valor={reavaliacoes.aVencer} />
         <StatCard cor={PALETA.vermelho} label="Reavaliações atrasadas" valor={reavaliacoes.atrasadas} />
         <StatCard
-          cor={abertura.submetidos === abertura.esperados ? PALETA.verde : PALETA.ambar}
+          cor={abertura.submetidos === abertura.esperados ? PALETA.verde : PALETA.vermelho}
           label="Aberturas em falta"
           valor={abertura.esperados - abertura.submetidos}
         />

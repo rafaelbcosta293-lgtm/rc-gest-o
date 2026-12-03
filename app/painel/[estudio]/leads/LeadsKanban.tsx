@@ -209,7 +209,7 @@ export default function LeadsKanban({
                     urgencia === 'vermelho'
                       ? PALETA.vermelho
                       : urgencia === 'ambar'
-                        ? PALETA.ambar
+                        ? PALETA.vermelho
                         : urgencia === 'verde'
                           ? PALETA.verde
                           : null

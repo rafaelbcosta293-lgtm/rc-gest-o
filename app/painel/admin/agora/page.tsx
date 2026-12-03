@@ -100,8 +100,8 @@ async function AgoraEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 'nome'>
   return (
     <div className="bg-tech-grid mt-3 grid grid-cols-2 gap-3 rounded-2xl p-1 sm:grid-cols-3">
       <StatCard icone={UserCheck} cor={PALETA.teal} label="Clientes ativos" valor={clientesAtivos} aoVivo />
-      <StatCard icone={Hourglass} cor={PALETA.laranja} label="Pendentes" valor={clientesPendentes} />
-      <StatCard icone={PauseCircle} cor={PALETA.ambar} label="Suspensos" valor={clientesSuspensos} />
+      <StatCard icone={Hourglass} cor={PALETA.vermelho} label="Pendentes" valor={clientesPendentes} />
+      <StatCard icone={PauseCircle} cor={PALETA.neutro} label="Suspensos" valor={clientesSuspensos} />
       <StatCard icone={UserMinus} cor={PALETA.neutro} label="Inativos" valor={clientesInativos} />
       <StatCard icone={CalendarCheck2} cor={PALETA.roxo} label="Sessões agendadas" valor={sessoesAgendadas} />
     </div>

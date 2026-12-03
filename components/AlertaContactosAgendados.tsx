@@ -86,7 +86,7 @@ export default function AlertaContactosAgendados({
           <div
             key={c.id}
             className={`flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-xs font-bold text-white sm:text-sm ${
-              atrasado ? 'bg-red-600' : 'bg-amber-500'
+              atrasado ? 'bg-red-600' : 'bg-red-600'
             }`}
           >
             <span

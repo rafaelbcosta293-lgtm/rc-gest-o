@@ -102,7 +102,7 @@ function estiloItem({ tarefa: t, prevista, decorre, atrasada }: Item, data: stri
   if (decorre) return 'bg-foreground/[.04] text-muted'
   if (t.estado === 'feito') return 'bg-foreground/[.05] text-muted line-through'
   if (data < hoje) return 'bg-red-500/15 text-red-800 dark:text-red-200'
-  if (data === hoje) return 'bg-amber-500/20 text-amber-900 dark:text-amber-100'
+  if (data === hoje) return 'bg-brand/25 text-[#54421b] dark:text-[#f6ecd0]'
   return 'bg-foreground/[.07] text-foreground'
 }
 

@@ -210,6 +210,15 @@
   --color-pink-200: #ff8f92;
   --color-pink-300: #ff5f63;
   --color-pink-400: #ff4a50;
+  --color-amber-200: #ff8f92;
+  --color-amber-300: #ff5f63;
+  --color-amber-400: #ff4a50;
+  --color-orange-200: #ff8f92;
+  --color-orange-300: #ff5f63;
+  --color-orange-400: #ff4a50;
+  --color-yellow-200: #ff8f92;
+  --color-yellow-300: #ff5f63;
+  --color-yellow-400: #ff4a50;
 
   background: var(--bg-glow), var(--background);
   background-attachment: fixed;
@@ -242,6 +251,15 @@ body:has(.contraste) {
   --color-pink-200: #ffc9c9;
   --color-pink-300: #ffa2a2;
   --color-pink-400: #ff6467;
+  --color-amber-200: #ffc9c9;
+  --color-amber-300: #ffa2a2;
+  --color-amber-400: #ff6467;
+  --color-orange-200: #ffc9c9;
+  --color-orange-300: #ffa2a2;
+  --color-orange-400: #ff6467;
+  --color-yellow-200: #ffc9c9;
+  --color-yellow-300: #ffa2a2;
+  --color-yellow-400: #ff6467;
 
   --shadow-card-value: 0 1px 1px rgba(24, 24, 27, 0.05), 0 8px 18px -8px rgba(24, 24, 27, 0.14);
   --shadow-card-hover-value: 0 2px 2px rgba(24, 24, 27, 0.06), 0 14px 26px -10px rgba(24, 24, 27, 0.2);
@@ -284,8 +302,9 @@ body:has(.contraste) {
    classes página a página, redefinem-se aqui as famílias de cor do
    Tailwind:
    · verdes, azuis, roxos, cianos… → cinzentos (zinc);
-   · âmbar, laranja e amarelo → dourado da marca;
-   · rosa → vermelho.
+   · âmbar, laranja, amarelo e rosa → vermelho: eram as cores dos avisos
+     de atenção, e os avisos são todos a vermelho. O dourado fica só para
+     a marca (botões, seleção, módulo ativo) e escreve-se com "brand".
    Assim "text-teal-700" ou "bg-amber-50" continuam válidos, mas dão
    sempre um tom da paleta. Uma cor fora dela tem de ser escrita de
    propósito (em hexadecimal). */
@@ -455,39 +474,39 @@ body:has(.contraste) {
   --color-stone-800: #27272a;
   --color-stone-900: #18181b;
   --color-stone-950: #09090b;
-  --color-amber-50: #fbf7ec;
-  --color-amber-100: #f6ecd0;
-  --color-amber-200: #eedba6;
-  --color-amber-300: #e4c97f;
-  --color-amber-400: #d9b96a;
-  --color-amber-500: #c4a04e;
-  --color-amber-600: #a8853a;
-  --color-amber-700: #806421;
-  --color-amber-800: #66501c;
-  --color-amber-900: #54421b;
-  --color-amber-950: #2e240e;
-  --color-orange-50: #fbf7ec;
-  --color-orange-100: #f6ecd0;
-  --color-orange-200: #eedba6;
-  --color-orange-300: #e4c97f;
-  --color-orange-400: #d9b96a;
-  --color-orange-500: #c4a04e;
-  --color-orange-600: #a8853a;
-  --color-orange-700: #806421;
-  --color-orange-800: #66501c;
-  --color-orange-900: #54421b;
-  --color-orange-950: #2e240e;
-  --color-yellow-50: #fbf7ec;
-  --color-yellow-100: #f6ecd0;
-  --color-yellow-200: #eedba6;
-  --color-yellow-300: #e4c97f;
-  --color-yellow-400: #d9b96a;
-  --color-yellow-500: #c4a04e;
-  --color-yellow-600: #a8853a;
-  --color-yellow-700: #806421;
-  --color-yellow-800: #66501c;
-  --color-yellow-900: #54421b;
-  --color-yellow-950: #2e240e;
+  --color-amber-50: #fef2f2;
+  --color-amber-100: #ffe2e2;
+  --color-amber-200: #ffc9c9;
+  --color-amber-300: #ffa2a2;
+  --color-amber-400: #ff6467;
+  --color-amber-500: #fb2c36;
+  --color-amber-600: #e7000b;
+  --color-amber-700: #c10007;
+  --color-amber-800: #9f0712;
+  --color-amber-900: #82181a;
+  --color-amber-950: #460809;
+  --color-orange-50: #fef2f2;
+  --color-orange-100: #ffe2e2;
+  --color-orange-200: #ffc9c9;
+  --color-orange-300: #ffa2a2;
+  --color-orange-400: #ff6467;
+  --color-orange-500: #fb2c36;
+  --color-orange-600: #e7000b;
+  --color-orange-700: #c10007;
+  --color-orange-800: #9f0712;
+  --color-orange-900: #82181a;
+  --color-orange-950: #460809;
+  --color-yellow-50: #fef2f2;
+  --color-yellow-100: #ffe2e2;
+  --color-yellow-200: #ffc9c9;
+  --color-yellow-300: #ffa2a2;
+  --color-yellow-400: #ff6467;
+  --color-yellow-500: #fb2c36;
+  --color-yellow-600: #e7000b;
+  --color-yellow-700: #c10007;
+  --color-yellow-800: #9f0712;
+  --color-yellow-900: #82181a;
+  --color-yellow-950: #460809;
   --color-rose-50: #fef2f2;
   --color-rose-100: #ffe2e2;
   --color-rose-200: #ffc9c9;

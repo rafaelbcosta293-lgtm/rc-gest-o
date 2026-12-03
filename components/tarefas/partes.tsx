@@ -34,7 +34,7 @@ export type Contexto = {
 
 const COR_PRIORIDADE: Record<Prioridade, string> = {
   alta: 'text-red-600 dark:text-red-400',
-  media: 'text-amber-700 dark:text-amber-400',
+  media: 'text-[#806421] dark:text-brand',
   baixa: 'text-muted',
 }
 const NOME_PRIORIDADE: Record<Prioridade, string> = {
@@ -80,7 +80,7 @@ export function Prazo({ t, hoje, completo = false }: { t: Tarefa; hoje: string; 
         atrasada
           ? 'bg-red-500/15 text-red-700 dark:text-red-300'
           : paraHoje
-            ? 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
+            ? 'bg-brand/25 text-[#66501c] dark:text-[#eedba6]'
             : 'bg-foreground/[.06] text-muted'
       }`}
     >

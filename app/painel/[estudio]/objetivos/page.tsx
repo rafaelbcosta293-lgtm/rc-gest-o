@@ -36,7 +36,7 @@ const METRICAS: { chave: MetricaChave; label: string; tipo: 'fluxo' | 'stock'; s
 
 const COR_SEMAFORO: Record<Semaforo, { bg: string; tx: string }> = {
   verde: PALETA.verde,
-  ambar: PALETA.ambar,
+  ambar: PALETA.vermelho,
   vermelho: PALETA.vermelho,
 }
 

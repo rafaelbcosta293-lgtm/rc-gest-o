@@ -177,7 +177,7 @@ export default async function RetencaoPage({
         <StatCard label="Ativos" valor={resumoMes.ativos} aoVivo />
         <StatCard cor={PALETA.verde} label="Novos este mês" valor={resumoMes.novos} />
         <StatCard cor={PALETA.vermelho} label="Cancelados" valor={resumoMes.cancelados} />
-        <StatCard cor={PALETA.ambar} label="Suspensos" valor={resumoMes.suspensos} />
+        <StatCard cor={PALETA.neutro} label="Suspensos" valor={resumoMes.suspensos} />
         <StatCard cor={PALETA.teal} label="Reativados" valor={resumoMes.reativados} />
         <StatCard
           label="Vida média"

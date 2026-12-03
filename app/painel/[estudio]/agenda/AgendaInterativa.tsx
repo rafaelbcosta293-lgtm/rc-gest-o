@@ -1341,7 +1341,7 @@ export function GrelhaInterativa({
               key={d}
               title={diasFechados[d] ? `Estúdio fechado — ${diasFechados[d]}` : undefined}
               className={`whitespace-nowrap rounded-t-lg px-1 py-1 text-center text-[11px] font-semibold ${
-                diasFechados[d] ? 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200' : 'bg-brand/[.05] text-foreground'
+                diasFechados[d] ? 'bg-[#fef3c6] text-[#7b3306] dark:bg-[#461901] dark:text-[#fee685]' : 'bg-brand/[.05] text-foreground'
               }`}
             >
               {dias.length > 1 ? DIAS_SEMANA[i] : DIAS_SEMANA[(new Date(`${d}T00:00:00`).getDay() + 6) % 7]}
@@ -1510,7 +1510,7 @@ function ColunaDia({
           aria-hidden
         >
           <div
-            className="absolute inset-x-1 rounded bg-amber-100/90 px-1.5 py-1 text-center text-[11px] font-semibold text-amber-900 dark:bg-amber-950/90 dark:text-amber-200"
+            className="absolute inset-x-1 rounded bg-[#fef3c6]/90 px-1.5 py-1 text-center text-[11px] font-semibold text-[#7b3306] dark:bg-[#461901]/90 dark:text-[#fee685]"
             style={{ top: HORA_INICIAL_VISIVEL * 60 * pxPorMinuto + 6 }}
           >
             Fechado — {fechado}

@@ -941,7 +941,7 @@ html[data-a-navegar]::after {
   .barra-primario {
     background: var(--brand);
     color: #000;
-    font-weight: 700;
+    font-weight: 600;
   }
   .barra-primario:hover {
     background: var(--brand-strong);
@@ -1104,5 +1104,102 @@ html[data-a-navegar]::after {
     .barra.desliza > * {
       flex: 0 0 auto;
     }
+  }
+}
+
+/* ── Acabamento ao estilo iOS ──────────────────────────────────────
+   Pequenos gestos que, juntos, fazem a app parecer de lá: pesos de letra
+   mais leves nos botões, resposta ao toque, janelas que entram com
+   movimento por cima de um fundo desfocado, páginas que aparecem em vez
+   de saltarem. Fica fora das camadas do Tailwind de propósito, para valer
+   em todos os ecrãs sem mexer em cada um. */
+
+/* Botões e ligações em semibold (600), como no iOS, em vez de bold (700):
+   o negrito carregado fica para títulos e números. */
+:where(button, a, summary, select, [role='button']):where(.font-bold) {
+  font-weight: 600;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+::selection {
+  background: rgba(217, 185, 106, 0.35);
+}
+
+/* Barras de rolar finas e discretas. */
+.contraste {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+.contraste :where(.bg-surface, .bg-white, .ilha, .barra):not(:where(.dark, .dark *)) {
+  scrollbar-color: rgba(0, 0, 0, 0.26) transparent;
+}
+
+/* As barras de comandos "flutuam": um fio de luz no rebordo de cima e uma
+   sombra larga e suave por baixo. */
+.contraste .barra:not(:where(.dark, .dark *)) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 14px 30px -18px rgba(0, 0, 0, 0.75);
+}
+
+/* Fundo das janelas: escurece e desfoca o que está por trás. */
+:where(.fixed.inset-0)[class*='bg-black/'] {
+  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  backdrop-filter: blur(8px) saturate(1.15);
+}
+
+@keyframes rc-janela-entra {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes rc-pagina-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Resposta ao toque: o botão cede um pouco quando se carrega. (Os blocos
+     da Agenda ficam de fora — arrastam-se, não se "carregam".) */
+  .contraste
+    :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
+      :where(.absolute, [disabled], [aria-disabled='true'])
+    ) {
+    transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .contraste
+    :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
+      :where(.absolute, [disabled], [aria-disabled='true'])
+    ):active {
+    transform: scale(0.97);
+  }
+
+  /* Janelas: o fundo aparece e a janela sobe um pouco ao entrar. */
+  :where(.fixed.inset-0)[class*='bg-black/'] {
+    animation: aparecer 0.18s ease-out both;
+  }
+  :where(.fixed.inset-0)[class*='bg-black/'] > :where(div, form) {
+    animation: rc-janela-entra 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  /* Cada página entra com um movimento curto (ver template.tsx). */
+  .pagina-entra {
+    animation: rc-pagina-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }

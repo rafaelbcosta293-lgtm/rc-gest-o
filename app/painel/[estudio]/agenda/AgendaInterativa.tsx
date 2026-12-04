@@ -203,12 +203,17 @@ export const ZOOM_INICIAL = 3
 // cor distingue o tipo de evento, por isso as cores vão escritas em
 // hexadecimal — não passam pelas famílias de cor redefinidas no tema.
 const COR_BLOCO: Record<string, string> = {
-  Treino: '#7F7366',
-  'Sessão experimental': '#7F7366',
+  // Grafite neutro (era um castanho-acinzentado, que deixava a grelha
+  // baça): a letra branca fica mais nítida e as outras cores sobressaem.
+  Treino: '#55555B',
+  'Sessão experimental': '#55555B',
   Avaliação: '#2F6FB5',
   Reunião: '#0B6B43',
   Outro: '#B8860B',
 }
+// Cor da letra sobre a cor cheia: branca, menos no dourado de "Outro",
+// onde o branco se lia mal.
+const COR_LETRA_BLOCO: Record<string, string> = { Outro: '#1A1405' }
 // Desmarcados: quase da cor do fundo, texto e contorno cinza-claro —
 // estão lá para consulta, sem competir com os treinos que aconteceram.
 const COR_BLOCO_CANCELADO = '#F5F3F0'
@@ -1738,9 +1743,9 @@ function ColunaDia({
                 ? ''
                 : passado
                   ? `bg-[color-mix(in_srgb,var(--cor-bloco)_24%,white)] text-[color-mix(in_srgb,var(--cor-bloco)_50%,black)] shadow-[inset_3px_0_0_var(--cor-bloco)] ${
-                      somenteLeitura ? '' : 'hover:bg-(--cor-bloco) hover:text-white'
+                      somenteLeitura ? '' : 'hover:bg-(--cor-bloco) hover:text-(--cor-letra)'
                     }`
-                  : 'bg-(--cor-bloco) text-white'
+                  : 'bg-(--cor-bloco) text-(--cor-letra)'
             } ${emSelecionado ? 'ring-2 ring-brand ring-offset-1' : ''} ${
               cancelado ? 'hover:!z-30 hover:!text-zinc-700 hover:shadow-lg' : ''
             }`}
@@ -1762,7 +1767,10 @@ function ColunaDia({
               zIndex: cancelado ? nivel : 5 + coluna,
               ...(cancelado
                 ? { background: COR_BLOCO_CANCELADO }
-                : ({ '--cor-bloco': COR_BLOCO[evento.tipo] ?? COR_BLOCO.Treino } as React.CSSProperties)),
+                : ({
+                    '--cor-bloco': COR_BLOCO[evento.tipo] ?? COR_BLOCO.Treino,
+                    '--cor-letra': COR_LETRA_BLOCO[evento.tipo] ?? '#FFFFFF',
+                  } as React.CSSProperties)),
               ...(cancelado ? { color: COR_TEXTO_CANCELADO } : {}),
               // Só o desmarcado tem contorno (quase invisível) e a margem
               // direita num rosa suave — é a aba que fica à vista por

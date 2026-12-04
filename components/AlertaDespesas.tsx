@@ -16,9 +16,7 @@ export default function AlertaDespesas({ avisos }: { avisos: AvisoDespesa[] }) {
   return (
     <Link
       href="/painel/admin/despesas"
-      className={`flex items-center gap-2 px-4 py-2 text-xs font-semibold ${
-        atrasadas > 0 ? 'bg-red-600 text-white' : 'bg-red-600 text-white'
-      }`}
+      className="flex items-center gap-2 px-4 py-2 text-xs font-semibold border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]"
     >
       <ReceiptText className="h-4 w-4 shrink-0" />
       <span className="truncate">

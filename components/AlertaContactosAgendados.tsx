@@ -85,12 +85,12 @@ export default function AlertaContactosAgendados({
         return (
           <div
             key={c.id}
-            className={`flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-xs font-bold text-white sm:text-sm ${
-              atrasado ? 'bg-red-600' : 'bg-red-600'
-            }`}
+            // Faixa escura com texto a vermelho: avisa sem gritar (a faixa
+            // vermelha cheia fica para o check-in recusado).
+            className="flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-xs font-semibold sm:text-sm border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]"
           >
             <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full bg-white ${atrasado ? 'animate-ping' : 'animate-pulse'}`}
+              className={`h-1.5 w-1.5 shrink-0 rounded-full bg-[#ff5f63] ${atrasado ? 'animate-ping' : 'animate-pulse'}`}
             />
             <PhoneCall className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
             {atrasado
@@ -111,7 +111,7 @@ export default function AlertaContactosAgendados({
               type="button"
               onClick={() => marcarContactado(c)}
               disabled={aMarcar}
-              className="rounded-full bg-white/20 px-2.5 py-0.5 font-semibold hover:bg-white/30 disabled:opacity-60"
+              className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-black hover:bg-zinc-200 disabled:opacity-60"
             >
               Marcar como contactada
             </button>

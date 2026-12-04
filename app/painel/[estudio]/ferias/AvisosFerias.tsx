@@ -57,7 +57,7 @@ export default async function AvisosFerias({
             className={`flex items-center gap-3 px-4 py-2 text-sm ${
               aprovado
                 ? 'bg-emerald-600 text-white'
-                : 'bg-red-600 text-white'
+                : 'border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]'
             }`}
           >
             <p className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export default async function AvisosFerias({
       {!!pendentes && (
         <Link
           href={`/painel/${slug}/ferias`}
-          className="border-t border-white/25 bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+          className="px-4 py-2 text-sm font-semibold hover:bg-[#261614] border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]"
         >
           {pendentes === 1 ? '1 pedido de férias aguarda' : `${pendentes} pedidos de férias aguardam`} a tua aprovação →
         </Link>

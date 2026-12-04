@@ -537,6 +537,53 @@ export async function converterEmCliente(formData: FormData) {
   redirect(`/painel/${estudioSlug}/treinos/${cliente.id}`)
 }
 
+// Associar a lead a uma ficha de cliente que JÁ EXISTE, em vez de criar
+// outra (ex.: a pessoa foi inscrita primeiro como cliente e só depois se
+// registou a lead — converter criava uma segunda ficha, com outro nº de
+// sócio). Serve também para trocar a ficha de uma lead já ganha, quando
+// ficou ligada à ficha errada. Não apaga nem junta fichas: só muda a
+// ligação; a ficha que fica a mais elimina-se na página dela.
+export async function associarLeadACliente(formData: FormData) {
+  const estudioSlug = formData.get('estudio_slug') as string
+  const leadId = formData.get('lead_id') as string
+  const clienteId = campoOuNull(formData, 'cliente_id')
+  const pagina = `/painel/${estudioSlug}/leads/${leadId}`
+  if (!clienteId) {
+    redirect(`${pagina}?error=${encodeURIComponent('Escolhe na lista a ficha de cliente a associar.')}`)
+  }
+  const supabase = await createClient()
+
+  const [{ data: lead }, { data: cliente }] = await Promise.all([
+    supabase.from('leads').select('id, estudio_id, cliente_id, fecho_em').eq('id', leadId).maybeSingle(),
+    supabase.from('clientes').select('id, estudio_id').eq('id', clienteId).maybeSingle(),
+  ])
+  if (!lead || !cliente) {
+    redirect(`${pagina}?error=${encodeURIComponent('Não encontrámos a lead ou a ficha de cliente.')}`)
+  }
+  if (cliente.estudio_id !== lead.estudio_id) {
+    redirect(`${pagina}?error=${encodeURIComponent('Essa ficha é de outro estúdio.')}`)
+  }
+  if (lead.cliente_id === cliente.id) {
+    redirect(pagina)
+  }
+
+  const { error } = await supabase
+    .from('leads')
+    // A data de fecho só se preenche se ainda não havia: trocar de ficha
+    // não muda o dia em que a venda se fez.
+    .update({ estado: 'Ganha', cliente_id: cliente.id, fecho_em: lead.fecho_em ?? hojeEmLisboa() })
+    .eq('id', leadId)
+  if (error) {
+    redirect(`${pagina}?error=${encodeURIComponent(error.message)}`)
+  }
+
+  revalidatePath(`/painel/${estudioSlug}/leads`)
+  revalidatePath(pagina)
+  // Se a lead estava ligada a outra ficha, a página avisa qual era — pode
+  // ser um duplicado para eliminar.
+  redirect(lead.cliente_id ? `${pagina}?fichaAnterior=${lead.cliente_id}` : pagina)
+}
+
 // ── Janela de edição (sem sair da lista) ─────────────────────────────
 
 // Guarda uma lead (nova ou existente) a partir da janela que abre por

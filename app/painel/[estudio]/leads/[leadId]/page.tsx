@@ -14,11 +14,13 @@ import {
   marcarExperimentalNaoRealizada,
   apagarLead,
   atualizarLead,
+  associarLeadACliente,
   converterEmCliente,
   moverLeadEstudio,
 } from '../actions'
 import LeadForm from '../LeadForm'
 import ContactoRapido from '../ContactoRapido'
+import ClienteCombobox from '@/components/ClienteCombobox'
 import SubmitButton from '@/components/SubmitButton'
 import ApagarComConfirmacao from '@/components/ApagarComConfirmacao'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
@@ -32,10 +34,10 @@ export default async function LeadPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string; leadId: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; fichaAnterior?: string }>
 }) {
   const { estudio: slug, leadId } = await params
-  const { error } = await searchParams
+  const { error, fichaAnterior } = await searchParams
 
   const supabase = await createClient()
   const quemFezAVir = dadosQuemFez()
@@ -77,6 +79,21 @@ export default async function LeadPage({
   }
 
   const { ehGestao } = papeisDaSessao(sessao)
+
+  // Fichas de cliente deste estúdio, para "associar a uma ficha que já
+  // existe" — com o nº de sócio ao lado do nome, que é o que distingue
+  // duas fichas da mesma pessoa.
+  const { data: fichasData } = await supabase
+    .from('clientes')
+    .select('id, nome, numero_socio')
+    .eq('estudio_id', estudio.id)
+    .order('nome')
+  const fichas = (fichasData ?? []) as { id: string; nome: string; numero_socio: string | null }[]
+  const rotuloFicha = (f: { nome: string; numero_socio: string | null }) => (f.numero_socio ? `${f.nome} · ${f.numero_socio}` : f.nome)
+  const opcoesFichas = fichas.filter((f) => f.id !== lead.cliente_id).map((f) => ({ id: f.id, nome: rotuloFicha(f) }))
+  const fichaAtual = fichas.find((f) => f.id === lead.cliente_id) ?? null
+  // A ficha a que a lead estava ligada antes de se trocar (vem da ação).
+  const anterior = fichaAnterior && fichaAnterior !== lead.cliente_id ? (fichas.find((f) => f.id === fichaAnterior) ?? null) : null
   const outrosEstudios = todosEstudios.filter((e) => e.slug !== slug)
   const pts = await getEquipaDoEstudio(supabase, estudio.id, lead.responsavel_id)
 
@@ -176,13 +193,48 @@ export default async function LeadPage({
         </p>
       )}
 
+      {anterior && (
+        <p className="ilha mt-4 rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-sm text-foreground">
+          Lead associada a <strong>{fichaAtual ? rotuloFicha(fichaAtual) : 'outra ficha'}</strong>. A ficha anterior,{' '}
+          <strong>{rotuloFicha(anterior)}</strong>, deixou de estar ligada a esta lead. Se era um duplicado,{' '}
+          <Link href={`/painel/${slug}/clientes/${anterior.id}`} className="font-semibold underline">
+            abre-a
+          </Link>{' '}
+          e usa &quot;Eliminar cliente&quot;.
+        </p>
+      )}
+
       {lead.cliente_id ? (
-        <Link
-          href={`/painel/${slug}/treinos/${lead.cliente_id}`}
-          className="mt-4 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
-        >
-          ✓ Ganha — ver ficha de cliente
-        </Link>
+        <>
+          <Link
+            href={`/painel/${slug}/treinos/${lead.cliente_id}`}
+            className="mt-4 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+          >
+            ✓ Ganha — ver ficha de cliente{fichaAtual?.numero_socio ? ` (${fichaAtual.numero_socio})` : ''}
+          </Link>
+          {/* Ficou ligada à ficha errada (ex.: a pessoa já tinha ficha e
+              converter criou outra)? Troca-se aqui para a certa. */}
+          <details className="ilha mt-3 rounded-xl border border-zinc-300 bg-zinc-100 p-4 dark:bg-zinc-900">
+            <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              Associar a outra ficha de cliente
+            </summary>
+            <p className="mt-2 text-xs text-muted">
+              Para quando esta pessoa tem duas fichas: escolhe a que fica. A lead passa para essa; a outra não é apagada — elimina-se
+              depois, na página dela.
+            </p>
+            <form action={associarLeadACliente} className="mt-3 flex flex-col gap-3">
+              <input type="hidden" name="estudio_slug" value={slug} />
+              <input type="hidden" name="lead_id" value={lead.id} />
+              <ClienteCombobox clientes={opcoesFichas} placeholder="Escreve o nome do cliente…" />
+              <SubmitButton
+                pendingText="A associar…"
+                className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+              >
+                Associar a esta ficha
+              </SubmitButton>
+            </form>
+          </details>
+        </>
       ) : (
         <details className="ilha mt-4 rounded-xl border border-teal-300 bg-teal-50 p-4 dark:bg-teal-950">
           <summary className="cursor-pointer text-sm font-semibold text-teal-800 dark:text-teal-200">
@@ -224,6 +276,31 @@ export default async function LeadPage({
               className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
             >
               Criar cliente a partir deste lead
+            </SubmitButton>
+          </form>
+        </details>
+      )}
+
+      {/* A pessoa já tem ficha de cliente (foi inscrita antes de se registar
+          a lead)? Associa-se à ficha que existe, em vez de criar outra com
+          um nº de sócio novo. */}
+      {!lead.cliente_id && lead.estado !== 'Perdida' && (
+        <details className="ilha mt-3 rounded-xl border border-zinc-300 bg-zinc-100 p-4 dark:bg-zinc-900">
+          <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            Já é cliente? Associar a uma ficha existente
+          </summary>
+          <p className="mt-2 text-xs text-muted">
+            A lead fica como Ganha e ligada à ficha que escolheres. Não se cria nenhuma ficha nova.
+          </p>
+          <form action={associarLeadACliente} className="mt-3 flex flex-col gap-3">
+            <input type="hidden" name="estudio_slug" value={slug} />
+            <input type="hidden" name="lead_id" value={lead.id} />
+            <ClienteCombobox clientes={opcoesFichas} placeholder="Escreve o nome do cliente…" />
+            <SubmitButton
+              pendingText="A associar…"
+              className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+            >
+              Associar a esta ficha
             </SubmitButton>
           </form>
         </details>

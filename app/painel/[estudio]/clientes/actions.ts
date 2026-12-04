@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { nifValido, normalizarNif } from '@/lib/data/faturas'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
 
@@ -117,7 +118,13 @@ export async function apagarCliente(formData: FormData) {
   const id = formData.get('id') as string
   const supabase = await createClient()
 
-  const { error } = await supabase.from('clientes').delete().eq('id', id)
+  // A gestão elimina qualquer cliente. As contas dos estúdios só eliminam
+  // fichas sem histórico (ex.: um duplicado) — a base de dados recusa as
+  // outras, com a lista do que a ficha tem (ver eliminar_ficha_vazia).
+  const { ehGestao } = papeisDaSessao(await getSessaoAtual())
+  const { error } = ehGestao
+    ? await supabase.from('clientes').delete().eq('id', id)
+    : await supabase.rpc('eliminar_ficha_vazia', { p_cliente: id })
 
   if (error) {
     redirect(`/painel/${estudioSlug}/clientes/${id}?error=${encodeURIComponent(error.message)}`)

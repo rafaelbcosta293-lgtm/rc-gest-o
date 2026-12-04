@@ -64,6 +64,13 @@ export default async function FichaCompletaClientePage({
   }
   const c = cliente as Cliente
   const { ehGestao } = papeisDaSessao(sessao)
+  // Eliminar clientes é da gestão; as contas dos estúdios só podem tirar
+  // uma ficha que não tem histórico nenhum (ex.: um duplicado). Para
+  // essas contas pergunta-se à base de dados se é o caso — é ela que
+  // volta a confirmar na hora de eliminar.
+  const fichaSemHistorico = ehGestao
+    ? false
+    : await supabase.rpc('historico_da_ficha', { p_cliente: clienteId }).then(({ data, error: e }) => !e && data === null)
 
   const [
     { data: avaliacoesData, count: totalAvaliacoes },
@@ -163,7 +170,7 @@ export default async function FichaCompletaClientePage({
           <BotaoAbrirJanela alvo={clienteId} className="barra-item">
             <Pencil className="h-4 w-4" /> Editar ficha
           </BotaoAbrirJanela>
-          {ehGestao && (
+          {(ehGestao || fichaSemHistorico) && (
             <ApagarClienteModal
               slug={slug}
               clienteId={clienteId}

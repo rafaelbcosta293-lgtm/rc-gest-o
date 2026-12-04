@@ -183,7 +183,7 @@ export default async function PagamentosClientePage({
             type="number"
             step="0.01"
             required
-            className="rounded-md border border-black bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:border-white/30 dark:bg-zinc-900"
+            className="rounded-md border border-border-strong bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -194,7 +194,7 @@ export default async function PagamentosClientePage({
             name="data_pagamento"
             type="date"
             defaultValue={hoje}
-            className="rounded-md border border-black bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:border-white/30 dark:bg-zinc-900"
+            className="rounded-md border border-border-strong bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900"
           />
         </div>
         <QuemFez pessoas={pessoas} euId={euId} rotulo="Recebido por" />
@@ -287,7 +287,7 @@ export default async function PagamentosClientePage({
                   name="motivo"
                   required
                   placeholder="Motivo da anulação"
-                  className="w-40 rounded-md border border-black bg-white px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand/50 dark:border-white/30 dark:bg-zinc-900"
+                  className="w-40 rounded-md border border-border-strong bg-white px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900"
                 />
                 <SubmitButton
                   pendingText="…"

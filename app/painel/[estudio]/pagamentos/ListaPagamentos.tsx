@@ -21,6 +21,7 @@ import { fmt } from '@/lib/data/presencas'
 import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
 import { atualizarEstadoClienteRapido } from '../clientes/actions'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
+import CampoPesquisa from '@/components/CampoPesquisa'
 
 export type LinhaPagamentoAtraso = {
   clienteId: string
@@ -457,13 +458,7 @@ export default function ListaPagamentos({
         />
       </div>
 
-      <input
-        type="text"
-        value={filtro}
-        onChange={(e) => setFiltro(e.target.value)}
-        placeholder="Procurar por nome…"
-        className="mt-4 w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand/60 dark:bg-zinc-900"
-      />
+      <CampoPesquisa valor={filtro} aoMudar={setFiltro} placeholder="Procurar por nome…" className="mt-4" />
 
       {semResultados ? (
         <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">

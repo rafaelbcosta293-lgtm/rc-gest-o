@@ -6,6 +6,7 @@ import { TriangleAlert, CalendarX, UsersRound, CalendarOff, Repeat, Ban, type Lu
 import { normalizarTexto } from '@/lib/texto'
 import AnelProgresso from '@/components/AnelProgresso'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
+import CampoPesquisa from '@/components/CampoPesquisa'
 
 export type LinhaPresenca = {
   id: string
@@ -236,13 +237,7 @@ export default function ListaPresencas({
         />
       </div>
 
-      <input
-        type="text"
-        value={filtro}
-        onChange={(e) => setFiltro(e.target.value)}
-        placeholder="Procurar por nome…"
-        className="mt-4 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
-      />
+      <CampoPesquisa valor={filtro} aoMudar={setFiltro} placeholder="Procurar por nome…" className="mt-4" />
 
       {semResultados ? (
         <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
@@ -256,7 +251,7 @@ export default function ListaPresencas({
             </h2>
             {alertaFiltrado.length > 0 ? (
               <div
-                className={`mt-2 flex flex-col overflow-hidden rounded-xl border border-red-200 dark:border-red-900 ${ALTURA_LISTA}`}
+                className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}
               >
                 {alertaFiltrado.map((l, i) => (
                   <LinhaCliente
@@ -264,8 +259,8 @@ export default function ListaPresencas({
                     href={`/painel/${slug}/presencas/${l.id}?ano=${ano}&mes=${mes}`}
                     nome={l.nome}
                     primeira={i === 0}
-                    corFundo="ilha bg-red-50 hover:bg-red-100/70 dark:bg-red-950/40 dark:hover:bg-red-950/70"
-                    corBorda="border-t border-red-200 dark:border-red-900"
+                    corFundo="ilha bg-surface"
+                    corBorda="border-t border-border-subtle"
                     pct={l.pct}
                   >
                     <span className="font-medium text-red-700 dark:text-red-300">
@@ -288,7 +283,7 @@ export default function ListaPresencas({
             </h2>
             {conflitoFiltrado.length > 0 ? (
               <div
-                className={`mt-2 flex flex-col overflow-hidden rounded-xl border border-rose-200 dark:border-rose-900 ${ALTURA_LISTA}`}
+                className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}
               >
                 {conflitoFiltrado.map((l, i) => (
                   <LinhaCliente
@@ -297,8 +292,8 @@ export default function ListaPresencas({
                     nome={l.nome}
                     estadoLabel={l.estado !== 'Ativo' ? l.estado : undefined}
                     primeira={i === 0}
-                    corFundo="ilha bg-rose-50 hover:bg-rose-100/70 dark:bg-rose-950/40 dark:hover:bg-rose-950/70"
-                    corBorda="border-t border-rose-200 dark:border-rose-900"
+                    corFundo="ilha bg-surface"
+                    corBorda="border-t border-border-subtle"
                     pct={l.pct}
                   >
                     <span className="font-medium text-rose-700 dark:text-rose-300">
@@ -317,7 +312,7 @@ export default function ListaPresencas({
               Restantes clientes ({restoFiltrado.length})
             </h2>
             {restoFiltrado.length > 0 ? (
-              <div className={`mt-2 flex flex-col overflow-hidden rounded-xl border border-border-subtle ${ALTURA_LISTA}`}>
+              <div className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
                 {restoFiltrado.map((l, i) => (
                   <LinhaCliente
                     key={l.id}
@@ -325,7 +320,7 @@ export default function ListaPresencas({
                     nome={l.nome}
                     estadoLabel={l.estado !== 'Ativo' ? l.estado : undefined}
                     primeira={i === 0}
-                    corFundo="ilha bg-surface hover:bg-brand/[.06]"
+                    corFundo="ilha bg-surface"
                     corBorda="border-t border-border-subtle"
                     pct={l.pct}
                   >
@@ -359,7 +354,7 @@ export default function ListaPresencas({
           Com faltas este mês ({comFaltasFiltradas.length})
         </h2>
         {comFaltasFiltradas.length > 0 ? (
-          <div className={`mt-2 flex flex-col overflow-hidden rounded-xl border border-amber-200 dark:border-amber-900 ${ALTURA_LISTA}`}>
+          <div className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
             {comFaltasFiltradas.map((l, i) => (
               <LinhaCliente
                 key={l.id}
@@ -367,8 +362,8 @@ export default function ListaPresencas({
                 nome={l.nome}
                 estadoLabel={l.estado !== 'Ativo' ? l.estado : undefined}
                 primeira={i === 0}
-                corFundo="ilha bg-amber-50 hover:bg-amber-100/70 dark:bg-amber-950/40 dark:hover:bg-amber-950/70"
-                corBorda="border-t border-amber-200 dark:border-amber-900"
+                corFundo="ilha bg-surface"
+                corBorda="border-t border-border-subtle"
                 pct={l.pct}
               >
                 <span className="rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -399,7 +394,7 @@ export default function ListaPresencas({
         </h2>
         {desmarcacoesFiltradas.length > 0 ? (
           <div
-            className={`mt-2 flex flex-col overflow-hidden rounded-xl border border-orange-200 dark:border-orange-900 ${ALTURA_LISTA}`}
+            className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}
           >
             {desmarcacoesFiltradas.map((d, i) => (
               <LinhaCliente
@@ -408,8 +403,8 @@ export default function ListaPresencas({
                 nome={d.nome}
                 estadoLabel={d.estado !== 'Ativo' ? d.estado : undefined}
                 primeira={i === 0}
-                corFundo="ilha bg-orange-50 hover:bg-orange-100/70 dark:bg-orange-950/40 dark:hover:bg-orange-950/70"
-                corBorda="border-t border-orange-200 dark:border-orange-900"
+                corFundo="ilha bg-surface"
+                corBorda="border-t border-border-subtle"
                 pct={null}
               >
                 <span className="text-orange-800 dark:text-orange-200">

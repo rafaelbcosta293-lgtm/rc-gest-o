@@ -10,7 +10,7 @@ import { fimDoMes, validadeSugerida } from '@/lib/data/validadePagamento'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 
 const inputCls =
-  'rounded-md border border-black bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:border-white/30 dark:bg-zinc-900'
+  'rounded-md border border-border-strong bg-white px-2 py-1 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900'
 const labelCls = 'text-[11px] font-semibold uppercase tracking-wide text-muted'
 
 const METODOS = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']

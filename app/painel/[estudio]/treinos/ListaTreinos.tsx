@@ -3,6 +3,8 @@
 import { useMemo, useState } from 'react'
 import Link from '@/components/LinkRapido'
 import { normalizarTexto } from '@/lib/texto'
+import CampoPesquisa from '@/components/CampoPesquisa'
+import { ChevronRight } from 'lucide-react'
 
 export type LinhaTreino = {
   id: string
@@ -26,30 +28,20 @@ export default function ListaTreinos({ linhas, slug }: { linhas: LinhaTreino[]; 
 
   return (
     <>
-      <input
-        type="text"
-        value={filtro}
-        onChange={(e) => setFiltro(e.target.value)}
-        placeholder="Procurar cliente…"
-        className="mt-6 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
-      />
+      <CampoPesquisa valor={filtro} aoMudar={setFiltro} placeholder="Procurar cliente…" className="mt-6" />
 
-      <div className="mt-4 flex flex-col overflow-hidden rounded-xl border border-border-subtle">
+      <div className="mt-3 flex flex-col overflow-hidden rounded-2xl border border-border-subtle">
         {linhasFiltradas.map((l, i) => (
           <Link
             key={l.id}
             href={`/painel/${slug}/treinos/${l.id}`}
-            className={`flex flex-col gap-1.5 bg-surface px-4 py-3 text-sm hover:bg-brand/[.06] ${
-              i > 0 ? 'border-t border-border-subtle' : ''
-            }`}
+            className={`flex items-center gap-3 bg-surface px-4 py-3 text-sm ${i > 0 ? 'border-t border-border-subtle' : ''}`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <span className="flex min-w-[160px] flex-1 items-center gap-2">
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.alertaDot }} />
-                <span className="truncate font-medium text-foreground">
-                  {l.nome}
-                </span>
-              </span>
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.alertaDot }} />
+            <div className="min-w-0 flex-1">
+              <span className="block truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">{l.nome}</span>
+              {l.objetivo && <p className="mt-0.5 truncate text-xs text-muted">{l.objetivo}</p>}
+            </div>
               {l.alertaLabel && (
                 <span
                   className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
@@ -58,9 +50,8 @@ export default function ListaTreinos({ linhas, slug }: { linhas: LinhaTreino[]; 
                   {l.alertaLabel}
                 </span>
               )}
-              <span className="shrink-0 text-xs text-muted">{l.ultimoTreinoLabel}</span>
-            </div>
-            {l.objetivo && <p className="text-xs text-muted">{l.objetivo}</p>}
+            <span className="shrink-0 text-xs text-muted">{l.ultimoTreinoLabel}</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted opacity-60" />
           </Link>
         ))}
       </div>

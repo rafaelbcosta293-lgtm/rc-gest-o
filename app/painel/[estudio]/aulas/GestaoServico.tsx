@@ -6,8 +6,11 @@ import { emAtraso, semAulaMarcada, DIAS_SEM_AULA, type ClienteDoServico, type Re
 
 function Cartao({ valor, rotulo, destaque }: { valor: string | number; rotulo: string; destaque?: boolean }) {
   return (
-    <div className={`rounded-xl border p-3 ${destaque ? 'border-red-300 bg-red-50 dark:border-red-800 dark:bg-red-950/40' : 'border-border-subtle bg-surface'}`}>
-      <p className={`text-xl font-bold ${destaque ? 'text-red-700 dark:text-red-300' : 'text-foreground'}`}>{valor}</p>
+    // Todos os cartões são brancos; o que pede atenção distingue-se pelo
+    // número a vermelho e por um ponto no canto (como no Início).
+    <div className="relative rounded-2xl border border-border-subtle bg-surface p-3">
+      {destaque && <span aria-hidden className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-600" />}
+      <p className={`text-xl font-bold ${destaque ? 'text-red-600' : 'text-foreground'}`}>{valor}</p>
       <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{rotulo}</p>
     </div>
   )

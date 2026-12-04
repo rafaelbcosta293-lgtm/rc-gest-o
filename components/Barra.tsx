@@ -95,7 +95,7 @@ export function BarraPeriodo({
 export function BarraOpcoes({
   opcoes,
   etiqueta,
-  segmentado = false,
+  segmentado,
   className = '',
 }: {
   opcoes: { href: string; rotulo: ReactNode; ativo: boolean; titulo?: string }[]
@@ -107,8 +107,11 @@ export function BarraOpcoes({
   segmentado?: boolean
   className?: string
 }) {
+  // Por omissão: até 4 opções sem etiqueta (ex.: Dia · Semana · Mês · Ano)
+  // ficam segmentadas; listas mais compridas ficam como botões soltos.
+  const emSegmentos = segmentado ?? (opcoes.length <= 4 && !etiqueta)
   return (
-    <div className={`${segmentado ? 'barra-segmento' : 'flex items-center gap-0.5'} min-w-0 ${className}`}>
+    <div className={`${emSegmentos ? 'barra-segmento' : 'flex items-center gap-0.5'} min-w-0 ${className}`}>
       {etiqueta && <span className="barra-etiqueta">{etiqueta}</span>}
       {opcoes.map((o) => (
         <Link key={o.href} href={o.href} scroll={false} title={o.titulo} aria-current={o.ativo ? 'page' : undefined} className="barra-item">

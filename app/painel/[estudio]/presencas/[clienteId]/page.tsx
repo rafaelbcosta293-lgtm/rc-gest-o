@@ -143,7 +143,7 @@ export default async function PresencasClientePage({
                 key={iso}
                 title={p ? `${p.estado}${p.nota ? ' · ' + p.nota : ''}` : undefined}
                 className={`flex aspect-square items-center justify-center rounded-lg text-xs font-medium ${
-                  iso === hoje ? 'ring-2 ring-teal-600 ring-offset-1 dark:ring-offset-zinc-950' : ''
+                  iso === hoje ? 'ring-2 ring-brand' : ''
                 }`}
                 style={st ? { background: st.bg, color: st.tx } : undefined}
               >

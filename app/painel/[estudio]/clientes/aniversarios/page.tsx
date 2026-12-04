@@ -82,22 +82,25 @@ function Calendario({
         {celulas.map((dia, i) => (
           <div
             key={i}
-            className={`min-h-[72px] rounded-md border p-1 text-left align-top ${
-              dia === null
-                ? 'border-transparent'
-                : ehHoje(dia)
-                  ? 'border-teal-400 bg-teal-50 dark:bg-teal-950'
-                  : 'border-border-subtle bg-surface'
+            className={`min-h-[72px] rounded-xl border p-1.5 text-left align-top ${
+              dia === null ? 'border-transparent' : ehHoje(dia) ? 'border-brand bg-surface ring-1 ring-brand' : 'border-border-subtle bg-surface'
             }`}
           >
             {dia !== null && (
               <>
-                <span className="text-[11px] text-zinc-500">{dia}</span>
+                {/* Hoje: o número num círculo dourado, como no Calendário do iPhone. */}
+                <span
+                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] tabular-nums ${
+                    ehHoje(dia) ? 'bg-brand font-semibold text-black' : 'text-zinc-500'
+                  }`}
+                >
+                  {dia}
+                </span>
                 <div className="mt-0.5 flex flex-col gap-0.5">
                   {(porDia.get(dia) ?? []).map((c) => (
                     <span
                       key={c.nome}
-                      className="truncate rounded bg-amber-50 px-1 py-0.5 text-[10px] font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+                      className="truncate rounded-md bg-brand/20 px-1 py-0.5 text-[10px] font-medium text-[#54421b]"
                       title={`${c.nome} · faz ${c.idade} anos`}
                     >
                       🎂 {c.nome}

@@ -93,9 +93,9 @@ function CalendarioDia({
               key={dia}
               title={tooltip}
               className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg ${
-                dia === hoje ? 'ring-2 ring-teal-600 ring-offset-1 dark:ring-offset-zinc-950' : ''
+                dia === hoje ? 'ring-2 ring-brand' : ''
               }`}
-              style={{ background: `rgba(14, 149, 148, ${intensidade})` }}
+              style={{ background: `rgba(196, 160, 78, ${intensidade})` }}
             >
               <span className="text-[10px] text-muted">{numero}</span>
               <strong className="text-sm text-foreground">{valor}</strong>

@@ -270,16 +270,18 @@ export default async function VistaTarefas({
             quer ver, em baixo o que se quer ver. */}
         <div role="toolbar" aria-label="Vistas e filtros" className="barra em-linhas mt-5">
           <div className="barra-linha">
-            {vistas.map((v) => (
-              <Link
-                key={v.id}
-                href={link({ vista: v.id === VISTA_OMISSAO ? undefined : v.id, editar: undefined })}
-                aria-current={v.id === vista ? 'page' : undefined}
-                className="barra-item"
-              >
-                {v.rotulo}
-              </Link>
-            ))}
+            <div className="barra-segmento max-sm:max-w-full max-sm:overflow-x-auto">
+              {vistas.map((v) => (
+                <Link
+                  key={v.id}
+                  href={link({ vista: v.id === VISTA_OMISSAO ? undefined : v.id, editar: undefined })}
+                  aria-current={v.id === vista ? 'page' : undefined}
+                  className="barra-item"
+                >
+                  {v.rotulo}
+                </Link>
+              ))}
+            </div>
             <span aria-hidden className="min-w-0 flex-1" />
             {/* Nova tarefa — abre a janela pequena, tal como editar. */}
             <BotaoNovaTarefa className="barra-item barra-primario">

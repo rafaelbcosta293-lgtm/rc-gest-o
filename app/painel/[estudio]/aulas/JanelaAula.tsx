@@ -536,7 +536,7 @@ export default function JanelaAula({
               {repete && (
                 <fieldset className="col-span-2 flex flex-col gap-1.5 sm:col-span-3">
                   <legend className="text-xs font-semibold text-muted">Ao guardar, aplicar a</legend>
-                  <div className="mt-1 grid grid-cols-3 gap-1 rounded-full bg-border-subtle p-1">
+                  <div className="mt-1 grid grid-cols-3 gap-1 segmentos">
                     {ESCOPOS.map((o) => (
                       <button
                         key={o.valor}

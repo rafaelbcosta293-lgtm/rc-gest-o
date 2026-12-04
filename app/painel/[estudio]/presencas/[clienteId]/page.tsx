@@ -101,7 +101,7 @@ export default async function PresencasClientePage({
 
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-lg bg-green-50 p-3 dark:bg-green-950">
-          <strong className="block text-lg text-green-700 dark:text-green-300">
+          <strong className="block text-lg text-foreground">
             {feitos}
           </strong>
           <span className="text-xs text-muted">treinos feitos</span>
@@ -112,14 +112,13 @@ export default async function PresencasClientePage({
           </strong>
           <span className="text-xs text-muted">previstos</span>
         </div>
-        <div className="rounded-lg bg-red-50 p-3 dark:bg-red-950">
-          <strong className="block text-lg text-red-700 dark:text-red-300">{faltas}</strong>
+        {/* Só fica a vermelho quando há faltas; as avisadas não são um alerta. */}
+        <div className={`rounded-lg p-3 ${faltas > 0 ? 'bg-red-50 dark:bg-red-950' : 'bg-zinc-50 dark:bg-zinc-900'}`}>
+          <strong className={`block text-lg ${faltas > 0 ? 'text-red-700 dark:text-red-300' : 'text-foreground'}`}>{faltas}</strong>
           <span className="text-xs text-muted">faltas</span>
         </div>
-        <div className="rounded-lg bg-amber-50 p-3 dark:bg-amber-950">
-          <strong className="block text-lg text-amber-700 dark:text-amber-300">
-            {avisadas}
-          </strong>
+        <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
+          <strong className="block text-lg text-foreground">{avisadas}</strong>
           <span className="text-xs text-muted">avisadas</span>
         </div>
       </div>

@@ -189,12 +189,9 @@ export default function LeadForm({
 
         <div className="flex flex-col gap-1.5">
           <span className={labelCls}>Temperatura</span>
-          <div className="flex gap-1.5">
+          <div className="segmentos grid grid-cols-3">
             {TEMPERATURAS.map((t) => (
-              <label
-                key={t}
-                className="flex-1 cursor-pointer rounded-md border border-border-subtle bg-surface px-2.5 py-1.5 text-center text-sm has-checked:border-brand has-checked:bg-brand has-checked:font-bold"
-              >
+              <label key={t}>
                 <input
                   type="radio"
                   name="temperatura"

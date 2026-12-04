@@ -53,9 +53,9 @@ export default function NovoEventoForm({
 
       <div>
         <label className="text-xs font-semibold text-muted">Tipo</label>
-        <div className="mt-1.5 grid grid-cols-5 gap-1.5 rounded-full bg-border-subtle p-1">
+        <div className="segmentos mt-1.5 flex">
           {TIPOS_EVENTO_AGENDA.map((t) => (
-            <label key={t} className="relative">
+            <label key={t} className="relative flex-auto">
               <input
                 type="radio"
                 name="tipo"
@@ -64,8 +64,9 @@ export default function NovoEventoForm({
                 onChange={() => setTipo(t)}
                 className="peer sr-only"
               />
-              <span className="block cursor-pointer rounded-full px-1 py-1.5 text-center text-[10px] font-semibold text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
-                {t}
+              <span>
+                {/* Nome curto, para caber numa linha. */}
+                {t === 'Sessão experimental' ? 'Experimental' : t}
               </span>
             </label>
           ))}
@@ -185,7 +186,7 @@ export default function NovoEventoForm({
               </p>
             )}
             <label className="text-xs text-muted">Até quando</label>
-            <div className="grid grid-cols-3 gap-1.5 rounded-full bg-border-subtle p-1">
+            <div className="segmentos grid grid-cols-3">
               {(
                 [
                   { valor: 'vezes', label: 'Nº de vezes' },
@@ -202,7 +203,7 @@ export default function NovoEventoForm({
                     onChange={() => setLimiteModo(o.valor)}
                     className="peer sr-only"
                   />
-                  <span className="block cursor-pointer rounded-full px-1.5 py-1.5 text-center text-[11px] font-semibold text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
+                  <span>
                     {o.label}
                   </span>
                 </label>

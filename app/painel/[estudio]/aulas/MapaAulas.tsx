@@ -221,7 +221,7 @@ function NovaAula({
         <form onSubmit={submeter} className="mt-3 flex flex-col gap-3">
           <fieldset disabled={aGravar} className={`flex min-w-0 flex-col gap-3 ${aGravar ? 'opacity-60' : ''}`}>
             {servicos.length > 1 ? (
-              <div className="grid gap-1 rounded-full bg-border-subtle p-1" style={{ gridTemplateColumns: `repeat(${servicos.length}, minmax(0, 1fr))` }}>
+              <div className="grid gap-1 segmentos" style={{ gridTemplateColumns: `repeat(${servicos.length}, minmax(0, 1fr))` }}>
                 {servicos.map((s) => (
                   <button key={s.id} type="button" aria-pressed={s.id === servicoId} onClick={() => setServicoId(s.id)} className={segmento(s.id === servicoId)}>
                     {s.nome}
@@ -304,7 +304,7 @@ function NovaAula({
 
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold text-muted">Repetição</span>
-              <div className="grid grid-cols-2 gap-1 rounded-full bg-border-subtle p-1">
+              <div className="grid grid-cols-2 gap-1 segmentos">
                 <button type="button" aria-pressed={!repete} onClick={() => setRepete(false)} className={segmento(!repete)}>
                   Só neste dia
                 </button>

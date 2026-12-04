@@ -118,18 +118,20 @@ export default function ListaClientes({
                 <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">{l.nome}</span>
                 <span className="font-mono text-[11px] text-muted">{l.numeroSocio ?? '—'}</span>
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-muted">
-                <span className="w-44 shrink-0">{l.inscricaoLabel}</span>
-                <span className="w-16 shrink-0">{l.idadeLabel ?? '—'}</span>
-                <span className="w-36 shrink-0">
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted sm:gap-x-4">
+                {/* No computador ficam em colunas alinhadas; no telemóvel
+                    correm seguidos, para a linha não crescer em altura. */}
+                <span className="sm:w-44 sm:shrink-0">{l.inscricaoLabel}</span>
+                <span className="sm:w-16 sm:shrink-0">{l.idadeLabel ?? '—'}</span>
+                <span className="sm:w-36 sm:shrink-0">
                   {l.pagamentoEmDia === null ? (
                     l.pagamentoLabel
                   ) : (
                     <span className={l.pagamentoEmDia ? '' : 'font-medium text-red-600'}>{l.pagamentoLabel}</span>
                   )}
                 </span>
-                <span className="w-32 shrink-0">{l.treinosLabel}</span>
-                <span className="w-40 shrink-0">{l.aniversarioLabel}</span>
+                <span className="sm:w-32 sm:shrink-0">{l.treinosLabel}</span>
+                <span className="max-sm:hidden sm:w-40 sm:shrink-0">{l.aniversarioLabel}</span>
                 <span className="sm:hidden">{l.telefone ?? 'sem contacto'}</span>
               </div>
               {mostrarEmFalta && l.emFalta.length > 0 && (

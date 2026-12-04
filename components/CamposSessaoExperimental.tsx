@@ -131,7 +131,7 @@ export default function CamposSessaoExperimental({
       {!semTipoDeVisita && (
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <span className="text-xs font-semibold text-muted">Tipo de visita</span>
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-border-subtle p-1">
+        <div className="grid grid-cols-2 gap-1 segmentos">
           {(
             [
               ['Treino experimental', 'Treino experimental'],

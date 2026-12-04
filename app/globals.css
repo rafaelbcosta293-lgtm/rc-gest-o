@@ -1247,3 +1247,47 @@ html {
     animation: rc-pagina-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
+
+/* Controlo segmentado dos formulários (tipo de evento, repetição, "só
+   esta / todas"…): o mesmo do iPhone/iPad e das barras — calha cinzenta,
+   opção escolhida numa pastilha branca. Basta pôr "segmentos" no
+   contentor; vale para botões (aria-pressed) e para rádios escondidos
+   (input + span). Fora das camadas, para ganhar às classes antigas de
+   cada opção. */
+.segmentos {
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+}
+.segmentos :where(button, label > span, label:not(:has(> span))) {
+  display: block;
+  border-radius: 8px;
+  padding: 0.4rem 0.25rem;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  cursor: pointer;
+}
+.segmentos :where(button[aria-pressed='true'], input:checked + span, label:not(:has(> span)):has(input:checked)) {
+  background: #ffffff;
+  color: #000000;
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.14),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+}
+.segmentos :where(button:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  .segmentos :where(button, label > span, label:not(:has(> span))) {
+    padding: 0.6rem 0.25rem;
+    font-size: 0.8125rem;
+  }
+}

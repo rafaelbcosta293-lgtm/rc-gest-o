@@ -5,7 +5,7 @@ import FolhaInferior from '@/components/FolhaInferior'
 import { createPortal } from 'react-dom'
 import Link from '@/components/LinkRapido'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, BriefcaseBusiness, Home, LayoutGrid } from 'lucide-react'
+import { ChevronDown, BriefcaseBusiness, Cake, Home, LayoutGrid, type LucideIcon } from 'lucide-react'
 import { MODULOS, PALETA } from '@/lib/data/constantes'
 import { formaPilula, useModoBarra } from '@/components/BarraAjustavel'
 
@@ -13,6 +13,14 @@ import { formaPilula, useModoBarra } from '@/components/BarraAjustavel'
 // nenhuma pista de "estás aqui".
 function estaAtivo(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+// Atalhos que não são módulos mas vivem dentro de uma pasta da barra
+// (ex.: a agenda de aniversários, dentro de Clientes, a seguir a
+// Pagamentos). No telemóvel aparecem na grelha "Mais", depois do módulo
+// indicado em "depoisDe".
+const ATALHOS_DA_PASTA: Record<string, { caminho: string; nome: string; icone: LucideIcon; depoisDe: string }[]> = {
+  clientes: [{ caminho: 'clientes/aniversarios', nome: 'Aniversários', icone: Cake, depoisDe: 'pagamentos' }],
 }
 
 // Recebe só o id (uma string) e procura o ícone/cor aqui dentro — um
@@ -184,6 +192,22 @@ export function NavLinkComSubpastas({
                     <m.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
                     {m.nome}
                   </span>
+                )
+              })}
+              {(ATALHOS_DA_PASTA[id] ?? []).map((a) => {
+                const href = `/painel/${slug}/${a.caminho}`
+                const subAtivo = estaAtivo(pathname, href)
+                return (
+                  <Link
+                    key={a.caminho}
+                    href={href}
+                    onClick={() => setAberto(false)}
+                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-brand/[.08]"
+                    style={{ background: subAtivo ? PALETA.neutro.bg : undefined, color: subAtivo ? PALETA.neutro.tx : undefined }}
+                  >
+                    <a.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} style={{ color: subAtivo ? undefined : PALETA.neutro.tx }} />
+                    {a.nome}
+                  </Link>
                 )
               })}
             </div>
@@ -409,9 +433,14 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
 
       <FolhaInferior aberta={aberto} aoFechar={() => setAberto(false)} titulo="Todos os módulos">
         <ul className="grid grid-cols-3 gap-2 px-1 pt-1">
-          {itens.map((i) => {
+          {itens.flatMap((i) => {
             const { icone: Icone, cor, nome, curto } = moduloPorId(i.id)
             const href = `/painel/${slug}/${i.id}`
+            // Atalhos de uma pasta (ex.: Aniversários) que entram logo a
+            // seguir a este módulo, se a conta tiver acesso à pasta.
+            const atalhos = Object.entries(ATALHOS_DA_PASTA).flatMap(([pasta, lista]) =>
+              itens.some((x) => x.id === pasta && x.acessivel) ? lista.filter((a) => a.depoisDe === i.id) : []
+            )
             const ativo = estaAtivo(pathname, href)
             const conteudo = (
               <>
@@ -424,7 +453,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
                 <span className="mt-1.5 line-clamp-2 text-center text-xs leading-tight font-medium">{curto && nome.length > 16 ? curto : nome}</span>
               </>
             )
-            return (
+            return [
               <li key={i.id}>
                 {i.acessivel ? (
                   <Link
@@ -440,8 +469,27 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
                     {conteudo}
                   </span>
                 )}
-              </li>
-            )
+              </li>,
+              ...atalhos.map((a) => {
+                const hrefAtalho = `/painel/${slug}/${a.caminho}`
+                const atalhoAtivo = estaAtivo(pathname, hrefAtalho)
+                return (
+                  <li key={a.caminho}>
+                    <Link
+                      href={hrefAtalho}
+                      onClick={() => setAberto(false)}
+                      aria-current={atalhoAtivo ? 'page' : undefined}
+                      className={`flex h-full min-h-[5.5rem] flex-col items-center rounded-2xl px-1.5 py-2.5 text-foreground active:bg-foreground/[.06] ${atalhoAtivo ? 'bg-foreground/[.06] ring-1 ring-border-strong' : ''}`}
+                    >
+                      <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: PALETA.neutro.bg, color: PALETA.neutro.tx }}>
+                        <a.icone className="h-[22px] w-[22px]" strokeWidth={2.25} />
+                      </span>
+                      <span className="mt-1.5 line-clamp-2 text-center text-xs leading-tight font-medium">{a.nome}</span>
+                    </Link>
+                  </li>
+                )
+              }),
+            ]
           })}
         </ul>
       </FolhaInferior>

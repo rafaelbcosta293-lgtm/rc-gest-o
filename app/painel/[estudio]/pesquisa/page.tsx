@@ -64,7 +64,7 @@ export default async function PesquisaPage({
             defaultValue={termo}
             autoFocus
             placeholder="Nome, telefone ou nº de cliente…"
-            className="w-full rounded-full border border-border-subtle py-2.5 pl-10 pr-4 text-sm outline-none focus:border-black/30 dark:bg-zinc-900 dark:focus:border-white/30"
+            className="w-full rounded-xl border-0 bg-white py-3 pr-4 pl-10 text-base outline-none focus:ring-2 focus:ring-brand/60"
           />
         </div>
       </form>

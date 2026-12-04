@@ -155,15 +155,16 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
   const segurosARenovar = segurosPorPagar(clientesAtivos, agora, segurosPagosData ?? [], reativacoesData ?? [])
 
   return (
-    <div className="mt-2 flex flex-col gap-2">
+    // Uma lista só, branca, com fio fino entre linhas; o vermelho fica no valor.
+    <div className="mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle">
       {leadsParadas.map((l) => (
         <Link
           key={`lead-${l.id}`}
           href={`/painel/${slug}/leads/${l.id}`}
-          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
         >
           <span className="text-foreground">{l.nome} · lead parada</span>
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="shrink-0 text-xs font-medium text-red-700">
             {l.dias_sem_contacto} dias sem contacto
           </span>
         </Link>
@@ -172,10 +173,10 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`reav-${r.cliente_id}`}
           href={`/painel/${slug}/avaliacoes/${r.cliente_id}`}
-          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
         >
           <span className="text-foreground">{r.nome} · reavaliação</span>
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="shrink-0 text-xs font-medium text-red-700">
             {r.ultima_avaliacao ? `última em ${fmt(r.ultima_avaliacao)}` : 'nunca avaliado'}
           </span>
         </Link>
@@ -184,10 +185,10 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`pag-${p.cliente_id}`}
           href={`/painel/${slug}/pagamentos/${p.cliente_id}`}
-          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
         >
           <span className="text-foreground">{p.nome} · pagamento</span>
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="shrink-0 text-xs font-medium text-red-700">
             {p.valido_ate ? `venceu em ${fmt(p.valido_ate)}` : 'sem pagamentos'}
           </span>
         </Link>
@@ -196,20 +197,20 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
         <Link
           key={`inativo-${c.cliente_id}`}
           href={`/painel/${slug}/clientes/${c.cliente_id}`}
-          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
         >
           <span className="text-foreground">{c.nome} · Cliente Inativo / Sem Agendamento</span>
-          <span className="text-xs text-amber-700 dark:text-amber-300">{c.dias_sem_treino} dias sem treinar</span>
+          <span className="shrink-0 text-xs font-medium text-red-700">{c.dias_sem_treino} dias sem treinar</span>
         </Link>
       ))}
       {segurosARenovar.map((c) => (
         <Link
           key={`seguro-${c.id}`}
           href={`/painel/${slug}/pagamentos/${c.id}`}
-          className="ilha flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm transition-colors hover:border-amber-300 dark:border-amber-900 dark:bg-amber-950"
+          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
         >
           <span className="text-foreground">{c.nome} · renovação de seguro</span>
-          <span className="text-xs text-amber-700 dark:text-amber-300">
+          <span className="shrink-0 text-xs font-medium text-red-700">
             em dívida desde {fmt(c.dataRenovacao)}
           </span>
         </Link>

@@ -1122,6 +1122,9 @@ html[data-a-navegar]::after {
 
 html {
   -webkit-tap-highlight-color: transparent;
+  /* Caixas de seleção, botões de escolha e cursores de arrastar: na cor
+     da marca, em vez do azul do browser. */
+  accent-color: #b8933f;
 }
 ::selection {
   background: rgba(217, 185, 106, 0.35);

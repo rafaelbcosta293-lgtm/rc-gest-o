@@ -138,7 +138,7 @@ export default async function EquipaPage({
                     <input type="hidden" name="perfil_id" value={p.id} />
                     <button
                       type="submit"
-                      className="rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+                      className="rounded-full px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                     >
                       Eliminar de vez
                     </button>

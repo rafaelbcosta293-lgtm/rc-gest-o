@@ -152,19 +152,19 @@ export default async function AlertasPage({
                   return (
                     <div
                       key={a.id}
-                      className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface p-4"
+                      className="flex flex-col gap-2.5 rounded-2xl border border-border-subtle bg-surface p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           {href ? (
                             <Link
                               href={href}
-                              className="text-sm font-medium text-foreground underline"
+                              className="text-[15px] font-semibold tracking-[-0.01em] text-foreground hover:underline"
                             >
                               {a.titulo}
                             </Link>
                           ) : (
-                            <p className="text-sm font-medium text-foreground">{a.titulo}</p>
+                            <p className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{a.titulo}</p>
                           )}
                           {a.estado === 'Adiado' && a.adiado_ate && (
                             <p className="mt-0.5 text-xs text-muted">adiado até {a.adiado_ate}</p>
@@ -179,7 +179,7 @@ export default async function AlertasPage({
                             <input type="hidden" name="id" value={a.id} />
                             <SubmitButton
                               pendingText="…"
-                              className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                              className="rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
                             >
                               Marcar visto
                             </SubmitButton>
@@ -192,12 +192,12 @@ export default async function AlertasPage({
                           euId={euId}
                           pergunta="Quem resolveu?"
                           title="Resolver — indica quem resolveu"
-                          className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                          className="rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
                         >
                           Resolver
                         </BotaoQuemFez>
                         <details className="group [&[open]]:w-full">
-                          <summary className="inline-block cursor-pointer list-none rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]">
+                          <summary className="inline-block cursor-pointer list-none rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]">
                             Adiar…
                           </summary>
                           <form
@@ -216,7 +216,7 @@ export default async function AlertasPage({
                             />
                             <SubmitButton
                               pendingText="…"
-                              className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                              className="rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
                             >
                               Confirmar
                             </SubmitButton>

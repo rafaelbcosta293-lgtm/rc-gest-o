@@ -159,7 +159,7 @@ function CalendarioMes({
 
   return (
     <div className="mt-4 rounded-xl border border-border-subtle bg-surface p-4 shadow-card">
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted">
+      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold tracking-[0.08em] text-muted uppercase">
         {DIAS_SEMANA.map((d) => (
           <span key={d}>{d}</span>
         ))}
@@ -175,11 +175,18 @@ function CalendarioMes({
               key={dia}
               href={`${basePath}?vista=dia&data=${dia}${qsExtra}`}
               title={diasFechados[dia] ? `Estúdio fechado — ${diasFechados[dia]}` : undefined}
-              className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-lg hover:bg-brand/[.06] ${
-                dia === hoje ? 'ring-2 ring-brand ring-offset-1' : ''
-              } ${diasFechados[dia] ? 'bg-[#fef3c6]/70 dark:bg-[#461901]/60' : ''}`}
+              className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-brand/[.06] ${
+                diasFechados[dia] ? 'bg-[#fef3c6]/70 dark:bg-[#461901]/60' : ''
+              }`}
             >
-              <span className="text-[10px] text-muted">{numero}</span>
+              {/* Hoje: o número dentro de um círculo, como no Calendário do iPhone. */}
+              <span
+                className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[13px] leading-none tabular-nums ${
+                  dia === hoje ? 'bg-brand font-semibold text-black' : 'text-foreground'
+                }`}
+              >
+                {numero}
+              </span>
               {diasFechados[dia] && <span className="text-[9px] font-bold text-[#973c00] dark:text-[#ffd230]">Fechado</span>}
               <PontosDia eventos={porDia.get(dia) ?? []} />
             </Link>
@@ -357,6 +364,7 @@ export default async function AgendaConteudo({
 
         <BarraSeparador />
         <BarraOpcoes
+          segmentado
           className="max-sm:order-2 max-sm:ml-auto"
           opcoes={VISTAS.map((v) => ({
             href: `${basePath}${construirQuery({ pt: ptFiltro }, { vista: v })}`,

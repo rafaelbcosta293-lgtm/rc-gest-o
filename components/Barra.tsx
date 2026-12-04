@@ -95,15 +95,20 @@ export function BarraPeriodo({
 export function BarraOpcoes({
   opcoes,
   etiqueta,
+  segmentado = false,
   className = '',
 }: {
   opcoes: { href: string; rotulo: ReactNode; ativo: boolean; titulo?: string }[]
   // Nome do grupo, à esquerda ("Ordenar", "Estúdio").
   etiqueta?: string
+  // Controlo segmentado, como no iPhone/iPad: as opções dentro de uma
+  // calha cinzenta e a escolhida numa pastilha branca. Para poucas
+  // opções curtas (ex.: Dia · Semana · Mês).
+  segmentado?: boolean
   className?: string
 }) {
   return (
-    <div className={`flex min-w-0 items-center gap-0.5 ${className}`}>
+    <div className={`${segmentado ? 'barra-segmento' : 'flex items-center gap-0.5'} min-w-0 ${className}`}>
       {etiqueta && <span className="barra-etiqueta">{etiqueta}</span>}
       {opcoes.map((o) => (
         <Link key={o.href} href={o.href} scroll={false} title={o.titulo} aria-current={o.ativo ? 'page' : undefined} className="barra-item">

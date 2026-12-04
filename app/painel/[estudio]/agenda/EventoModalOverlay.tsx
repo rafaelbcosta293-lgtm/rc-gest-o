@@ -21,6 +21,9 @@ const DURACOES_COMUNS = [30, 40, 45, 60, 90, 120]
 // Ficha de criar/editar evento — carregada à parte (ver AgendaInterativa.tsx,
 // next/dynamic) e só pedida ao browser quando se abre mesmo o modal, em vez
 // de entrar sempre no bundle inicial da Agenda (a página mais visitada).
+// O botão Guardar está fora do <form> (na barra de cima da folha): liga-se a ele por este id.
+const ID_FORMULARIO = 'formulario-evento-agenda'
+
 export default function EventoModalOverlay({
   modal,
   clientes,
@@ -140,23 +143,39 @@ export default function EventoModalOverlay({
   const [duracao, setDuracao] = useState(String(duracaoDefault))
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onFechar}>
+    // Folha como as do iPhone/iPad: no telemóvel sobe do fundo do ecrã,
+    // com os cantos de cima redondos; em ecrãs maiores é um cartão ao
+    // centro. A barra de cima fica sempre à vista — Cancelar à esquerda,
+    // o título ao centro e Guardar à direita — para não ser preciso
+    // descer até ao fim do formulário para guardar.
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={onFechar}>
       <div
-        className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-border-subtle bg-surface p-5 shadow-pop pointer-coarse:max-w-lg"
+        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[20px] bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-pop sm:max-h-[90dvh] sm:rounded-[20px] pointer-coarse:sm:max-w-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-foreground">
-            {editar ? (somenteLeitura ? 'Ver evento' : 'Editar evento') : 'Novo evento'}
-          </h2>
+        <div className="sticky top-0 z-20 -mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-4 rounded-t-[20px] border-b border-border-subtle bg-surface/90 px-3 py-2.5 backdrop-blur-md">
           <button
             type="button"
             onClick={onFechar}
-            aria-label="Fechar"
-            className="rounded-full p-1 text-muted hover:bg-brand/[.06] hover:text-foreground pointer-coarse:p-2.5"
+            className="justify-self-start rounded-lg px-2 py-1.5 text-[15px] text-muted hover:bg-foreground/[.06] hover:text-foreground"
           >
-            <X className="h-4 w-4 pointer-coarse:h-5 pointer-coarse:w-5" />
+            {somenteLeitura ? 'Fechar' : 'Cancelar'}
           </button>
+          <h2 className="text-[16px] font-semibold text-foreground">
+            {editar ? (somenteLeitura ? 'Evento' : 'Editar evento') : 'Novo evento'}
+          </h2>
+          {somenteLeitura ? (
+            <span />
+          ) : (
+            <button
+              type="submit"
+              form={ID_FORMULARIO}
+              disabled={aPendente}
+              className="justify-self-end rounded-full bg-brand px-4 py-1.5 text-[15px] font-semibold text-black hover:bg-brand-strong disabled:opacity-60"
+            >
+              {aPendente ? 'A guardar…' : 'Guardar'}
+            </button>
+          )}
         </div>
 
         {evento?.serie_id && (
@@ -228,6 +247,7 @@ export default function EventoModalOverlay({
         )}
 
         <form
+          id={ID_FORMULARIO}
           onSubmit={(e) => {
             e.preventDefault()
             onSubmeter(
@@ -238,7 +258,7 @@ export default function EventoModalOverlay({
           className="mt-3 flex flex-col gap-3"
         >
           <fieldset disabled={somenteLeitura} className="contents">
-          <div className="grid grid-cols-5 gap-1 rounded-full bg-border-subtle p-1">
+          <div className="grid grid-cols-5 gap-[2px] rounded-[10px] bg-foreground/[.08] p-[2px]">
             {TIPOS_EVENTO_AGENDA.map((t) => (
               <label key={t} className="relative">
                 <input
@@ -249,8 +269,9 @@ export default function EventoModalOverlay({
                   onChange={() => setTipo(t)}
                   className="peer sr-only"
                 />
-                <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[9px] font-semibold pointer-coarse:py-2 pointer-coarse:text-xs text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
-                  {t}
+                <span className="block cursor-pointer rounded-[8px] px-1 py-1.5 text-center text-[11px] font-medium whitespace-nowrap pointer-coarse:py-2 pointer-coarse:text-[11px] pointer-coarse:tracking-tight text-foreground/70 transition-all peer-checked:bg-white peer-checked:font-semibold peer-checked:text-black peer-checked:shadow-[0_1px_3px_rgba(0,0,0,.14),0_0_0_0.5px_rgba(0,0,0,.05)] peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
+                  {/* Nome curto, para caber numa linha. */}
+                  {t === 'Sessão experimental' ? 'Experimental' : t}
                 </span>
               </label>
             ))}
@@ -427,7 +448,7 @@ export default function EventoModalOverlay({
           {editar && evento?.serie_id && participantes.length <= 1 && (
             <fieldset className="flex flex-col gap-1.5">
               <legend className="text-xs font-semibold text-muted">Ao guardar, aplicar a</legend>
-              <div className="grid grid-cols-3 gap-1 rounded-full bg-border-subtle p-1">
+              <div className="grid grid-cols-3 gap-[2px] rounded-[10px] bg-foreground/[.08] p-[2px]">
                 {(
                   [
                     { valor: 'um', label: 'Só este' },
@@ -444,7 +465,7 @@ export default function EventoModalOverlay({
                       onChange={() => setEscopoEditar(o.valor)}
                       className="peer sr-only"
                     />
-                    <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[10px] font-semibold pointer-coarse:py-2 pointer-coarse:text-[13px] text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
+                    <span className="block cursor-pointer rounded-[8px] px-1 py-1.5 text-center text-[12px] font-medium whitespace-nowrap pointer-coarse:py-2 pointer-coarse:text-[13px] text-foreground/70 transition-all peer-checked:bg-white peer-checked:font-semibold peer-checked:text-black peer-checked:shadow-[0_1px_3px_rgba(0,0,0,.14),0_0_0_0.5px_rgba(0,0,0,.05)] peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
                       {o.label}
                     </span>
                   </label>
@@ -481,7 +502,7 @@ export default function EventoModalOverlay({
                       O instrutor fica só neste primeiro treino — nos seguintes escolhe-se um a um, por quem os der.
                     </p>
                   )}
-                  <div className="grid grid-cols-3 gap-1 rounded-full bg-border-subtle p-1">
+                  <div className="grid grid-cols-3 gap-[2px] rounded-[10px] bg-foreground/[.08] p-[2px]">
                     {(
                       [
                         { valor: 'vezes', label: 'Nº de vezes' },
@@ -498,7 +519,7 @@ export default function EventoModalOverlay({
                           onChange={() => setLimiteModo(o.valor)}
                           className="peer sr-only"
                         />
-                        <span className="block cursor-pointer rounded-full px-1 py-1 text-center text-[10px] font-semibold pointer-coarse:py-2 pointer-coarse:text-[13px] text-muted transition-all peer-checked:bg-brand peer-checked:text-black peer-checked:shadow-pop">
+                        <span className="block cursor-pointer rounded-[8px] px-1 py-1.5 text-center text-[12px] font-medium whitespace-nowrap pointer-coarse:py-2 pointer-coarse:text-[13px] text-foreground/70 transition-all peer-checked:bg-white peer-checked:font-semibold peer-checked:text-black peer-checked:shadow-[0_1px_3px_rgba(0,0,0,.14),0_0_0_0.5px_rgba(0,0,0,.05)] peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
                           {o.label}
                         </span>
                       </label>
@@ -553,10 +574,10 @@ export default function EventoModalOverlay({
                       type="button"
                       disabled={aAbrirPlano}
                       onClick={() => abrirPlano(g.cliente!.id, g.id)}
-                      className={`inline-flex w-full items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-bold disabled:opacity-60 pointer-coarse:py-3 ${
+                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold disabled:opacity-60 pointer-coarse:py-3 ${
                         estado === 'feito'
-                          ? 'border-border-strong text-foreground hover:bg-foreground/[.06]'
-                          : 'border-amber-500 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300'
+                          ? 'bg-foreground/[.06] text-foreground hover:bg-foreground/[.1]'
+                          : 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950 dark:text-red-300'
                       }`}
                     >
                       {estado === 'feito' ? <ClipboardCheck className="h-4 w-4" /> : <ClipboardX className="h-4 w-4" />}
@@ -579,7 +600,7 @@ export default function EventoModalOverlay({
                   <Link
                     key={g.id}
                     href={`/painel/${slug}/avaliacoes/${g.cliente!.id}/nova?data=${modal.evento.data}${modal.evento.pt_id ? `&pt=${modal.evento.pt_id}` : ''}`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-border-strong bg-surface px-4 py-2.5 text-sm font-bold text-foreground pointer-coarse:py-3"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-foreground/[.06] px-4 py-2.5 text-[15px] font-semibold text-foreground hover:bg-foreground/[.1] pointer-coarse:py-3"
                   >
                     <Gauge className="h-4 w-4" />
                     Fazer avaliação
@@ -589,50 +610,6 @@ export default function EventoModalOverlay({
             </div>
           )}
 
-          <div className="mt-1 flex items-center justify-between gap-2">
-            <button
-              type="submit"
-              disabled={aPendente}
-              className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover disabled:opacity-60"
-            >
-              {aPendente ? 'A guardar…' : 'Guardar'}
-            </button>
-            <div className="flex items-center gap-1.5">
-              {editar && evento?.estado === 'Cancelado' && (
-                <button
-                  type="button"
-                  onClick={onReativar}
-                  disabled={aPendente}
-                  title="Reativar"
-                  className="rounded-full p-2 text-muted hover:bg-brand/[.06] hover:text-foreground"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-              )}
-              {editar && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (evento?.serie_id) {
-                      setEscopoApagar('um')
-                      setAConfirmarApagar(true)
-                      return
-                    }
-                    const aviso =
-                      modal.modo === 'editar' && modal.grupo.length > 1
-                        ? 'Apagar este treino em simultâneo? Remove todas as pessoas. Não é possível desfazer.'
-                        : 'Apagar este evento? Não é possível desfazer.'
-                    if (window.confirm(aviso)) onApagar('um')
-                  }}
-                  disabled={aPendente}
-                  title="Apagar"
-                  className="rounded-full p-2 text-muted hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </div>
           </fieldset>
         </form>
 
@@ -649,7 +626,7 @@ export default function EventoModalOverlay({
               setAConfirmarDesmarcar(true)
             }}
             disabled={aPendente}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800 hover:bg-amber-100 disabled:opacity-60 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300 dark:hover:bg-amber-950/70"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-foreground/[.06] px-4 py-2.5 text-[15px] font-semibold text-foreground hover:bg-foreground/[.1] disabled:opacity-60 pointer-coarse:py-3"
           >
             <Ban className="h-4 w-4" /> Desmarcar
           </button>
@@ -786,6 +763,43 @@ export default function EventoModalOverlay({
         {/* Apagar um evento de série repetida pede sempre, primeiro, o
             âmbito — só esta ocorrência, os seguintes, os anteriores ou
             toda a série — nunca um clique só a apagar tudo às cegas. */}
+        {/* Reativar (só nos desmarcados) e Apagar: linhas simples no fim da
+            folha, como nas do iPhone — o Apagar a vermelho, por ser o
+            único que não se pode desfazer. */}
+        {editar && !somenteLeitura && !aConfirmarDesmarcar && !aConfirmarApagar && (
+          <div className="mt-2 flex flex-col gap-2">
+            {evento?.estado === 'Cancelado' && (
+              <button
+                type="button"
+                onClick={onReativar}
+                disabled={aPendente}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-foreground/[.06] px-4 py-2.5 text-[15px] font-semibold text-foreground hover:bg-foreground/[.1] disabled:opacity-60 pointer-coarse:py-3"
+              >
+                <RotateCcw className="h-4 w-4" /> Reativar
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (evento?.serie_id) {
+                  setEscopoApagar('um')
+                  setAConfirmarApagar(true)
+                  return
+                }
+                const aviso =
+                  modal.modo === 'editar' && modal.grupo.length > 1
+                    ? 'Apagar este treino em simultâneo? Remove todas as pessoas. Não é possível desfazer.'
+                    : 'Apagar este evento? Não é possível desfazer.'
+                if (window.confirm(aviso)) onApagar('um')
+              }}
+              disabled={aPendente}
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-[15px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 pointer-coarse:py-2.5 dark:text-red-300 dark:hover:bg-red-950"
+            >
+              <Trash2 className="h-4 w-4" /> Apagar evento
+            </button>
+          </div>
+        )}
+
         {editar && aConfirmarApagar && (
           <div className="mt-3 flex flex-col gap-2 rounded-xl border-2 border-red-300 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/40">
             <p className="text-xs font-bold text-red-700 dark:text-red-300">

@@ -196,15 +196,9 @@ export const NIVEIS_ZOOM = [0.225, 0.45, 0.675, 0.9, 1.125, 1.35, 1.575, 1.8, 2.
 const ZOOM_OMISSAO = 1
 export const ZOOM_INICIAL = 3
 
-// Paleta pedida para os blocos de evento da grelha (dia/semana): fundo
-// bege suave, borda esquerda a ouro fosco (identidade da marca) e
-// texto em carvão — em vez da cor sólida por tipo de evento. Essa cor
-// por tipo continua a usar-se noutros sítios (pontos da vista de Mês,
-// ficha do evento), onde o objetivo é distinguir tipos, não aqui, onde
-// o objetivo é um aspeto leve e uniforme.
-const EVENTO_TEXTO = '#FFFFFF'
-// Blocos ao estilo Google Calendar: cor sólida por tipo, texto branco,
-// cantos arredondados e um fio claro à volta (separa blocos vizinhos).
+// Blocos ao estilo do Calendário do iPhone/iPad: cor sólida por tipo,
+// texto branco, cantos arredondados e SEM contorno — o que separa dois
+// blocos vizinhos é o fio branco da grelha que fica entre eles.
 // A Agenda é a exceção à paleta reduzida da app (pedido do dono): aqui a
 // cor distingue o tipo de evento, por isso as cores vão escritas em
 // hexadecimal — não passam pelas famílias de cor redefinidas no tema.
@@ -221,8 +215,6 @@ const COR_BLOCO_CANCELADO = '#F5F3F0'
 const COR_TEXTO_CANCELADO = '#B9B1A8'
 const COR_CONTORNO_CANCELADO = '#E0DBD4'
 const COR_ABA_CANCELADO = '#D8B9B5'
-// Contorno vincado de cada bloco ativo.
-const COR_CONTORNO_BLOCO = '#2B2622'
 // Largura (px) da aba que cada desmarcado deixa à vista, à direita, por
 // trás dos eventos ativos.
 const ABA_CANCELADO = 12
@@ -809,12 +801,18 @@ export function GrelhaInterativa({
   const colRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const arrastoRef = useRef<Arrasto | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
+  // Hoje, na data deste computador — para o círculo no cabeçalho do dia.
+  const [hojeIso] = useState(() => {
+    const d = new Date()
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  })
 
   // Ao abrir (ou mudar de dia/semana), a grelha começa logo a partir
   // das HORA_INICIAL_VISIVEL — nunca à meia-noite, onde não há nada.
   useEffect(() => {
     if (scrollRef.current) {
-      scrollRef.current.scrollTop = HORA_INICIAL_VISIVEL * 60 * pxPorMinuto
+      // 10px de folga, para a etiqueta da primeira hora se ler inteira.
+      scrollRef.current.scrollTop = Math.max(0, HORA_INICIAL_VISIVEL * 60 * pxPorMinuto - 10)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dias.join(',')])
@@ -1336,19 +1334,35 @@ export function GrelhaInterativa({
       <div className={largura}>
         <div className="grid" style={{ gridTemplateColumns: `48px ${colunas}` }}>
           <div />
-          {dias.map((d, i) => (
-            <div
-              key={d}
-              title={diasFechados[d] ? `Estúdio fechado — ${diasFechados[d]}` : undefined}
-              className={`whitespace-nowrap rounded-t-lg px-1 py-1 text-center text-[11px] font-semibold ${
-                diasFechados[d] ? 'bg-[#fef3c6] text-[#7b3306] dark:bg-[#461901] dark:text-[#fee685]' : 'bg-brand/[.05] text-foreground'
-              }`}
-            >
-              {dias.length > 1 ? DIAS_SEMANA[i] : DIAS_SEMANA[(new Date(`${d}T00:00:00`).getDay() + 6) % 7]}
-              <span className={`ml-1 font-normal ${diasFechados[d] ? '' : 'text-muted'}`}>{fmt(d)}</span>
-              {diasFechados[d] && <span className="ml-1 font-bold">· Fechado</span>}
-            </div>
-          ))}
+          {/* Cabeçalho de cada dia como no Calendário do iPhone/iPad: o
+              dia da semana em pequeno e o número do dia em grande; hoje
+              leva o número dentro de um círculo. O mês e o ano já estão
+              no título da barra. */}
+          {dias.map((d, i) => {
+            const fechado = diasFechados[d]
+            const eHoje = d === hojeIso
+            return (
+              <div
+                key={d}
+                title={fechado ? `Estúdio fechado — ${fechado}` : fmt(d)}
+                className={`flex flex-col items-center rounded-t-lg px-1 pt-1 pb-1 ${
+                  fechado ? 'bg-[#fef3c6] text-[#7b3306] dark:bg-[#461901] dark:text-[#fee685]' : 'text-foreground'
+                }`}
+              >
+                <span className={`text-[10px] leading-none font-semibold tracking-[0.08em] uppercase ${fechado || eHoje ? '' : 'text-muted'}`}>
+                  {dias.length > 1 ? DIAS_SEMANA[i] : DIAS_SEMANA[(new Date(`${d}T00:00:00`).getDay() + 6) % 7]}
+                </span>
+                <span
+                  className={`mt-1 flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-[17px] leading-none font-semibold tabular-nums ${
+                    eHoje ? 'bg-brand text-black' : ''
+                  }`}
+                >
+                  {Number(d.slice(8, 10))}
+                </span>
+                {fechado && <span className="mt-0.5 text-[9px] leading-none font-bold tracking-wide uppercase">Fechado</span>}
+              </div>
+            )
+          })}
         </div>
         <div
           ref={scrollRef}
@@ -1511,7 +1525,7 @@ function ColunaDia({
         >
           <div
             className="absolute inset-x-1 rounded bg-[#fef3c6]/90 px-1.5 py-1 text-center text-[11px] font-semibold text-[#7b3306] dark:bg-[#461901]/90 dark:text-[#fee685]"
-            style={{ top: HORA_INICIAL_VISIVEL * 60 * pxPorMinuto + 6 }}
+            style={{ top: HORA_INICIAL_VISIVEL * 60 * pxPorMinuto + 12 }}
           >
             Fechado — {fechado}
           </div>
@@ -1526,7 +1540,7 @@ function ColunaDia({
       ))}
       {previa && (
         <div
-          className="pointer-events-none absolute inset-x-1 overflow-hidden rounded border-2 border-dashed border-brand bg-brand/20 px-1 py-0.5"
+          className="pointer-events-none absolute inset-x-1 overflow-hidden rounded-[7px] border-2 border-dashed border-brand bg-brand/20 px-1 py-0.5"
           style={{
             top: previa.inicioMin * pxPorMinuto,
             height: Math.max((previa.fimMin - previa.inicioMin) * pxPorMinuto, 4),
@@ -1561,7 +1575,7 @@ function ColunaDia({
         const conteudo = (
           <span className="block h-full overflow-hidden px-1.5 py-0.5">
             <span className="flex items-center justify-between gap-1">
-              <span className="truncate font-bold">{a.servicoNome}</span>
+              <span className="truncate font-semibold">{a.servicoNome}</span>
               <span className={`shrink-0 rounded-full px-1 font-bold ${cheia ? 'bg-red-200 text-red-800' : 'bg-white/70 dark:bg-black/30'}`}>
                 {a.cancelada ? '—' : `${a.inscritos}/${a.lotacao}`}
               </span>
@@ -1582,7 +1596,7 @@ function ColunaDia({
               data-aula=""
               onMouseDown={(e) => e.stopPropagation()}
               title={`${resumo} · clica para abrir a aula`}
-              className={`absolute overflow-hidden rounded-md border border-l-4 text-left text-[11px] leading-tight shadow-sm transition-colors ${cores} ${
+              className={`absolute overflow-hidden rounded-[7px] border-l-[3px] text-left text-[11px] leading-tight transition-colors ${cores} ${
                 a.cancelada ? 'opacity-50 line-through' : passada ? 'opacity-[.72] hover:opacity-100' : ''
               }`}
               style={{ ...estilo, cursor: 'pointer' }}
@@ -1615,7 +1629,7 @@ function ColunaDia({
             onDoubleClick={a.cancelada ? undefined : onAbrirContextoAula(a)}
             onContextMenu={onAbrirContextoAula(a)}
             {...gestosEvento(bloco, !a.cancelada, () => onAbrirAula(a))}
-            className={`group absolute rounded-md border border-l-4 text-left text-[11px] leading-tight shadow-sm transition-[opacity,background-color] select-none ${cores} ${
+            className={`group absolute rounded-[7px] border-l-[3px] text-left text-[11px] leading-tight transition-[opacity,background-color] select-none ${cores} ${
               a.cancelada
                 ? 'cursor-pointer opacity-50 line-through'
                 : emArrasto
@@ -1704,15 +1718,30 @@ function ColunaDia({
             onClick={somenteLeitura ? undefined : cancelado ? onAbrirContexto(evento) : undefined}
             onContextMenu={somenteLeitura ? undefined : onAbrirContexto(evento)}
             {...(somenteLeitura ? {} : gestosEvento(evento, !cancelado, () => onAbrirEvento(evento)))}
-            className={`group absolute rounded-md text-left transition-opacity select-none ${
+            className={`group absolute rounded-[7px] text-left transition-[opacity,background-color,color] select-none ${
               somenteLeitura
                 ? '!cursor-default'
                 : cancelado
                   ? 'cursor-pointer'
                   : emArrasto
                     ? 'cursor-grabbing opacity-30'
-                    : `cursor-grab ${passado ? 'opacity-[.72] hover:opacity-100' : ''}`
-            } ${somenteLeitura && passado ? 'opacity-[.72]' : ''} ${emSelecionado ? 'ring-2 ring-brand ring-offset-1' : ''} ${
+                    : 'cursor-grab'
+            } ${
+              // Já terminou: fica "tingido", como os eventos passados no
+              // Calendário do iPhone — fundo claro da mesma cor, uma barra
+              // da cor à esquerda e letra escura (lê-se bem, ao contrário
+              // de letra branca sobre uma cor desmaiada). Não é
+              // transparente, para não se verem as linhas da grelha nem
+              // os blocos vizinhos através dele. Ao passar o rato volta à
+              // cor cheia.
+              cancelado
+                ? ''
+                : passado
+                  ? `bg-[color-mix(in_srgb,var(--cor-bloco)_24%,white)] text-[color-mix(in_srgb,var(--cor-bloco)_50%,black)] shadow-[inset_3px_0_0_var(--cor-bloco)] ${
+                      somenteLeitura ? '' : 'hover:bg-(--cor-bloco) hover:text-white'
+                    }`
+                  : 'bg-(--cor-bloco) text-white'
+            } ${emSelecionado ? 'ring-2 ring-brand ring-offset-1' : ''} ${
               cancelado ? 'hover:!z-30 hover:!text-zinc-700 hover:shadow-lg' : ''
             }`}
             style={{
@@ -1731,14 +1760,16 @@ function ColunaDia({
               // desmarcado vem para a frente (hover:z-30 acima).
               // Entre ativos, a coluna da direita fica por cima (escadinha).
               zIndex: cancelado ? nivel : 5 + coluna,
-              background: cancelado ? COR_BLOCO_CANCELADO : (COR_BLOCO[evento.tipo] ?? COR_BLOCO.Treino),
-              color: cancelado ? COR_TEXTO_CANCELADO : EVENTO_TEXTO,
-              // Contorno escuro a vincar cada bloco ativo; o desmarcado
-              // fica com um contorno quase invisível e só a margem
+              ...(cancelado
+                ? { background: COR_BLOCO_CANCELADO }
+                : ({ '--cor-bloco': COR_BLOCO[evento.tipo] ?? COR_BLOCO.Treino } as React.CSSProperties)),
+              ...(cancelado ? { color: COR_TEXTO_CANCELADO } : {}),
+              // Só o desmarcado tem contorno (quase invisível) e a margem
               // direita num rosa suave — é a aba que fica à vista por
-              // trás dos outros.
-              border: `1px solid ${cancelado ? COR_CONTORNO_CANCELADO : COR_CONTORNO_BLOCO}`,
-              ...(cancelado ? { borderRight: `3px solid ${COR_ABA_CANCELADO}` } : {}),
+              // trás dos outros. Os ativos não têm contorno nenhum.
+              ...(cancelado
+                ? { border: `1px solid ${COR_CONTORNO_CANCELADO}`, borderRight: `3px solid ${COR_ABA_CANCELADO}` }
+                : {}),
               // Cliente já fez check-in no tablet: barra verde à esquerda.
               ...(!cancelado && chegadas.length ? { boxShadow: 'inset 4px 0 0 #16a34a' } : {}),
             }}
@@ -1754,20 +1785,20 @@ function ColunaDia({
                 bloco baixo, tudo numa só linha ("Nome, 08:40"). Assim o
                 texto nunca fica cortado a meio, seja qual for o zoom. */}
             <span
-              className={`block h-full overflow-hidden px-1.5 ${
+              className={`block h-full overflow-hidden rounded-[7px] px-[7px] ${
                 cancelado ? `line-through ${coberto ? 'opacity-0 group-hover:opacity-100' : ''}` : ''
               } ${altura >= 34 ? 'py-[3px]' : altura >= 22 ? 'py-px' : ''}`}
             >
               {altura >= 34 ? (
                 <>
-                  <span className="block truncate text-[12px] leading-[15px] font-medium">{rotulo}</span>
+                  <span className="block truncate text-[12px] leading-[15px] font-semibold tracking-[-0.005em]">{rotulo}</span>
                   {/* Bloco estreito (vários ao mesmo tempo): só a hora de
                       início, em vez de um intervalo cortado a meio. */}
                   {/* A linha da hora fica só na parte do bloco que nunca é
                       tapada pelo vizinho (a "escadinha" passa por baixo
                       dele); é essa largura que decide o formato. */}
                   <span className="@container block" style={{ width: `${(100 * largura) / (largura + extra)}%` }}>
-                    <span className="block truncate text-[11px] leading-[13px] font-normal opacity-95">
+                    <span className="block truncate text-[11px] leading-[13px] font-normal opacity-80">
                       {evento.hora_inicio.slice(0, 5)}
                       <span className="hidden @[80px]:inline"> – {fim}</span>
                     </span>
@@ -1775,28 +1806,15 @@ function ColunaDia({
                 </>
               ) : (
                 <span
-                  className={`block truncate font-medium ${
+                  className={`block truncate font-semibold ${
                     altura >= 22 ? 'text-[12px] leading-[18px]' : 'text-[10px] leading-[14px]'
                   }`}
                 >
                   {rotulo}
-                  <span className="font-normal opacity-95">, {evento.hora_inicio.slice(0, 5)}</span>
+                  <span className="font-normal opacity-80">, {evento.hora_inicio.slice(0, 5)}</span>
                 </span>
               )}
             </span>
-            {/* Nº de sócio — nunca como texto (ficava a sobrepor-se ao
-                nome/hora em colunas estreitas, com vários eventos ao
-                mesmo tempo) — só uma bolinha discreta, sempre do
-                mesmo tamanho, que nunca colide com mais nada; passa o
-                rato por cima para ver o número (title = tooltip
-                nativa do browser). */}
-            {numerosSocio && altura >= 34 && (
-              <span
-                title={`Nº de sócio: ${numerosSocio}`}
-                className="absolute right-1 bottom-1 h-1.5 w-1.5 rounded-full bg-current opacity-50"
-                style={{ display: colunas >= 3 ? 'none' : undefined }}
-              />
-            )}
             {/* Sinais no canto superior direito, numa só fila (da direita
                 para a esquerda): aviso do cliente, nota, e os dois do
                 controlo dos instrutores — treino sem instrutor e sem plano de
@@ -1806,29 +1824,29 @@ function ColunaDia({
                 bolinhas, para não taparem o nome. */}
             {(avisos || nota || faltas.instrutor || faltas.plano) && (
               <span className="@container pointer-events-none absolute inset-0">
-                <span className="pointer-events-auto absolute top-0.5 right-0.5 flex flex-row-reverse items-center gap-0.5">
+                <span className="pointer-events-auto absolute top-[3px] right-[3px] flex flex-row-reverse items-center gap-[3px]">
                   {avisos && (
-                    <span title={avisos} className="rounded-sm bg-white/90 p-px">
+                    <span title={avisos} className="rounded-full bg-white p-[2px]">
                       <TriangleAlert className="h-3 w-3 text-red-600" strokeWidth={2.5} />
                     </span>
                   )}
                   {nota && (
-                    <span title={`Nota: ${nota}`} aria-label={`Nota: ${nota}`} className="rounded-sm bg-white/90 p-px">
+                    <span title={`Nota: ${nota}`} aria-label={`Nota: ${nota}`} className="rounded-full bg-white p-[2px]">
                       <StickyNote className="h-3 w-3 text-[#2563eb]" strokeWidth={2.5} />
                     </span>
                   )}
                   {faltas.plano && (
                     <span title={faltas.plano} aria-label={faltas.plano} data-sinal="plano">
-                      <span className="block h-2 w-2 rounded-full border-2 border-red-600 bg-white @[96px]:hidden" />
-                      <span className="hidden rounded-sm bg-white/90 p-px @[96px]:block">
+                      <span className="block h-[9px] w-[9px] rounded-full border-2 border-red-600 bg-white @[96px]:hidden" />
+                      <span className="hidden rounded-full bg-white p-[2px] @[96px]:block">
                         <ClipboardX className="h-3 w-3 text-red-600" strokeWidth={2.5} />
                       </span>
                     </span>
                   )}
                   {faltas.instrutor && (
                     <span title={faltas.instrutor} aria-label={faltas.instrutor} data-sinal="instrutor">
-                      <span className="block h-2 w-2 rounded-full bg-red-600 ring-1 ring-white @[96px]:hidden" />
-                      <span className="hidden rounded-sm bg-white/90 p-px @[96px]:block">
+                      <span className="block h-[9px] w-[9px] rounded-full bg-red-600 ring-1 ring-white @[96px]:hidden" />
+                      <span className="hidden rounded-full bg-white p-[2px] @[96px]:block">
                         <UserX className="h-3 w-3 text-red-600" strokeWidth={2.5} />
                       </span>
                     </span>

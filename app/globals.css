@@ -543,7 +543,10 @@ body:has(.contraste) {
   --color-accent: var(--accent);
   --color-accent-glow: var(--accent-glow);
   --color-accent-soft: var(--accent-soft);
-  --font-sans: var(--font-geist-sans);
+  /* Nos aparelhos da Apple (iPad, iPhone, Mac) usa-se a letra do próprio
+     sistema (San Francisco), para a app parecer de lá; nos restantes
+     fica a Geist, que é a mais parecida. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 
   /* Cantos mais generosos em toda a app — ao estilo iOS/macOS — sem
@@ -583,15 +586,23 @@ body:has(.contraste) {
   }
 }
 
-* {
-  border-color: var(--border-subtle);
+/* Cor das bordas quando nenhuma classe diz outra. Tem de estar na camada
+   de base: fora de camadas ganhava a TODAS as classes de cor de borda
+   (border-red-600, border-brand, focus:border-brand…), que por isso
+   nunca chegavam a aparecer — ficava tudo com a borda cinzenta. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border-subtle);
+  }
 }
 
 body {
   background: var(--bg-glow), var(--background);
   background-attachment: fixed;
   color: var(--foreground);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
@@ -936,6 +947,36 @@ html[data-a-navegar]::after {
     background: var(--brand-strong);
     color: #000;
   }
+  /* Controlo segmentado, como no iPhone/iPad: as opções numa calha
+     cinzenta e a escolhida numa pastilha branca com uma sombra leve. */
+  .barra-segmento {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+  .barra-segmento .barra-item {
+    height: calc(2rem - 4px);
+    min-width: 3.25rem;
+    border-radius: calc(0.6rem - 2px);
+    font-weight: 500;
+  }
+  .barra-segmento .barra-item:hover {
+    background: transparent;
+  }
+  .barra-segmento .barra-item.ativo,
+  .barra-segmento .barra-item[aria-pressed='true'],
+  .barra-segmento .barra-item[aria-current='page'] {
+    background: #fff;
+    color: #000;
+    font-weight: 600;
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.14),
+      0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  }
   .barra-sep {
     flex-shrink: 0;
     width: 1px;
@@ -1008,6 +1049,9 @@ html[data-a-navegar]::after {
     .barra-icone {
       padding: 0;
       width: 2.5rem;
+    }
+    .barra-segmento .barra-item {
+      height: calc(2.5rem - 4px);
     }
     @media (max-width: 39.99rem) {
       .barra-item:not(.barra-icone) {

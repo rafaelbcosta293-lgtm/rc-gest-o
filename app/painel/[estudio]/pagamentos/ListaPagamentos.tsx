@@ -146,7 +146,7 @@ function SeletorOrdem<T>({
       <select
         value={campo.valor}
         onChange={(e) => onCampo(e.target.value)}
-        className="rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[10px] font-medium normal-case tracking-normal text-muted outline-none transition-colors hover:border-border-strong"
+        className="max-w-[9.5rem] min-w-0 rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[10px] font-medium normal-case tracking-normal text-muted outline-none transition-colors hover:border-border-strong"
         title="Ordenar por"
       >
         {campos.map((c) => (
@@ -468,7 +468,7 @@ export default function ListaPagamentos({
         <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-red-600">
+              <h2 className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-red-600">
                 Por regularizar ({atrasadosFiltrados.length})
               </h2>
               {atrasadosFiltrados.length > 1 && (
@@ -482,27 +482,36 @@ export default function ListaPagamentos({
               )}
             </div>
             {atrasadosFiltrados.length > 0 ? (
-              <div className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
-                {atrasadosFiltrados.map((l, i) => (
-                  <LinhaCompacta
-                    key={l.clienteId}
-                    href={`/painel/${slug}/pagamentos/${l.clienteId}`}
-                    nome={l.nome}
-                    colunas={<span className="font-medium text-red-700 dark:text-red-300">{l.situacaoLabel}</span>}
-                    corFundo="ilha bg-surface"
-                    corBorda="border-t border-border-subtle"
-                    primeira={i === 0}
-                    onContextMenu={abrirMenuEstado(l)}
-                  />
-                ))}
-              </div>
+              <>
+                <CabecalhoColunas titulos={['Venceu em']} />
+                <div className={`mt-1 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
+                  {atrasadosFiltrados.map((l, i) => (
+                    <LinhaCompacta
+                      key={l.clienteId}
+                      href={`/painel/${slug}/pagamentos/${l.clienteId}`}
+                      nome={l.nome}
+                      colunas={
+                        // A data sozinha, por baixo do título da coluna — sem
+                        // repetir "venceu em" em todas as linhas.
+                        <span className="text-right text-red-700 dark:text-red-300">
+                          {l.dataReferencia ? fmt(l.dataReferencia) : 'sem pagamentos'}
+                        </span>
+                      }
+                      corFundo="ilha bg-surface"
+                      corBorda="border-t border-border-subtle"
+                      primeira={i === 0}
+                      onContextMenu={abrirMenuEstado(l)}
+                    />
+                  ))}
+                </div>
+              </>
             ) : (
               <p className="mt-2 text-sm text-muted">Ninguém por regularizar.</p>
             )}
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-600">
+            <h2 className="flex min-h-[1.625rem] items-center text-xs font-semibold uppercase tracking-wider text-amber-600">
               Seguro a renovar ({segurosFiltrados.length})
             </h2>
             {segurosFiltrados.length > 0 ? (

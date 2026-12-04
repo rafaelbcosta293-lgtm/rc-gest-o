@@ -2,6 +2,7 @@ import Link from '@/components/LinkRapido'
 import { diaCurto, intervaloCurto } from '@/lib/data/presencas'
 import { Barra, BarraEspaco, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
 import { Repeat } from 'lucide-react'
+import Ajuda from '@/components/Ajuda'
 import { inicioDaSemana } from '@/lib/data/horarios'
 import { DIAS_DA_SEMANA, diaDaSemanaISO, itensDoCalendario, type ItemDoDia, type Tarefa } from '@/lib/data/tarefas'
 import ConcluirTarefa from './ConcluirTarefa'
@@ -205,11 +206,15 @@ export default function CalendarioTarefas({
           <Repeat className="h-4 w-4" /> Repetidas
         </Link>
       </Barra>
-      <p className="mt-2 text-xs text-muted">
-        Para editar uma tarefa, clica nela com o botão direito do rato (no telemóvel, toca e mantém): abre numa janela, sem sair daqui. As atrasadas aparecem no topo do dia de hoje.
-        {semPrazo > 0 &&
-          ` ${semPrazo} tarefa${semPrazo === 1 ? '' : 's'} sem prazo não aparece${semPrazo === 1 ? '' : 'm'} no calendário — ${semPrazo === 1 ? 'está' : 'estão'} na Lista, em “Para ir fazendo”.`}
-      </p>
+      <Ajuda titulo="Como editar" className="mt-2">
+        Para editar uma tarefa, clica nela com o botão direito do rato (no telemóvel, toca e mantém): abre numa janela, sem sair daqui. As
+        atrasadas aparecem no topo do dia de hoje.
+      </Ajuda>
+      {semPrazo > 0 && (
+        <p className="mt-1 text-xs text-muted">
+          {`${semPrazo} tarefa${semPrazo === 1 ? '' : 's'} sem prazo não aparece${semPrazo === 1 ? '' : 'm'} no calendário — ${semPrazo === 1 ? 'está' : 'estão'} na Lista, em “Para ir fazendo”.`}
+        </p>
+      )}
 
       {/* Dia */}
       {escala === 'dia' &&

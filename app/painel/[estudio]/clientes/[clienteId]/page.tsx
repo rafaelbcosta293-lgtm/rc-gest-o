@@ -208,20 +208,20 @@ export default async function FichaCompletaClientePage({
           <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {meses !== null ? meses : '—'}
           </strong>
-          <span className="text-xs text-muted">meses ativo</span>
+          <span className="block text-xs leading-tight text-muted">meses ativo</span>
         </div>
         <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
           <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {c.frequencia_semanal ?? '—'}
           </strong>
-          <span className="text-xs text-muted">treinos / semana</span>
+          <span className="block text-xs leading-tight text-muted">{c.frequencia_semanal === 1 ? 'treino' : 'treinos'} por semana</span>
         </div>
         <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
           <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {c.nascimento ? fmtDiaMes(new Date(`${c.nascimento}T00:00:00`)) : '—'}
           </strong>
-          <span className="text-xs text-muted">
-            {idade !== null ? `aniversário · faz ${idade} anos` : 'aniversário'}
+          <span className="block text-xs leading-tight text-muted">
+            {idade !== null ? `faz ${idade} anos` : 'aniversário'}
           </span>
         </div>
       </div>

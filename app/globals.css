@@ -1291,3 +1291,31 @@ html {
     font-size: 0.8125rem;
   }
 }
+
+/* Separadores da ficha de um cliente (Ficha · Treinos · Avaliações ·
+   Presenças · Pagamentos): no telemóvel ocupam a largura toda e cabem
+   os cinco, em vez de o último ficar escondido à direita. */
+@media (max-width: 39.99rem) {
+  .atalhos-cliente {
+    width: 100%;
+  }
+  .atalhos-cliente .barra-segmento {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .atalhos-cliente .barra-segmento .barra-item {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 0.25rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* No telemóvel o conteúdo começa mais perto da barra de cima: os 40px
+   de respiro do computador eram um quarto de ecrã vazio. */
+@media (max-width: 39.99rem) {
+  .pagina-entra > :where(.py-10, .py-8) {
+    padding-top: 1.25rem;
+  }
+}

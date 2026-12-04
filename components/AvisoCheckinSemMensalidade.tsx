@@ -21,7 +21,10 @@ export default async function AvisoCheckinSemMensalidade({
     <div role="status" className="flex flex-wrap items-start gap-x-3 gap-y-1 border-t border-white/25 bg-red-600 px-4 py-2 text-sm text-white">
       <Wallet className="mt-0.5 h-4 w-4 shrink-0" />
       <p className="min-w-0 flex-1">
-        <span className="font-semibold">Check-in recusado por mensalidade em falta: </span>
+        <span className="font-semibold">
+          Check-in recusado<span className="max-sm:hidden"> por mensalidade em falta</span>
+          <span className="sm:hidden"> · mensalidade</span>:{' '}
+        </span>
         {lista.map((c, i) => (
           <span key={c.clienteId}>
             {i > 0 && ' · '}
@@ -31,7 +34,7 @@ export default async function AvisoCheckinSemMensalidade({
             <span className="opacity-75">({c.horas.join(', ')})</span>
           </span>
         ))}
-        <span className="opacity-75"> — clique no nome para registar o pagamento.</span>
+        <span className="opacity-75 max-sm:hidden"> — clique no nome para registar o pagamento.</span>
       </p>
     </div>
   )

@@ -1,13 +1,13 @@
 import { carregarCustoPorLead, custoPorLeadDoMes, explicarCustoPorLead } from '@/lib/data/custoPorLead'
 import Link from '@/components/LinkRapido'
-import { TrendingUp, Clock3, UserCheck, Phone, Handshake, BarChart3, Upload, Plus } from 'lucide-react'
+import { TrendingUp, Clock3, UserCheck, BarChart3, Upload, Plus } from 'lucide-react'
 import { Barra } from '@/components/Barra'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug, getEquipaDoEstudio } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { somarDias } from '@/lib/data/horarios'
-import { ESTADOS_LEAD, PALETA } from '@/lib/data/constantes'
+import { ESTADOS_LEAD } from '@/lib/data/constantes'
 import { calcularMetricasFunil, type HistoricoEtapaLinha } from '@/lib/data/funil'
 import StatCard from '@/components/StatCard'
 import BarMeter from '@/components/BarMeter'
@@ -144,13 +144,11 @@ export default async function LeadsPage({
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Quadro do dia</h2>
           <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <StatCard label="Leads novas" valor={quadro.leads_novas} aoVivo />
-            <StatCard icone={Phone} label="Contactos" valor={quadro.contactos} />
-            <StatCard icone={UserCheck} label="Com sucesso" valor={quadro.contactos_sucesso} />
+            <StatCard label="Contactos" valor={quadro.contactos} />
+            <StatCard label="Com sucesso" valor={quadro.contactos_sucesso} />
             <StatCard label="Experimentais agendadas" valor={quadro.sessoes_agendadas} />
             <StatCard label="Experimentais hoje" valor={quadro.sessoes_para_hoje} />
             <StatCard
-              icone={Handshake}
-              cor={PALETA.verde}
               label="Vendas hoje"
               valor={quadro.vendas}
               sufixo={ehAdmin && quadro.vendas > 0 ? `· €${quadro.valor_vendas}` : undefined}

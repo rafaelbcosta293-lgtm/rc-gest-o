@@ -94,7 +94,7 @@ export default async function PresencasClientePage({
       </h1>
       <p className="mt-1 text-sm text-muted">
         {cliente.frequencia_semanal
-          ? `${cliente.frequencia_semanal} treinos por semana`
+          ? `${cliente.frequencia_semanal} ${cliente.frequencia_semanal === 1 ? 'treino' : 'treinos'} por semana`
           : 'frequência não definida'}{' '}
         · {MESES[mes - 1]} {ano}
       </p>

@@ -70,21 +70,14 @@ function CartaoResumo({
   )
 }
 
-// Mesma formatação da LinhaCompacta de Pagamentos: nome a truncar à
-// esquerda, bloco fixo (shrink-0, nunca quebra linha) à direita —
-// aqui com estado + aviso + anel, em vez de só o aviso. Nome e
-// estado têm largura fixa (em vez de ajustar-se ao texto), e o
-// aviso fica encostado à esquerda logo a seguir (não "justify-end"
-// a empurrar para a direita) — tudo para ficar alinhado em coluna,
-// linha a linha, só o anel (que varia de tamanho conforme o texto
-// antes dele) é que fica à parte, sempre no fim.
+// Linha ao estilo das listas do iPhone: o nome em cima (com a largura
+// toda, para não ficar cortado), a situação por baixo em letra pequena e
+// o anel de assiduidade no fim.
 function LinhaCliente({
   href,
   nome,
   estadoLabel,
   primeira,
-  corFundo,
-  corBorda,
   pct,
   children,
 }: {
@@ -92,35 +85,40 @@ function LinhaCliente({
   nome: string
   estadoLabel?: string
   primeira: boolean
-  corFundo: string
-  corBorda: string
   pct: number | null
   children: ReactNode
 }) {
   return (
     <Link
       href={href}
-      className={`flex items-center gap-2 px-3 py-2 text-xs ${corFundo} ${primeira ? '' : corBorda}`}
+      className={`ilha flex items-center gap-3 bg-surface px-3.5 py-2 hover:bg-brand/[.04] ${primeira ? '' : 'border-t border-border-subtle'}`}
     >
-      <span className="w-32 shrink-0 truncate font-medium text-foreground">{nome}</span>
-      <span className="w-20 shrink-0">
-        {estadoLabel && (
-          <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
-            {estadoLabel}
-          </span>
-        )}
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-foreground">{nome}</span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
+          {estadoLabel && (
+            <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              {estadoLabel}
+            </span>
+          )}
+          {children}
+        </span>
       </span>
-      <span className="flex flex-1 items-center gap-1.5">
-        {children}
-        {pct != null && (
-          <AnelProgresso size={28} strokeWidth={3} percent={pct} color={pct >= 100 ? '#18181B' : '#C4A04E'}>
-            <span className="text-[9px] font-semibold text-foreground">{pct}%</span>
-          </AnelProgresso>
-        )}
-      </span>
+      {pct != null && (
+        <AnelProgresso size={30} strokeWidth={3} percent={pct} color={pct >= 100 ? '#18181B' : '#C4A04E'}>
+          <span className="text-[9px] font-semibold text-foreground">{pct}%</span>
+        </AnelProgresso>
+      )}
     </Link>
   )
 }
+
+// Cores dos cartões e títulos: vermelho só onde há mesmo alguma coisa a
+// tratar; o resto fica neutro, para a página não gritar toda ao mesmo tempo.
+const COR_ALERTA = 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+const COR_NEUTRA = 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
+const tituloSeccao = (alerta: boolean) =>
+  `text-xs font-semibold uppercase tracking-wider ${alerta ? 'text-red-600' : 'text-muted'}`
 
 const ALTURA_LISTA = 'max-h-80 overflow-y-auto'
 
@@ -195,42 +193,42 @@ export default function ListaPresencas({
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <CartaoResumo
           icone={TriangleAlert}
-          cor="bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+          cor={semTreinoPago.length > 0 ? COR_ALERTA : COR_NEUTRA}
           label="Pagaram, sem treinos"
           valor={semTreinoPago.length}
           href="#pagaram-sem-treinos"
         />
         <CartaoResumo
           icone={Ban}
-          cor="bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+          cor={semPagamentoEmDia.length > 0 ? COR_ALERTA : COR_NEUTRA}
           label="Sem pagamento em dia"
           valor={semPagamentoEmDia.length}
           href="#sem-pagamento-em-dia"
         />
         <CartaoResumo
           icone={CalendarX}
-          cor="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+          cor={comFaltas.length > 0 ? COR_ALERTA : COR_NEUTRA}
           label="Com faltas"
           valor={comFaltas.length}
           href="#com-faltas"
         />
         <CartaoResumo
           icone={CalendarOff}
-          cor="bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+          cor={COR_NEUTRA}
           label="Clientes a desmarcar"
           valor={desmarcacoes.length}
           href="#desmarcacoes"
         />
         <CartaoResumo
           icone={Repeat}
-          cor="bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+          cor={COR_NEUTRA}
           label="Desmarcações este mês"
           valor={totalDesmarcacoes}
           href="#desmarcacoes"
         />
         <CartaoResumo
           icone={UsersRound}
-          cor="bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
+          cor={COR_NEUTRA}
           label="Total de clientes"
           valor={linhas.length}
           href={`/painel/${slug}/clientes`}
@@ -246,7 +244,7 @@ export default function ListaPresencas({
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div id="pagaram-sem-treinos" className="scroll-mt-20">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-red-600">
+            <h2 className={tituloSeccao(alertaFiltrado.length > 0)}>
               Pagaram e ainda não treinaram ({alertaFiltrado.length})
             </h2>
             {alertaFiltrado.length > 0 ? (
@@ -259,13 +257,9 @@ export default function ListaPresencas({
                     href={`/painel/${slug}/presencas/${l.id}?ano=${ano}&mes=${mes}`}
                     nome={l.nome}
                     primeira={i === 0}
-                    corFundo="ilha bg-surface"
-                    corBorda="border-t border-border-subtle"
                     pct={l.pct}
                   >
-                    <span className="font-medium text-red-700 dark:text-red-300">
-                      ainda sem treinos
-                    </span>
+                    <span>ainda sem treinos{l.alvo != null ? ` · 0/${l.alvo}` : ''}</span>
                   </LinhaCliente>
                 ))}
               </div>
@@ -278,7 +272,7 @@ export default function ListaPresencas({
               escondido: gente a treinar (feito, agendado ou desmarcado
               este mês) sem ter o pagamento em dia. */}
           <div id="sem-pagamento-em-dia" className="scroll-mt-20">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-rose-600 dark:text-rose-400">
+            <h2 className={tituloSeccao(conflitoFiltrado.length > 0)}>
               A treinar sem pagamento em dia ({conflitoFiltrado.length})
             </h2>
             {conflitoFiltrado.length > 0 ? (
@@ -292,12 +286,14 @@ export default function ListaPresencas({
                     nome={l.nome}
                     estadoLabel={l.estado !== 'Ativo' ? l.estado : undefined}
                     primeira={i === 0}
-                    corFundo="ilha bg-surface"
-                    corBorda="border-t border-border-subtle"
                     pct={l.pct}
                   >
-                    <span className="font-medium text-rose-700 dark:text-rose-300">
-                      {l.feitos > 0 ? 'já treinou' : l.temAgendado ? 'tem treino agendado' : 'desmarcou treino'}
+                    <span>
+                      {l.feitos > 0
+                        ? `já treinou ${l.feitos} ${l.feitos === 1 ? 'vez' : 'vezes'}`
+                        : l.temAgendado
+                          ? 'tem treino agendado'
+                          : 'desmarcou treino'}
                     </span>
                   </LinhaCliente>
                 ))}
@@ -320,11 +316,9 @@ export default function ListaPresencas({
                     nome={l.nome}
                     estadoLabel={l.estado !== 'Ativo' ? l.estado : undefined}
                     primeira={i === 0}
-                    corFundo="ilha bg-surface"
-                    corBorda="border-t border-border-subtle"
                     pct={l.pct}
                   >
-                    <span className="text-muted">
+                    <span>
                       {l.feitos}{l.alvo != null ? `/${l.alvo}` : ''} treinos
                     </span>
                     {l.faltas > 0 && (
@@ -333,7 +327,7 @@ export default function ListaPresencas({
                       </span>
                     )}
                     {l.avisadas > 0 && (
-                      <span className="rounded-full bg-amber-50 px-1.5 py-0.5 font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                      <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                         {l.avisadas} {l.avisadas === 1 ? 'avisada' : 'avisadas'}
                       </span>
                     )}
@@ -350,7 +344,7 @@ export default function ListaPresencas({
       {/* Tabela completa de quem tem faltas este mês, para o cartão
           de resumo "Com faltas" ter para onde apontar. */}
       <div id="com-faltas" className="mt-6 scroll-mt-20">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+        <h2 className={tituloSeccao(comFaltasFiltradas.length > 0)}>
           Com faltas este mês ({comFaltasFiltradas.length})
         </h2>
         {comFaltasFiltradas.length > 0 ? (
@@ -362,15 +356,13 @@ export default function ListaPresencas({
                 nome={l.nome}
                 estadoLabel={l.estado !== 'Ativo' ? l.estado : undefined}
                 primeira={i === 0}
-                corFundo="ilha bg-surface"
-                corBorda="border-t border-border-subtle"
                 pct={l.pct}
               >
                 <span className="rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
                   {l.faltas} {l.faltas === 1 ? 'falta' : 'faltas'}
                 </span>
                 {l.avisadas > 0 && (
-                  <span className="rounded-full bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-900 dark:text-amber-200">
+                  <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
                     {l.avisadas} {l.avisadas === 1 ? 'avisada' : 'avisadas'}
                   </span>
                 )}
@@ -389,7 +381,7 @@ export default function ListaPresencas({
           remarcadas para outro dia. Fica a toda a largura (é a secção
           com mais informação por linha, precisa do espaço). */}
       <div id="desmarcacoes" className="mt-6 scroll-mt-20">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-orange-600 dark:text-orange-400">
+        <h2 className={tituloSeccao(false)}>
           Desmarcações este mês ({desmarcacoesFiltradas.length})
         </h2>
         {desmarcacoesFiltradas.length > 0 ? (
@@ -403,18 +395,16 @@ export default function ListaPresencas({
                 nome={d.nome}
                 estadoLabel={d.estado !== 'Ativo' ? d.estado : undefined}
                 primeira={i === 0}
-                corFundo="ilha bg-surface"
-                corBorda="border-t border-border-subtle"
                 pct={null}
               >
-                <span className="text-orange-800 dark:text-orange-200">
+                <span>
                   {d.total} {d.total === 1 ? 'desmarcação' : 'desmarcações'}
                   {d.remarcadas > 0 && ` · ${d.remarcadas} remarcada${d.remarcadas === 1 ? '' : 's'}`}
                   {d.naoRemarcadas > 0 &&
                     ` · ${d.naoRemarcadas} não remarcada${d.naoRemarcadas === 1 ? '' : 's'}`}
                 </span>
                 {!d.pago && (
-                  <span className="rounded-full bg-rose-100 px-1.5 py-0.5 font-medium text-rose-800 dark:bg-rose-900 dark:text-rose-200">
+                  <span className="rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
                     sem pagamento em dia
                   </span>
                 )}

@@ -62,7 +62,7 @@ export default async function TreinosPage({
           : diasDesde(ultima) === 1
             ? 'Ontem'
             : `Há ${diasDesde(ultima)} dias`
-        : 'Sem treinos registados',
+        : 'Sem treinos',
     }
   })
 

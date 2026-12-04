@@ -82,7 +82,7 @@ function corDiferenca(diferenca: number): string {
 function labelDiferenca(diferenca: number): string {
   if (diferenca === 0) return '0,00 €'
   const sinal = diferenca > 0 ? '+' : ''
-  return `${sinal}${diferenca.toFixed(2)} €`
+  return `${sinal}${diferenca.toFixed(2).replace('.', ',')} €`
 }
 
 function LinhaResumo({ label, valor, destaque }: { label: string; valor: string; destaque?: boolean }) {
@@ -334,18 +334,18 @@ export default async function FechoCaixaPage({
       {/* Resumo + registo do fecho juntos num único cartão — é a tarefa
           principal da página, por isso fica tudo à vista sem caixas à parte. */}
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface py-3">
-        <LinhaResumo label="Saldo anterior" valor={`${saldoAnterior.toFixed(2)} €`} />
-        <LinhaResumo label="Entradas" valor={`${valorNumerarioDia.toFixed(2)} €`} />
-        <LinhaResumo label="Saídas" valor={`-${saidasTotal.toFixed(2)} €`} />
+        <LinhaResumo label="Saldo anterior" valor={`${saldoAnterior.toFixed(2).replace('.', ',')} €`} />
+        <LinhaResumo label="Entradas" valor={`${valorNumerarioDia.toFixed(2).replace('.', ',')} €`} />
+        <LinhaResumo label="Saídas" valor={`-${saidasTotal.toFixed(2).replace('.', ',')} €`} />
         <LinhaResumo
           label="Outros (entrada / saída)"
-          valor={`+${outrosEntradaDia.toFixed(2)} € / -${outrosSaidaDia.toFixed(2)} €`}
+          valor={`+${outrosEntradaDia.toFixed(2).replace('.', ',')} € / -${outrosSaidaDia.toFixed(2).replace('.', ',')} €`}
         />
-        <LinhaResumo label="Valor esperado em caixa" valor={`${valorEsperado.toFixed(2)} €`} destaque />
+        <LinhaResumo label="Valor esperado em caixa" valor={`${valorEsperado.toFixed(2).replace('.', ',')} €`} destaque />
 
         {fechoHoje && diferencaHoje !== null ? (
           <>
-            <LinhaResumo label="Valor contado" valor={`${fechoHoje.valor_contado.toFixed(2)} €`} />
+            <LinhaResumo label="Valor contado" valor={`${fechoHoje.valor_contado.toFixed(2).replace('.', ',')} €`} />
             <div className="flex items-center justify-between gap-3 px-4 py-1.5 text-sm">
               <span className="text-muted">Diferença</span>
               <span className={`font-semibold ${corDiferenca(diferencaHoje)}`}>
@@ -512,13 +512,13 @@ export default async function FechoCaixaPage({
                   </td>
                   <td className={`px-3 py-1.5 text-right font-semibold ${m.anulado_em ? 'text-foreground line-through' : m.sinal < 0 ? 'text-red-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
                     {m.sinal < 0 ? '-' : '+'}
-                    {m.valor.toFixed(2)} €
+                    {m.valor.toFixed(2).replace('.', ',')} €
                   </td>
                   <td className="w-8 px-1 py-1.5 text-right">
                     {!m.anulado_em && ehGestao && (
                       <ConfirmarAcao
                         action={m.origem === 'saida' ? anularSaidaCaixa : anularOutroCaixa}
-                        confirmacao={`Anular este movimento de ${m.valor.toFixed(2)}€ (${m.tipo})? Fica registado quem anulou e porquê — não pode ser desfeito.`}
+                        confirmacao={`Anular este movimento de ${m.valor.toFixed(2).replace('.', ',')} € (${m.tipo})? Fica registado quem anulou e porquê — não pode ser desfeito.`}
                         className="inline-flex items-center gap-1"
                       >
                         <input type="hidden" name="estudio_slug" value={slug} />
@@ -557,7 +557,7 @@ export default async function FechoCaixaPage({
                 return (
                   <tr key={f.id} className={`bg-surface ${i === 0 ? '' : 'border-t border-border-subtle'}`}>
                     <td className="px-3 py-1.5 text-foreground">{fmt(f.data)}</td>
-                    <td className="px-3 py-1.5 text-right text-muted">contado {f.valor_contado.toFixed(2)} €</td>
+                    <td className="px-3 py-1.5 text-right text-muted">contado {f.valor_contado.toFixed(2).replace('.', ',')} €</td>
                     <td className={`px-3 py-1.5 text-right font-semibold ${corDiferenca(diferenca)}`}>
                       {labelDiferenca(diferenca)}
                     </td>

@@ -39,7 +39,7 @@ export default async function AtalhosDoCliente({
   return (
     // Controlo segmentado, como no iPhone/iPad: a página em que se está
     // fica numa pastilha branca.
-    <nav aria-label="Outras páginas deste cliente" className={`barra desliza w-fit max-w-full ${className}`}>
+    <nav aria-label="Outras páginas deste cliente" className={`barra atalhos-cliente w-fit max-w-full ${className}`}>
       <div className="barra-segmento">
       {visiveis.map((d) =>
         d.id === atual ? (

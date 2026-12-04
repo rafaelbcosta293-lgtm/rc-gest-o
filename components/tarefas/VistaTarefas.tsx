@@ -1,5 +1,6 @@
 import Link from '@/components/LinkRapido'
 import { ArrowLeft, Play, Plus, Star } from 'lucide-react'
+import Ajuda from '@/components/Ajuda'
 import { createClient } from '@/lib/supabase/server'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { ehContaFixa } from '@/lib/data/acessos'
@@ -254,10 +255,12 @@ export default async function VistaTarefas({
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Tarefas</h1>
             <p className="mt-1 text-sm text-muted">
-              {estudioDaqui ? `As tarefas de ${estudioDaqui.nome} e as da empresa toda.` : 'As tarefas dos dois estúdios e as da empresa toda.'} Para concluir
-              uma tarefa indica-se quem a fez. As que não têm prazo ficam em “Para ir fazendo”; a estrela põe uma tarefa no foco da semana (até{' '}
-              {MAX_FOCO_POR_PESSOA} de cada vez).
+              {estudioDaqui ? `As tarefas de ${estudioDaqui.nome} e as da empresa toda.` : 'As tarefas dos dois estúdios e as da empresa toda.'}
             </p>
+            <Ajuda className="mt-1">
+              Para concluir uma tarefa indica-se quem a fez. As que não têm prazo ficam em “Para ir fazendo”; a estrela põe uma tarefa no foco da
+              semana (até {MAX_FOCO_POR_PESSOA} de cada vez).
+            </Ajuda>
           </div>
         </div>
 

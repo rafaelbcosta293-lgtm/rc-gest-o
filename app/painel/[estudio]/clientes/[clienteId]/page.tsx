@@ -15,7 +15,7 @@ import { fmt, intervaloMes, MESES } from '@/lib/data/presencas'
 import ApagarClienteModal from './ApagarClienteModal'
 import CartaoAppCliente from './CartaoAppCliente'
 import type { Cliente, EstadoPagamento } from '@/lib/supabase/database.types'
-import { ArrowLeft, ChevronRight, Pencil } from 'lucide-react'
+import { ArrowLeft, ChevronRight, IdCard, Mail, MapPin, Pencil, Phone } from 'lucide-react'
 import { moradaCompleta } from '@/lib/data/fichaCliente'
 
 type AvaliacaoResumo = {
@@ -204,20 +204,20 @@ export default async function FichaCompletaClientePage({
 
       {/* Dados gerais */}
       <div className="mt-6 grid grid-cols-3 gap-2">
-        <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
-          <strong className="block text-lg text-foreground">
+        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
+          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {meses !== null ? meses : '—'}
           </strong>
           <span className="text-xs text-muted">meses ativo</span>
         </div>
-        <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
-          <strong className="block text-lg text-foreground">
+        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
+          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {c.frequencia_semanal ?? '—'}
           </strong>
           <span className="text-xs text-muted">treinos / semana</span>
         </div>
-        <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
-          <strong className="block text-lg text-foreground">
+        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
+          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {c.nascimento ? fmtDiaMes(new Date(`${c.nascimento}T00:00:00`)) : '—'}
           </strong>
           <span className="text-xs text-muted">
@@ -227,10 +227,26 @@ export default async function FichaCompletaClientePage({
       </div>
 
       <div className="mt-3 flex flex-col gap-1 text-sm text-muted">
-        {c.telefone && <p>📞 {c.telefone}</p>}
-        {c.email && <p>✉️ {c.email}</p>}
-        {c.nif && <p>🆔 NIF {c.nif}</p>}
-        {moradaCompleta(c) && <p>🏠 {moradaCompleta(c)}</p>}
+        {c.telefone && (
+          <p className="flex items-center gap-2">
+            <Phone className="h-4 w-4 shrink-0 opacity-70" /> {c.telefone}
+          </p>
+        )}
+        {c.email && (
+          <p className="flex items-center gap-2">
+            <Mail className="h-4 w-4 shrink-0 opacity-70" /> {c.email}
+          </p>
+        )}
+        {c.nif && (
+          <p className="flex items-center gap-2">
+            <IdCard className="h-4 w-4 shrink-0 opacity-70" /> NIF {c.nif}
+          </p>
+        )}
+        {moradaCompleta(c) && (
+          <p className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 shrink-0 opacity-70" /> {moradaCompleta(c)}
+          </p>
+        )}
         {(c.nacionalidade || c.cartao_cidadao || c.profissao) && (
           <p>
             {[

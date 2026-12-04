@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react'
 import Link from '@/components/LinkRapido'
-import { Search } from 'lucide-react'
+import { ChevronRight, Search } from 'lucide-react'
 import { normalizarTexto } from '@/lib/texto'
 import EditarClienteModal, { type ClienteEdicao } from './EditarClienteModal'
 import type { EstadoCliente, GeneroCliente } from '@/lib/supabase/database.types'
@@ -87,71 +87,63 @@ export default function ListaClientes({
 
       <div className="mt-3 flex flex-col overflow-hidden rounded-2xl border border-border-subtle shadow-card">
         {linhasFiltradas.map((l, i) => (
+          // Linha de lista como no iPhone/iPad: o nome em destaque, os
+          // detalhes por baixo a cinzento e uma seta à direita — a linha
+          // inteira abre a ficha (botão direito: editar sem sair daqui).
           <Link
             key={l.id}
             href={`/painel/${slug}/clientes/${l.id}`}
-            className={`flex flex-col gap-1.5 bg-surface px-4 py-3.5 text-sm transition-colors hover:bg-brand/[.06] ${
-              i > 0 ? 'border-t border-border-subtle' : ''
-            }`}
+            title="Abrir a ficha · botão direito para editar"
+            onContextMenu={(e) => {
+              e.preventDefault()
+              setEditando({
+                id: l.id,
+                nome: l.nome,
+                nomePreferido: l.nomePreferido,
+                numeroSocio: l.numeroSocio,
+                telefone: l.telefone,
+                email: l.email,
+                nif: l.nif,
+                nascimento: l.nascimento,
+                frequenciaSemanal: l.frequenciaSemanal,
+                estado: l.estado,
+                genero: l.genero,
+              })
+            }}
+            className={`flex items-center gap-3 bg-surface px-4 py-3 text-sm transition-colors ${i > 0 ? 'border-t border-border-subtle' : ''}`}
           >
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span className="w-16 shrink-0 font-mono text-xs text-muted">
-                {l.numeroSocio ?? '—'}
-              </span>
-              <span className="flex min-w-[160px] flex-1 items-center gap-2">
-                <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.alertaDot }} />
-                <span
-                  className="cursor-context-menu truncate rounded-md border border-border-subtle px-2 py-0.5 font-semibold text-foreground transition-colors hover:border-brand/50 hover:bg-brand/[.12]"
-                  title="Botão direito para editar"
-                  onContextMenu={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setEditando({
-                      id: l.id,
-                      nome: l.nome,
-                      nomePreferido: l.nomePreferido,
-                      numeroSocio: l.numeroSocio,
-                      telefone: l.telefone,
-                      email: l.email,
-                      nif: l.nif,
-                      nascimento: l.nascimento,
-                      frequenciaSemanal: l.frequenciaSemanal,
-                      estado: l.estado,
-                      genero: l.genero,
-                    })
-                  }}
-                >
-                  {l.nome}
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.alertaDot }} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="truncate text-[15px] font-semibold tracking-[-0.01em] text-foreground">{l.nome}</span>
+                <span className="font-mono text-[11px] text-muted">{l.numeroSocio ?? '—'}</span>
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-xs text-muted">
+                <span className="w-44 shrink-0">{l.inscricaoLabel}</span>
+                <span className="w-16 shrink-0">{l.idadeLabel ?? '—'}</span>
+                <span className="w-36 shrink-0">
+                  {l.pagamentoEmDia === null ? (
+                    l.pagamentoLabel
+                  ) : (
+                    <span className={l.pagamentoEmDia ? '' : 'font-medium text-red-600'}>{l.pagamentoLabel}</span>
+                  )}
                 </span>
-              </span>
-              <span
-                className="w-24 shrink-0 rounded-full px-2 py-0.5 text-center text-[11px] font-medium"
-                style={{ background: l.estadoBg, color: l.estadoTx }}
-              >
-                {l.estadoLabel}
-              </span>
-              <span className="w-32 shrink-0 text-xs text-muted">
-                {l.telefone ?? 'sem contacto'}
-              </span>
+                <span className="w-32 shrink-0">{l.treinosLabel}</span>
+                <span className="w-40 shrink-0">{l.aniversarioLabel}</span>
+                <span className="sm:hidden">{l.telefone ?? 'sem contacto'}</span>
+              </div>
+              {mostrarEmFalta && l.emFalta.length > 0 && (
+                <div className="mt-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">Falta: {l.emFalta.join(' · ')}</div>
+              )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              <span className="w-44 shrink-0">{l.inscricaoLabel}</span>
-              <span className="w-16 shrink-0">{l.idadeLabel ?? '—'}</span>
-              <span className="w-36 shrink-0">
-                {l.pagamentoEmDia === null ? (
-                  l.pagamentoLabel
-                ) : (
-                  <span className={l.pagamentoEmDia ? 'text-teal-700 dark:text-teal-400' : 'text-red-600'}>
-                    {l.pagamentoLabel}
-                  </span>
-                )}
-              </span>
-              <span className="w-32 shrink-0">{l.treinosLabel}</span>
-              <span className="w-40 shrink-0">{l.aniversarioLabel}</span>
-            </div>
-            {mostrarEmFalta && l.emFalta.length > 0 && (
-              <div className="text-xs font-medium text-amber-700 dark:text-amber-400">Falta: {l.emFalta.join(' · ')}</div>
-            )}
+            <span className="w-28 shrink-0 text-right text-xs text-muted max-sm:hidden">{l.telefone ?? 'sem contacto'}</span>
+            <span
+              className="shrink-0 rounded-full px-2.5 py-0.5 text-center text-[11px] font-medium"
+              style={{ background: l.estadoBg, color: l.estadoTx }}
+            >
+              {l.estadoLabel}
+            </span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted opacity-60" />
           </Link>
         ))}
       </div>

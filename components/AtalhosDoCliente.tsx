@@ -37,7 +37,10 @@ export default async function AtalhosDoCliente({
   })
   if (visiveis.length <= 1) return null
   return (
+    // Controlo segmentado, como no iPhone/iPad: a página em que se está
+    // fica numa pastilha branca.
     <nav aria-label="Outras páginas deste cliente" className={`barra desliza w-fit max-w-full ${className}`}>
+      <div className="barra-segmento">
       {visiveis.map((d) =>
         d.id === atual ? (
           <span key={d.id} aria-current="page" className="barra-item ativo">
@@ -49,6 +52,7 @@ export default async function AtalhosDoCliente({
           </Link>
         )
       )}
+      </div>
     </nav>
   )
 }

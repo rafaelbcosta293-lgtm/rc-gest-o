@@ -409,14 +409,19 @@ export default async function AgendaConteudo({
             "+ Evento", encostados à direita. */}
         {extras && <div className="flex items-center gap-0.5 max-sm:order-8">{extras}</div>}
         <div id="agenda-ferramentas" className="flex items-center gap-0.5 max-sm:order-8" />
-        <div className="flex min-w-0 max-sm:order-7 max-sm:min-w-[7rem] max-sm:flex-1">
-          <BuscaAgenda estudioId={estudio.id} basePath={basePath} />
+        {/* Pesquisa e "+ Evento" andam juntos e encostados à direita: se a
+            barra não couber numa linha, descem os dois para a segunda,
+            alinhados com as ferramentas de cima — nunca um sozinho. */}
+        <div className="flex min-w-0 items-center gap-0.5 max-sm:contents sm:min-w-[14.5rem] sm:flex-1 sm:justify-end">
+          <div className="flex min-w-0 max-sm:order-7 max-sm:min-w-[7rem] max-sm:flex-1 sm:w-full sm:max-w-xs">
+            <BuscaAgenda estudioId={estudio.id} basePath={basePath} />
+          </div>
+          {!somenteLeitura && (
+            <Link href={`/painel/${slug}/agenda/novo?data=${dataSel}`} className="barra-item barra-primario max-sm:order-6">
+              <Plus className="h-4 w-4" /> Evento
+            </Link>
+          )}
         </div>
-        {!somenteLeitura && (
-          <Link href={`/painel/${slug}/agenda/novo?data=${dataSel}`} className="barra-item barra-primario max-sm:order-6">
-            <Plus className="h-4 w-4" /> Evento
-          </Link>
-        )}
       </Barra>
 
       {diasAvisados.length > 0 && (

@@ -225,7 +225,7 @@ function LinhaCompacta({
     <Link
       href={href}
       onContextMenu={onContextMenu}
-      className={`flex items-center justify-between gap-2 px-3 py-2 text-xs ${corFundo} ${
+      className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-[13px] ${corFundo} ${
         primeira ? '' : corBorda
       }`}
     >
@@ -462,7 +462,7 @@ export default function ListaPagamentos({
         value={filtro}
         onChange={(e) => setFiltro(e.target.value)}
         placeholder="Procurar por nome…"
-        className="mt-4 w-full rounded-md border border-black bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:border-white/30 dark:bg-zinc-900"
+        className="mt-4 w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand/60 dark:bg-zinc-900"
       />
 
       {semResultados ? (
@@ -487,15 +487,15 @@ export default function ListaPagamentos({
               )}
             </div>
             {atrasadosFiltrados.length > 0 ? (
-              <div className={`mt-2 flex flex-col overflow-hidden rounded-xl border border-red-200 dark:border-red-900 ${ALTURA_LISTA}`}>
+              <div className={`mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
                 {atrasadosFiltrados.map((l, i) => (
                   <LinhaCompacta
                     key={l.clienteId}
                     href={`/painel/${slug}/pagamentos/${l.clienteId}`}
                     nome={l.nome}
-                    colunas={<span className="text-red-700 dark:text-red-300">{l.situacaoLabel}</span>}
-                    corFundo="ilha bg-red-50 hover:bg-red-100/70 dark:bg-red-950/40 dark:hover:bg-red-950/70"
-                    corBorda="border-t border-red-200 dark:border-red-900"
+                    colunas={<span className="font-medium text-red-700 dark:text-red-300">{l.situacaoLabel}</span>}
+                    corFundo="ilha bg-surface"
+                    corBorda="border-t border-border-subtle"
                     primeira={i === 0}
                     onContextMenu={abrirMenuEstado(l)}
                   />
@@ -513,7 +513,7 @@ export default function ListaPagamentos({
             {segurosFiltrados.length > 0 ? (
               <>
                 <CabecalhoColunas titulos={['Em dívida']} />
-                <div className={`mt-1 flex flex-col overflow-hidden rounded-xl border border-amber-200 dark:border-amber-900 ${ALTURA_LISTA}`}>
+                <div className={`mt-1 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
                   {segurosFiltrados.map((l, i) => (
                     <LinhaCompacta
                       key={`seguro-${l.clienteId}`}
@@ -522,8 +522,8 @@ export default function ListaPagamentos({
                       colunas={
                         <ColunaData valor={fmt(l.dataReferencia)} cor="text-amber-700 dark:text-amber-300" />
                       }
-                      corFundo="ilha bg-amber-50 hover:bg-amber-100/70 dark:bg-amber-950/40 dark:hover:bg-amber-950/70"
-                      corBorda="border-t border-amber-200 dark:border-amber-900"
+                      corFundo="ilha bg-surface"
+                      corBorda="border-t border-border-subtle"
                       primeira={i === 0}
                       onContextMenu={abrirMenuEstado(l)}
                     />
@@ -553,7 +553,7 @@ export default function ListaPagamentos({
             {emDiaFiltrados.length > 0 ? (
               <>
                 <CabecalhoColunas titulos={['Pagamento', 'Validade']} />
-                <div className={`mt-1 flex flex-col overflow-hidden rounded-xl border border-teal-200 dark:border-teal-900 ${ALTURA_LISTA}`}>
+                <div className={`mt-1 flex flex-col overflow-hidden rounded-2xl border border-border-subtle ${ALTURA_LISTA}`}>
                 {emDiaFiltrados.map((l, i) => (
                   <LinhaCompacta
                     key={l.clienteId}

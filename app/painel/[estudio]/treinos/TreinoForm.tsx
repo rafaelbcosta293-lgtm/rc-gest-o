@@ -434,7 +434,7 @@ export default function TreinoForm({
       <div>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">1 · Plano (antes do treino)</h2>
-          <span className="text-[11px] text-zinc-400">
+          <span className="text-[11px] text-muted">
             {estadoCabecalho === 'erro' ? <span className="text-red-600">não foi possível guardar</span> : 'guarda-se sozinho'}
           </span>
         </div>

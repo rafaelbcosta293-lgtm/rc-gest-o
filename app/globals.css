@@ -229,6 +229,36 @@ body:has(.contraste) {
   background: #0f0e0c;
 }
 
+/* ── Tema claro (o de omissão) ─────────────────────────────────────
+   Como as apps do iPhone/iPad em modo claro: fundo cinzento muito claro,
+   caixas brancas, letra quase preta e o dourado só como cor de destaque.
+   Mais leve para usar o dia inteiro do que o fundo preto. As páginas já
+   estão escritas com as cores claras e as variantes "dark:" — aqui só se
+   acertam as cores de base. A barra de cima continua escura (é a casa do
+   logótipo). Escolhe-se por aparelho: ver lib/tema.ts. */
+.claro {
+  --background: #f2f2f7;
+  --foreground: #1c1c1e;
+  --surface: #ffffff;
+  --muted: #6b6b70;
+
+  --border-subtle: rgba(60, 60, 67, 0.13);
+  --border-strong: rgba(60, 60, 67, 0.3);
+
+  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -14px rgba(0, 0, 0, 0.14);
+  --shadow-card-hover-value: 0 2px 4px rgba(0, 0, 0, 0.05), 0 14px 30px -14px rgba(0, 0, 0, 0.2);
+  --shadow-pop-value: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px -8px rgba(0, 0, 0, 0.16);
+  --shadow-deep-value: 0 1px 3px rgba(0, 0, 0, 0.06), 0 10px 24px -10px rgba(0, 0, 0, 0.18);
+
+  --bg-glow: none;
+
+  background: var(--background);
+  color: var(--foreground);
+}
+body:has(.claro) {
+  background: #f2f2f7;
+}
+
 .contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {
   --background: #f1f1f2;
   --foreground: #18181b;
@@ -285,7 +315,7 @@ body:has(.contraste) {
    setas) em tons claros. Fica na camada de base para as classes de cada
    campo (fundos de aviso, células de tabela) continuarem a ganhar. */
 @layer base {
-  .contraste
+  :where(.contraste, .claro)
     :where(
       input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']),
       select,
@@ -828,7 +858,8 @@ html[data-a-navegar]::after {
   --viz-serie: #3987e5;
   --viz-trilho: color-mix(in srgb, #3987e5 22%, transparent);
 }
-.contraste .viz-tarefas {
+.contraste .viz-tarefas,
+.claro .viz-tarefas {
   --viz-serie: #c4a04e;
   --viz-trilho: color-mix(in srgb, #c4a04e 22%, transparent);
 }
@@ -1147,6 +1178,16 @@ html {
     0 1px 2px rgba(0, 0, 0, 0.3),
     0 14px 30px -18px rgba(0, 0, 0, 0.75);
 }
+.claro .barra:not(:where(.dark, .dark *)) {
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 10px 26px -18px rgba(0, 0, 0, 0.3);
+}
+.claro {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.26) transparent;
+}
 
 /* Fundo das janelas: escurece e desfoca o que está por trás. */
 :where(.fixed.inset-0)[class*='bg-black/'] {
@@ -1178,7 +1219,7 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   /* Resposta ao toque: o botão cede um pouco quando se carrega. (Os blocos
      da Agenda ficam de fora — arrastam-se, não se "carregam".) */
-  .contraste
+  :where(.contraste, .claro)
     :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
       :where(.absolute, [disabled], [aria-disabled='true'])
     ) {
@@ -1186,7 +1227,7 @@ html {
     transition-duration: 160ms;
     transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .contraste
+  :where(.contraste, .claro)
     :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
       :where(.absolute, [disabled], [aria-disabled='true'])
     ):active {

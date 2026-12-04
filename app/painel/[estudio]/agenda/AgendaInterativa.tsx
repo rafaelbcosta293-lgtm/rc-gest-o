@@ -1671,6 +1671,13 @@ function ColunaDia({
         const avisos = avisosEvento(grupo)
         const nota = notaDoEvento(grupo)
         const faltas = faltasDeControlo(grupo, amanhaLocal)
+        // Os sinais do controlo só aparecem onde ainda se pode agir — de
+        // hoje em diante ("sem plano" cobra-se até amanhã, por isso fica
+        // em hoje e amanhã). Nos dias que já passaram enchiam a grelha de
+        // vermelho sem servirem para nada; o total continua na linha de
+        // resumo por cima da grelha e no relatório dos instrutores.
+        const sinalPlano = dia >= diaLocal ? faltas.plano : null
+        const sinalInstrutor = dia >= diaLocal ? faltas.instrutor : null
         const cancelado = evento.estado === 'Cancelado'
         // Check-in no tablet de algum dos clientes deste bloco.
         const chegadas = grupo
@@ -1830,7 +1837,7 @@ function ColunaDia({
                 ícone, ou pela bolinha cheia/vazia). Num bloco estreito
                 (vários treinos à mesma hora) os do controlo passam a
                 bolinhas, para não taparem o nome. */}
-            {(avisos || nota || faltas.instrutor || faltas.plano) && (
+            {(avisos || nota || sinalInstrutor || sinalPlano) && (
               <span className="@container pointer-events-none absolute inset-0">
                 <span className="pointer-events-auto absolute top-[3px] right-[3px] flex flex-row-reverse items-center gap-[3px]">
                   {avisos && (
@@ -1843,16 +1850,16 @@ function ColunaDia({
                       <StickyNote className="h-3 w-3 text-[#2563eb]" strokeWidth={2.5} />
                     </span>
                   )}
-                  {faltas.plano && (
-                    <span title={faltas.plano} aria-label={faltas.plano} data-sinal="plano">
+                  {sinalPlano && (
+                    <span title={sinalPlano} aria-label={sinalPlano} data-sinal="plano">
                       <span className="block h-[9px] w-[9px] rounded-full border-2 border-red-600 bg-white @[96px]:hidden" />
                       <span className="hidden rounded-full bg-white p-[2px] @[96px]:block">
                         <ClipboardX className="h-3 w-3 text-red-600" strokeWidth={2.5} />
                       </span>
                     </span>
                   )}
-                  {faltas.instrutor && (
-                    <span title={faltas.instrutor} aria-label={faltas.instrutor} data-sinal="instrutor">
+                  {sinalInstrutor && (
+                    <span title={sinalInstrutor} aria-label={sinalInstrutor} data-sinal="instrutor">
                       <span className="block h-[9px] w-[9px] rounded-full bg-red-600 ring-1 ring-white @[96px]:hidden" />
                       <span className="hidden rounded-full bg-white p-[2px] @[96px]:block">
                         <UserX className="h-3 w-3 text-red-600" strokeWidth={2.5} />

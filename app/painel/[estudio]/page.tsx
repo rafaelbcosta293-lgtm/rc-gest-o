@@ -1,11 +1,9 @@
 import Link from '@/components/LinkRapido'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { notFound } from 'next/navigation'
-import { UsersRound, AlertTriangle, BellRing, Cake, CalendarX, CreditCard, Megaphone, FileText } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { UsersRound, CalendarX, ChevronDown, FileText } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
-import { PALETA } from '@/lib/data/constantes'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { segurosPorPagar } from '@/lib/data/clientes'
 import { proximoAniversario, idadeEm } from '@/lib/data/aniversarios'
@@ -17,18 +15,17 @@ import type { AlertaRegistado } from '@/lib/supabase/database.types'
 // agenda por baixo começar o mais cedo possível no ecrã; "extra" (ex.:
 // "de 60", nomes dos aniversariantes) não desaparece, só passa a dica
 // ao passar o rato em vez de ocupar uma linha própria.
-function CartaoResumo({
+// Um número do resumo do estúdio: valor e legenda, numa célula da faixa
+// fina por cima da Agenda (toca-se para abrir o módulo). O que pede
+// atenção fica com o valor a vermelho.
+function NumeroResumo({
   href,
-  icone: Icone,
-  cor,
   label,
   valor,
   extra,
   aviso = false,
 }: {
   href: string
-  icone: LucideIcon
-  cor: { bg: string; tx: string }
   label: string
   valor: string | number
   extra?: string
@@ -38,23 +35,10 @@ function CartaoResumo({
     <Link
       href={href}
       title={extra}
-      className={`relative flex items-center gap-2 rounded-xl border bg-surface px-2.5 py-2 shadow-card transition-colors hover:border-border-strong hover:bg-brand/[.04] ${
-        aviso ? 'border-red-200 dark:border-red-900' : 'border-border-subtle'
-      }`}
+      className="flex flex-col items-center justify-center gap-0.5 bg-surface px-2 py-2 text-center sm:flex-row sm:items-baseline sm:gap-1.5 sm:py-2.5"
     >
-      {aviso && (
-        <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden />
-      )}
-      <span
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md"
-        style={{ background: cor.bg, color: cor.tx }}
-      >
-        <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
-      </span>
-      <div className="min-w-0 leading-tight">
-        <p className="font-mono text-sm font-bold tabular-nums text-foreground">{valor}</p>
-        <p className="truncate text-[9px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      </div>
+      <span className={`text-[17px] leading-none font-semibold tabular-nums ${aviso ? 'text-red-600' : 'text-foreground'}`}>{valor}</span>
+      <span className="max-w-full truncate text-[10px] leading-tight font-medium tracking-wide text-muted uppercase sm:text-[11px]">{label}</span>
     </Link>
   )
 }
@@ -193,79 +177,47 @@ export default async function EstudioPage({
           só o essencial para uma leitura rápida; para mais pormenor
           abre-se a pasta correspondente. Compacto de propósito, para a
           agenda por baixo começar o mais cedo possível no ecrã. */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        <CartaoResumo
-          href={`/painel/${slug}/clientes`}
-          icone={UsersRound}
-          cor={PALETA.teal}
-          label="Clientes ativos"
-          valor={ativos}
-        />
-        <CartaoResumo
-          href={`/painel/${slug}/pagamentos`}
-          icone={CreditCard}
-          cor={PALETA.ambar}
-          label="Pagamentos em dia"
-          valor={emDiaCount}
-          extra={`de ${totalPagamentos}`}
-        />
-        <CartaoResumo
-          href={`/painel/${slug}/pagamentos`}
-          icone={AlertTriangle}
-          cor={pendenciasTotais > 0 ? PALETA.vermelho : PALETA.verde}
-          label="Pendências"
-          valor={pendenciasTotais}
-          aviso={pendenciasTotais > 0}
-        />
-        <CartaoResumo
-          href={`/painel/${slug}/alertas`}
-          icone={BellRing}
-          cor={alertasVisiveis.length > 0 ? PALETA.vermelho : PALETA.verde}
-          label="Alertas"
-          valor={alertasVisiveis.length}
-          aviso={alertasVisiveis.length > 0}
-        />
-        <CartaoResumo
+      {/* Os números do estúdio numa faixa fina (era uma fila de seis
+          cartões): a Agenda começa mais acima. */}
+      <div className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border-subtle bg-border-subtle shadow-card lg:grid-cols-6">
+        <NumeroResumo href={`/painel/${slug}/clientes`} label="Clientes ativos" valor={ativos} />
+        <NumeroResumo href={`/painel/${slug}/pagamentos`} label="Pagamentos em dia" valor={emDiaCount} extra={`de ${totalPagamentos}`} />
+        <NumeroResumo href={`/painel/${slug}/pagamentos`} label="Pendências" valor={pendenciasTotais} aviso={pendenciasTotais > 0} />
+        <NumeroResumo href={`/painel/${slug}/alertas`} label="Alertas" valor={alertasVisiveis.length} aviso={alertasVisiveis.length > 0} />
+        <NumeroResumo
           href={`/painel/${slug}/clientes/aniversarios`}
-          icone={Cake}
-          cor={PALETA.roxo}
           label="Aniversários hoje"
           valor={aniversariantesHoje.length}
-          extra={
-            aniversariantesHoje.length > 0
-              ? aniversariantesHoje.map((c) => `${c.nome} (${c.idade})`).join(', ')
-              : undefined
-          }
+          extra={aniversariantesHoje.length > 0 ? aniversariantesHoje.map((c) => `${c.nome} (${c.idade})`).join(', ') : undefined}
         />
-        <CartaoResumo
-          href={`/painel/${slug}/leads`}
-          icone={Megaphone}
-          cor={PALETA.laranja}
-          label="Leads novas"
-          valor={leadsNovas}
-          aviso={leadsNovas > 0}
-        />
+        <NumeroResumo href={`/painel/${slug}/leads`} label="Leads novas" valor={leadsNovas} />
       </div>
 
-      {/* Clientes sem treinos marcados: à vista de todos, por cima da
-          Agenda. Tocar no nome abre a ficha do cliente; some sozinho
-          quando o treino fica marcado. */}
+      {/* Clientes sem treinos marcados: um contador por cima da Agenda;
+          toca-se para ver os nomes (cada um abre a ficha do cliente). Some
+          sozinho quando o treino fica marcado. */}
       {semTreinos.length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-2xl bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-500/[.14] dark:text-red-200">
-          <Link href={`/painel/${slug}/alertas?tipo=cliente_sem_treino_agendado`} className="inline-flex items-center gap-1.5 font-bold hover:underline">
+        <details className="group mt-2">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full px-2 py-1 text-sm font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-300 [&::-webkit-details-marker]:hidden">
             <CalendarX className="h-4 w-4 shrink-0" />
-            {semTreinos.length === 1 ? '1 cliente sem treinos marcados:' : `${semTreinos.length} clientes sem treinos marcados:`}
-          </Link>
-          {semTreinos.map((c) => (
-            <Link
-              key={c.id}
-              href={`/painel/${slug}/clientes/${c.id}`}
-              className="ilha rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900"
-            >
-              {c.nome}
+            {semTreinos.length === 1 ? '1 cliente sem treinos marcados' : `${semTreinos.length} clientes sem treinos marcados`}
+            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-1">
+            {semTreinos.map((c) => (
+              <Link
+                key={c.id}
+                href={`/painel/${slug}/clientes/${c.id}`}
+                className="ilha rounded-full border border-border-subtle bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900"
+              >
+                {c.nome}
+              </Link>
+            ))}
+            <Link href={`/painel/${slug}/alertas?tipo=cliente_sem_treino_agendado`} className="px-1.5 text-xs font-medium text-muted underline underline-offset-2 hover:text-foreground">
+              Ver nos alertas
             </Link>
-          ))}
-        </div>
+          </div>
+        </details>
       )}
 
       <div className="mt-3">{await agendaPromise}</div>

@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import BotaoTema from '@/components/BotaoTema'
+import { classeDoTema, temaAtual } from '@/lib/tema'
 import Link from '@/components/LinkRapido'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
@@ -22,6 +24,7 @@ import AdminNav from './AdminNav'
 // camada opcional, esta é obrigatória).
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
+  const tema = await temaAtual()
   const hoje = hojeEmLisboa()
   const [sessao, estadosBanner, contactosAgendados, avisosDespesas, { count: pendentesFaturas }, lembretesPorTratar, horasPorAprovar] = await Promise.all([
     getSessaoAtual(),
@@ -45,7 +48,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // escuro, tudo o que se toca ou edita em claro (ver app/globals.css).
     // Só a barra de cima fica toda escura ("dark").
     // "campos-claros": todas as caixas de texto da área ficam brancas.
-    <div className="contraste campos-claros flex min-h-full flex-col">
+    <div className={`${classeDoTema(tema)} campos-claros flex min-h-full flex-col`}>
       {/* Faixa + barra num único wrapper sticky — ver nota equivalente
           em app/painel/[estudio]/layout.tsx. */}
       <div className="sticky top-0 z-10 flex flex-col">
@@ -64,6 +67,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="h-9 w-auto" priority />
           </Link>
           <AdminNav pendentesFaturas={pendentesFaturas ?? 0} despesasAPagar={avisosDespesas.length} lembretesPorTratar={lembretesPorTratar} horasPorAprovar={horasPorAprovar} />
+          <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
         </header>
       </div>
       <div className="flex-1">{children}</div>

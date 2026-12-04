@@ -199,7 +199,7 @@ function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, num
                       <IconePasta className="h-4 w-4 shrink-0" strokeWidth={ativo ? 2.5 : 2.25} />
                       <span className="truncate">{p.label}</span>
                       {aviso > 0 && (
-                        <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold leading-5 text-black">{aviso}</span>
+                        <span className="rounded-full bg-zinc-500 px-1.5 text-[11px] leading-5 font-semibold text-white">{aviso}</span>
                       )}
                     </Link>
                     {p.filtravel &&

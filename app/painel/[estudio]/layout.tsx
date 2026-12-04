@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import { classeDoTema, temaAtual } from '@/lib/tema'
+import BotaoTema from '@/components/BotaoTema'
 import type { Metadata } from 'next'
 import Link from '@/components/LinkRapido'
 import Image from 'next/image'
@@ -71,6 +73,7 @@ function EtiquetaEstudio({ nome, cor }: { nome: string; cor: string }) {
 
 export default async function EstudioLayout({ children, params }: LayoutProps<'/painel/[estudio]'>) {
   const { estudio: slug } = await params
+  const tema = await temaAtual()
 
   const supabase = await createClient()
   const [sessao, estadosBanner, contactosAgendados, estudio, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso] = await Promise.all([
@@ -135,7 +138,7 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
   return (
     // "contraste": o tema dos estúdios — fundo escuro, tudo o que é
     // clicável ou editável em claro (ver app/globals.css).
-    <div className="contraste flex min-h-full flex-col">
+    <div className={`${classeDoTema(tema)} flex min-h-full flex-col`}>
       {/* A faixa e as barras de topo partilham um único wrapper
           "sticky" — cada uma sticky à parte faria a barra tapar a
           faixa ao fazer scroll (duas sticky top-0 ocupam o mesmo
@@ -186,6 +189,7 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
               <Search className="h-[18px] w-[18px]" strokeWidth={2.25} />
             </Link>
           )}
+          <BotaoTema tema={tema} className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
           <Link
             href="/painel"
             title="Mudar estúdio"
@@ -253,6 +257,7 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
               <Search className="h-[18px] w-[18px]" strokeWidth={2.25} />
             </Link>
           )}
+          <BotaoTema tema={tema} className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
           <Link
             href="/painel"
             title="Mudar estúdio"

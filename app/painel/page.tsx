@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import { classeDoTema, temaAtual } from '@/lib/tema'
+import BotaoTema from '@/components/BotaoTema'
 import Link from '@/components/LinkRapido'
 import { ArrowRight, ArrowLeft, Network, ShieldCheck, Church, Castle, Landmark, type LucideIcon } from 'lucide-react'
 import { redirect } from 'next/navigation'
@@ -28,6 +30,7 @@ export default async function PainelPage({
   searchParams: Promise<{ erro?: string }>
 }) {
   const { erro } = await searchParams
+  const tema = await temaAtual()
   const supabase = await createClient()
 
   // Tudo de uma vez: a sessão, os estúdios, a contagem de clientes e as
@@ -59,7 +62,7 @@ export default async function PainelPage({
     (clientes ?? []).filter((c) => c.estudio_id === estudioId && c.estado === 'Ativo').length
 
   return (
-    <div className="contraste flex flex-1 flex-col items-center justify-center gap-8 px-4 py-16">
+    <div className={`${classeDoTema(tema)} flex flex-1 flex-col items-center justify-center gap-8 px-4 py-16`}>
       <div className="text-center">
         <h1 className="text-4xl font-bold tracking-tight text-foreground">
           Em que estúdio estás?
@@ -174,6 +177,11 @@ export default async function PainelPage({
       >
         <ArrowLeft className="h-4 w-4" /> Voltar ao início
       </Link>
+      {/* Tema claro ou escuro, neste aparelho. */}
+      <BotaoTema
+        tema={tema}
+        className="flex items-center justify-center rounded-full border border-border-subtle bg-surface p-2.5 text-muted hover:text-foreground"
+      />
     </div>
   )
 }

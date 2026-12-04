@@ -1,4 +1,6 @@
 import { Suspense } from 'react'
+import BotaoTema from '@/components/BotaoTema'
+import { classeDoTema, temaAtual } from '@/lib/tema'
 import Link from '@/components/LinkRapido'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
@@ -19,6 +21,7 @@ import { hojeEmLisboa } from '@/lib/data/hoje'
 // área (essa é uma segunda camada opcional, esta é obrigatória).
 export default async function CoordenacaoLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
+  const tema = await temaAtual()
   const [sessao, estadosBanner, contactosAgendados, tarefasUrgentes] = await Promise.all([
     getSessaoAtual(),
     obterEstadosBanner(supabase),
@@ -32,7 +35,7 @@ export default async function CoordenacaoLayout({ children }: { children: React.
 
   return (
     // O mesmo tema dos estúdios: fundo escuro, o que se toca em claro.
-    <div className="contraste flex min-h-full flex-col">
+    <div className={`${classeDoTema(tema)} flex min-h-full flex-col`}>
       {/* Faixa + barra num único wrapper sticky — ver nota equivalente
           em app/painel/[estudio]/layout.tsx. */}
       <div className="sticky top-0 z-10 flex flex-col">
@@ -49,6 +52,7 @@ export default async function CoordenacaoLayout({ children }: { children: React.
             <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
           </Link>
           <CoordenacaoNav tarefasUrgentes={tarefasUrgentes} />
+          <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
         </header>
       </div>
       <div className="flex-1">{children}</div>

@@ -1,0 +1,30 @@
+'use client'
+
+import { Moon, Sun } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { useTransition } from 'react'
+
+// Troca entre o tema claro e o escuro NESTE aparelho (a escolha fica num
+// cookie do browser — ver lib/tema.ts). Mostra o ícone do tema para onde
+// se vai: a lua quando está claro, o sol quando está escuro.
+export default function BotaoTema({ tema, className = '' }: { tema: 'claro' | 'escuro'; className?: string }) {
+  const router = useRouter()
+  const [aTrocar, iniciar] = useTransition()
+  const proximo = tema === 'escuro' ? 'claro' : 'escuro'
+  const rotulo = proximo === 'escuro' ? 'Mudar para o tema escuro' : 'Mudar para o tema claro'
+  return (
+    <button
+      type="button"
+      title={rotulo}
+      aria-label={rotulo}
+      disabled={aTrocar}
+      onClick={() => {
+        document.cookie = `rc_tema=${proximo}; path=/; max-age=31536000; samesite=lax`
+        iniciar(() => router.refresh())
+      }}
+      className={className}
+    >
+      {proximo === 'escuro' ? <Moon className="h-[18px] w-[18px]" strokeWidth={2.25} /> : <Sun className="h-[18px] w-[18px]" strokeWidth={2.25} />}
+    </button>
+  )
+}

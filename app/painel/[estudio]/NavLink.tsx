@@ -23,6 +23,14 @@ const ATALHOS_DA_PASTA: Record<string, { caminho: string; nome: string; icone: L
   clientes: [{ caminho: 'clientes/aniversarios', nome: 'Aniversários', icone: Cake, depoisDe: 'pagamentos' }],
 }
 
+// Contadores da navegação: cinzentos, para não competirem com o dourado
+// do módulo em que se está; a vermelho só os Alertas. Dentro da pílula
+// ativa (dourada) ficam escuros.
+function classeContador(id: string, ativo = false): string {
+  if (ativo) return 'bg-black/15 text-black'
+  return id === 'alertas' ? 'bg-red-600 text-white' : 'bg-zinc-500 text-white'
+}
+
 // Recebe só o id (uma string) e procura o ícone/cor aqui dentro — um
 // componente de ícone (função) não pode atravessar a fronteira
 // servidor→cliente como prop, só dados simples podem.
@@ -73,7 +81,7 @@ export function NavLinkTopBar({ href, id, aviso = 0 }: { href: string; id: strin
     >
       <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
       {!soIcone && nome}
-      {aviso > 0 && <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold leading-5 text-black">{aviso}</span>}
+      {aviso > 0 && <span className={`rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{aviso}</span>}
     </Link>
   )
 }
@@ -153,7 +161,7 @@ export function NavLinkComSubpastas({
       >
         <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
         {!soIcone && nome}
-        {totalAvisos > 0 && <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold leading-5 text-black">{totalAvisos}</span>}
+        {totalAvisos > 0 && <span className={`rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{totalAvisos}</span>}
         {modo === 'nomes' && <ChevronDown className="h-3 w-3 opacity-60" strokeWidth={2.5} />}
       </Link>
 
@@ -180,7 +188,7 @@ export function NavLinkComSubpastas({
                     <m.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} style={{ color: subAtivo ? undefined : PALETA[m.cor].tx }} />
                     {m.nome}
                     {(avisos[m.id] ?? 0) > 0 && (
-                      <span className="ml-auto rounded-full bg-brand px-1.5 text-[11px] font-bold leading-5 text-black">{avisos[m.id]}</span>
+                      <span className={`ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(m.id)}`}>{avisos[m.id]}</span>
                     )}
                   </Link>
                 ) : (
@@ -354,10 +362,11 @@ export function NavLinkPhone({ href, id, aviso = 0 }: { href: string; id: string
       aria-label={nome}
       aria-current={ativo ? 'page' : undefined}
       className="relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5"
-      style={{ color: ativo ? 'var(--brand)' : 'var(--muted)' }}
+      // --accent: o dourado que se lê em cada tema (mais escuro no claro).
+      style={{ color: ativo ? 'var(--accent)' : 'var(--muted)' }}
     >
       <Icone className="h-[22px] w-[22px]" strokeWidth={ativo ? 2.75 : 2.25} />
-      {aviso > 0 && <span className="absolute top-0 left-1/2 ml-1.5 rounded-full bg-brand px-1.5 text-[10px] leading-4 font-bold text-black">{aviso}</span>}
+      {aviso > 0 && <span className={`absolute top-0 left-1/2 ml-1.5 rounded-full px-1.5 text-[10px] leading-4 font-semibold ${classeContador(id)}`}>{aviso}</span>}
       <span className={`max-w-full truncate text-[11px] ${ativo ? 'font-semibold' : 'font-medium'}`}>{curto ?? nome}</span>
     </Link>
   )
@@ -422,7 +431,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
               <span key={v.cls} className={`relative flex flex-col items-center gap-0.5 ${v.cls}`} style={{ color: v.ativo ? 'var(--foreground)' : 'var(--muted)' }}>
                 <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={v.ativo ? 2.75 : 2.25} />
                 {v.avisos > 0 && (
-                  <span className="absolute -top-1.5 left-1/2 ml-1.5 rounded-full bg-brand px-1.5 text-[10px] leading-4 font-bold text-black">{v.avisos}</span>
+                  <span className="absolute -top-1.5 left-1/2 ml-1.5 rounded-full bg-zinc-500 px-1.5 text-[10px] leading-4 font-semibold text-white">{v.avisos}</span>
                 )}
                 <span className={`text-[11px] ${v.ativo ? 'font-semibold' : 'font-medium'}`}>Mais</span>
               </span>
@@ -447,7 +456,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
                 <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: PALETA[cor].bg, color: PALETA[cor].tx }}>
                   <Icone className="h-[22px] w-[22px]" strokeWidth={2.25} />
                   {i.acessivel && i.aviso > 0 && (
-                    <span className="absolute -top-1.5 -right-1.5 rounded-full bg-brand px-1.5 text-[10px] leading-4 font-bold text-black ring-2 ring-surface">{i.aviso}</span>
+                    <span className={`absolute -top-1.5 -right-1.5 rounded-full px-1.5 text-[10px] leading-4 font-semibold ring-2 ring-surface ${classeContador(i.id)}`}>{i.aviso}</span>
                   )}
                 </span>
                 <span className="mt-1.5 line-clamp-2 text-center text-xs leading-tight font-medium">{curto && nome.length > 16 ? curto : nome}</span>

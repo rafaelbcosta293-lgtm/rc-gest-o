@@ -41,6 +41,9 @@ type ClienteLista = {
 
 type PagamentoResumo = { cliente_id: string; valido_ate: string | null; em_dia: boolean }
 
+// Valor interno para a lista "Sem serviço" (não é nenhum serviço real).
+const SEM_SERVICO = -1
+
 const FILTROS: { valor: EstadoCliente | 'Todos'; label: string }[] = [
   { valor: 'Todos', label: 'Todos' },
   { valor: 'Ativo', label: 'Ativos' },
@@ -106,17 +109,20 @@ export default async function ClientesPage({
   const { estudio: slug } = await params
   const { estado: estadoParam, ordem: ordemParam, dir: dirParam, falta: faltaParam, servico: servicoParam } = await searchParams
   // Serviço: cada um tem a sua lista de clientes (o PT é o de sempre).
-  const servicoSel = Number(servicoParam) > 0 ? Number(servicoParam) : SERVICO_PT
+  // "sem": as fichas que não estão em serviço nenhum (ex.: tirou-se o
+  // serviço a um duplicado) — sem esta lista não apareciam em lado nenhum.
+  const semServico = servicoParam === 'sem'
+  const servicoSel = semServico ? SEM_SERVICO : Number(servicoParam) > 0 ? Number(servicoParam) : SERVICO_PT
   const ePt = servicoSel === SERVICO_PT
   // Para os links manterem o serviço escolhido.
-  const servicoQs = ePt ? undefined : String(servicoSel)
+  const servicoQs = ePt ? undefined : semServico ? 'sem' : String(servicoSel)
   // Filtro "Dados incompletos": 'qualquer' (falta pelo menos um campo)
   // ou um campo em concreto (ex.: só quem não tem NIF).
   const falta: CampoFicha | 'qualquer' | null =
     faltaParam === 'qualquer' ? 'qualquer' : ehCampoFicha(faltaParam) ? faltaParam : null
   // Sem filtro na URL, mostra os ativos por omissão — "Todos" passa a
   // ser uma escolha explícita, como qualquer outro filtro.
-  const estado = estadoParam ?? 'Ativo'
+  const estado = estadoParam ?? (semServico ? 'Todos' : 'Ativo')
   const ordem: Ordem = ordemParam === 'numero' || ordemParam === 'inscricao' ? ordemParam : 'nome'
   const direcao: Direcao = dirParam === 'asc' || dirParam === 'desc' ? dirParam : DIRECAO_POR_OMISSAO[ordem]
   const agora = new Date()
@@ -128,13 +134,19 @@ export default async function ClientesPage({
   }
 
   // Noutro serviço, o estado e o início vêm da inscrição nesse serviço.
-  const [servicos, { data: inscricoesData }, { data: ativosPorServicoData }] = await Promise.all([
+  const [servicos, { data: inscricoesData }, { data: ativosPorServicoData }, { data: foraDoPtData }] = await Promise.all([
     carregarServicos(supabase, { soAtivos: true }),
     ePt
       ? Promise.resolve({ data: [] as { cliente_id: string; estado: EstadoCliente; inicio: string | null; saiu_em: string | null }[] })
       : supabase.from('clientes_servicos').select('cliente_id, estado, inicio, saiu_em').eq('servico_id', servicoSel),
     supabase.from('clientes_servicos').select('servico_id, clientes!inner(estudio_id)').eq('estado', 'Ativo').eq('clientes.estudio_id', estudio.id),
+    // Fichas fora do Treino Personalizado, com os serviços em que estão.
+    supabase.from('clientes').select('id, estado, clientes_servicos(cliente_id)').eq('estudio_id', estudio.id).eq('cliente_pt', false),
   ])
+  // As que não estão em serviço nenhum.
+  const fichasSemServico = ((foraDoPtData ?? []) as { id: string; estado: EstadoCliente; clientes_servicos: { cliente_id: string }[] | null }[]).filter(
+    (c) => (c.clientes_servicos ?? []).length === 0
+  )
   const inscricaoPorCliente = new Map(
     ((inscricoesData ?? []) as { cliente_id: string; estado: EstadoCliente; inicio: string | null; saiu_em: string | null }[]).map((i) => [
       i.cliente_id,
@@ -156,6 +168,8 @@ export default async function ClientesPage({
   if (ePt) {
     query = query.eq('cliente_pt', true)
     if (estado !== 'Todos') query = query.eq('estado', estado)
+  } else if (semServico) {
+    query = query.in('id', [...fichasSemServico.map((c) => c.id), '00000000-0000-0000-0000-000000000000'])
   } else {
     query = query.in('id', [...inscricaoPorCliente.keys(), '00000000-0000-0000-0000-000000000000'])
   }
@@ -177,7 +191,10 @@ export default async function ClientesPage({
     query,
     ePt
       ? supabase.from('clientes').select('estado').eq('estudio_id', estudio.id).eq('cliente_pt', true).eq('teste', false)
-      : Promise.resolve({ data: [...inscricaoPorCliente.values()].map((i) => ({ estado: i.estado })), error: null }),
+      : Promise.resolve({
+          data: semServico ? fichasSemServico.map((c) => ({ estado: c.estado })) : [...inscricaoPorCliente.values()].map((i) => ({ estado: i.estado })),
+          error: null,
+        }),
     ePt
       ? supabase.from('v_estado_pagamento').select('cliente_id, valido_ate, em_dia').eq('estudio_id', estudio.id)
       : supabase
@@ -393,6 +410,17 @@ export default async function ClientesPage({
                   </Link>
                 )
               })}
+              {/* Só aparece quando há fichas sem serviço nenhum. */}
+              {fichasSemServico.length > 0 && (
+                <Link
+                  href={`/painel/${slug}/clientes${construirQuery({ ordem: ordemParam, dir: dirParam }, { servico: 'sem' })}`}
+                  aria-current={semServico ? 'page' : undefined}
+                  title="Fichas que não estão em serviço nenhum"
+                  className="barra-item"
+                >
+                  Sem serviço <span className="font-normal text-muted">{fichasSemServico.length}</span>
+                </Link>
+              )}
             </div>
           ) : null
         }

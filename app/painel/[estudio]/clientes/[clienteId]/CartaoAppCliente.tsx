@@ -13,12 +13,16 @@ const dataHora = (iso: string | null) =>
 export default async function CartaoAppCliente({
   slug,
   clienteId,
-  podeGerir,
+  podeConvidar,
+  podeTirar,
   aviso,
 }: {
   slug: string
   clienteId: string
-  podeGerir: boolean
+  // Enviar o convite / nova password: gestão e conta do estúdio.
+  podeConvidar: boolean
+  // Tirar o acesso: só a gestão.
+  podeTirar: boolean
   aviso: { app?: string; link?: string; motivo?: string }
 }) {
   const supabase = await createClient()
@@ -55,7 +59,7 @@ export default async function CartaoAppCliente({
         </div>
       )}
 
-      {podeGerir && (
+      {podeConvidar && (
         <div className="mt-3 flex flex-wrap gap-2">
           <form action={convidarParaApp}>
             <input type="hidden" name="estudio_slug" value={slug} />
@@ -64,7 +68,7 @@ export default async function CartaoAppCliente({
               {!conta || !conta.ativa ? 'Enviar convite por SMS' : conta.ativada_em ? 'Enviar nova password por SMS' : 'Reenviar convite'}
             </button>
           </form>
-          {conta?.ativa && (
+          {podeTirar && conta?.ativa && (
             <form action={desativarAcessoApp}>
               <input type="hidden" name="estudio_slug" value={slug} />
               <input type="hidden" name="cliente_id" value={clienteId} />

@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
+import { podeConvidarParaApp } from '@/lib/data/acessos'
 import { ESTADOS_CLIENTE, ALERTAS } from '@/lib/data/constantes'
 import { mesesAtivo } from '@/lib/data/clientes'
 import { proximoAniversario, idadeEm, fmtDiaMes } from '@/lib/data/aniversarios'
@@ -359,7 +360,13 @@ export default async function FichaCompletaClientePage({
       </Link>
       </div>
 
-      <CartaoAppCliente slug={slug} clienteId={clienteId} podeGerir={ehGestao} aviso={{ app: avisoApp, link: linkApp, motivo: motivoApp }} />
+      <CartaoAppCliente
+        slug={slug}
+        clienteId={clienteId}
+        podeConvidar={podeConvidarParaApp(sessao.email, slug, ehGestao)}
+        podeTirar={ehGestao}
+        aviso={{ app: avisoApp, link: linkApp, motivo: motivoApp }}
+      />
     </div>
     </JanelaClientes>
   )

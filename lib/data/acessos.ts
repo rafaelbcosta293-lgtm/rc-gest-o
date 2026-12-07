@@ -38,6 +38,14 @@ export function slugEstudioDoEmailPartilhado(email: string | null): string | nul
   return null
 }
 
+// Quem pode dar a um cliente o acesso à app do cliente (convite e nova
+// password por SMS): a gestão, e a conta partilhada do próprio estúdio —
+// é na receção que o cliente pede o acesso ou diz que se esqueceu da
+// password. As contas pessoais dos instrutores não.
+export function podeConvidarParaApp(email: string | null, slug: string, ehGestao: boolean): boolean {
+  return ehGestao || slugEstudioDoEmailPartilhado(email) === slug
+}
+
 // Além das contas fixas (podeAcederEstudio), uma conta pessoal
 // criada pela Administração também entra num estúdio depois de o dono a
 // aprovar em Equipa ("Dar acesso") — isso grava uma linha em

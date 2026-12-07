@@ -5,6 +5,9 @@ import {
   ehEmailSemConta,
   emailPerfilSemConta,
   permissoesDaConta,
+  podeConvidarParaApp,
+  EMAIL_GERAL,
+  EMAIL_POR_ESTUDIO,
 } from './acessos'
 
 describe('permissões das contas pessoais', () => {
@@ -42,5 +45,25 @@ describe('ehContaPartilhada', () => {
     expect(ehContaPartilhada('rafaelbcosta293@gmail.com')).toBe(false)
     expect(ehContaPartilhada('instrutor@example.com')).toBe(false)
     expect(ehContaPartilhada(null)).toBe(false)
+  })
+})
+
+describe('quem pode dar acesso à app do cliente', () => {
+  it('a gestão pode em qualquer estúdio', () => {
+    expect(podeConvidarParaApp('alguem@exemplo.pt', 'fatima', true)).toBe(true)
+    expect(podeConvidarParaApp(null, 'leiria', true)).toBe(true)
+  })
+
+  it('a conta de cada estúdio pode, mas só no seu', () => {
+    expect(podeConvidarParaApp(EMAIL_POR_ESTUDIO.fatima, 'fatima', false)).toBe(true)
+    expect(podeConvidarParaApp(EMAIL_POR_ESTUDIO.fatima.toUpperCase(), 'fatima', false)).toBe(true)
+    expect(podeConvidarParaApp(EMAIL_POR_ESTUDIO.fatima, 'leiria', false)).toBe(false)
+    expect(podeConvidarParaApp(EMAIL_POR_ESTUDIO.leiria, 'leiria', false)).toBe(true)
+  })
+
+  it('as contas pessoais e a geral sem papel de gestão não podem', () => {
+    expect(podeConvidarParaApp('instrutor@exemplo.pt', 'fatima', false)).toBe(false)
+    expect(podeConvidarParaApp(EMAIL_GERAL, 'fatima', false)).toBe(false)
+    expect(podeConvidarParaApp(null, 'fatima', false)).toBe(false)
   })
 })

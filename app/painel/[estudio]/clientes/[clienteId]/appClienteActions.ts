@@ -6,13 +6,15 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
+import { podeConvidarParaApp } from '@/lib/data/acessos'
 import { primeiroNomeExibicao } from '@/lib/data/clientes'
 import { enviarSms, normalizarTelefoneSms } from '@/lib/sms/gateway'
 import { appClientesConfigurada, ligarAppClientes, urlAppClientes } from '@/lib/appClientes/ligacao'
 import { DIAS_CONVITE, gerarCodigo, linkAtivacao, mensagemConvite } from '@/lib/appClientes/convite'
 
-// Convite / desativação do acesso de um cliente à app do cliente. Só a
-// gestão do estúdio. A conta é criada na base de dados da APP (separada)
+// Convite / desativação do acesso de um cliente à app do cliente. O
+// convite (e a nova password) pode ser enviado pela gestão ou pela conta
+// do próprio estúdio; tirar o acesso é só da gestão. A conta é criada na base de dados da APP (separada)
 // através das funções sync_* — esta ação corre no servidor da gestão.
 
 function voltar(slug: string, clienteId: string, qs: Record<string, string>): never {
@@ -23,7 +25,9 @@ export async function convidarParaApp(formData: FormData) {
   const slug = String(formData.get('estudio_slug'))
   const clienteId = String(formData.get('cliente_id'))
   const sessao = await getSessaoAtual()
-  if (!papeisDaSessao(sessao).ehGestao) voltar(slug, clienteId, { error: 'Só a gestão pode dar acesso à app.' })
+  if (!podeConvidarParaApp(sessao.email, slug, papeisDaSessao(sessao).ehGestao)) {
+    voltar(slug, clienteId, { error: 'Só a gestão ou a conta do estúdio podem dar acesso à app.' })
+  }
   if (!appClientesConfigurada()) voltar(slug, clienteId, { error: 'A app do cliente ainda não está configurada.' })
 
   const supabase = await createClient()

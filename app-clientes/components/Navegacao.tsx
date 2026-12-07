@@ -21,7 +21,8 @@ export default function Navegacao({ comVideos = false }: { comVideos?: boolean }
     <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
       <ul className={`mx-auto grid max-w-lg px-2 ${itens.length === 5 ? 'grid-cols-5' : 'grid-cols-4'}`}>
         {itens.map(({ href, rotulo, Icone }) => {
-          const ativo = href === '/' ? caminho === '/' : caminho.startsWith(href)
+          // O plano de treino abre-se a partir de "Treinos": fica esse separador aceso.
+          const ativo = href === '/' ? caminho === '/' : caminho.startsWith(href) || (href === '/treinos' && caminho.startsWith('/plano'))
           return (
             <li key={href}>
               <Link

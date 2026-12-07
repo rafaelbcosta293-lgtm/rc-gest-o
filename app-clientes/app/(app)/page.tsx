@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, CalendarPlus, ChevronRight, Clock, MonitorPlay, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarPlus, ChevronRight, ClipboardList, Clock, MonitorPlay, UserRound } from 'lucide-react'
 import { BlocoData, Cartao, Etiqueta, Seccao, type Tom } from '@/components/ui'
-import { contaAtual, pedidosEmCurso, totalAulasVirtuais } from '@/lib/dados'
+import { contaAtual, pedidosEmCurso, planosDeTreino, totalAulasVirtuais } from '@/lib/dados'
 import { diaLongo, diaPorExtenso, hojeLisboa, instanteAtual, jaPassou } from '@/lib/datas'
 import { criarSupabase } from '@/lib/supabase'
 import { plural } from '@/lib/vistas'
@@ -25,12 +25,13 @@ export default async function InicioPage() {
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
   const supabase = await criarSupabase()
-  const [{ data: treinos }, { data: inscricoes }, { count: presencasMes }, pedidos, totalVideos] = await Promise.all([
+  const [{ data: treinos }, { data: inscricoes }, { count: presencasMes }, pedidos, totalVideos, planos] = await Promise.all([
     supabase.from('treinos').select('id, data, hora_inicio, duracao_min, servico, instrutor').gte('data', hoje).eq('estado', 'Agendado').order('data').order('hora_inicio').limit(20),
     supabase.from('inscricoes').select('estado, aula:aulas(id, data, hora_inicio, duracao_min, servico, instrutor, estado)').neq('estado', 'Cancelada'),
     supabase.from('presencas').select('id', { count: 'exact', head: true }).eq('estado', 'Presente').gte('data', `${hoje.slice(0, 7)}-01`),
     pedidosEmCurso(),
     totalAulasVirtuais(),
+    planosDeTreino(),
   ])
 
   const marcacoes: Marcacao[] = [
@@ -98,6 +99,24 @@ export default async function InicioPage() {
             <CalendarPlus className="h-4 w-4" /> Ver aulas
           </Link>
         </div>
+      )}
+
+      {/* O plano de treino, logo a seguir à próxima sessão: é o que se
+          abre durante o treino (ex.: no Treino Acompanhado). */}
+      {planos.length > 0 && (
+        <Link href="/plano" className="mt-3 flex items-center gap-3.5 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border active:bg-soft">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-brand">
+            <ClipboardList className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">O meu plano de treino</span>
+            <span className="mt-0.5 block truncate text-sm leading-snug text-muted">
+              {planos[0].titulo} · {plural(planos[0].exercicios.length, 'exercício', 'exercícios')}
+              {planos.length > 1 ? ` · mais ${planos.length - 1}` : ''}
+            </span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-zinc-300" />
+        </Link>
       )}
 
       {/* Resumo */}

@@ -1,10 +1,11 @@
-import { CalendarClock, CalendarX2 } from 'lucide-react'
+import Link from 'next/link'
+import { CalendarClock, CalendarX2, ChevronRight, ClipboardList } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio, type Tom } from '@/components/ui'
-import { contaAtual, pedidosEmCurso, type Treino } from '@/lib/dados'
+import { contaAtual, pedidosEmCurso, planosDeTreino, type Treino } from '@/lib/dados'
 import { dataCurta, diaPorExtenso, hojeLisboa, instanteAtual, jaPassou } from '@/lib/datas'
 import { criarSupabase } from '@/lib/supabase'
-import { ultimoPedidoPorAlvo } from '@/lib/vistas'
+import { plural, ultimoPedidoPorAlvo } from '@/lib/vistas'
 
 export const metadata = { title: 'Treinos' }
 
@@ -18,9 +19,10 @@ export default async function TreinosPage() {
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
   const supabase = await criarSupabase()
-  const [{ data }, pedidos] = await Promise.all([
+  const [{ data }, pedidos, planos] = await Promise.all([
     supabase.from('treinos').select('id, data, hora_inicio, duracao_min, servico, instrutor, estado').order('data').order('hora_inicio'),
     pedidosEmCurso(),
+    planosDeTreino(),
   ])
   const treinos = (data ?? []) as Treino[]
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
@@ -33,6 +35,22 @@ export default async function TreinosPage() {
   return (
     <div>
       <TituloPagina titulo="Treinos" subtitulo="Para marcar ou mudar de horário, fale com o seu treinador." />
+
+      {planos.length > 0 && (
+        <Link href="/plano" className="mt-4 flex items-center gap-3.5 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border active:bg-soft">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-brand">
+            <ClipboardList className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Plano de treino</span>
+            <span className="mt-0.5 block truncate text-sm leading-snug text-muted">
+              {planos[0].titulo} · {plural(planos[0].exercicios.length, 'exercício', 'exercícios')}
+              {planos.length > 1 ? ` · mais ${planos.length - 1}` : ''}
+            </span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-zinc-300" />
+        </Link>
+      )}
 
       <Seccao titulo={proximos.length > 0 ? `Próximos · ${proximos.length}` : 'Próximos'}>
         {proximos.length === 0 ? (

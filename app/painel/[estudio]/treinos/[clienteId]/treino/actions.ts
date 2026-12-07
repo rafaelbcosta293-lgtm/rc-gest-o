@@ -30,7 +30,7 @@ async function autorPorOmissao(supabase: SupabaseClient, estudioId: number): Pro
 // com a data dada e "sem treino associado".
 async function abrirOuCriarPlano(
   supabase: SupabaseClient,
-  o: { estudioSlug: string; estudioId: number; clienteId: string; eventoId: string | null; data: string }
+  o: { estudioSlug: string; estudioId: number; clienteId: string; eventoId: string | null; data: string; naApp?: boolean }
 ): Promise<{ href: string } | { error: string }> {
   const base = `/painel/${o.estudioSlug}/treinos/${o.clienteId}`
   let data = o.data
@@ -53,6 +53,7 @@ async function abrirOuCriarPlano(
       pt_id: await autorPorOmissao(supabase, o.estudioId),
       agenda_evento_id: o.eventoId,
       nota_proxima: '',
+      na_app: o.naApp === true,
     })
     .select('id')
     .single()
@@ -69,6 +70,42 @@ async function abrirOuCriarPlano(
   revalidatePath(base)
   revalidatePath(`/painel/${o.estudioSlug}/agenda`)
   return { href: `${base}/treino/${sessao.id}` }
+}
+
+// O cliente tem o serviço Treino Acompanhado (ativo ou ainda pendente)?
+async function fazTreinoAcompanhado(supabase: SupabaseClient, clienteId: string): Promise<boolean> {
+  const { data: servico } = await supabase.from('servicos').select('id').eq('chave', 'acompanhado').maybeSingle()
+  if (!servico) return false
+  const { data } = await supabase
+    .from('clientes_servicos')
+    .select('cliente_id')
+    .eq('cliente_id', clienteId)
+    .eq('servico_id', servico.id)
+    .in('estado', ['Ativo', 'Pendente'])
+    .limit(1)
+  return (data ?? []).length > 0
+}
+
+// Mostrar (ou deixar de mostrar) um plano na app do cliente. O cliente
+// vê o título, a data, quem fez o plano e os exercícios — nunca as notas
+// internas. A cópia para a app segue na volta seguinte (até um minuto).
+export async function definirPlanoNaApp(input: {
+  estudioSlug: string
+  clienteId: string
+  id: string
+  naApp: boolean
+}): Promise<{ ok: true } | { error: string }> {
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('sessoes')
+    .update({ na_app: input.naApp })
+    .eq('id', input.id)
+    .eq('cliente_id', input.clienteId)
+    .select('id')
+  if (error || !data || data.length === 0) return { error: 'Não foi possível guardar.' }
+  revalidatePath(`/painel/${input.estudioSlug}/treinos/${input.clienteId}`)
+  revalidatePath(`/painel/${input.estudioSlug}/acompanhado`)
+  return { ok: true }
 }
 
 // "Planear este treino", num evento da Agenda: um toque abre o plano
@@ -96,7 +133,10 @@ export async function iniciarTreino(formData: FormData) {
 
   const treinos = await treinosMarcadosDoCliente(supabase, clienteId, hoje)
   const proximo = treinos.find((t) => !t.planoId && t.data >= hoje)
-  const resultado = await abrirOuCriarPlano(supabase, { estudioSlug, estudioId, clienteId, eventoId: proximo?.id ?? null, data: hoje })
+  // Sem treino da Agenda a que ligar, num cliente de Treino Acompanhado:
+  // é o plano individual que ele segue na sessão — nasce já "na app".
+  const naApp = !proximo && (await fazTreinoAcompanhado(supabase, clienteId))
+  const resultado = await abrirOuCriarPlano(supabase, { estudioSlug, estudioId, clienteId, eventoId: proximo?.id ?? null, data: hoje, naApp })
   if ('error' in resultado) {
     redirect(`/painel/${estudioSlug}/treinos/${clienteId}?error=${encodeURIComponent(resultado.error)}`)
   }

@@ -32,6 +32,17 @@ export default async function PaginaServicoGrupo({
     carregarClientesDoServico(supabase, estudio.id, servico.id, hoje),
     carregarOcupacaoSemana(supabase, estudio.id, servico.id, dias[0], dias[6]),
   ])
+  // Treino Acompanhado: quantos planos de cada cliente estão na app.
+  const planosNaApp: Record<string, number> = {}
+  if (chave === 'acompanhado' && clientes.length > 0) {
+    const { data } = await supabase
+      .from('sessoes')
+      .select('cliente_id')
+      .eq('na_app', true)
+      .in('cliente_id', clientes.map((c) => c.clienteId))
+      .limit(5000)
+    for (const p of data ?? []) planosNaApp[p.cliente_id as string] = (planosNaApp[p.cliente_id as string] ?? 0) + 1
+  }
   const basePath = `/painel/${slug}/${chave}`
   const mostrarInativos = sp.inativos === '1'
   const qs = new URLSearchParams()
@@ -56,6 +67,7 @@ export default async function PaginaServicoGrupo({
           mostrarInativos={mostrarInativos}
           hrefInativos={hrefInativos}
           comPlano={chave === 'acompanhado'}
+          planosNaApp={planosNaApp}
         />
       }
     />

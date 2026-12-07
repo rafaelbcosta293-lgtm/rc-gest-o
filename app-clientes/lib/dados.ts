@@ -36,6 +36,10 @@ export type Aula = {
   cancelar_ate: string | null
 }
 export type Treino = { id: string; data: string; hora_inicio: string; duracao_min: number; servico: string | null; instrutor: string | null; estado: string }
+// Plano de treino que o estúdio mostra ao cliente (ex.: o plano
+// individual de quem faz Treino Acompanhado).
+export type ExercicioPlano = { bloco: string; nome: string; series: string | null; reps: string | null; carga: string | null; descanso: string | null; nota: string | null }
+export type Plano = { id: string; data: string; titulo: string; autor: string | null; exercicios: ExercicioPlano[] }
 export type Pedido = { id: string; tipo: string; alvo: string; estado: string; resposta: string | null; criado_em: string }
 export type Presenca = { id: string; data: string; estado: string; tipo: string }
 export type Avaliacao = {
@@ -95,3 +99,10 @@ export async function pedidosEmCurso(): Promise<Pedido[]> {
     .limit(50)
   return (data ?? []) as Pedido[]
 }
+
+// Os planos de treino do cliente, do mais recente para o mais antigo.
+export const planosDeTreino = cache(async (): Promise<Plano[]> => {
+  const supabase = await criarSupabase()
+  const { data } = await supabase.from('planos').select('id, data, titulo, autor, exercicios').order('data', { ascending: false }).order('id')
+  return ((data ?? []) as unknown as Plano[]).map((p) => ({ ...p, exercicios: Array.isArray(p.exercicios) ? p.exercicios : [] }))
+})

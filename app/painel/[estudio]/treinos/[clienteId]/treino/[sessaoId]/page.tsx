@@ -7,6 +7,7 @@ import type { ItemCatalogo } from '@/lib/data/catalogo'
 import { associarTreino, registarTreino } from '../actions'
 import { rotuloTreinoMarcado, treinosMarcadosDoCliente } from '@/lib/data/controloInstrutoresDados'
 import SubmitButton from '@/components/SubmitButton'
+import PlanoNaApp from '@/app/painel/[estudio]/treinos/PlanoNaApp'
 import TreinoForm, { type LinhaExercicio } from '../../../TreinoForm'
 import type { BlocoTipo } from '@/lib/data/constantes'
 import { ArrowLeft, CalendarCheck, CalendarX } from 'lucide-react'
@@ -71,9 +72,10 @@ export default async function EditarTreinoPage({
   // O treino da Agenda a que este plano está ligado (pode ser mais
   // antigo do que a lista dos treinos próximos) e os outros treinos do
   // cliente a que se pode associar.
-  const [pts, treinosMarcados, { data: eventoLigado }] = await Promise.all([
+  const [pts, treinosMarcados, { data: contaApp }, { data: eventoLigado }] = await Promise.all([
     getEquipaDoEstudio(supabase, estudio.id, sessao.pt_id),
     treinosMarcadosDoCliente(supabase, clienteId, hoje),
+    supabase.from('app_clientes_contas').select('ativa').eq('cliente_id', clienteId).maybeSingle(),
     sessao.agenda_evento_id
       ? supabase.from('agenda_eventos').select('id, data, hora_inicio, estado, pt:perfis!pt_id(nome)').eq('id', sessao.agenda_evento_id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -139,14 +141,16 @@ export default async function EditarTreinoPage({
         <ArrowLeft className="h-4 w-4" /> {cliente.nome}
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
-        {sessao.correu ? 'Treino' : sessao.data > hoje ? 'Planear treino' : 'Treino de hoje'}
+        {sessao.na_app && !sessao.agenda_evento_id ? 'Plano de treino' : sessao.correu ? 'Treino' : sessao.data > hoje ? 'Planear treino' : 'Treino de hoje'}
       </h1>
       <p className="mt-1 text-sm text-muted">{cliente.nome}</p>
 
       {/* A que treino da Agenda pertence este plano. */}
       <div
         className={`mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border px-3 py-2 text-sm ${
-          treinoLigado && treinoLigado.estado !== 'Cancelado'
+          // Um plano que o cliente segue na app (ex.: Treino Acompanhado)
+          // não precisa de treino da Agenda: fica sem o aviso.
+          (treinoLigado && treinoLigado.estado !== 'Cancelado') || (!treinoLigado && sessao.na_app)
             ? 'border-border-subtle text-foreground'
             : 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
         }`}
@@ -160,7 +164,9 @@ export default async function EditarTreinoPage({
         ) : (
           <span className="inline-flex items-center gap-1.5 font-medium">
             <CalendarX className="h-4 w-4 shrink-0" />
-            Este plano não está associado a nenhum treino da Agenda.
+            {sessao.na_app
+              ? 'Plano individual, sem treino da Agenda — o cliente segue-o na app.'
+              : 'Este plano não está associado a nenhum treino da Agenda.'}
           </span>
         )}
         {outrosTreinos.length > 0 && (
@@ -196,6 +202,14 @@ export default async function EditarTreinoPage({
           </details>
         )}
       </div>
+
+      <PlanoNaApp
+        estudioSlug={slug}
+        clienteId={clienteId}
+        sessaoId={sessao.id}
+        inicial={!!sessao.na_app}
+        temContaNaApp={!!contaApp?.ativa}
+      />
 
       <TreinoForm
         estudioSlug={slug}

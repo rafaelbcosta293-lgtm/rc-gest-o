@@ -13,6 +13,7 @@ import {
   type DadosConta,
   type EventoGestao,
   type InscricaoGestao,
+  type PlanoGestao,
   type PresencaGestao,
 } from './copia'
 import {
@@ -264,7 +265,7 @@ export async function sincronizarAppClientes(
   if (devidas.length === 0) return rel
 
   const ids = devidas.map((c) => c.cliente_id)
-  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR] = await Promise.all([
+  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR] = await Promise.all([
     admin.from('clientes').select('id, nome, nome_preferido').in('id', ids),
     admin
       .from('agenda_eventos')
@@ -293,8 +294,16 @@ export async function sincronizarAppClientes(
       )
       .in('cliente_id', ids)
       .limit(5000),
+    // Planos de treino que a equipa marcou como "na app do cliente".
+    admin
+      .from('sessoes')
+      .select('id, cliente_id, data, foco, tipo_treino, pt_id, sessao_exercicios(ordem, bloco, exercicio_nome, series, reps, carga, descanso, nota)')
+      .in('cliente_id', ids)
+      .eq('na_app', true)
+      .order('data', { ascending: false })
+      .limit(2000),
   ])
-  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR]) if (r.error) throw new Error(r.error.message)
+  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR]) if (r.error) throw new Error(r.error.message)
 
   const agrupar = <T extends { cliente_id: string }>(xs: T[]) => {
     const m = new Map<string, T[]>()
@@ -310,6 +319,7 @@ export async function sincronizarAppClientes(
     )
   )
   const avaliacoes = agrupar((avaliacoesR.data ?? []) as AvaliacaoGestao[])
+  const planos = agrupar((planosR.data ?? []) as unknown as PlanoGestao[])
 
   const mudaram: { conta: Conta; dados: DadosConta; hash: string }[] = []
   const iguais: Conta[] = []
@@ -322,6 +332,7 @@ export async function sincronizarAppClientes(
       presencas: presencas.get(conta.cliente_id) ?? [],
       inscricoes: inscricoes.get(conta.cliente_id) ?? [],
       avaliacoes: avaliacoes.get(conta.cliente_id) ?? [],
+      planos: planos.get(conta.cliente_id) ?? [],
       aulasNaApp,
       servicos,
       nomes,

@@ -101,9 +101,65 @@ export type AvaliacaoGestao = {
   proxima_reavaliacao: string | null
 }
 
+// Plano de treino marcado na gestão como "na app do cliente".
+export type PlanoGestao = {
+  id: string
+  cliente_id: string
+  data: string
+  foco: string | null
+  tipo_treino: string | null
+  pt_id: string | null
+  sessao_exercicios: {
+    ordem: number
+    bloco: string
+    exercicio_nome: string
+    series: string | null
+    reps: string | null
+    carga: string | null
+    descanso: string | null
+    nota: string | null
+  }[]
+}
+export type ExercicioApp = { bloco: string; nome: string; series: string | null; reps: string | null; carga: string | null; descanso: string | null; nota: string | null }
+export type PlanoApp = { id: string; data: string; titulo: string; autor: string | null; exercicios: ExercicioApp[] }
+
+// Quantos planos, no máximo, um cliente vê na app (os mais recentes).
+export const MAX_PLANOS_NA_APP = 8
+
+const limpo = (v: string | null) => v?.trim() || null
+
+// Os planos que vão para a app: só os que têm exercícios, do mais
+// recente para o mais antigo, com o que o cliente precisa para treinar —
+// nunca as notas internas do plano ("como correu", nota para o próximo PT).
+export function montarPlanos(planos: PlanoGestao[], nomes: Map<string, string>): PlanoApp[] {
+  return planos
+    .map((p) => ({
+      id: p.id,
+      data: p.data,
+      titulo: [limpo(p.tipo_treino), limpo(p.foco)].filter(Boolean).join(' · ') || 'Plano de treino',
+      autor: p.pt_id ? primeiroNome(nomes.get(p.pt_id) ?? '') || null : null,
+      exercicios: [...(p.sessao_exercicios ?? [])]
+        .filter((e) => e.exercicio_nome?.trim())
+        .sort((a, b) => a.ordem - b.ordem)
+        .map((e) => ({
+          bloco: e.bloco,
+          nome: e.exercicio_nome.trim(),
+          series: limpo(e.series),
+          reps: limpo(e.reps),
+          carga: limpo(e.carga),
+          descanso: limpo(e.descanso),
+          nota: limpo(e.nota),
+        })),
+    }))
+    .filter((p) => p.exercicios.length > 0)
+    .sort((a, b) => b.data.localeCompare(a.data) || a.id.localeCompare(b.id))
+    .slice(0, MAX_PLANOS_NA_APP)
+}
+
 export type DadosConta = {
   conta_id: string
   nome: string
+  planos: PlanoApp[]
   inscricoes: { aula_id: string; estado: string }[]
   treinos: { id: string; data: string; hora_inicio: string; duracao_min: number; servico: string | null; instrutor: string | null; estado: string }[]
   presencas: { id: string; data: string; estado: string; tipo: string }[]
@@ -123,6 +179,7 @@ export function montarDadosConta(input: {
   aulasNaApp: Set<string>
   servicos: Map<number, { nome: string }>
   nomes: Map<string, string>
+  planos?: PlanoGestao[]
 }): DadosConta {
   const nomeServico = (id: number | null) => (id != null ? input.servicos.get(id)?.nome ?? null : null)
   const treinos = input.eventos
@@ -148,6 +205,7 @@ export function montarDadosConta(input: {
   return {
     conta_id: input.contaId,
     nome: input.nome,
+    planos: montarPlanos(input.planos ?? [], input.nomes),
     inscricoes: input.inscricoes
       .filter((i) => input.aulasNaApp.has(i.aula_id))
       .map((i) => ({ aula_id: i.aula_id, estado: i.estado }))

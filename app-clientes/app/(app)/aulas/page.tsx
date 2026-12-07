@@ -1,7 +1,8 @@
-import { CalendarX2 } from 'lucide-react'
+import Link from 'next/link'
+import { CalendarX2, ClipboardList } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import { Etiqueta, TituloPagina, Vazio } from '@/components/ui'
-import { contaAtual, pedidosEmCurso, type Aula } from '@/lib/dados'
+import { contaAtual, pedidosEmCurso, planosDeTreino, type Aula } from '@/lib/dados'
 import { diaDoMes, diaSemanaCurto, hojeLisboa, instanteAtual, quandoAbre, tituloDia } from '@/lib/datas'
 import { criarSupabase } from '@/lib/supabase'
 import { estadoAula, ultimoPedidoPorAlvo, vagas } from '@/lib/vistas'
@@ -13,7 +14,7 @@ export default async function AulasPage() {
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
   const supabase = await criarSupabase()
-  const [{ data: aulasData }, { data: inscricoesData }, pedidos] = await Promise.all([
+  const [{ data: aulasData }, { data: inscricoesData }, pedidos, planos] = await Promise.all([
     supabase
       .from('aulas')
       .select('id, servico, data, hora_inicio, duracao_min, instrutor, lotacao, ocupadas, estado, reserva_abre_em, cancelar_ate')
@@ -22,6 +23,7 @@ export default async function AulasPage() {
       .order('hora_inicio'),
     supabase.from('inscricoes').select('aula_id, estado'),
     pedidosEmCurso(),
+    planosDeTreino(),
   ])
   const inscrito = new Set((inscricoesData ?? []).filter((i) => i.estado !== 'Cancelada').map((i) => i.aula_id as string))
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
@@ -105,6 +107,14 @@ export default async function AulasPage() {
                           </div>
                           <p className="shrink-0 text-xs font-medium text-muted">{vagas(a)}</p>
                         </div>
+                      )}
+
+                      {/* Treino Acompanhado com lugar reservado e um plano
+                          preparado: o atalho para o seguir durante a aula. */}
+                      {eu && !cancelada && planos.length > 0 && /acompanhado/i.test(a.servico) && (
+                        <Link href="/plano" className="mt-3.5 flex h-11 items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[0.95rem] font-semibold text-white active:bg-zinc-800">
+                          <ClipboardList className="h-4 w-4 text-brand" /> Ver o meu plano de treino
+                        </Link>
                       )}
 
                       <div className="mt-3.5 empty:hidden">

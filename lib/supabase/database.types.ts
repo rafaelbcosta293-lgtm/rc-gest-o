@@ -135,6 +135,9 @@ export type Sessao = {
   agenda_evento_id: string | null
   // Tipo de treino (ver lib/data/tiposTreino.ts).
   tipo_treino: string | null
+  // O cliente vê este plano na app do cliente (ex.: o plano individual
+  // de quem faz Treino Acompanhado).
+  na_app: boolean
   criado_em: string
 }
 

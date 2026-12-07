@@ -51,6 +51,7 @@ export default function GestaoServico({
   mostrarInativos,
   hrefInativos,
   comPlano = false,
+  planosNaApp = {},
 }: {
   slug: string
   servicoNome: string
@@ -62,6 +63,8 @@ export default function GestaoServico({
   // Treino Acompanhado: cada cliente pode ter um plano de treino
   // individual — o atalho leva aos planos dele (ver e criar).
   comPlano?: boolean
+  // Quantos planos cada cliente tem à vista na app do cliente.
+  planosNaApp?: Record<string, number>
 }) {
   const atrasados = clientes.filter(emAtraso)
   const semAula = clientes.filter((c) => semAulaMarcada(c, hoje))
@@ -177,6 +180,7 @@ export default function GestaoServico({
                   <td className="py-1.5 pr-2">{c.estadoPt ? <Etiqueta estado={c.estadoPt} /> : <span className="text-xs text-muted">—</span>}</td>
                   {comPlano && (
                     <td className="py-1.5 max-sm:hidden">
+                      <span className="flex items-center gap-2">
                       <Link
                         href={`/painel/${slug}/treinos/${c.clienteId}`}
                         title={`Planos de treino de ${c.nome}`}
@@ -184,6 +188,10 @@ export default function GestaoServico({
                       >
                         <ClipboardList className="h-3.5 w-3.5" /> Plano
                       </Link>
+                      <span className={`text-xs ${planosNaApp[c.clienteId] ? 'text-foreground' : 'text-muted'}`}>
+                        {planosNaApp[c.clienteId] ? `${planosNaApp[c.clienteId]} na app` : 'nenhum na app'}
+                      </span>
+                      </span>
                     </td>
                   )}
                 </tr>

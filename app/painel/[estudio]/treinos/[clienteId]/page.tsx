@@ -9,7 +9,7 @@ import { iniciarTreino, apagarSessao } from './treino/actions'
 import SubmitButton from '@/components/SubmitButton'
 import { INICIO_CONTROLO } from '@/lib/data/controloInstrutores'
 import ApagarSessaoForm from './ApagarSessaoForm'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Smartphone } from 'lucide-react'
 
 function fmt(iso: string | null) {
   if (!iso) return '—'
@@ -27,6 +27,7 @@ type SessaoComExtras = {
   pt: { nome: string } | null
   agenda_evento_id: string | null
   tipo_treino: string | null
+  na_app: boolean
   sessao_exercicios: { count: number }[]
 }
 
@@ -51,7 +52,7 @@ export default async function FichaClientePage({
     supabase.from('clientes').select('*').eq('id', clienteId).maybeSingle(),
     supabase
       .from('sessoes')
-      .select('id, data, foco, tipo_treino, correu, nota_proxima, tipo_nota, agenda_evento_id, pt:perfis!pt_id(nome), sessao_exercicios(count)')
+      .select('id, data, foco, tipo_treino, correu, nota_proxima, tipo_nota, agenda_evento_id, na_app, pt:perfis!pt_id(nome), sessao_exercicios(count)')
       .eq('cliente_id', clienteId)
       .order('data', { ascending: false }),
     getSessaoAtual(),
@@ -67,7 +68,10 @@ export default async function FichaClientePage({
   // A nota para o próximo PT vem do último treino FEITO (registado) —
   // um treino só planeado ainda não deixou nota nenhuma.
   const ultima = lista.find((s) => s.correu)
-  const porRegistar = lista.filter((s) => !s.correu && s.data <= hoje).length
+  // Um plano que o cliente segue na app, sem treino da Agenda, não é um
+  // treino "por registar": é o plano individual dele.
+  const soDaApp = (s: SessaoComExtras) => s.na_app && !s.agenda_evento_id
+  const porRegistar = lista.filter((s) => !s.correu && s.data <= hoje && !soDaApp(s)).length
   const a = ALERTAS[cliente.alerta as keyof typeof ALERTAS] ?? ALERTAS.Nenhum
   const temAlertaNaFicha = !!cliente.alerta && cliente.alerta !== 'Nenhum'
 
@@ -205,7 +209,7 @@ export default async function FichaClientePage({
                       >
                         {s.correu}
                       </span>
-                    ) : s.data > hoje ? (
+                    ) : soDaApp(s) ? null : s.data > hoje ? (
                       <span className="rounded-full border border-dashed border-sky-400 px-2 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-300">
                         Planeado
                       </span>
@@ -214,8 +218,13 @@ export default async function FichaClientePage({
                         Por registar — como correu?
                       </span>
                     )}
+                    {s.na_app && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-foreground px-2 py-0.5 text-xs font-semibold text-background">
+                        <Smartphone className="h-3 w-3" /> Na app do cliente
+                      </span>
+                    )}
                     <span className="text-xs text-muted">{s.pt?.nome ?? '—'}</span>
-                    {!s.agenda_evento_id && s.data >= INICIO_CONTROLO && (
+                    {!s.agenda_evento_id && !s.na_app && s.data >= INICIO_CONTROLO && (
                       <span className="rounded-full border border-amber-500 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
                         Sem treino da Agenda associado
                       </span>

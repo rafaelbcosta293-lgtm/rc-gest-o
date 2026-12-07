@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { instanteLisboa, somarDiasIso } from './tempo'
-import { impressao, montarAulas, montarDadosConta } from './copia'
+import { MAX_PLANOS_NA_APP, impressao, montarAulas, montarDadosConta, montarPlanos, type PlanoGestao } from './copia'
 import { avaliarDesmarcacao, erroDeRegra, fecharDesmarcacao } from './pedidos'
 import { gerarCodigo, linkAtivacao, mensagemConvite } from './convite'
 
@@ -108,5 +108,51 @@ describe('convite', () => {
     const l = linkAtivacao('https://app.x', 'L25022', 'ABCD2345')
     expect(l).toBe('https://app.x/ativar?n=L25022&c=ABCD2345')
     expect(mensagemConvite('Rui', 'L25022', l, false)).toContain('nº de cliente: L25022')
+  })
+})
+
+describe('planos de treino na app', () => {
+  const nomes = new Map([['pt1', 'Miguel Lapas']])
+  const plano = (over: Partial<PlanoGestao> = {}): PlanoGestao => ({
+    id: 'p1',
+    cliente_id: 'c1',
+    data: '2026-12-07',
+    foco: 'Peito e costas',
+    tipo_treino: 'Força',
+    pt_id: 'pt1',
+    sessao_exercicios: [
+      { ordem: 2, bloco: 'Principal', exercicio_nome: 'Supino', series: '3', reps: '12', carga: '20', descanso: '60', nota: ' devagar ' },
+      { ordem: 1, bloco: 'Aquecimento', exercicio_nome: 'Bicicleta', series: '1', reps: '5', carga: '', descanso: null, nota: null },
+      { ordem: 3, bloco: 'Principal', exercicio_nome: '   ', series: null, reps: null, carga: null, descanso: null, nota: null },
+    ],
+    ...over,
+  })
+
+  it('leva o título, o autor e os exercícios pela ordem do plano, sem linhas vazias', () => {
+    const [p] = montarPlanos([plano()], nomes)
+    expect(p).toEqual({
+      id: 'p1',
+      data: '2026-12-07',
+      titulo: 'Força · Peito e costas',
+      autor: 'Miguel',
+      exercicios: [
+        { bloco: 'Aquecimento', nome: 'Bicicleta', series: '1', reps: '5', carga: null, descanso: null, nota: null },
+        { bloco: 'Principal', nome: 'Supino', series: '3', reps: '12', carga: '20', descanso: '60', nota: 'devagar' },
+      ],
+    })
+    // Só o que o cliente precisa para treinar — nada de notas internas.
+    expect(Object.keys(p).sort()).toEqual(['autor', 'data', 'exercicios', 'id', 'titulo'])
+  })
+
+  it('sem tipo nem foco chama-se "Plano de treino"; sem exercícios não vai para a app', () => {
+    expect(montarPlanos([plano({ foco: null, tipo_treino: ' ' })], nomes)[0].titulo).toBe('Plano de treino')
+    expect(montarPlanos([plano({ sessao_exercicios: [] })], nomes)).toEqual([])
+  })
+
+  it('mostra os mais recentes primeiro e não mais do que o limite', () => {
+    const muitos = Array.from({ length: MAX_PLANOS_NA_APP + 3 }, (_, i) => plano({ id: `p${i}`, data: `2026-11-${String(i + 1).padStart(2, '0')}` }))
+    const r = montarPlanos(muitos, nomes)
+    expect(r).toHaveLength(MAX_PLANOS_NA_APP)
+    expect(r[0].data).toBe(`2026-11-${String(MAX_PLANOS_NA_APP + 3).padStart(2, '0')}`)
   })
 })

@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { AlertTriangle, CalendarX2, CreditCard, Users } from 'lucide-react'
+import { AlertTriangle, CalendarX2, ClipboardList, CreditCard, Users } from 'lucide-react'
 import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
 import { fmt } from '@/lib/data/presencas'
 import { emAtraso, semAulaMarcada, DIAS_SEM_AULA, type ClienteDoServico, type ResumoServico } from '@/lib/data/gestaoServicoGrupo'
@@ -50,6 +50,7 @@ export default function GestaoServico({
   hoje,
   mostrarInativos,
   hrefInativos,
+  comPlano = false,
 }: {
   slug: string
   servicoNome: string
@@ -58,6 +59,9 @@ export default function GestaoServico({
   hoje: string
   mostrarInativos: boolean
   hrefInativos: string
+  // Treino Acompanhado: cada cliente pode ter um plano de treino
+  // individual — o atalho leva aos planos dele (ver e criar).
+  comPlano?: boolean
 }) {
   const atrasados = clientes.filter(emAtraso)
   const semAula = clientes.filter((c) => semAulaMarcada(c, hoje))
@@ -140,6 +144,7 @@ export default function GestaoServico({
                 <th className="py-1.5 pr-2 font-semibold">Próxima aula</th>
                 <th className="py-1.5 pr-2 font-semibold">Aulas este mês</th>
                 <th className="py-1.5 pr-2 font-semibold">Também PT</th>
+                {comPlano && <th className="py-1.5 font-semibold max-sm:hidden">Plano individual</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -150,6 +155,16 @@ export default function GestaoServico({
                       {c.nome}
                     </Link>
                     {c.numeroSocio && <span className="ml-1.5 font-mono text-xs text-muted">{c.numeroSocio}</span>}
+                    {/* No telemóvel a tabela desliza para o lado e a coluna
+                        do plano fica fora do ecrã: o atalho vem também aqui. */}
+                    {comPlano && (
+                      <Link
+                        href={`/painel/${slug}/treinos/${c.clienteId}`}
+                        className="mt-1 flex w-fit items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground sm:hidden"
+                      >
+                        <ClipboardList className="h-3.5 w-3.5" /> Plano
+                      </Link>
+                    )}
                   </td>
                   <td className="py-1.5 pr-2">
                     <Etiqueta estado={c.estado} />
@@ -160,11 +175,22 @@ export default function GestaoServico({
                   <td className="py-1.5 pr-2 text-xs text-muted">{c.proximaAula ? fmt(c.proximaAula) : '—'}</td>
                   <td className="py-1.5 pr-2 text-xs text-muted">{c.presencasMes}</td>
                   <td className="py-1.5 pr-2">{c.estadoPt ? <Etiqueta estado={c.estadoPt} /> : <span className="text-xs text-muted">—</span>}</td>
+                  {comPlano && (
+                    <td className="py-1.5 max-sm:hidden">
+                      <Link
+                        href={`/painel/${slug}/treinos/${c.clienteId}`}
+                        title={`Planos de treino de ${c.nome}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+                      >
+                        <ClipboardList className="h-3.5 w-3.5" /> Plano
+                      </Link>
+                    </td>
+                  )}
                 </tr>
               ))}
               {lista.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-3 text-sm text-muted">
+                  <td colSpan={comPlano ? 7 : 6} className="py-3 text-sm text-muted">
                     <AlertTriangle className="mr-1 inline h-4 w-4" />
                     Ainda não há clientes inscritos em {servicoNome}.
                   </td>

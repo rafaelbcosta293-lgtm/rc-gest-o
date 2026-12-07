@@ -55,6 +55,7 @@ export default async function PaginaServicoGrupo({
           hoje={hoje}
           mostrarInativos={mostrarInativos}
           hrefInativos={hrefInativos}
+          comPlano={chave === 'acompanhado'}
         />
       }
     />

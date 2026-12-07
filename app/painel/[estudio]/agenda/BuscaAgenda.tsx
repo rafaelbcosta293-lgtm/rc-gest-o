@@ -14,7 +14,15 @@ import HistoricoCliente from './HistoricoCliente'
 // cima aparecem os clientes: escolher um abre a janela com todos os
 // agendamentos dele, do primeiro ao último. Por baixo, os eventos, e
 // cada um salta para o dia exato.
-export default function BuscaAgenda({ estudioId, basePath }: { estudioId: number; basePath: string }) {
+export default function BuscaAgenda({
+  estudioId,
+  basePath,
+  somenteLeitura = false,
+}: {
+  estudioId: number
+  basePath: string
+  somenteLeitura?: boolean
+}) {
   const [texto, setTexto] = useState('')
   const [resultados, setResultados] = useState<ResultadoPesquisaAgenda[]>([])
   const [clientes, setClientes] = useState<ClientePesquisaAgenda[]>([])
@@ -155,7 +163,7 @@ export default function BuscaAgenda({ estudioId, basePath }: { estudioId: number
           )}
         </div>
       )}
-      {clienteAberto && <HistoricoCliente clienteId={clienteAberto} basePath={basePath} onFechar={() => setClienteAberto(null)} />}
+      {clienteAberto && <HistoricoCliente clienteId={clienteAberto} basePath={basePath} somenteLeitura={somenteLeitura} onFechar={() => setClienteAberto(null)} />}
     </div>
   )
 }

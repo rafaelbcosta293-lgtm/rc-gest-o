@@ -110,7 +110,7 @@ export async function pesquisarAgenda(
 
 export type HistoricoAgendaCliente = {
   cliente: { id: string; nome: string; numeroSocio: string | null; estado: string; estudioSlug: string | null }
-  eventos: (ResultadoPesquisaAgenda & { nota: string | null; motivoCancelamento: string | null; estudioSlug: string | null })[]
+  eventos: (ResultadoPesquisaAgenda & { nota: string | null; motivoCancelamento: string | null; estudioSlug: string | null; grupoId: string | null })[]
 }
 
 // Tudo o que um cliente tem (e teve) na agenda — treinos, avaliações,
@@ -124,7 +124,7 @@ export async function historicoAgendaCliente(clienteId: string): Promise<Histori
     todasAsLinhas((de, ate) =>
       supabase
         .from('agenda_eventos')
-        .select('id, data, hora_inicio, duracao_min, tipo, titulo, estado, nota, motivo_cancelamento, pt:perfis!pt_id(nome), estudio:estudios(slug)')
+        .select('id, data, hora_inicio, duracao_min, tipo, titulo, estado, nota, motivo_cancelamento, grupo_id, pt:perfis!pt_id(nome), estudio:estudios(slug)')
         .eq('cliente_id', clienteId)
         .order('data')
         .order('hora_inicio')
@@ -144,6 +144,7 @@ export async function historicoAgendaCliente(clienteId: string): Promise<Histori
     estado: EstadoEventoAgenda
     nota: string | null
     motivo_cancelamento: string | null
+    grupo_id: string | null
     pt: { nome: string } | null
     estudio: { slug: string } | null
   }
@@ -163,6 +164,7 @@ export async function historicoAgendaCliente(clienteId: string): Promise<Histori
       nota: e.nota,
       motivoCancelamento: e.motivo_cancelamento,
       estudioSlug: e.estudio?.slug ?? null,
+      grupoId: e.grupo_id,
     })),
   }
 }

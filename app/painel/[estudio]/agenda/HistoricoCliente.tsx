@@ -1,25 +1,85 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from '@/components/LinkRapido'
-import { X } from 'lucide-react'
-import { corTipoEvento, rotuloTipoEvento } from '@/lib/data/agenda'
+import { Ban, X } from 'lucide-react'
+import { MAX_MOTIVO_DESMARCACAO, MOTIVOS_DESMARCACAO, corTipoEvento, rotuloTipoEvento } from '@/lib/data/agenda'
 import { hojeEmLisboa } from '@/lib/data/hoje'
-import { historicoAgendaCliente, type HistoricoAgendaCliente } from './actions'
+import { desmarcarEventoRapido, historicoAgendaCliente, type HistoricoAgendaCliente } from './actions'
 
 // A janela com tudo o que um cliente tem e teve na agenda — treinos,
 // avaliações, sessões —, do primeiro ao último, mês a mês. Abre a
-// partir da pesquisa da Agenda. Cada linha leva ao dia desse evento.
+// partir da pesquisa da Agenda. Cada linha leva ao dia desse evento, e
+// os que ainda estão agendados podem ser desmarcados aqui, um a um (ex.:
+// o cliente avisa que vai de férias e tiram-se os treinos dessas semanas
+// sem abrir a Agenda dia a dia).
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb']
 const diaSemana = (iso: string) => DIAS[new Date(`${iso}T12:00:00Z`).getUTCDay()]
 
-export default function HistoricoCliente({ clienteId, basePath, onFechar }: { clienteId: string; basePath: string; onFechar: () => void }) {
+type EventoHistorico = HistoricoAgendaCliente['eventos'][number]
+
+export default function HistoricoCliente({
+  clienteId,
+  basePath,
+  onFechar,
+  somenteLeitura = false,
+}: {
+  clienteId: string
+  basePath: string
+  onFechar: () => void
+  // Contas que só veem a Agenda: sem o botão de desmarcar.
+  somenteLeitura?: boolean
+}) {
+  const router = useRouter()
   const [dados, setDados] = useState<HistoricoAgendaCliente | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const hoje = hojeEmLisboa()
   const proximoRef = useRef<HTMLLIElement>(null)
+
+  // Desmarcar: qual está aberto e as respostas. O motivo fica lembrado
+  // de um para o outro (quem desmarca vários seguidos é quase sempre
+  // pelo mesmo motivo); as duas perguntas voltam a ser feitas em cada um.
+  const [aDesmarcar, setADesmarcar] = useState<string | null>(null)
+  const [motivo, setMotivo] = useState('')
+  const [contarComoRealizado, setContarComoRealizado] = useState<boolean | null>(null)
+  const [foiRemarcado, setFoiRemarcado] = useState<boolean | null>(null)
+  const [erroDesmarcar, setErroDesmarcar] = useState<string | null>(null)
+  const [aPendente, iniciarTransicao] = useTransition()
+  // Para a primeira rolagem não se repetir cada vez que um treino é desmarcado.
+  const jaRolou = useRef(false)
+
+  function abrirDesmarcar(e: EventoHistorico) {
+    setErroDesmarcar(null)
+    // Um treino que ainda não aconteceu não pode ter sido realizado.
+    setContarComoRealizado(e.data > hoje ? false : null)
+    setFoiRemarcado(null)
+    setADesmarcar(e.id)
+  }
+
+  function confirmarDesmarcar(e: EventoHistorico) {
+    if (contarComoRealizado === null || foiRemarcado === null || !motivo.trim()) return
+    const estudioSlug = e.estudioSlug ?? basePath.split('/')[2]
+    const motivoFinal = motivo.trim()
+    iniciarTransicao(async () => {
+      const r = await desmarcarEventoRapido({ estudioSlug, id: e.id, grupoId: e.grupoId, motivo: motivoFinal, contarComoRealizado, foiRemarcado })
+      if ('error' in r) {
+        setErroDesmarcar(r.error)
+        return
+      }
+      setDados((d) =>
+        d && {
+          ...d,
+          eventos: d.eventos.map((x) => (x.id === e.id ? { ...x, estado: 'Cancelado', motivoCancelamento: motivoFinal } : x)),
+        }
+      )
+      setADesmarcar(null)
+      // A Agenda por trás da janela passa a mostrar o treino desmarcado.
+      router.refresh()
+    })
+  }
 
   useEffect(() => {
     let ativo = true
@@ -43,6 +103,8 @@ export default function HistoricoCliente({ clienteId, basePath, onFechar }: { cl
 
   // Abre já no próximo agendamento (o que está "agora" na lista).
   useEffect(() => {
+    if (!dados || jaRolou.current) return
+    jaRolou.current = true
     proximoRef.current?.scrollIntoView({ block: 'center' })
   }, [dados])
 
@@ -146,11 +208,14 @@ export default function HistoricoCliente({ clienteId, basePath, onFechar }: { cl
                         const cancelado = e.estado === 'Cancelado'
                         const futuro = e.data > hoje || (e.data === hoje && e.estado === 'Agendado')
                         const destino = e.estudioSlug ? `/painel/${e.estudioSlug}/agenda` : basePath
+                        const podeDesmarcar = !somenteLeitura && e.estado === 'Agendado'
+                        const aberto = aDesmarcar === e.id
                         return (
                           <li key={e.id} ref={e.id === idProximo ? proximoRef : undefined}>
+                            <div className={`flex items-center gap-1 rounded-lg ${e.id === idProximo ? 'ring-1 ring-brand' : ''}`}>
                             <Link
                               href={`${destino}?vista=dia&data=${e.data}`}
-                              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-brand/[.08] ${e.id === idProximo ? 'ring-1 ring-brand' : ''} ${cancelado ? 'opacity-55' : ''}`}
+                              className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-brand/[.08] ${cancelado ? 'opacity-55' : ''}`}
                             >
                               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: corTipoEvento(e.tipo).tx }} />
                               <span className="w-24 shrink-0 font-mono text-xs text-muted">
@@ -166,7 +231,7 @@ export default function HistoricoCliente({ clienteId, basePath, onFechar }: { cl
                                 )}
                               </span>
                               <span
-                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${podeDesmarcar ? 'max-sm:hidden' : ''} ${
                                   cancelado
                                     ? 'bg-red-500/15 text-red-700 dark:text-red-300'
                                     : e.estado === 'Concluído'
@@ -179,6 +244,97 @@ export default function HistoricoCliente({ clienteId, basePath, onFechar }: { cl
                                 {cancelado ? 'Desmarcado' : e.estado === 'Concluído' ? 'Realizado' : futuro ? 'Agendado' : 'Por fechar'}
                               </span>
                             </Link>
+                            {podeDesmarcar && (
+                              <button
+                                type="button"
+                                onClick={() => (aberto ? setADesmarcar(null) : abrirDesmarcar(e))}
+                                aria-expanded={aberto}
+                                disabled={aPendente}
+                                className={`mr-1 inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors disabled:opacity-50 pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:text-xs ${
+                                  aberto ? 'border-foreground bg-foreground text-background' : 'border-border-subtle text-foreground hover:bg-foreground/[.06]'
+                                }`}
+                              >
+                                <Ban className="h-3 w-3" /> Desmarcar
+                              </button>
+                            )}
+                            </div>
+                            {aberto && (
+                              <div className="mt-1 mb-2 flex flex-col gap-2.5 rounded-xl border border-border-subtle bg-foreground/[.03] p-3">
+                                {e.grupoId && (
+                                  <p className="text-xs text-muted">Treino em dupla: fica desmarcado para os dois clientes, como na Agenda.</p>
+                                )}
+                                <fieldset className="flex flex-col gap-1.5">
+                                  <legend className="text-[11px] font-semibold text-muted">Motivo (obrigatório)</legend>
+                                  <div className="flex flex-wrap gap-1">
+                                    {MOTIVOS_DESMARCACAO.map((m) => (
+                                      <button
+                                        key={m}
+                                        type="button"
+                                        aria-pressed={motivo === m}
+                                        onClick={() => setMotivo(m)}
+                                        className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors pointer-coarse:px-3 pointer-coarse:py-2 pointer-coarse:text-sm ${
+                                          motivo === m ? 'border-foreground bg-foreground text-background' : 'border-border-subtle bg-surface text-foreground'
+                                        }`}
+                                      >
+                                        {m}
+                                      </button>
+                                    ))}
+                                  </div>
+                                  <input
+                                    type="text"
+                                    value={motivo}
+                                    onChange={(ev) => setMotivo(ev.target.value)}
+                                    maxLength={MAX_MOTIVO_DESMARCACAO}
+                                    placeholder="Escolhe em cima ou escreve o motivo"
+                                    aria-label="Motivo da desmarcação"
+                                    className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-sm outline-none focus:border-brand"
+                                  />
+                                </fieldset>
+                                {e.data <= hoje && (
+                                  <fieldset className="flex flex-col gap-1.5">
+                                    <legend className="text-[11px] font-semibold text-muted">O treino foi realizado, mesmo assim? (obrigatório)</legend>
+                                    <div className="segmentos grid grid-cols-2">
+                                      <button type="button" aria-pressed={contarComoRealizado === true} onClick={() => setContarComoRealizado(true)}>
+                                        Sim, conta como realizado
+                                      </button>
+                                      <button type="button" aria-pressed={contarComoRealizado === false} onClick={() => setContarComoRealizado(false)}>
+                                        Não
+                                      </button>
+                                    </div>
+                                  </fieldset>
+                                )}
+                                <fieldset className="flex flex-col gap-1.5">
+                                  <legend className="text-[11px] font-semibold text-muted">Já foi remarcado para outro dia? (obrigatório)</legend>
+                                  <div className="segmentos grid grid-cols-2">
+                                    <button type="button" aria-pressed={foiRemarcado === true} onClick={() => setFoiRemarcado(true)}>
+                                      Sim, já remarcou
+                                    </button>
+                                    <button type="button" aria-pressed={foiRemarcado === false} onClick={() => setFoiRemarcado(false)}>
+                                      Ainda não
+                                    </button>
+                                  </div>
+                                </fieldset>
+                                {erroDesmarcar && <p className="rounded-md bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{erroDesmarcar}</p>}
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    disabled={aPendente || contarComoRealizado === null || foiRemarcado === null || !motivo.trim()}
+                                    onClick={() => confirmarDesmarcar(e)}
+                                    className="rounded-full bg-foreground px-4 py-1.5 text-xs font-semibold text-background hover:opacity-90 disabled:opacity-40 pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                                  >
+                                    {aPendente ? 'A desmarcar…' : 'Desmarcar treino'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={aPendente}
+                                    onClick={() => setADesmarcar(null)}
+                                    className="rounded-full px-3 py-1.5 text-xs font-semibold text-muted hover:bg-foreground/[.06] pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                                  >
+                                    Cancelar
+                                  </button>
+                                </div>
+                              </div>
+                            )}
                           </li>
                         )
                       })}

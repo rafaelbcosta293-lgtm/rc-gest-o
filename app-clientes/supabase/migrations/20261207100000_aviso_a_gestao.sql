@@ -12,10 +12,10 @@
 -- valores no Vault não acontece nada (o pedido segue na volta do minuto).
 create extension if not exists pg_net;
 
--- As chamadas à internet ficam só para o servidor: os clientes da app
--- nunca as conseguem usar.
-revoke all on schema net from public, anon, authenticated;
-revoke all on all functions in schema net from public, anon, authenticated;
+-- As funções de chamadas à internet (esquema "net") ficam só ao alcance
+-- do servidor: esse esquema não está exposto na API da base, por isso os
+-- clientes da app nunca as conseguem chamar. (As permissões dentro do
+-- esquema são da Supabase e não se conseguem retirar daqui.)
 
 create or replace function privado.avisar_gestao()
 returns trigger language plpgsql security definer set search_path = '' as $$

@@ -414,7 +414,7 @@ export default async function AgendaConteudo({
             alinhados com as ferramentas de cima — nunca um sozinho. */}
         <div className="flex min-w-0 items-center gap-0.5 max-sm:contents sm:min-w-[14.5rem] sm:flex-1 sm:justify-end">
           <div className="flex min-w-0 max-sm:order-7 max-sm:min-w-[7rem] max-sm:flex-1 sm:w-full sm:max-w-xs">
-            <BuscaAgenda estudioId={estudio.id} basePath={basePath} />
+            <BuscaAgenda estudioId={estudio.id} basePath={basePath} somenteLeitura={somenteLeitura} />
           </div>
           {!somenteLeitura && (
             <Link href={`/painel/${slug}/agenda/novo?data=${dataSel}`} className="barra-item barra-primario max-sm:order-6">

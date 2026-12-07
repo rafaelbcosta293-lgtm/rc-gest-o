@@ -1239,12 +1239,21 @@ html {
     animation: aparecer 0.18s ease-out both;
   }
   :where(.fixed.inset-0)[class*='bg-black/'] > :where(div, form) {
-    animation: rc-janela-entra 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    /* Sem "both"/"forwards": enquanto uma animação de "transform" fica
+       aplicada (mesmo já parada no fim), o elemento passa a ser a
+       referência de tudo o que lá dentro tem posição fixa ao ecrã. */
+    animation: rc-janela-entra 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
 
-  /* Cada página entra com um movimento curto (ver template.tsx). */
+  /* Cada página entra com um movimento curto (ver template.tsx).
+     A animação NÃO pode ficar aplicada depois de acabar (nada de "both"
+     nem "forwards"): com ela aplicada, tudo o que na página tem posição
+     fixa ao ecrã — a cruz e a hora que seguem o rato na Agenda, as
+     janelas — passava a ser desenhado em relação à página e não ao
+     ecrã, ou seja, deslocado da altura da barra de cima (na Agenda, a
+     cruz aparecia cerca de uma hora abaixo do rato). */
   .pagina-entra {
-    animation: rc-pagina-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: rc-pagina-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 }
 

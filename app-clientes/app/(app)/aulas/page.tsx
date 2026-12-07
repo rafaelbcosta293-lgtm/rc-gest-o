@@ -74,11 +74,16 @@ export default async function AulasPage() {
                   const pedido = pedidoDe.get(a.id)
                   const e = estadoAula(a, eu, pedido, agora)
                   const cancelada = e.tipo === 'cancelada'
+                  // Aula de um serviço em que a pessoa não está inscrita:
+                  // fica à vista (para dar a conhecer), mas não se reserva
+                  // pela app. Quem já lá tem lugar (posto pela equipa, ex.:
+                  // uma aula experimental) vê-a como qualquer outra.
+                  const foraDosMeusServicos = !eu && conta.servicos != null && !conta.servicos.includes(a.servico)
                   const recusa = pedido?.estado === 'recusado' && e.tipo !== 'em_curso' && new Date(pedido.criado_em).getTime() > agora.getTime() - 86400_000 ? pedido.resposta : null
                   return (
                     <li
                       key={a.id}
-                      className={`rounded-2xl p-4 shadow-card ring-1 ${cancelada ? 'bg-soft/70 ring-border' : eu ? 'bg-surface ring-2 ring-emerald-500/70' : 'bg-surface ring-border'}`}
+                      className={`rounded-2xl p-4 shadow-card ring-1 ${cancelada || foraDosMeusServicos ? 'bg-soft/70 ring-border' : eu ? 'bg-surface ring-2 ring-emerald-500/70' : 'bg-surface ring-border'}`}
                     >
                       <div className="flex items-start gap-3.5">
                         <div className={`w-[3.4rem] shrink-0 ${cancelada ? 'text-muted' : ''}`}>
@@ -93,6 +98,8 @@ export default async function AulasPage() {
                           <Etiqueta tom="neutro">Cancelada</Etiqueta>
                         ) : eu ? (
                           <Etiqueta tom="ok">Reservada</Etiqueta>
+                        ) : foraDosMeusServicos ? (
+                          <Etiqueta tom="neutro">Outro serviço</Etiqueta>
                         ) : e.tipo === 'cheia' ? (
                           <Etiqueta tom="neutro">Cheia</Etiqueta>
                         ) : e.tipo === 'por_abrir' ? (
@@ -100,7 +107,7 @@ export default async function AulasPage() {
                         ) : null}
                       </div>
 
-                      {!cancelada && e.tipo !== 'por_abrir' && (
+                      {!cancelada && !foraDosMeusServicos && e.tipo !== 'por_abrir' && (
                         <div className="mt-3.5 flex items-center gap-3">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${a.ocupadas} de ${a.lotacao} lugares ocupados`}>
                             <div className="h-full rounded-full bg-zinc-900" style={{ width: `${Math.min(100, (a.ocupadas / a.lotacao) * 100)}%` }} />
@@ -117,7 +124,13 @@ export default async function AulasPage() {
                         </Link>
                       )}
 
-                      <div className="mt-3.5 empty:hidden">
+                      {foraDosMeusServicos && !cancelada && (
+                        <p className="mt-3 text-sm leading-snug text-muted">
+                          Não faz parte dos seus serviços. Se gostava de experimentar, fale com a equipa do estúdio.
+                        </p>
+                      )}
+
+                      <div className={`mt-3.5 empty:hidden ${foraDosMeusServicos ? 'hidden' : ''}`}>
                         {e.tipo === 'reservar' && <BotaoPedido tipo="inscrever_aula" alvo={a.id} rotulo="Reservar lugar" largo avisoAnterior={recusa} />}
                         {e.tipo === 'cancelar' && (
                           <BotaoPedido

@@ -11,6 +11,10 @@ export type Conta = {
   ativa: boolean
   // Tem o serviço "Aulas Virtuais" em dia (vê as aulas em vídeo).
   aulas_virtuais: boolean
+  // Serviços em que está inscrito no estúdio (pelo nome, como aparece em
+  // cada aula): só as aulas destes se podem reservar. null = ainda não
+  // se sabe (não se esconde nenhum botão).
+  servicos: string[] | null
 }
 export type AulaVirtual = {
   id: string
@@ -62,7 +66,7 @@ export const contaAtual = cache(async (): Promise<Conta> => {
     data: { user },
   } = await supabase.auth.getUser()
   if (!user) redirect('/entrar')
-  const { data } = await supabase.from('contas').select('id, numero, nome, estudio_nome, estudio_slug, ativa, aulas_virtuais').eq('id', user.id).maybeSingle()
+  const { data } = await supabase.from('contas').select('id, numero, nome, estudio_nome, estudio_slug, ativa, aulas_virtuais, servicos').eq('id', user.id).maybeSingle()
   if (!data || !data.ativa) {
     await supabase.auth.signOut()
     redirect('/entrar')

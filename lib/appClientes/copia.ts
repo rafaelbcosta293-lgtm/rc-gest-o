@@ -159,6 +159,9 @@ export function montarPlanos(planos: PlanoGestao[], nomes: Map<string, string>):
 export type DadosConta = {
   conta_id: string
   nome: string
+  // Nomes dos serviços em que o cliente está inscrito (não inativos):
+  // na app só se podem reservar aulas destes.
+  servicos: string[]
   planos: PlanoApp[]
   inscricoes: { aula_id: string; estado: string }[]
   treinos: { id: string; data: string; hora_inicio: string; duracao_min: number; servico: string | null; instrutor: string | null; estado: string }[]
@@ -180,6 +183,8 @@ export function montarDadosConta(input: {
   servicos: Map<number, { nome: string }>
   nomes: Map<string, string>
   planos?: PlanoGestao[]
+  // Ids dos serviços em que o cliente está inscrito (não inativos).
+  servicosDoCliente?: number[]
 }): DadosConta {
   const nomeServico = (id: number | null) => (id != null ? input.servicos.get(id)?.nome ?? null : null)
   const treinos = input.eventos
@@ -205,6 +210,7 @@ export function montarDadosConta(input: {
   return {
     conta_id: input.contaId,
     nome: input.nome,
+    servicos: [...new Set((input.servicosDoCliente ?? []).map((id) => input.servicos.get(id)?.nome).filter((n): n is string => !!n))].sort(),
     planos: montarPlanos(input.planos ?? [], input.nomes),
     inscricoes: input.inscricoes
       .filter((i) => input.aulasNaApp.has(i.aula_id))

@@ -156,3 +156,29 @@ describe('planos de treino na app', () => {
     expect(r[0].data).toBe(`2026-11-${String(MAX_PLANOS_NA_APP + 3).padStart(2, '0')}`)
   })
 })
+
+describe('serviços do cliente na app', () => {
+  it('leva os nomes dos serviços em que está inscrito, sem repetidos nem desconhecidos', () => {
+    const d = montarDadosConta({
+      contaId: 'k1',
+      nome: 'Ana',
+      eventos: [],
+      presencas: [],
+      inscricoes: [],
+      avaliacoes: [],
+      aulasNaApp: new Set(),
+      servicos: new Map([
+        [2, { nome: 'Treino Acompanhado' }],
+        [3, { nome: 'Pilates' }],
+      ]),
+      nomes: new Map(),
+      servicosDoCliente: [3, 2, 3, 99],
+    })
+    expect(d.servicos).toEqual(['Pilates', 'Treino Acompanhado'])
+  })
+
+  it('sem inscrições vai uma lista vazia (nenhuma aula se pode reservar)', () => {
+    const d = montarDadosConta({ contaId: 'k1', nome: 'Ana', eventos: [], presencas: [], inscricoes: [], avaliacoes: [], aulasNaApp: new Set(), servicos: new Map(), nomes: new Map() })
+    expect(d.servicos).toEqual([])
+  })
+})

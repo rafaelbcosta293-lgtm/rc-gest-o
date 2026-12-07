@@ -265,7 +265,7 @@ export async function sincronizarAppClientes(
   if (devidas.length === 0) return rel
 
   const ids = devidas.map((c) => c.cliente_id)
-  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR] = await Promise.all([
+  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR] = await Promise.all([
     admin.from('clientes').select('id, nome, nome_preferido').in('id', ids),
     admin
       .from('agenda_eventos')
@@ -302,8 +302,10 @@ export async function sincronizarAppClientes(
       .eq('na_app', true)
       .order('data', { ascending: false })
       .limit(2000),
+    // Serviços em que cada cliente está inscrito (os inativos não contam).
+    admin.from('clientes_servicos').select('cliente_id, servico_id, estado').in('cliente_id', ids).neq('estado', 'Inativo').limit(5000),
   ])
-  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR]) if (r.error) throw new Error(r.error.message)
+  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR]) if (r.error) throw new Error(r.error.message)
 
   const agrupar = <T extends { cliente_id: string }>(xs: T[]) => {
     const m = new Map<string, T[]>()
@@ -320,6 +322,7 @@ export async function sincronizarAppClientes(
   )
   const avaliacoes = agrupar((avaliacoesR.data ?? []) as AvaliacaoGestao[])
   const planos = agrupar((planosR.data ?? []) as unknown as PlanoGestao[])
+  const servicosDe = agrupar((servicosR.data ?? []) as { cliente_id: string; servico_id: number }[])
 
   const mudaram: { conta: Conta; dados: DadosConta; hash: string }[] = []
   const iguais: Conta[] = []
@@ -333,6 +336,7 @@ export async function sincronizarAppClientes(
       inscricoes: inscricoes.get(conta.cliente_id) ?? [],
       avaliacoes: avaliacoes.get(conta.cliente_id) ?? [],
       planos: planos.get(conta.cliente_id) ?? [],
+      servicosDoCliente: (servicosDe.get(conta.cliente_id) ?? []).map((x) => x.servico_id),
       aulasNaApp,
       servicos,
       nomes,

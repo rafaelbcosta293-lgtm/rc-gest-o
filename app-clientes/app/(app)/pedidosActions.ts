@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { criarSupabase } from '@/lib/supabase'
 
 // O cliente só cria PEDIDOS; a gestão valida-os (vagas, janela de reserva,
-// mensalidade, prazos) e responde na volta seguinte (até um minuto depois).
+// mensalidade, prazos) e responde — em regra em poucos segundos (a base de
+// dados avisa a gestão na hora), no pior caso na volta do minuto.
 export type ResultadoPedido = { id: string } | { erro: string }
 export type TipoPedido = 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino'
 

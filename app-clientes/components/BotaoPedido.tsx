@@ -15,7 +15,7 @@ const ESTILOS = {
 } as const
 
 // Envia um pedido (reservar, cancelar, desmarcar) e espera pela resposta
-// do estúdio — no máximo um minuto. Com `confirmar`, pergunta antes
+// do estúdio — em regra poucos segundos, no máximo um minuto. Com `confirmar`, pergunta antes
 // numa folha ao fundo do ecrã; com `comNota`, deixa escrever um motivo.
 export default function BotaoPedido({
   tipo,
@@ -60,11 +60,15 @@ export default function BotaoPedido({
       return
     }
     setFase({ tipo: 'a_confirmar' })
-    // O estúdio responde na volta seguinte da sincronização (até um minuto).
-    // Pergunta-se de 5 em 5 segundos — cada pergunta é um pedido ao servidor.
-    const ate = Date.now() + 90_000
+    // O estúdio é avisado na hora e costuma responder em 2 a 3 segundos;
+    // se o aviso falhar, responde na volta do minuto. Por isso pergunta-se
+    // depressa ao princípio e mais devagar depois — cada pergunta é um
+    // pedido ao servidor.
+    const inicio = Date.now()
+    const ate = inicio + 90_000
     while (vivo.current && Date.now() < ate) {
-      await new Promise((ok) => setTimeout(ok, 5000))
+      const passou = Date.now() - inicio
+      await new Promise((ok) => setTimeout(ok, passou < 12_000 ? 1200 : passou < 30_000 ? 3000 : 5000))
       const e = await estadoPedido(r.id)
       if (e && e.estado !== 'pendente') {
         // Recusado: o botão volta, com o motivo por baixo (pode tentar de novo).

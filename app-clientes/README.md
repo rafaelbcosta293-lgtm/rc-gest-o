@@ -8,14 +8,23 @@ Projeto **separado** da gestão:
 | Supabase | `rc-gestao` | `rc-clientes` |
 | Chaves | as da gestão | **só** a chave pública do `rc-clientes` |
 
-A app do cliente não tem nenhuma chave, endereço ou permissão da gestão.
-A ponte é só a sincronização que corre no servidor da gestão
-(`/api/cron/app-clientes`, chamada pelo pg_cron de 20 em 20 s):
+A app do cliente não tem nenhuma chave nem permissão sobre os dados da
+gestão, e não lhe consegue ler nada. A ponte é só a sincronização que
+corre no servidor da gestão (`/api/cron/app-clientes`, chamada pelo
+pg_cron de minuto a minuto):
 
 1. lê os **pedidos** (reservar/cancelar aula, pedir desmarcação de treino),
    valida-os com as regras da gestão e responde;
 2. copia para cá, de cada cliente com conta, **só** os seus dados
    (aulas do estúdio com vagas, os seus treinos, presenças e avaliações).
+
+Para o cliente não esperar por essa volta, a base `rc-clientes` tem uma
+"campainha": quando entra um pedido, um gatilho toca em
+`/api/app-clientes/aviso` da gestão, que corre logo uma volta só para os
+pedidos. O toque não leva o pedido nem recebe dados (resposta vazia); o
+endereço e o segredo estão no Vault da base (não no código nem no Vercel
+da app), e o segredo (`APP_CLIENTES_AVISO_SECRET`) só serve para essa
+rota. Se o toque falhar, o pedido é tratado na volta do minuto.
 
 Na base `rc-clientes` cada pessoa só lê as suas linhas (RLS), só pode
 criar pedidos, e não há registo público (as contas são criadas pela

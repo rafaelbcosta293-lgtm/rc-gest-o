@@ -59,7 +59,16 @@ export type RelatorioSync = {
 
 const chunks = <T,>(xs: T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n))
 
-export async function sincronizarAppClientes(admin: SupabaseClient, agora = new Date()): Promise<RelatorioSync> {
+// `soPedidos`: volta rápida, chamada quando a app avisa que entrou um
+// pedido — responde aos pedidos e copia só os dados das contas que eles
+// tocam (mais as aulas, por causa das vagas). O resto fica para a volta
+// de minuto a minuto.
+export async function sincronizarAppClientes(
+  admin: SupabaseClient,
+  agora = new Date(),
+  opcoes: { soPedidos?: boolean } = {}
+): Promise<RelatorioSync> {
+  const soPedidos = opcoes.soPedidos === true
   const { app, token } = ligarAppClientes()
   const rel: RelatorioSync = { pedidos: 0, aulas: 0, aulasVirtuais: 0, contasCopiadas: 0, contasVistas: 0, removidas: 0, erros: [] }
   const hoje = hojeEmLisboa(agora)
@@ -172,7 +181,16 @@ export async function sincronizarAppClientes(admin: SupabaseClient, agora = new 
     afetados.add(conta.conta_id)
   }
 
-  if (respostas.length > 0) {
+  if (soPedidos && respostas.length === 0) return rel
+
+  // As respostas só seguem para a app DEPOIS de os dados das contas
+  // tocadas lá estarem (passos 4 e 5): assim, quando o cliente vê
+  // "Inscrição confirmada", a aula já aparece como reservada. Se a cópia
+  // falhar, a resposta segue na mesma — a decisão já está tomada.
+  let respondido = false
+  const responder = async () => {
+    if (respondido || respostas.length === 0) return
+    respondido = true
     const { error } = await app.rpc('sync_responder_pedidos', { p_token: token, p_respostas: respostas })
     if (error) rel.erros.push(`responder: ${error.message}`)
     else {
@@ -182,6 +200,7 @@ export async function sincronizarAppClientes(admin: SupabaseClient, agora = new 
     }
   }
 
+  try {
   // 4) Aulas de grupo dos estúdios com contas (vagas sempre frescas).
   const estudiosComContas = [...new Set(ativas.map((c) => c.estudio_id))]
   const desde = somarDiasIso(hoje, -DIAS_AULAS_ANTES)
@@ -215,7 +234,7 @@ export async function sincronizarAppClientes(admin: SupabaseClient, agora = new 
   // 4b) Aulas virtuais: os vídeos publicados e as contas com acesso (as
   //     de clientes com o serviço "Aulas Virtuais" em dia). Vai sempre
   //     tudo — a app só escreve o que mudou.
-  {
+  if (!soPedidos) {
     const { data: servicoVirtuais } = await admin.from('servicos').select('id').eq('chave', CHAVE_SERVICO_VIRTUAIS).maybeSingle()
     const [{ data: videos, error: erroVideos }, { data: comServico, error: erroServico }] = await Promise.all([
       admin.from('aulas_virtuais').select('*').eq('publicada', true),
@@ -239,7 +258,7 @@ export async function sincronizarAppClientes(admin: SupabaseClient, agora = new 
   // 5) Cópia dos dados de cada conta (as afetadas já, as outras de 5 em 5 min).
   const limite = agora.getTime() - MINUTOS_ENTRE_COPIAS * 60_000
   const devidas = ativas
-    .filter((c) => afetados.has(c.conta_id) || !c.sincronizado_em || new Date(c.sincronizado_em).getTime() < limite)
+    .filter((c) => afetados.has(c.conta_id) || (!soPedidos && (!c.sincronizado_em || new Date(c.sincronizado_em).getTime() < limite)))
     .sort((a, b) => Number(afetados.has(b.conta_id)) - Number(afetados.has(a.conta_id)) || (a.sincronizado_em ?? '').localeCompare(b.sincronizado_em ?? ''))
     .slice(0, CONTAS_POR_VOLTA)
   if (devidas.length === 0) return rel
@@ -329,6 +348,8 @@ export async function sincronizarAppClientes(admin: SupabaseClient, agora = new 
     await admin.from('app_clientes_contas').update({ sincronizado_em: agoraIso }).in('cliente_id', iguais.map((c) => c.cliente_id))
   }
   rel.contasVistas = devidas.length
+  await responder()
+  if (soPedidos) return rel
 
   // 6) Estado das contas na app (ativada? último acesso?).
   const { data: estadoContas } = await app.rpc('sync_contas', { p_token: token })
@@ -338,6 +359,9 @@ export async function sincronizarAppClientes(admin: SupabaseClient, agora = new 
     await admin.from('app_clientes_contas').update({ ativada_em: e.ativada_em, ultimo_acesso: e.ultimo_acesso }).eq('cliente_id', c.cliente_id)
   }
   return rel
+  } finally {
+    await responder()
+  }
 }
 
 async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, agora: Date): Promise<RespostaPedido | null> {

@@ -1,11 +1,14 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { appClientesConfigurada } from '@/lib/appClientes/ligacao'
-import { sincronizarAppClientes } from '@/lib/appClientes/sincronizar'
+import { correrSincronizacao } from '@/lib/appClientes/correr'
 
 // Sincronização com a app do cliente — chamada pelo pg_cron da base da
 // gestão de minuto a minuto, e só quando há contas na app (ver
 // supabase/migrations/*_app_clientes_cron*.sql; começou de 20 em 20
 // segundos, o que gastava processamento do servidor sem necessidade).
+// Os pedidos dos clientes não esperam por esta volta: a app avisa na
+// hora (ver app/api/app-clientes/aviso). Esta fica como rede de
+// segurança e para manter a cópia dos dados em dia.
 // Protegida por APP_CLIENTES_CRON_SECRET (ou CRON_SECRET). Não devolve
 // dados nenhuns, só contagens.
 export const dynamic = 'force-dynamic'
@@ -19,22 +22,8 @@ export async function GET(request: Request) {
   }
   if (!appClientesConfigurada()) return Response.json({ ok: true, configurada: false })
 
-  const admin = createAdminClient()
-  const { data: podeCorrer, error: erroLock } = await admin.rpc('app_clientes_reclamar_sync', { p_segundos: 55 })
-  if (erroLock) return Response.json({ ok: false, erro: erroLock.message }, { status: 500 })
-  if (!podeCorrer) return Response.json({ ok: true, emCurso: true })
-
-  try {
-    const rel = await sincronizarAppClientes(admin)
-    await admin
-      .from('app_clientes_sync')
-      .update({ em_curso_ate: null, ultimo_fim: new Date().toISOString(), ultimo_erro: rel.erros.length ? rel.erros.join(' | ').slice(0, 1000) : null })
-      .eq('id', 1)
-    return Response.json({ ok: rel.erros.length === 0, ...rel })
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e)
-    console.error('[app-clientes] sincronização falhou:', msg)
-    await admin.from('app_clientes_sync').update({ em_curso_ate: null, ultimo_erro: msg.slice(0, 1000) }).eq('id', 1)
-    return Response.json({ ok: false, erro: msg }, { status: 500 })
-  }
+  const r = await correrSincronizacao(createAdminClient())
+  if (r.correu) return Response.json({ ok: r.rel.erros.length === 0, ...r.rel })
+  if (r.motivo === 'em_curso') return Response.json({ ok: true, emCurso: true })
+  return Response.json({ ok: false, erro: r.erro }, { status: 500 })
 }

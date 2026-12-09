@@ -388,6 +388,53 @@ async function atualizarModeloDaSerie(
   return error?.message ?? null
 }
 
+// Uma Sessão experimental pode ser para duas pessoas ao mesmo tempo
+// (um casal, duas amigas…). Como nos treinos em simultâneo, cada pessoa
+// é uma linha própria em agenda_eventos — com o seu nome, telemóvel e
+// lead — e as duas partilham o grupo_id: assim cada lead avança no
+// funil e cada pessoa recebe o seu lembrete SMS, e mover, desmarcar ou
+// apagar a sessão aplica-se às duas.
+export type SegundaPessoaExperimental = {
+  // A linha da Agenda que já guarda esta pessoa (null = ainda não existe).
+  id: string | null
+  titulo: string
+  leadId: string | null
+  telefone: string | null
+}
+
+const MENSAGEM_EXPERIMENTAL_A_DOIS_NAO_REPETE =
+  'Uma sessão experimental com duas pessoas não se repete — marca cada dia à parte.'
+
+function segundaPessoaDoFormulario(formData: FormData): SegundaPessoaExperimental | null {
+  const titulo = campoOuNull(formData, 'titulo_2')
+  if (!titulo) return null
+  return {
+    id: campoOuNull(formData, 'pessoa2_id'),
+    titulo,
+    leadId: campoOuNull(formData, 'lead_id_2'),
+    telefone: campoOuNull(formData, 'telefone_2'),
+  }
+}
+
+// Depois de marcada: a lead de cada pessoa fica com a visita e o
+// contacto com sucesso (ver sincronizarVisitaLead).
+async function marcarLeadsDaExperimental(
+  supabase: SupabaseClient,
+  leadIds: (string | null)[],
+  data: string,
+  horaInicio: string,
+  userId: string | null
+): Promise<string | null> {
+  for (const leadId of leadIds) {
+    const erroLead = await sincronizarVisitaLead(supabase, leadId, data, horaInicio)
+    if (erroLead) return erroLead
+    // Sessão marcada a uma lead da lista = contacto com sucesso.
+    const erroContacto = await registarContactoExperimental(supabase, leadId, userId)
+    if (erroContacto) console.error('[agenda] contacto da experimental não registado:', erroContacto)
+  }
+  return null
+}
+
 export async function criarEvento(formData: FormData) {
   const estudioSlug = formData.get('estudio_slug') as string
   const estudioId = Number(formData.get('estudio_id'))
@@ -407,10 +454,14 @@ export async function criarEvento(formData: FormData) {
   const limiteModo = (formData.get('limite_modo') as string) || 'vezes'
   const repeteAte = campoOuNull(formData, 'repete_ate')
   const repeteVezes = campoOuNull(formData, 'repete_vezes')
+  const segunda = tipo === 'Sessão experimental' ? segundaPessoaDoFormulario(formData) : null
 
   const bloqueio = await bloquearEscritaNaAgenda()
   if (bloqueio) {
     redirect(`/painel/${estudioSlug}/agenda/novo?error=${encodeURIComponent(bloqueio)}`)
+  }
+  if (segunda && repeticao !== 'nao') {
+    redirect(`/painel/${estudioSlug}/agenda/novo?error=${encodeURIComponent(MENSAGEM_EXPERIMENTAL_A_DOIS_NAO_REPETE)}`)
   }
 
   if (!data || !horaInicio) {
@@ -475,22 +526,28 @@ export async function criarEvento(formData: FormData) {
 
   // Num treino que se repete, o instrutor escolhido fica só no primeiro
   // dia; os seguintes atribuem-se um a um (ver instrutorHerdado).
-  const linhas = ocorrencias.map((dataOcorrencia) => ({
-    estudio_id: estudioId,
-    cliente_id: clienteId,
-    pt_id: dataOcorrencia === data ? ptId : instrutorHerdado(tipo, ptId),
-    tipo,
-    titulo,
-    lead_id: leadId,
-    visita_tipo: visitaTipo,
-    telefone,
-    data: dataOcorrencia,
-    hora_inicio: horaInicio,
-    duracao_min: duracaoMin,
-    serie_id: serieId,
-    nota,
-    criado_por: sessao.userId,
-  }))
+  // Sessão experimental a dois: uma linha por pessoa, no mesmo grupo.
+  const pessoas = [{ titulo, leadId, telefone }, ...(segunda ? [segunda] : [])]
+  const grupoId = pessoas.length > 1 ? randomUUID() : null
+  const linhas = ocorrencias.flatMap((dataOcorrencia) =>
+    pessoas.map((pessoa) => ({
+      estudio_id: estudioId,
+      cliente_id: clienteId,
+      pt_id: dataOcorrencia === data ? ptId : instrutorHerdado(tipo, ptId),
+      tipo,
+      titulo: pessoa.titulo,
+      lead_id: pessoa.leadId,
+      visita_tipo: visitaTipo,
+      telefone: pessoa.telefone,
+      data: dataOcorrencia,
+      hora_inicio: horaInicio,
+      duracao_min: duracaoMin,
+      grupo_id: grupoId,
+      serie_id: serieId,
+      nota,
+      criado_por: sessao.userId,
+    }))
+  )
 
   const { error } = await supabase.from('agenda_eventos').insert(linhas)
 
@@ -499,13 +556,10 @@ export async function criarEvento(formData: FormData) {
   }
 
   if (tipo === 'Sessão experimental') {
-    const erroLead = await sincronizarVisitaLead(supabase, leadId, data, horaInicio)
+    const erroLead = await marcarLeadsDaExperimental(supabase, pessoas.map((x) => x.leadId), data, horaInicio, sessao.userId)
     if (erroLead) {
       redirect(`/painel/${estudioSlug}/agenda/novo?error=${encodeURIComponent(erroLead)}`)
     }
-    // Sessão marcada a uma lead da lista = contacto com sucesso.
-    const erroContacto = await registarContactoExperimental(supabase, leadId, sessao.userId)
-    if (erroContacto) console.error('[agenda] contacto da experimental não registado:', erroContacto)
   }
 
   revalidatePath(`/painel/${estudioSlug}/agenda`)
@@ -553,7 +607,7 @@ export async function atualizarEvento(formData: FormData) {
   // sempre, mesmo sendo para outro dia.
   const { data: eventoAtual, error: erroAtual } = await supabase
     .from('agenda_eventos')
-    .select('data, hora_inicio, lembrete_enviado, serie_id')
+    .select('data, hora_inicio, lembrete_enviado, serie_id, grupo_id')
     .eq('id', id)
     .maybeSingle()
   if (erroAtual) {
@@ -600,6 +654,35 @@ export async function atualizarEvento(formData: FormData) {
       const erroLead = await sincronizarVisitaLead(supabase, leadId, data, horaInicio)
       if (erroLead) {
         redirect(`/painel/${estudioSlug}/agenda/${id}?error=${encodeURIComponent(erroLead)}`)
+      }
+      // Sessão a dois: esta ficha edita uma das pessoas, mas o dia, a
+      // hora, a duração, o instrutor e a nota são da sessão — a outra
+      // pessoa (e a lead dela) acompanha.
+      if (eventoAtual?.grupo_id) {
+        const { data: outras, error: erroOutras } = await supabase
+          .from('agenda_eventos')
+          .update({
+            pt_id: ptId,
+            visita_tipo: visitaTipo,
+            data,
+            hora_inicio: horaInicio,
+            duracao_min: duracaoMin,
+            nota,
+            ...(repoeLembrete ? { lembrete_enviado: false, lembrete_enviado_em: null } : {}),
+          })
+          .eq('grupo_id', eventoAtual.grupo_id)
+          .eq('tipo', 'Sessão experimental')
+          .neq('id', id)
+          .select('lead_id')
+        if (erroOutras) {
+          redirect(`/painel/${estudioSlug}/agenda/${id}?error=${encodeURIComponent(erroOutras.message)}`)
+        }
+        for (const outra of outras ?? []) {
+          const erroOutraLead = await sincronizarVisitaLead(supabase, outra.lead_id, data, horaInicio)
+          if (erroOutraLead) {
+            redirect(`/painel/${estudioSlug}/agenda/${id}?error=${encodeURIComponent(erroOutraLead)}`)
+          }
+        }
       }
     }
   } else {
@@ -919,10 +1002,19 @@ type CamposEvento = {
   // Só para "Sessão experimental": treino experimental ou visita de condições.
   visitaTipo?: string | null
   telefone: string | null
+  // Só para "Sessão experimental": a segunda pessoa da mesma sessão.
+  segundaPessoa?: SegundaPessoaExperimental | null
   data: string
   horaInicio: string
   duracaoMin: number
   nota: string | null
+}
+
+// Quem vem a uma Sessão experimental: a pessoa principal e, se houver,
+// a segunda — nunca sem nome.
+function pessoasDaExperimental(input: CamposEvento): { id: string | null; titulo: string | null; leadId: string | null; telefone: string | null }[] {
+  const segunda = input.segundaPessoa?.titulo.trim() ? input.segundaPessoa : null
+  return [{ id: null, titulo: input.titulo, leadId: input.leadId, telefone: input.telefone }, ...(segunda ? [segunda] : [])]
 }
 
 const visitaTipoDe = (input: { tipo: TipoEventoAgenda; visitaTipo?: string | null }) =>
@@ -934,6 +1026,10 @@ export async function criarEventoRapido(
   const bloqueio = await bloquearEscritaNaAgenda()
   if (bloqueio) return { error: bloqueio }
   if (exigeInstrutor(input.tipo) && !input.ptId) return { error: MENSAGEM_FALTA_INSTRUTOR }
+
+  const experimental = input.tipo === 'Sessão experimental'
+  const pessoas = experimental ? pessoasDaExperimental(input) : []
+  if (pessoas.length > 1 && input.repeticao !== 'nao') return { error: MENSAGEM_EXPERIMENTAL_A_DOIS_NAO_REPETE }
 
   const sessao = await getSessaoAtual()
   const supabase = await createClient()
@@ -975,18 +1071,24 @@ export async function criarEventoRapido(
     serieId = serie.id
   }
 
+  // Uma linha por pessoa: os clientes de um treino em simultâneo ou,
+  // numa Sessão experimental a dois, as duas pessoas (ainda sem ficha).
+  const quem =
+    pessoas.length > 1
+      ? pessoas.map((x) => ({ clienteId: null as string | null, titulo: x.titulo, leadId: x.leadId, telefone: x.telefone }))
+      : idsClientes.map((clienteId) => ({ clienteId, titulo: input.titulo, leadId: input.leadId, telefone: input.telefone }))
   const linhas = ocorrencias.flatMap((dataOcorrencia) => {
-    const grupoId = idsClientes.length > 1 ? randomUUID() : null
-    return idsClientes.map((clienteId) => ({
+    const grupoId = quem.length > 1 ? randomUUID() : null
+    return quem.map((pessoa) => ({
       estudio_id: input.estudioId,
-      cliente_id: clienteId,
+      cliente_id: pessoa.clienteId,
       // Numa repetição, o instrutor fica só no primeiro treino.
       pt_id: dataOcorrencia === input.data ? input.ptId : instrutorHerdado(input.tipo, input.ptId),
       tipo: input.tipo,
-      titulo: input.titulo,
-      lead_id: input.leadId,
+      titulo: pessoa.titulo,
+      lead_id: pessoa.leadId,
       visita_tipo: visitaTipoDe(input),
-      telefone: input.telefone,
+      telefone: pessoa.telefone,
       data: dataOcorrencia,
       hora_inicio: input.horaInicio,
       duracao_min: input.duracaoMin,
@@ -1000,12 +1102,9 @@ export async function criarEventoRapido(
   const { error } = await supabase.from('agenda_eventos').insert(linhas)
   if (error) return { error: error.message }
 
-  if (input.tipo === 'Sessão experimental') {
-    const erroLead = await sincronizarVisitaLead(supabase, input.leadId, input.data, input.horaInicio)
+  if (experimental) {
+    const erroLead = await marcarLeadsDaExperimental(supabase, pessoas.map((x) => x.leadId), input.data, input.horaInicio, sessao.userId)
     if (erroLead) return { error: erroLead }
-    // Sessão marcada a uma lead da lista = contacto com sucesso.
-    const erroContacto = await registarContactoExperimental(supabase, input.leadId, sessao.userId)
-    if (erroContacto) console.error('[agenda] contacto da experimental não registado:', erroContacto)
   }
 
   revalidatePath(`/painel/${input.estudioSlug}/agenda`)
@@ -1032,7 +1131,8 @@ export async function atualizarEventoRapido(
   // ocorrências visadas, cada uma guardando a sua própria "data". A UI
   // só oferece esta opção quando não há grupo, mas confirma-se aqui
   // também, nunca confiando só nela.
-  if (input.escopo !== 'um' && input.serieId && !input.grupoId) {
+  const pessoas = input.tipo === 'Sessão experimental' ? pessoasDaExperimental(input) : []
+  if (input.escopo !== 'um' && input.serieId && !input.grupoId && pessoas.length < 2) {
     let selecao = supabase.from('agenda_eventos').select('id, data, estado').eq('serie_id', input.serieId)
     if (input.escopo === 'seguintes') selecao = selecao.gte('data', input.data)
     const { data: linhas, error: erroLinhas } = await selecao
@@ -1114,9 +1214,72 @@ export async function atualizarEventoRapido(
   if (erroAtuais) return { error: erroAtuais.message }
   const atuais = atuaisData ?? []
 
+  // Sessão experimental: as pessoas não têm ficha de cliente, por isso
+  // cada linha é de uma pessoa pelo nome/lead — segue um caminho próprio.
+  if (input.tipo === 'Sessão experimental') {
+    // A principal fica na linha aberta; a segunda na linha que já era
+    // dela (se ainda existir) ou numa nova.
+    const idDaSegunda = pessoas[1]?.id
+    const linhaDaSegunda = idDaSegunda && idDaSegunda !== input.id ? atuais.find((a) => a.id === idDaSegunda) : undefined
+    const mantidas = [input.id, ...(linhaDaSegunda ? [linhaDaSegunda.id] : [])]
+    const aSair = atuais.filter((a) => !mantidas.includes(a.id))
+    const grupoId = pessoas.length > 1 ? (input.grupoId ?? randomUUID()) : null
+    const reabrirSessao =
+      atuais.some((a) => a.estado === 'Concluído') && !eventoJaTerminou(input.data, input.horaInicio, input.duracaoMin)
+    const daSessao = {
+      tipo: input.tipo,
+      cliente_id: null,
+      pt_id: input.ptId,
+      visita_tipo: visitaTipoDe(input),
+      data: input.data,
+      hora_inicio: input.horaInicio,
+      duracao_min: input.duracaoMin,
+      grupo_id: grupoId,
+      nota: input.nota,
+      ...(reabrirSessao ? { estado: 'Agendado' as const } : {}),
+    }
+
+    if (aSair.length > 0) {
+      const erroLimpar = await limparVisitaLeadsApagadas(supabase, aSair)
+      if (erroLimpar) return { error: erroLimpar }
+      const { error } = await supabase.from('agenda_eventos').delete().in('id', aSair.map((a) => a.id))
+      if (error) return { error: error.message }
+    }
+
+    const sessao = await getSessaoAtual()
+    for (const [indice, pessoa] of pessoas.entries()) {
+      const daPessoa = { titulo: pessoa.titulo, lead_id: pessoa.leadId, telefone: pessoa.telefone }
+      const idLinha = indice === 0 ? input.id : (linhaDaSegunda?.id ?? null)
+      const { error } = idLinha
+        ? await supabase.from('agenda_eventos').update({ ...daSessao, ...daPessoa }).eq('id', idLinha)
+        : await supabase
+            .from('agenda_eventos')
+            .insert({ estudio_id: input.estudioId, criado_por: sessao.userId, ...daSessao, ...daPessoa })
+      if (error) return { error: error.message }
+
+      // O dia/hora pode ter mudado — tem de se refletir logo na lead,
+      // senão ela fica a apontar para um horário que já não é o do
+      // evento (ver sincronizarVisitaLead).
+      const erroLead = await sincronizarVisitaLead(supabase, pessoa.leadId, input.data, input.horaInicio)
+      if (erroLead) return { error: erroLead }
+      // Pessoa acabada de juntar à sessão = contacto com sucesso.
+      if (!idLinha) {
+        const erroContacto = await registarContactoExperimental(supabase, pessoa.leadId, sessao.userId)
+        if (erroContacto) console.error('[agenda] contacto da experimental não registado:', erroContacto)
+      }
+    }
+
+    revalidatePath(`/painel/${input.estudioSlug}/agenda`)
+    return { ok: true }
+  }
+
+  // Uma linha por pessoa pedida: se sobrarem linhas repetidas (ex.: uma
+  // sessão experimental a dois que passou a "Reunião"), fica só uma.
   const idsDesejados: (string | null)[] = input.clienteIds.length > 0 ? input.clienteIds : [null]
-  const paraApagar = atuais.filter((a) => !idsDesejados.includes(a.cliente_id))
-  const paraManter = atuais.filter((a) => idsDesejados.includes(a.cliente_id))
+  const paraManter = atuais.filter(
+    (a, i) => idsDesejados.includes(a.cliente_id) && atuais.findIndex((x) => x.cliente_id === a.cliente_id) === i
+  )
+  const paraApagar = atuais.filter((a) => !paraManter.includes(a))
   const paraCriar = idsDesejados.filter((id) => !atuais.some((a) => a.cliente_id === id))
 
   const totalFinal = paraManter.length + paraCriar.length
@@ -1161,14 +1324,6 @@ export async function atualizarEventoRapido(
       .in('id', paraManter.map((a) => a.id))
     if (error) return { error: error.message }
 
-    // O dia/hora deste treino pode ter mudado — numa Sessão
-    // experimental isso tem de se refletir logo na lead associada,
-    // senão ela fica a apontar para um horário que já não é o do
-    // evento (ver sincronizarVisitaLead).
-    if (input.tipo === 'Sessão experimental') {
-      const erroLead = await sincronizarVisitaLead(supabase, input.leadId, input.data, input.horaInicio)
-      if (erroLead) return { error: erroLead }
-    }
   }
 
   if (paraCriar.length > 0) {

@@ -87,7 +87,11 @@ const ROTULO_ACOMPANHADO: Record<number, string> = { 2: 'Dual', 3: 'Trio' }
 
 function rotuloEvento(grupo: EventoComNomes[], estudioId: number) {
   const primeiro = grupo[0]
-  if (primeiro.tipo === 'Sessão experimental') return rotuloTipoEvento(primeiro.tipo, primeiro.titulo, primeiro.visita_tipo)
+  // Sessão experimental a dois: os dois nomes no mesmo bloco.
+  if (primeiro.tipo === 'Sessão experimental') {
+    const nomes = grupo.map((e) => e.titulo?.trim()).filter((n): n is string => !!n)
+    return rotuloTipoEvento(primeiro.tipo, nomes.length > 0 ? nomes.join(' + ') : null, primeiro.visita_tipo)
+  }
   // Só primeiro + último nome — menos ruído visual do que o nome
   // completo; o nome preferido do cliente (quando existe) sobrepõe-se
   // ao primeiro nome (ver lib/data/clientes.ts: nomeCurto).
@@ -425,6 +429,15 @@ export default function AgendaInterativa({
       leadId: (formData.get('lead_id') as string) || null,
       visitaTipo: (formData.get('visita_tipo') as string) || null,
       telefone: (formData.get('telefone') as string)?.trim() || null,
+      // Segunda pessoa de uma Sessão experimental (campos "…_2").
+      segundaPessoa: (formData.get('titulo_2') as string)?.trim()
+        ? {
+            id: (formData.get('pessoa2_id') as string) || null,
+            titulo: (formData.get('titulo_2') as string).trim(),
+            leadId: (formData.get('lead_id_2') as string) || null,
+            telefone: (formData.get('telefone_2') as string)?.trim() || null,
+          }
+        : null,
       data: formData.get('data') as string,
       horaInicio: formData.get('hora_inicio') as string,
       duracaoMin: Number(formData.get('duracao_min')) || 40,

@@ -11,6 +11,11 @@ export type LeadOpcao = { id: string; nome: string; telefone: string | null }
 const inputCls =
   'w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
 
+// A segunda pessoa de uma sessão experimental a dois (ex.: um casal ou
+// duas amigas que vêm juntas). "id" é a linha da Agenda que já a guarda
+// (vazio enquanto não existir).
+export type SegundaPessoa = { id: string | null; nome: string; telefone: string | null; leadId: string | null }
+
 // Campos de "Sessão experimental": nome da pessoa — com sugestões a
 // partir das leads do estúdio, escolher uma pré-preenche o telemóvel —
 // e telemóvel, sempre editável à mão mesmo depois de escolher uma
@@ -19,6 +24,9 @@ const inputCls =
 //
 // Quando a pessoa ainda não está nas leads, um botão cria a lead já
 // aqui (sem sair do agendamento) — a lead nova fica logo escolhida.
+//
+// Na Agenda a sessão pode ser para duas pessoas ao mesmo tempo: cada
+// uma tem o seu nome, telemóvel e lead (campos "…_2" para a segunda).
 export default function CamposSessaoExperimental({
   leads,
   estudioSlug,
@@ -28,6 +36,8 @@ export default function CamposSessaoExperimental({
   defaultLeadId = '',
   defaultVisitaTipo = null,
   semTipoDeVisita = false,
+  permiteSegundaPessoa = false,
+  defaultSegundaPessoa = null,
 }: {
   leads: LeadOpcao[]
   estudioSlug: string
@@ -39,12 +49,141 @@ export default function CamposSessaoExperimental({
   defaultVisitaTipo?: string | null
   // Numa aula de grupo é sempre uma aula experimental: não se pergunta.
   semTipoDeVisita?: boolean
+  // Só na Agenda: deixa juntar uma segunda pessoa à mesma sessão.
+  permiteSegundaPessoa?: boolean
+  defaultSegundaPessoa?: SegundaPessoa | null
+}) {
+  const [visitaTipo, setVisitaTipo] = useState<string>(defaultVisitaTipo === 'Visita de condições' ? 'Visita de condições' : 'Treino experimental')
+  // As leads criadas aqui ficam à vista das duas pessoas.
+  const [leadsCriadas, setLeadsCriadas] = useState<LeadOpcao[]>([])
+  const [comSegunda, setComSegunda] = useState(!!defaultSegundaPessoa)
+  // Uma lead só pode estar numa das duas pessoas.
+  const [leadDaPrimeira, setLeadDaPrimeira] = useState(defaultLeadId)
+  const [leadDaSegunda, setLeadDaSegunda] = useState(defaultSegundaPessoa?.leadId ?? '')
+  const todasLeads = [...leadsCriadas, ...leads]
+  const aoCriarLead = (lead: LeadOpcao) => setLeadsCriadas((lista) => [lead, ...lista])
+
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Treino experimental ou visita para conhecer as condições — o
+          relatório comercial conta cada um à parte. */}
+      {!semTipoDeVisita && (
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <span className="text-xs font-semibold text-muted">Tipo de visita</span>
+        <div className="grid grid-cols-2 gap-1 segmentos">
+          {(
+            [
+              ['Treino experimental', 'Treino experimental'],
+              ['Visita de condições', 'Visita de condições'],
+            ] as const
+          ).map(([valor, rotulo]) => (
+            <button
+              key={valor}
+              type="button"
+              aria-pressed={visitaTipo === valor}
+              onClick={() => setVisitaTipo(valor)}
+              className={`rounded-full px-2 py-1.5 text-center text-xs font-semibold transition-all pointer-coarse:py-2.5 pointer-coarse:text-sm ${
+                visitaTipo === valor ? 'bg-surface text-foreground shadow-pop' : 'text-muted hover:text-foreground'
+              }`}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+        <input type="hidden" name="visita_tipo" value={visitaTipo} />
+      </div>
+      )}
+
+      {comSegunda && <p className="-mb-2 text-xs font-semibold text-foreground sm:col-span-2">1.ª pessoa</p>}
+      <PessoaExperimental
+        sufixo=""
+        leads={todasLeads.filter((l) => !comSegunda || l.id !== leadDaSegunda)}
+        estudioSlug={estudioSlug}
+        estudioId={estudioId}
+        defaultNome={defaultNome}
+        defaultTelefone={defaultTelefone}
+        defaultLeadId={defaultLeadId}
+        aoCriarLead={aoCriarLead}
+        aoMudarLead={setLeadDaPrimeira}
+      />
+
+      {comSegunda && (
+        <>
+          <div className="-mb-2 flex items-center justify-between gap-2 border-t border-border-subtle pt-3 sm:col-span-2">
+            <p className="text-xs font-semibold text-foreground">2.ª pessoa</p>
+            <button
+              type="button"
+              onClick={() => {
+                setComSegunda(false)
+                setLeadDaSegunda('')
+              }}
+              className="rounded-full border border-border-subtle px-2.5 py-1 text-xs font-semibold text-muted hover:bg-foreground/[.06] hover:text-foreground pointer-coarse:px-3.5 pointer-coarse:py-2"
+            >
+              Tirar a 2.ª pessoa
+            </button>
+          </div>
+          <input type="hidden" name="pessoa2_id" value={defaultSegundaPessoa?.id ?? ''} />
+          <PessoaExperimental
+            sufixo="_2"
+            leads={todasLeads.filter((l) => l.id !== leadDaPrimeira)}
+            estudioSlug={estudioSlug}
+            estudioId={estudioId}
+            defaultNome={defaultSegundaPessoa?.nome ?? ''}
+            defaultTelefone={defaultSegundaPessoa?.telefone ?? ''}
+            defaultLeadId={defaultSegundaPessoa?.leadId ?? ''}
+            aoCriarLead={aoCriarLead}
+            aoMudarLead={setLeadDaSegunda}
+          />
+        </>
+      )}
+
+      {permiteSegundaPessoa && !comSegunda && (
+        <button
+          type="button"
+          onClick={() => {
+            setComSegunda(true)
+            setLeadDaSegunda(defaultSegundaPessoa?.leadId ?? '')
+          }}
+          className="justify-self-start rounded-full border border-border-strong px-3 py-1.5 text-xs font-semibold hover:bg-foreground/[.06] pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm sm:col-span-2"
+        >
+          + Adicionar segunda pessoa
+        </button>
+      )}
+    </div>
+  )
+}
+
+// Uma pessoa da sessão: nome (com as leads a sugerir), telemóvel e, se
+// ainda não for lead, o mini-formulário que a cria. "sufixo" distingue
+// os campos da segunda pessoa ("titulo_2", "lead_id_2", "telefone_2").
+function PessoaExperimental({
+  sufixo,
+  leads,
+  estudioSlug,
+  estudioId,
+  defaultNome,
+  defaultTelefone,
+  defaultLeadId,
+  aoCriarLead,
+  aoMudarLead,
+}: {
+  sufixo: '' | '_2'
+  leads: LeadOpcao[]
+  estudioSlug: string
+  estudioId: number
+  defaultNome: string
+  defaultTelefone: string
+  defaultLeadId: string
+  aoCriarLead: (lead: LeadOpcao) => void
+  aoMudarLead: (leadId: string) => void
 }) {
   const [nome, setNome] = useState(defaultNome)
   const [telefone, setTelefone] = useState(defaultTelefone)
-  const [leadId, setLeadId] = useState(defaultLeadId)
-  const [visitaTipo, setVisitaTipo] = useState<string>(defaultVisitaTipo === 'Visita de condições' ? 'Visita de condições' : 'Treino experimental')
-  const [leadsCriadas, setLeadsCriadas] = useState<LeadOpcao[]>([])
+  const [leadId, definirLeadId] = useState(defaultLeadId)
+  const setLeadId = (id: string) => {
+    definirLeadId(id)
+    aoMudarLead(id)
+  }
   const [aberto, setAberto] = useState(false)
   const [aCriar, iniciarCriacao] = useTransition()
   const [erroCriar, setErroCriar] = useState<string | null>(null)
@@ -76,7 +215,7 @@ export default function CamposSessaoExperimental({
     return () => document.removeEventListener('mousedown', aoClicarFora)
   }, [])
 
-  const todasLeads = [...leadsCriadas, ...leads]
+  const todasLeads = leads
   const termo = nome.trim().toLowerCase()
   const filtrados = termo
     ? todasLeads.filter((l) => l.nome.toLowerCase().startsWith(termo)).slice(0, 8)
@@ -115,7 +254,7 @@ export default function CamposSessaoExperimental({
         setErroCriar(resultado.error)
         return
       }
-      setLeadsCriadas((lista) => [resultado.lead, ...lista])
+      aoCriarLead(resultado.lead)
       setNome(resultado.lead.nome)
       setTelefone(resultado.lead.telefone ?? '')
       setLeadId(resultado.lead.id)
@@ -125,39 +264,11 @@ export default function CamposSessaoExperimental({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* Treino experimental ou visita para conhecer as condições — o
-          relatório comercial conta cada um à parte. */}
-      {!semTipoDeVisita && (
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <span className="text-xs font-semibold text-muted">Tipo de visita</span>
-        <div className="grid grid-cols-2 gap-1 segmentos">
-          {(
-            [
-              ['Treino experimental', 'Treino experimental'],
-              ['Visita de condições', 'Visita de condições'],
-            ] as const
-          ).map(([valor, rotulo]) => (
-            <button
-              key={valor}
-              type="button"
-              aria-pressed={visitaTipo === valor}
-              onClick={() => setVisitaTipo(valor)}
-              className={`rounded-full px-2 py-1.5 text-center text-xs font-semibold transition-all pointer-coarse:py-2.5 pointer-coarse:text-sm ${
-                visitaTipo === valor ? 'bg-surface text-foreground shadow-pop' : 'text-muted hover:text-foreground'
-              }`}
-            >
-              {rotulo}
-            </button>
-          ))}
-        </div>
-        <input type="hidden" name="visita_tipo" value={visitaTipo} />
-      </div>
-      )}
+    <>
       <div ref={containerRef} className="relative flex flex-col gap-1.5">
         <label className="text-xs font-semibold text-muted">Nome</label>
         <input
-          name="titulo"
+          name={`titulo${sufixo}`}
           value={nome}
           onFocus={() => setAberto(true)}
           onChange={(e) => {
@@ -171,7 +282,7 @@ export default function CamposSessaoExperimental({
           required
           className={inputCls}
         />
-        <input type="hidden" name="lead_id" value={leadId} />
+        <input type="hidden" name={`lead_id${sufixo}`} value={leadId} />
         {aberto && filtrados.length > 0 && (
           <div className="absolute top-full z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-lg border border-border-subtle bg-surface py-1 shadow-pop">
             {filtrados.map((l) => (
@@ -211,9 +322,12 @@ export default function CamposSessaoExperimental({
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-semibold text-muted">Telemóvel</label>
         <input
-          name="telefone"
+          name={`telefone${sufixo}`}
           type="tel"
           value={telefone}
+          // Passar ao telemóvel fecha as sugestões do nome, para não
+          // ficarem por cima do que vem a seguir.
+          onFocus={() => setAberto(false)}
           onChange={(e) => setTelefone(e.target.value)}
           placeholder="9XX XXX XXX ou +indicativo"
           required
@@ -334,6 +448,6 @@ export default function CamposSessaoExperimental({
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

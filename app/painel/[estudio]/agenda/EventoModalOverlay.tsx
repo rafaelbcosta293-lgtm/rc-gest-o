@@ -92,6 +92,11 @@ export default function EventoModalOverlay({
     })
   }
   const experimental = tipo === 'Sessão experimental'
+  // Sessão experimental a dois: a outra linha do mesmo grupo.
+  const outraPessoa =
+    modal.modo === 'editar' && modal.evento.tipo === 'Sessão experimental'
+      ? (modal.grupo.find((e) => e.id !== modal.evento.id) ?? null)
+      : null
 
   // Desmarcar não é imediato — pede sempre, antes, se o treino foi
   // realizado mesmo assim ou não (obrigatório, sem omissão possível),
@@ -286,6 +291,12 @@ export default function EventoModalOverlay({
               defaultTelefone={evento?.telefone ?? ''}
               defaultLeadId={evento?.lead_id ?? ''}
               defaultVisitaTipo={evento?.visita_tipo ?? null}
+              permiteSegundaPessoa
+              defaultSegundaPessoa={
+                outraPessoa
+                  ? { id: outraPessoa.id, nome: outraPessoa.titulo ?? '', telefone: outraPessoa.telefone, leadId: outraPessoa.lead_id }
+                  : null
+              }
             />
           ) : (
             <div className="flex flex-col gap-1.5">
@@ -786,8 +797,9 @@ export default function EventoModalOverlay({
                   setAConfirmarApagar(true)
                   return
                 }
-                const aviso =
-                  modal.modo === 'editar' && modal.grupo.length > 1
+                const aviso = outraPessoa
+                  ? 'Apagar esta sessão experimental? Remove as duas pessoas. Não é possível desfazer.'
+                  : modal.modo === 'editar' && modal.grupo.length > 1
                     ? 'Apagar este treino em simultâneo? Remove todas as pessoas. Não é possível desfazer.'
                     : 'Apagar este evento? Não é possível desfazer.'
                 if (window.confirm(aviso)) onApagar('um')
@@ -865,11 +877,15 @@ export default function EventoModalOverlay({
           </div>
         )}
 
-        {editar && evento?.lead_id && (
-          <Link href={`/painel/${slug}/leads/${evento.lead_id}`} className="mt-3 block text-center text-xs text-muted underline hover:text-foreground">
-            Ver a lead desta sessão experimental
-          </Link>
-        )}
+        {editar &&
+          [evento, outraPessoa].map(
+            (e) =>
+              e?.lead_id && (
+                <Link key={e.id} href={`/painel/${slug}/leads/${e.lead_id}`} className="mt-3 block text-center text-xs text-muted underline hover:text-foreground">
+                  {outraPessoa ? `Ver a lead de ${e.titulo ?? 'quem vem'}` : 'Ver a lead desta sessão experimental'}
+                </Link>
+              )
+          )}
 
         {editar && evento && (
           <Link

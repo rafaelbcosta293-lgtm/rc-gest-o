@@ -1,1 +1,2 @@
 @AGENTS.md
+@docs/NOTAS_DO_PROJETO.md

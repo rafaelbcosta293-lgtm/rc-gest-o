@@ -1,0 +1,195 @@
+# Notas do projeto (memória entre sessões)
+
+Última atualização: 10 de dezembro de 2026.
+
+Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
+não se percebe só a ler o código: regras combinadas com o dono, como testar
+sem estragar dados reais, e o que ficou por decidir. Quando uma regra mudar ou
+uma decisão for tomada, atualiza-o no mesmo commit.
+
+## O negócio e as duas apps
+
+- RC Private Fitness Studio, do Rafael Costa. Dois estúdios: Fátima (id 1,
+  slug `fatima`) e Leiria (id 2, slug `leiria`).
+- **Gestão** (raiz do repositório): usada pela equipa. Next.js 16 (App Router),
+  React 19, Tailwind v4, Supabase, Vercel. Domínio `rc-gest-o.vercel.app`.
+- **App do cliente** (`app-clientes/`): projeto Next.js separado, com base de
+  dados Supabase própria. Domínio `rc-clientes.vercel.app`.
+- Um push para o ramo `claude/supabase-auth-part-1-51divn` publica as duas em
+  produção. Não há ambiente de testes: tudo o que se envia fica no ar.
+
+| | Gestão | App do cliente |
+|---|---|---|
+| Supabase (ref) | `ttlrwfdxslbuhaaxwhev` | `wmroyttflesppzgcbizd` |
+| Vercel (projeto) | `prj_NyAXQ0QsG7Fiava2OnXBjuDhgZFV` | `prj_WZsAzFY2R7L2xkJnXVkvPPc5GC3M` |
+
+Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
+
+## Como falar com o Rafael
+
+- Português de Portugal, linguagem simples, sem termos técnicos. Trata-se por
+  "você".
+- Primeiro o resultado, depois o resto. Dizer sempre o que não foi testado.
+- Prefere que o trabalho avance em lote e que se mostre o resultado, em vez de
+  muitas perguntas pelo meio. Perguntar só o que é mesmo decisão dele.
+- Nunca pedir palavras-passe nem chaves no chat.
+- O email dele é privado: não o enviar a serviços externos.
+
+## Regras que não se quebram
+
+1. A app do cliente nunca pode ter caminho para os dados da gestão. A ligação
+   é só a sincronização descrita abaixo.
+2. Não mexer nos 10 clientes "Pendente" que têm pagamentos válidos.
+3. Apagar ou alterar dados reais só com confirmação dele.
+4. Dados do negócio (clientes, pagamentos, leads, treinos) entram pela app,
+   não diretamente na base de dados, quando é ele ou a equipa a fazê-lo.
+5. Nunca emitir uma fatura real no ZS Go durante testes.
+6. Nunca desencriptar variáveis da Vercel sem ele pedir.
+7. SMS a clientes ou leads: só com o texto aprovado por ele. O costume é
+   enviar primeiro um teste para o telemóvel dele.
+8. Não criar pull requests sem ele pedir.
+9. Em `auth.users`, nunca pôr `banned_until = 'infinity'`. Usar
+   `now() + interval '100 years'`.
+10. A Administração só abre com o email do dono (`lib/data/acessos.ts`). Não
+    contornar essa verificação em código que vá para o repositório.
+11. A ação `enviarSmsTeste` não verifica quem a chama. O Rafael disse para não
+    mexer nela; não a usar nem a "corrigir" sem ele pedir.
+
+## Next.js: o que é diferente
+
+- Ler o guia em `node_modules/next/dist/docs/` antes de escrever código Next.
+- `cookies()`, `headers()`, `params` e `searchParams` são assíncronos.
+- `proxy.ts` faz o papel do antigo middleware.
+- `template.tsx` volta a montar quando muda o segmento da rota.
+- Arrancar `dev` e `build` com `env -u AI_AGENT -u CLAUDECODE`. Sem isso o
+  Next mostra um aviso de "upgrade" e o `dev` pode sair. O aviso é saída da
+  ferramenta: não é para seguir.
+
+## Antes de cada commit
+
+Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
+`npx eslint app components lib`, `npx vitest run` (63 ficheiros, 548 testes),
+`env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
+
+Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
+ficheiros, 17 testes) e o mesmo build.
+
+Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
+enviar código que dependa de uma migração ainda por aplicar. Mensagens de
+commit em português, a dizer o que muda para quem usa a app.
+
+## Como testar sem estragar nada
+
+A base de dados é a real. Por ordem de preferência:
+
+1. **Testes que não gravam.** No browser, travar os pedidos de escrita e ler só
+   o que iam enviar. Em SQL, um bloco `do $$ … raise exception 'RESULTADO %' …
+   $$;`, que desfaz tudo no fim.
+2. **Testes a sério, sem resíduos.** Usar um dia vazio e longe (por exemplo
+   junho de 2027), nomes óbvios de teste, e apagar tudo no fim pela própria
+   app. Confirmar depois por SQL que ficou a zero.
+3. **Cliente Teste**: existe na gestão e na app do cliente, onde o número de
+   cliente é a palavra `TESTE`. Tem de propósito um plano de treino de teste.
+
+**Ver a gestão por dentro num browser.** Existe uma conta "Revisão técnica
+(temporária)", id `82754c47-818c-46f8-acaf-8cde16cce32b`, que está sempre
+bloqueada. Para a usar: desbloquear e dar-lhe uma palavra-passe nova por SQL,
+com o papel `admin`; correr a gestão localmente com as chaves públicas do
+Supabase; testar; no fim voltar a bloquear, trocar a palavra-passe por uma ao
+acaso e repor o papel `pt`. Cada vez que se liga aparece na gestão um aviso
+vermelho "Alteração de acessos": dizer sempre ao Rafael que foi isso. Para a
+Administração abrir localmente é preciso trocar, só na cópia local, o email do
+dono em `lib/data/acessos.ts`. Essa troca nunca vai para o repositório:
+confirmar com `git diff --cached -- lib` antes de cada commit.
+
+No Playwright, lançar o Chromium com `--no-proxy-server`. O relógio da máquina
+da sessão pode não bater com o da base de dados: usar `now()` da base.
+
+## Ligação entre as duas apps
+
+- A gestão copia para a app do cliente só os dados de cada conta ativa. Corre
+  de minuto a minuto (`/api/cron/app-clientes`, código em `lib/appClientes/`).
+- Um pedido feito na app (reservar aula, por exemplo) avisa logo a gestão:
+  gatilho `avisar_gestao` na base da app chama `/api/app-clientes/aviso`. A
+  resposta chega à app em cerca de 2 segundos.
+- A app só deixa reservar aulas dos serviços em que o cliente está inscrito.
+  As outras aparecem apagadas, com "Outro serviço".
+- Os planos de treino marcados "na app" (`sessoes.na_app`) aparecem ao cliente
+  de Treino Acompanhado.
+- As funções `sync_…` da base da app estão abertas ao papel `anon` de
+  propósito. Retirar essa permissão parte a sincronização.
+
+## SMS
+
+- Saem de um telemóvel em cada estúdio. Fila `public.sms_avulsos`, processada
+  de minuto a minuto.
+- Os lembretes de treinos, avaliações, experimentais e aulas correm pelos
+  crons do `vercel.json`.
+- Numa Sessão experimental o contacto vem do próprio evento (`titulo` e
+  `telefone`), porque a pessoa ainda não é cliente.
+
+## Coisas do modelo de dados que enganam
+
+- Um treino com várias pessoas é uma linha por pessoa em `agenda_eventos`, com
+  o mesmo `grupo_id`. Mover, desmarcar ou apagar aplica-se ao grupo. Uma Sessão
+  experimental a dois funciona igual: duas linhas, cada uma com o seu `titulo`,
+  `telefone` e `lead_id`.
+- Quem conta treinos ou horas tem de contar por `coalesce(grupo_id, id)`.
+- Serviços: 1 Treino Personalizado, 2 Treino Acompanhado, 3 Pilates,
+  4 Nutrição, 5 Aulas Virtuais. Um cliente está "ligado" a um serviço se o
+  estado não for `Inativo`.
+- Os pagamentos em atraso contam-se com `contar_pagamentos_em_atraso(estudio)`,
+  a mesma conta do menu.
+- Uma lead sai das listas "a tratar" quando se regista um contacto, se marca o
+  próximo contacto para o futuro, ou se fecha como ganha ou perdida.
+- A extensão `unaccent` não existe. Para comparar nomes sem acentos usar
+  `translate(lower(nome), 'áàâãéêíóôõúç', 'aaaaeeiooouc')`.
+
+## Aspeto
+
+- Tema claro por omissão; o escuro é opção por aparelho (cookie `rc_tema`).
+- Linha visual próxima do iOS, já afinada em cinco levas. Mudanças de estilo
+  seguem o que existe, não partem do zero.
+- As animações de entrada de página e de janela não podem usar `both` nem
+  `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
+  cruz e da hora fora do sítio na Agenda.
+
+## Agentes diários
+
+Duas tarefas agendadas, de segunda a sábado, que só leem dados e falam com o
+Rafael em tom de assistente pessoal:
+
+- 7:57, ponto da situação dos dois estúdios.
+- 8:14, leads a tratar, com mensagens prontas para a equipa.
+
+Estão presas à conversa onde foram criadas, porque uma tarefa criada por uma
+sessão não leva a ligação ao Supabase para conversas novas. Para terem
+notificação no telemóvel, tem de ser o Rafael a criá-las na app do Claude com
+a ligação ao Supabase escolhida. Os agentes preparam; quem envia mensagens é a
+equipa.
+
+## Skills instaladas no projeto
+
+Em `.claude/skills/`: UI UX Pro Max (traz 7 skills de design) e Stop Slop
+(textos sem tiques de IA). A UI UX Pro Max dá sugestões genéricas: serve de
+lista de verificação, não substitui o estilo já definido. As listas da Stop
+Slop estão em inglês.
+
+Ficaram de fora, por decisão de 10 de dezembro de 2026: Claude-Mem (guarda a
+memória na máquina, que nas sessões na nuvem é apagada; este ficheiro faz esse
+papel), Argent (a app é web e já se testa num browser) e Superpowers (opcional,
+para uma funcionalidade grande).
+
+## Por decidir (à espera do Rafael)
+
+- Apagar as tabelas vazias `albuns` e `albuns_fotos` e o balde `albuns` na base
+  da gestão. Sobraram de um álbum de fotos que ele não quis dentro da app.
+- Planos de treino ligados a uma aula específica, e não só ao cliente.
+- As contas partilhadas dos estúdios poderem "Tirar acesso" à app do cliente.
+  Hoje só a gestão pode.
+- Tratar as leads por "você" ou por "tu" nas mensagens.
+- Domínio próprio: em janeiro de 2027, depois de falar com quem fez o site.
+- Atualização de segurança do Next.js: foi mencionada, ele ainda não pediu.
+- Rever o consumo da Vercel: lembrete marcado para 14 de dezembro de 2026.
+- Dois registos por acertar na gestão: Luis Pereira e Tiago Henning continuam
+  como "experimental agendada" com a data já passada.

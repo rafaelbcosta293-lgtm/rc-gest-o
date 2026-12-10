@@ -221,7 +221,7 @@ const COR_LETRA_BLOCO: Record<string, string> = { Outro: '#1A1405' }
 // Desmarcados: quase da cor do fundo, texto e contorno cinza-claro —
 // estão lá para consulta, sem competir com os treinos que aconteceram.
 const COR_BLOCO_CANCELADO = '#F5F3F0'
-const COR_TEXTO_CANCELADO = '#B9B1A8'
+const COR_TEXTO_CANCELADO = '#8A8279'
 const COR_CONTORNO_CANCELADO = '#E0DBD4'
 const COR_ABA_CANCELADO = '#D8B9B5'
 // Largura (px) da aba que cada desmarcado deixa à vista, à direita, por

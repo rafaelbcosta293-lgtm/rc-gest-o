@@ -197,7 +197,7 @@ export default async function AlertasPage({
                           Resolver
                         </BotaoQuemFez>
                         <details className="group [&[open]]:w-full">
-                          <summary className="inline-block cursor-pointer list-none rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]">
+                          <summary className="inline-flex cursor-pointer list-none items-center rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12] [&::-webkit-details-marker]:hidden">
                             Adiar…
                           </summary>
                           <form

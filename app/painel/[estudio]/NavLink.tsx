@@ -54,7 +54,7 @@ export function NavLinkInicio({ slug, comTexto = false }: { slug: string; comTex
       title="Início — menu inicial do estúdio"
       aria-label="Início"
       aria-current={ativo ? 'page' : undefined}
-      className={`flex shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors ${comTexto ? 'px-3 py-1.5' : 'p-2'} ${
+      className={`flex shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors ${comTexto ? 'h-10 px-3.5' : 'p-2'} ${
         ativo ? 'bg-brand text-black' : 'border border-border-subtle text-foreground hover:border-border-strong hover:bg-foreground/[.05]'
       }`}
     >
@@ -406,7 +406,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
     <>
       <nav
         aria-label="Módulos"
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border-subtle bg-background/90 px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_2px_rgba(24,24,27,0.05),0_-16px_32px_-8px_rgba(24,24,27,0.16)] backdrop-blur-xl sm:px-6 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border-subtle bg-background/90 px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_2px_rgba(24,24,27,0.05),0_-16px_32px_-8px_rgba(24,24,27,0.16)] backdrop-blur-xl sm:px-6 lg:hidden"
       >
         {principais.map((i, n) => (
           // O 5º e o 6º só cabem a partir do tablet.

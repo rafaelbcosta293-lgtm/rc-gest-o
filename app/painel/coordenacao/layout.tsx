@@ -52,7 +52,7 @@ export default async function CoordenacaoLayout({ children }: { children: React.
             <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
           </Link>
           <CoordenacaoNav tarefasUrgentes={tarefasUrgentes} />
-          <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
+          <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />
         </header>
       </div>
       <div className="flex-1">{children}</div>

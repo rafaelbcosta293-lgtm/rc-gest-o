@@ -148,7 +148,7 @@ function CartaoDaSemana({ item, data, ctx }: { item: Item; data: string; ctx: Co
           </AbrirTarefa>
         )}
         {item.atrasada && (
-          <span className="block text-[10px] font-medium uppercase tracking-wide opacity-80">
+          <span className="block text-[11px] font-medium uppercase tracking-wide opacity-80">
             atrasada desde {t.prazo!.slice(8, 10)}/{t.prazo!.slice(5, 7)}
           </span>
         )}

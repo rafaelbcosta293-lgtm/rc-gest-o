@@ -38,7 +38,7 @@ function NumeroResumo({
       className="flex flex-col items-center justify-center gap-0.5 bg-surface px-2 py-2 text-center sm:flex-row sm:items-baseline sm:gap-1.5 sm:py-2.5"
     >
       <span className={`text-[17px] leading-none font-semibold tabular-nums ${aviso ? 'text-red-600' : 'text-foreground'}`}>{valor}</span>
-      <span className="max-w-full truncate text-[10px] leading-tight font-medium tracking-wide text-muted uppercase sm:text-[11px]">{label}</span>
+      <span className="max-w-full text-[10px] leading-tight font-medium tracking-wide text-balance text-muted uppercase sm:truncate sm:text-[11px]">{label}</span>
     </Link>
   )
 }

@@ -432,11 +432,15 @@ export default async function AgendaConteudo({
             const marcados = fechado ? marcadosNoDia(data) : 0
             return (
               <span key={data} className="inline-flex flex-wrap items-center gap-1.5">
-                <CalendarOff className="h-3 w-3 shrink-0" />
-                <span>
-                  {nome ? 'Feriado' : 'Dia fechado'}
-                  {vista !== 'dia' ? ` · ${fmt(data)}` : ''}: {nome ?? diasFechados[data]}
-                  {fechado && <strong> · Estúdio fechado</strong>}
+                {/* Ícone e texto juntos: no telemóvel o texto não cabia ao
+                    lado e o ícone ficava sozinho numa linha. */}
+                <span className="inline-flex max-w-full min-w-0 items-start gap-1.5">
+                  <CalendarOff className="mt-0.5 h-3 w-3 shrink-0" />
+                  <span className="min-w-0">
+                    {nome ? 'Feriado' : 'Dia fechado'}
+                    {vista !== 'dia' ? ` · ${fmt(data)}` : ''}: {nome ?? diasFechados[data]}
+                    {fechado && <strong> · Estúdio fechado</strong>}
+                  </span>
                 </span>
                 {podeFechar && (
                   <FecharDia

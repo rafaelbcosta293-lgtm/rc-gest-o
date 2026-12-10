@@ -150,17 +150,26 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Tema claro por omissão; o escuro é opção por aparelho (cookie `rc_tema`).
 - Linha visual próxima do iOS, já afinada em cinco levas. Mudanças de estilo
   seguem o que existe, não partem do zero.
+- Em ecrãs táteis, uma regra geral em `app/globals.css` dá 40px de altura
+  mínima a botões e comprimidos com texto, e uma zona de toque maior aos
+  botões-ícone pequenos. Uma altura escrita na página (`h-*`) continua a
+  mandar.
+- A auditoria de layout mede-se, não se adivinha: alvos de toque, letra
+  abaixo de 12px, contraste e deslize lateral, em 38 ecrãs no telemóvel.
 - As animações de entrada de página e de janela não podem usar `both` nem
   `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
   cruz e da hora fora do sítio na Agenda.
 
 ## Agentes diários
 
-Duas tarefas agendadas, de segunda a sábado, que só leem dados e falam com o
-Rafael em tom de assistente pessoal:
+Três tarefas agendadas que só leem dados e falam com o Rafael em tom de
+assistente pessoal. As duas primeiras correm de segunda a sábado:
 
 - 7:57, ponto da situação dos dois estúdios.
 - 8:14, leads a tratar, com mensagens prontas para a equipa.
+- Segundas às 8:41, retenção: clientes em risco de sair e a quem ligar nessa
+  semana. Nunca fala de dinheiro nas mensagens; os pagamentos tratam-se
+  pessoalmente.
 
 Estão presas à conversa onde foram criadas, porque uma tarefa criada por uma
 sessão não leva a ligação ao Supabase para conversas novas. Para terem

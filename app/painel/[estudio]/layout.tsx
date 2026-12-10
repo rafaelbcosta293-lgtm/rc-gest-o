@@ -184,17 +184,17 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
               href={`/painel/${slug}/pesquisa`}
               title="Pesquisar"
               aria-label="Pesquisar"
-              className="flex items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-brand/[.07] hover:text-foreground"
             >
               <Search className="h-[18px] w-[18px]" strokeWidth={2.25} />
             </Link>
           )}
-          <BotaoTema tema={tema} className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
+          <BotaoTema tema={tema} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-brand/[.07] hover:text-foreground" />
           <Link
             href="/painel"
             title="Mudar estúdio"
             aria-label="Mudar estúdio"
-            className="flex items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-brand/[.07] hover:text-foreground"
           >
             <ArrowLeftRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
           </Link>
@@ -252,17 +252,17 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
               href={`/painel/${slug}/pesquisa`}
               title="Pesquisar"
               aria-label="Pesquisar"
-              className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground"
+              className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]"
             >
               <Search className="h-[18px] w-[18px]" strokeWidth={2.25} />
             </Link>
           )}
-          <BotaoTema tema={tema} className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground" />
+          <BotaoTema tema={tema} className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />
           <Link
             href="/painel"
             title="Mudar estúdio"
             aria-label="Mudar estúdio"
-            className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground"
+            className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]"
           >
             <ArrowLeftRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
           </Link>

@@ -240,7 +240,8 @@ body:has(.contraste) {
   --background: #f2f2f7;
   --foreground: #1c1c1e;
   --surface: #ffffff;
-  --muted: #6b6b70;
+  /* 5,3:1 sobre o fundo da página e 5,9:1 sobre branco (mínimo: 4,5:1). */
+  --muted: #636368;
 
   --border-subtle: rgba(60, 60, 67, 0.13);
   --border-strong: rgba(60, 60, 67, 0.3);
@@ -323,6 +324,45 @@ body:has(.claro) {
     ):not(:where(.dark, .dark *)) {
     background-color: #ffffff;
     color-scheme: light;
+  }
+}
+
+/* ── Toque: nada de botões pequenos demais ─────────────────────────
+   Num ecrã tátil, um botão ou comprimido com texto nunca fica abaixo dos
+   40px de altura (o mínimo confortável para um dedo). Fica na camada
+   "base": uma altura escrita de propósito na página (h-*, min-h-*)
+   continua a mandar, e as barras e os seletores têm as suas medidas.
+   Os botões-ícone pequenos (h-4 a h-7) mantêm o desenho e ganham uma
+   zona de toque maior à volta; as ligações de "voltar" também. */
+@layer base {
+  @media (pointer: coarse) {
+    :where(button, a[class*='items-center'], summary[class*='items-center']):where([class*='rounded-full'], [class*='rounded-lg'], [class*='rounded-xl']):not(
+        :where(
+            [class*=' h-'],
+            [class^='h-'],
+            [class*=':h-'],
+            .absolute,
+            .barra-item,
+            .barra-campo,
+            .segmentos *,
+            .barra-segmento *,
+            .campos-densos *
+          )
+      ) {
+      min-height: 2.5rem;
+    }
+    :where(button, a):where(.h-4, .h-5, .h-6, .h-7):not(:where(.absolute, .fixed, .sticky)) {
+      position: relative;
+    }
+    :where(button, a):where(.h-4, .h-5, .h-6, .h-7):not(:where(.absolute, .fixed, .sticky))::after {
+      content: '';
+      position: absolute;
+      inset: -0.5rem;
+    }
+    :where(a.inline-flex.items-center.gap-1):not(:where([class*='rounded'], [class*=' px-'], [class*=' py-'], [class*=' p-'], [class*='border'])) {
+      padding-block: 0.625rem;
+      margin-block: -0.625rem;
+    }
   }
 }
 

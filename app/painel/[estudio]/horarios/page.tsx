@@ -5,9 +5,10 @@ import { getEstudioPorSlug, getEstudios, getEquipaDoEstudio } from '@/lib/data/e
 import { getSessaoAtual } from '@/lib/data/sessao'
 import { podeAcederEstudio } from '@/lib/data/acessos'
 import { intervaloCurto } from '@/lib/data/presencas'
-import { diasDaSemana, inicioDaSemana, somarDias, chaveSlot } from '@/lib/data/horarios'
+import { diasDaSemana, inicioDaSemana, somarDias, chaveSlot, slotDentroDaGrelha } from '@/lib/data/horarios'
 import { coresInstrutores, corEstudio } from '@/lib/data/constantes'
 import GrelhaHorarios, { type SlotPt, type CorPt } from '@/components/GrelhaHorarios'
+import { ControlosHorarioTelemovel } from '@/components/GrelhaHorariosTelemovel'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 
 export default async function HorariosPage({
@@ -118,7 +119,19 @@ export default async function HorariosPage({
         Só para consulta — a escala é planeada em Coordenação.
       </p>
 
-      <div className="mt-4 flex flex-col gap-y-8">
+      <div className="mt-4">
+        <ControlosHorarioTelemovel
+          dias={dias}
+          hoje={hoje}
+          comTurnos={dias.map((d) =>
+            [...slotsPorEstudio.values()].some((slots) =>
+              Object.keys(slots).some((chave) => chave.startsWith(`${d}_`) && slotDentroDaGrelha(chave))
+            )
+          )}
+        />
+      </div>
+
+      <div className="mt-4 flex flex-col gap-y-6 sm:gap-y-8">
         {estudios.map((e) => (
           <section key={e.id}>
             {estudios.length > 1 && (
@@ -127,7 +140,7 @@ export default async function HorariosPage({
                 <h2 className="text-lg font-semibold text-foreground">{e.nome}</h2>
               </div>
             )}
-            <GrelhaHorarios dias={dias} slots={slotsPorEstudio.get(e.id) ?? {}} corPorPt={corPorPt} />
+            <GrelhaHorarios dias={dias} slots={slotsPorEstudio.get(e.id) ?? {}} corPorPt={corPorPt} hoje={hoje} />
           </section>
         ))}
       </div>

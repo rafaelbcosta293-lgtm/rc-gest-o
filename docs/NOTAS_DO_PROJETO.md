@@ -161,6 +161,11 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   explicações. Uma explicação que faça mesmo falta fica recolhida em
   `<Ajuda>` ("Como funciona"); as dicas de campo têm uma linha curta. Avisos
   de ações irreversíveis e mensagens de erro mantêm-se.
+- Horários no telemóvel (abaixo de 640px) não usam a grelha de 7 colunas:
+  mostram um dia de cada vez, com os blocos seguidos juntos numa linha, ou a
+  semana pessoa a pessoa (`components/GrelhaHorariosTelemovel.tsx`). Em
+  Coordenação, "Pintar com" e "Guardar" ficam presos ao fundo do ecrã. No
+  tablet e no computador continua a grelha.
 - As animações de entrada de página e de janela não podem usar `both` nem
   `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
   cruz e da hora fora do sítio na Agenda.

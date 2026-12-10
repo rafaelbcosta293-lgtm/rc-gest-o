@@ -4,6 +4,17 @@ import { Fragment, useEffect, useState, useSyncExternalStore, useTransition } fr
 import { BLOCOS_HORARIO, DIAS_SEMANA, chaveSlot, slotDentroDaGrelha } from '@/lib/data/horarios'
 import { fmt } from '@/lib/data/presencas'
 import type { Perfil } from '@/lib/supabase/database.types'
+import {
+  DiaEditavel,
+  DiaSoLeitura,
+  HorasTelemovel,
+  SeletorDia,
+  SemanaPorPessoa,
+  diasComTurnos,
+  nomeDoDia,
+  useDiaEscolhido,
+  useVistaHorario,
+} from './GrelhaHorariosTelemovel'
 
 export type SlotPt = { pt_id: string; nome: string }
 export type CorPt = { bg: string; tx: string }
@@ -131,6 +142,8 @@ type PropsComuns = {
   dias: string[]
   slots: Record<string, SlotPt[]>
   corPorPt?: Record<string, CorPt>
+  // O dia de hoje (AAAA-MM-DD), para o telemóvel abrir logo nele.
+  hoje?: string
 }
 
 type PropsSoLeitura = PropsComuns & { editavel?: false }
@@ -177,9 +190,24 @@ function Cabecalho({ dias }: { dias: string[] }) {
 // O que a equipa vê em "Horários": a mesma grelha da Coordenação, com
 // os nomes de quem está em cada bloco, mas sem a tabela de horas por
 // instrutor — essa é uma ferramenta de quem planeia a escala.
-function GrelhaSoLeitura({ dias, slots, corPorPt }: PropsSoLeitura) {
+function GrelhaSoLeitura({ dias, slots, corPorPt, hoje }: PropsSoLeitura) {
+  const [indice] = useDiaEscolhido(dias, hoje)
+  const [vista] = useVistaHorario()
+  const nomes = new Map<string, string>()
+  for (const lista of Object.values(slots)) for (const s of lista) nomes.set(s.pt_id, s.nome)
+  const idsEm = (chave: string) => (slots[chave] ?? []).map((s) => s.pt_id)
   return (
-    <div className="overflow-x-auto">
+    <>
+    {/* Telemóvel: o dia e a vista escolhem-se no cimo da página
+        (ControlosHorarioTelemovel), uma vez para todos os estúdios. */}
+    <div className="sm:hidden">
+      {vista === 'dia' ? (
+        <DiaSoLeitura dia={dias[indice]} idsEm={idsEm} nomes={nomes} corPorPt={corPorPt} />
+      ) : (
+        <SemanaPorPessoa dias={dias} idsEm={idsEm} nomes={nomes} corPorPt={corPorPt} hoje={hoje} />
+      )}
+    </div>
+    <div className="hidden overflow-x-auto sm:block">
       <div
         className="grid min-w-[620px] gap-px overflow-hidden rounded-lg border border-border-subtle bg-black/10 text-[10px] dark:bg-white/10"
         style={{ gridTemplateColumns: COLUNAS_GRELHA }}
@@ -213,6 +241,7 @@ function GrelhaSoLeitura({ dias, slots, corPorPt }: PropsSoLeitura) {
         ))}
       </div>
     </div>
+    </>
   )
 }
 
@@ -275,6 +304,7 @@ function GrelhaEditavelInterior({
   dias,
   slots,
   corPorPt,
+  hoje,
   pts,
   estudioSlug,
   estudioId,
@@ -282,6 +312,7 @@ function GrelhaEditavelInterior({
   guardar,
   lerRascunho,
 }: PropsEditavel & { lerRascunho: boolean }) {
+  const [indice, escolherDia] = useDiaEscolhido(dias, hoje)
   // Rascunho: o que ainda não foi guardado fica também no browser
   // (sessionStorage, por estúdio e semana). A página pode recarregar a
   // meio — ao guardar o outro estúdio depois de sair uma versão nova da
@@ -391,35 +422,68 @@ function GrelhaEditavelInterior({
     })
   }
 
+  // Os botões de "Pintar com" aparecem por cima da grelha no computador
+  // e na barra do fundo no telemóvel.
+  const botoesPintar = pts.map((p) => {
+    const ativo = ptAtivoId === p.id
+    const cor = corDoPt(corPorPt, p.id)
+    return (
+      <button
+        key={p.id}
+        type="button"
+        aria-pressed={ativo}
+        onClick={() => {
+          setPtAtivoId((atual) => (atual === p.id ? null : p.id))
+          setAbertaChave(null)
+        }}
+        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium transition-all max-sm:px-3.5 max-sm:text-[13px] ${
+          ativo ? 'ring-2 ring-offset-1' : 'opacity-70 hover:opacity-100 max-sm:opacity-100'
+        }`}
+        style={{ background: cor.bg, color: cor.tx, ...(ativo ? { boxShadow: `0 0 0 2px ${cor.tx}` } : {}) }}
+      >
+        {p.nome}
+      </button>
+    )
+  })
+
   return (
     <div>
       {pts.length > 0 && (
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <div className="mb-2 flex flex-wrap items-center gap-1.5 max-sm:hidden">
           <span className="text-[11px] font-medium text-muted">Pintar com:</span>
-          {pts.map((p) => {
-            const ativo = ptAtivoId === p.id
-            const cor = corDoPt(corPorPt, p.id)
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setPtAtivoId((atual) => (atual === p.id ? null : p.id))
-                  setAbertaChave(null)
-                }}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-all ${
-                  ativo ? 'ring-2 ring-offset-1' : 'opacity-70 hover:opacity-100'
-                }`}
-                style={{ background: cor.bg, color: cor.tx, ...(ativo ? { boxShadow: `0 0 0 2px ${cor.tx}` } : {}) }}
-              >
-                {p.nome}
-              </button>
-            )
-          })}
-          
+          {botoesPintar}
         </div>
       )}
-      <div className="overflow-x-auto">
+      <div className="flex flex-col gap-3 sm:hidden">
+        <SeletorDia
+          dias={dias}
+          indice={indice}
+          aoEscolher={(i) => {
+            escolherDia(i)
+            setAbertaChave(null)
+          }}
+          hoje={hoje}
+          comTurnos={diasComTurnos(dias, (chave) => atribuicoes[chave] ?? [])}
+        />
+        <h3 className="px-0.5 text-[15px] font-semibold text-foreground">{nomeDoDia(dias, indice)}</h3>
+        <DiaEditavel
+          dia={dias[indice]}
+          idsEm={(chave) => atribuicoes[chave] ?? []}
+          pts={pts}
+          corPorPt={corPorPt}
+          ptAtivoId={ptAtivoId}
+          abertaChave={abertaChave}
+          aoAbrir={setAbertaChave}
+          aoAlternar={alternarPt}
+        />
+        <HorasTelemovel
+          indice={indice}
+          blocosPorPt={contarBlocos(dias, (chave) => atribuicoes[chave] ?? [])}
+          nomes={ptsPorId}
+          corPorPt={corPorPt}
+        />
+      </div>
+      <div className="hidden overflow-x-auto sm:block">
         <div
           className={`grid min-w-[620px] gap-px overflow-hidden rounded-lg border border-border-subtle bg-black/10 text-[10px] dark:bg-white/10 ${ptAtivoId ? 'select-none' : ''}`}
           style={{ gridTemplateColumns: COLUNAS_GRELHA, marginRight: LARGURA_TOTAL + 1 }}
@@ -517,7 +581,16 @@ function GrelhaEditavelInterior({
         />
       </div>
 
-      <div className="mt-3 flex items-center gap-3">
+      {/* No telemóvel esta barra fica presa ao fundo do ecrã enquanto se
+          percorre o dia: escolher com quem pintar e guardar sem ter de
+          voltar ao cimo. */}
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:sticky max-sm:bottom-0 max-sm:z-[5] max-sm:-mx-4 max-sm:border-t max-sm:border-border-subtle max-sm:bg-background max-sm:px-4 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        {pts.length > 0 && (
+          <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-1.5 overflow-x-auto px-4 py-1 sm:hidden">
+            <span className="shrink-0 text-[11px] font-medium text-muted">Pintar com</span>
+            {botoesPintar}
+          </div>
+        )}
         <button
           type="button"
           onClick={guardarAlteracoes}

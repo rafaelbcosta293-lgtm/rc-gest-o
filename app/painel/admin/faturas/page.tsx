@@ -131,11 +131,7 @@ export default async function AdminFaturasPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Faturas</h1>
-      <p className="mt-1 text-sm text-muted">
-        Pedidos feitos pela equipa ao registar um pagamento, uma venda ou um voucher. Nada é emitido sem validares aqui — revê e
-        corrige o rascunho, depois emite no ZS Go
-        {series.length > 0 ? ` (série ${series.join(', ')})` : ''} ou rejeita.
-      </p>
+      <p className="mt-1 text-sm text-muted">Nada é emitido sem validares aqui{series.length > 0 ? ` (série ${series.join(', ')})` : ''}.</p>
 
       <SincronizarNifs />
 

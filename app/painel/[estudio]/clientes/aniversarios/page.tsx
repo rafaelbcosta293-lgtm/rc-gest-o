@@ -14,6 +14,7 @@ import CopiarTexto from '@/components/CopiarTexto'
 import ConfigAniversarioForm from './ConfigAniversarioForm'
 import type { EnvioAniversario, EstadoSmsGateway } from '@/lib/supabase/database.types'
 import { ArrowLeft } from 'lucide-react'
+import Ajuda from '@/components/Ajuda'
 
 type ClienteAniversario = {
   id: string
@@ -222,10 +223,7 @@ export default async function AniversariosPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Aniversários
       </h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · a mensagem é enviada automaticamente por SMS às 10:00 do próprio dia. A
-        mensagem também aparece pronta a copiar, para enviares à mão sempre que quiseres.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudio.nome} · SMS automático às 10:00 do próprio dia.</p>
 
       <Barra rotulo="Vista" className="mt-4 w-fit">
         <BarraOpcoes
@@ -383,13 +381,13 @@ export default async function AniversariosPage({
             Editar mensagens
           </summary>
           <div className="flex flex-col gap-4 border-t border-border-subtle p-4">
-            <p className="text-xs text-muted">
+            <Ajuda titulo="Como personalizar">
               Usa <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-900">{'{nome}'}</code> onde
               quiseres que apareça o nome da pessoa, e{' '}
               <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-900">{'{estimado}'}</code> onde
               quiseres &ldquo;estimado&rdquo;/&ldquo;estimada&rdquo; (ajusta-se ao género da ficha;
               sem género definido, usa &ldquo;estimado&rdquo;).
-            </p>
+            </Ajuda>
             <ConfigAniversarioForm
               slug={slug}
               chave="msg_aniversario"

@@ -127,7 +127,7 @@ export default function FaturaEditor({
                     checked={semNif}
                     onChange={(e) => setSemNif(e.target.checked)}
                   />
-                  Sem NIF — o cliente não quis dar (fatura a consumidor final, só até 1000 €)
+                  Sem NIF (consumidor final, só até 1000 €)
                 </label>
               </div>
             </fieldset>

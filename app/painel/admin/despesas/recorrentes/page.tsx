@@ -35,6 +35,7 @@ import {
   eur,
   inputCls,
 } from '../partes'
+import Ajuda from '@/components/Ajuda'
 
 const ROTA = `${ROTA_DESPESAS}/recorrentes`
 
@@ -184,10 +185,10 @@ export default async function RecorrentesPage({
             <input name="fim" type="date" defaultValue={inicial.fim ?? ''} className={inputCls} />
           </label>
         </div>
-        <p className="mt-3 text-xs text-muted">
+        <Ajuda className="mt-3">
           O valor é uma previsão: quando a fatura chegar com outro valor, edita essa despesa no mês. Nas repetições que
           não são mensais (IVA trimestral, seguro anual…), o ciclo conta a partir do mês do primeiro vencimento.
-        </p>
+        </Ajuda>
         <div className="mt-3 flex items-center justify-end gap-2">
           {(rec || sp.s_categoria) && (
             <Link href={aqui} className={botaoSecCls}>
@@ -207,11 +208,11 @@ export default async function RecorrentesPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Despesas recorrentes e avisos</h1>
-      <p className="mt-1 text-sm text-muted">
+      <Ajuda className="mt-1">
         Renda ou prestação, impostos, salários, serviços… Define o valor, o dia de pagamento e com quantos dias de
         antecedência queres ser avisado. Cada vencimento entra sozinho no balanço do mês como &quot;por pagar&quot; e
         o aviso aparece no topo da Administração até marcares a despesa como paga.
-      </p>
+      </Ajuda>
 
       <SeparadoresDespesas ativo={ROTA} qs={qs} />
       <Mensagens error={sp.error} ok={sp.ok} />
@@ -312,10 +313,7 @@ export default async function RecorrentesPage({
       {sugestoes.length > 0 && (
         <>
           <TituloSeccao cor="ambar">Sugestões a partir do histórico</TituloSeccao>
-          <p className="mt-1 text-xs text-muted">
-            Despesas que apareceram em pelo menos 6 dos últimos 12 meses e ainda não são recorrentes. Carrega em
-            &quot;Usar&quot; para preencher o formulário com o valor médio — só fica criada depois de confirmares o dia e o aviso.
-          </p>
+          <p className="mt-1 text-xs text-muted">Apareceram em 6 ou mais dos últimos 12 meses. &quot;Usar&quot; preenche o formulário.</p>
           <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {sugestoes.map((s) => {
               const params = new URLSearchParams({

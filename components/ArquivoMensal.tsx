@@ -39,7 +39,7 @@ export default async function ArquivoMensal({
     <section id="arquivo" className="mt-8 scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-4">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Arquivo mensal em PDF</h2>
       <p className="mt-1 text-sm text-muted">
-        {descricao} O PDF do mês anterior é guardado sozinho nos dias 1, 6 e 12 de cada mês (para apanhar o que ainda for registado ou corrigido).
+        {descricao}
       </p>
       {mensagem === 'guardado' && <p className="mt-2 rounded-md bg-emerald-500/15 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">PDF guardado no arquivo.</p>}
       {erro && <p className="mt-2 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}

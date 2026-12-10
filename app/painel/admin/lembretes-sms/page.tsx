@@ -26,6 +26,7 @@ import TemplateForm from './TemplateForm'
 import TesteSmsForm from './TesteSmsForm'
 import { reenviarLembretesPendentes } from './actions'
 import type { Estudio, EstadoSmsGateway } from '@/lib/supabase/database.types'
+import Ajuda from '@/components/Ajuda'
 
 type EstadoDoEstudio = {
   estudio: Estudio
@@ -136,7 +137,7 @@ export default async function LembretesSmsPage({
       </Link>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Lembretes SMS</h1>
-      <p className="mt-1 text-sm text-muted">
+      <Ajuda className="mt-1">
         Todos os dias às 10:00, avisa por SMS quem tem alguma coisa marcada para o dia seguinte: treinos, avaliações,
         sessões experimentais e visitas, e as aulas de grupo (Treino Acompanhado, Pilates) em que a pessoa está
         inscrita. A mensagem é a mesma para todos — onde o modelo diz “o seu treino”, passa a dizer “a sua
@@ -145,7 +146,7 @@ export default async function LembretesSmsPage({
         entretanto (ou os que falharam) — quem já recebeu não recebe outra vez. Se o telemóvel não responder, cada
         passagem tenta de novo sozinha (3 vezes, com cerca de 1 minuto entre elas) e, se continuar sem resposta,
         aparece logo o aviso vermelho. Cada estúdio envia pelo seu próprio telemóvel.
-      </p>
+      </Ajuda>
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -256,10 +257,7 @@ export default async function LembretesSmsPage({
 
         <div className="mt-3 border-t border-border-subtle pt-4">
           <p className="text-sm font-bold text-foreground">Mensagem de sábado (referente à segunda-feira)</p>
-          <p className="text-xs text-muted">
-            Enviada ao sábado às 10:00 a quem tem treino na segunda-feira (domingo está fechado). Se ficar vazia, usa a
-            mensagem padrão com &quot;amanhã&quot; trocado por &quot;na próxima&quot;.
-          </p>
+          <p className="text-xs text-muted">Enviada ao sábado a quem treina na segunda. Vazia usa a mensagem padrão.</p>
         </div>
         {guardado === 'sabado' && <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">Modelo de sábado guardado.</p>}
         <TemplateForm valorInicial={templateSabado ?? templateSabadoDerivado(template)} tipo="sabado" placeholder={templateSabadoDerivado(template)} />

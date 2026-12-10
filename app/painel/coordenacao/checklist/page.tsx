@@ -53,9 +53,7 @@ export default async function CoordenacaoChecklistPage({
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Checklists</h1>
-          <p className="mt-1 text-sm text-muted">
-            Abertura e fecho de cada estúdio: o que ficou por fazer e as notas de turno, sem sair da Coordenação.
-          </p>
+          
         </div>
         <Barra rotulo="Dia">
           <BarraPeriodo

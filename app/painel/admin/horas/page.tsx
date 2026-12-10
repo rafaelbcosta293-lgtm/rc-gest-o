@@ -16,6 +16,7 @@ import { botaoCls, botaoSecCls, nomeMes } from '../despesas/partes'
 import { listarArquivo } from '@/lib/data/arquivoRegistos'
 import { arquivarMes, reverHorasDoMes } from './actions'
 import CopiarResumo from './CopiarResumo'
+import Ajuda from '@/components/Ajuda'
 
 const ROTA = '/painel/admin/horas'
 
@@ -74,10 +75,7 @@ export default async function HorasDaEquipaPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Horas da equipa</h1>
-      <p className="mt-1 text-sm text-muted">
-        O que cada instrutor registou no mês — horas feitas, horas extra e dias de férias — e se já submeteu o mês. É o resumo a passar ao
-        contabilista para os recibos de vencimento.
-      </p>
+      <p className="mt-1 text-sm text-muted">Resumo do mês para o contabilista.</p>
 
       {sp.ok && MENSAGENS_OK[sp.ok] && <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[sp.ok]}</p>}
       {sp.error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{sp.error}</p>}
@@ -220,11 +218,11 @@ export default async function HorasDaEquipaPage({
       )}
       <section className="mt-8 rounded-xl border border-border-subtle bg-surface p-4">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Arquivo mensal em PDF</h2>
-        <p className="mt-1 text-sm text-muted">
+        <Ajuda className="mt-1">
           Um documento por mês com os registos de cada instrutor — horas dia a dia, férias, ausências e escala — para guardar fora da aplicação. O PDF do
           mês anterior é guardado sozinho nos dias 1, 6 e 12 de cada mês (para apanhar o que ainda for submetido ou corrigido). Inclui quem entretanto
           saiu da equipa.
-        </p>
+        </Ajuda>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <form action={arquivarMes}>
             <input type="hidden" name="mes" value={mesISO} />

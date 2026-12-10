@@ -151,10 +151,7 @@ export default async function PagamentosClientePage({
         </p>
       ) : (
         <>
-          <p className="mt-1 text-xs text-muted">
-            Se esta pessoa traz um voucher: escolhe-o pelo código. Fica com o plano do voucher sem pagar outra vez (o dinheiro já
-            contou no dia em que foi vendido).
-          </p>
+          <p className="mt-1 text-xs text-muted">Escolhe o voucher pelo código: o plano fica pago, sem novo pagamento.</p>
           <UsarVoucherForm
             estudioSlug={slug}
             clienteId={clienteId}
@@ -170,9 +167,7 @@ export default async function PagamentosClientePage({
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
         Registar só o seguro
       </h2>
-      <p className="mt-1 text-xs text-muted">
-        Sem mexer na mensalidade — só marca o seguro deste ciclo como pago.
-      </p>
+      <p className="mt-1 text-xs text-muted">Só marca o seguro deste ciclo como pago.</p>
       <form action={registarPagamentoSeguro} className="mt-3 flex flex-wrap items-end gap-3">
         <input type="hidden" name="estudio_slug" value={slug} />
         <input type="hidden" name="cliente_id" value={clienteId} />

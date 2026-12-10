@@ -85,9 +85,7 @@ export default async function CoordenacaoPage({
         />
       </div>
 
-      <p className="mt-6 text-sm text-muted">
-        Usa o menu no topo para ver Pendências, Horas da equipa, Marketing, Horários e Timeline.
-      </p>
+      
     </div>
   )
 }

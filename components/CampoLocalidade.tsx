@@ -181,12 +181,7 @@ export default function CampoLocalidade({
               ? ` · distrito de ${escolhida.distrito}`
               : ""}
           </p>
-        ) : (
-          <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-            Escolhe da lista para a terra ficar sempre escrita da mesma maneira
-            (fora de Portugal, deixa como escreveste).
-          </p>
-        ))}
+        ) : null)}
     </div>
   );
 }

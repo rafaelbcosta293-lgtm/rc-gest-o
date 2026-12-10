@@ -48,11 +48,7 @@ export default async function EquipaPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Equipa — {estudio.nome}
       </h1>
-      <p className="mt-1 text-sm text-muted">
-        Só quem tem acesso a este estúdio consegue ver e trabalhar com os clientes dele. As contas da
-        equipa são criadas pela Administração; cada vez que alguém ganha acesso a um estúdio, a
-        Administração recebe um aviso.
-      </p>
+      
 
       <Link
         href={`/painel/${slug}/equipa/operacional`}

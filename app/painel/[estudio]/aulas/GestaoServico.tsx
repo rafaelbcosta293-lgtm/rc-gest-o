@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarX2, ClipboardList, CreditCard, Users } from 'luc
 import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
 import { fmt } from '@/lib/data/presencas'
 import { emAtraso, semAulaMarcada, DIAS_SEM_AULA, type ClienteDoServico, type ResumoServico } from '@/lib/data/gestaoServicoGrupo'
+import Ajuda from '@/components/Ajuda'
 
 function Cartao({ valor, rotulo, destaque }: { valor: string | number; rotulo: string; destaque?: boolean }) {
   return (
@@ -104,7 +105,7 @@ export default function GestaoServico({
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
             <CalendarX2 className="h-4 w-4 text-amber-600" /> Ativos sem aulas marcadas ({semAula.length})
           </h2>
-          <p className="text-xs text-muted">Sem nenhuma aula nos próximos {DIAS_SEM_AULA} dias — vale a pena contactar.</p>
+          <p className="text-xs text-muted">Sem aulas nos próximos {DIAS_SEM_AULA} dias.</p>
           <ul className="mt-2 flex flex-col divide-y divide-border-subtle">
             {semAula.map((c) => (
               <li key={c.clienteId} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
@@ -133,10 +134,10 @@ export default function GestaoServico({
             </Link>
           )}
         </div>
-        <p className="text-xs text-muted">
+        <Ajuda>
           Para inscrever alguém neste serviço: na ficha do cliente, Editar ficha → Serviços. Quem também faz PT aparece aqui e no
           PT, com o estado de cada lado.
-        </p>
+        </Ajuda>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>

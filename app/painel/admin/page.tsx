@@ -107,10 +107,7 @@ export default async function AdminPage({
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-muted">
-        Usa o menu no topo para ver os detalhes por estúdio (Este mês, Agora), relatórios, financeiro
-        e as restantes áreas.
-      </p>
+      
     </div>
   )
 }

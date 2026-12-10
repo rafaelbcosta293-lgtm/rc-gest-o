@@ -56,10 +56,7 @@ export default function ClienteForm({
               {s.nome}
             </label>
           ))}
-          <span className="basis-full text-xs text-muted">
-            Um serviço novo fica Pendente até ao primeiro pagamento desse serviço; tirar um serviço deixa-o Inativo (o
-            histórico fica).
-          </span>
+          <span className="basis-full text-xs text-muted">Um serviço novo fica Pendente até ao primeiro pagamento.</span>
         </fieldset>
       )}
 

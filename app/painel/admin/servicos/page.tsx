@@ -19,6 +19,7 @@ import SeccaoProdutos, { type CategoriaProduto, type Produto } from './SeccaoPro
 import type { ConfigLinha, Plano } from '@/lib/supabase/database.types'
 import { carregarServicos } from '@/lib/data/servicos'
 import { ArrowLeft } from 'lucide-react'
+import Ajuda from '@/components/Ajuda'
 
 const inputCls =
   'rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
@@ -130,9 +131,7 @@ export default async function ServicosPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Serviços / Produtos
       </h1>
-      <p className="mt-1 text-sm text-muted">
-        Serviços (planos) e produtos, partilhados por todos os estúdios, definições do negócio e acessos.
-      </p>
+      
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -141,10 +140,10 @@ export default async function ServicosPage({
       )}
 
       <TituloSeccao cor="teal">Planos (mensalidades)</TituloSeccao>
-      <p className="mt-1 text-xs text-muted">
+      <Ajuda className="mt-1">
         Cada plano pertence a um serviço — {servicos.map((s) => s.nome).join(', ')}. Os pagamentos ficam no serviço do
         plano, para as métricas de cada serviço não se misturarem. Arrasta pela pega à esquerda para mudar a ordem.
-      </p>
+      </Ajuda>
       <ListaPlanos planos={planos} servicos={servicos} />
 
       <form
@@ -180,23 +179,17 @@ export default async function ServicosPage({
           + Plano
         </SubmitButton>
       </form>
-      <p className="mt-2 text-xs text-muted">
+      <Ajuda titulo="O que é “Sessões/sem”" className="mt-2">
         &quot;Sessões/sem&quot; é a frequência semanal, não o total do ciclo — ex.: Express/Premium
         4 → 1, 8 → 2, 12 → 3. É o número usado em Pagamentos para calcular a meta de treinos do
         mês.
-      </p>
-      <p className="mt-2 text-xs text-muted">
-        Eliminar um plano já usado em pagamentos antigos pode não ser possível — nesse caso,
-        desmarca &quot;ativo&quot; em vez de eliminar.
-      </p>
+      </Ajuda>
+      <p className="mt-2 text-xs text-muted">Se o plano já foi usado em pagamentos, desmarca &quot;ativo&quot; em vez de eliminar.</p>
 
       <SeccaoProdutos categorias={categoriasProduto} produtos={produtos} />
 
       <TituloSeccao cor="vermelho">Passwords de acesso</TituloSeccao>
-      <p className="mt-2 text-xs text-muted">
-        Passwords extra, separadas do login normal, para entrar em Administração e em
-        Coordenação. Deixa em branco e guarda para não alterar a password atual.
-      </p>
+      <p className="mt-2 text-xs text-muted">Em branco não altera a password atual.</p>
       <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <form
           action={guardarSenha}
@@ -233,12 +226,12 @@ export default async function ServicosPage({
       </div>
 
       <TituloSeccao cor="vermelho">Computadores autorizados (contas de Fátima/Leiria)</TituloSeccao>
-      <p className="mt-2 text-xs text-muted">
+      <Ajuda className="mt-2">
         Restringe a conta partilhada de cada estúdio a computadores já autorizados aqui — para a
         password do estúdio não servir para entrar fora dele (ex.: em casa). Autoriza primeiro
         todos os computadores desse estúdio antes de ativar a restrição, para a equipa não ficar
         de repente sem conseguir entrar.
-      </p>
+      </Ajuda>
       <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {dispositivos.map(({ slug, ativo, autorizado }) => (
           <div key={slug} className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface p-3">

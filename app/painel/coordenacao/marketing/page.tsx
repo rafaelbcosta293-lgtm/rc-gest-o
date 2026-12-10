@@ -281,9 +281,7 @@ export default async function MarketingPage({
       </Link>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Marketing</h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudios.map((e) => e.nome).join(' e ')} · funil de leads ao longo do tempo, lado a lado.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' e ')}</p>
 
       {toggleVista}
 

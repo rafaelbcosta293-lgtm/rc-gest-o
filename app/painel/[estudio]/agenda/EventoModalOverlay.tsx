@@ -205,14 +205,13 @@ export default function EventoModalOverlay({
 
         {somenteLeitura && (
           <p className="mt-2 rounded-md bg-brand/[.06] px-3 py-2 text-xs text-muted">
-            A tua conta só pode ver a Agenda — pede a um responsável para fazer alterações.
+            A tua conta só pode ver a Agenda.
           </p>
         )}
 
         {participantes.length > 1 && (
           <p className="mt-2 rounded-lg bg-brand/[.06] px-3 py-2 text-xs text-muted">
-            Treino em simultâneo — guardar, mover, desmarcar ou apagar aplica-se a todas as
-            pessoas.
+            Treino em simultâneo: as alterações aplicam-se a todas as pessoas.
           </p>
         )}
 
@@ -484,8 +483,7 @@ export default function EventoModalOverlay({
               </div>
               {escopoEditar !== 'um' && (
                 <p className="text-[11px] text-muted">
-                  A data de cada ocorrência mantém-se — só a hora, duração, cliente, tipo e nota
-                  ficam iguais em todas.
+                  A data de cada ocorrência mantém-se.
                   {exigeInstrutor(tipo) && ' O instrutor fica só neste treino: nos outros escolhe-se um a um.'}
                 </p>
               )}
@@ -509,9 +507,7 @@ export default function EventoModalOverlay({
               {repete && (
                 <div className="mt-2 flex flex-col gap-2">
                   {exigeInstrutor(tipo) && (
-                    <p className="text-[11px] text-muted">
-                      O instrutor fica só neste primeiro treino — nos seguintes escolhe-se um a um, por quem os der.
-                    </p>
+                    <p className="text-[11px] text-muted">O instrutor fica só no primeiro treino.</p>
                   )}
                   <div className="grid grid-cols-3 gap-[2px] rounded-[10px] bg-foreground/[.08] p-[2px]">
                     {(
@@ -551,10 +547,7 @@ export default function EventoModalOverlay({
                     <input type="date" name="repete_ate" required className={inputCls} />
                   )}
                   {limiteModo === 'indefinido' && (
-                    <p className="text-xs text-muted">
-                      Repete sempre à mesma hora até interromperes a série na ficha de um dos
-                      eventos — não precisa de data de fim.
-                    </p>
+                    <p className="text-xs text-muted">Repete até parares a série.</p>
                   )}
                 </div>
               )}

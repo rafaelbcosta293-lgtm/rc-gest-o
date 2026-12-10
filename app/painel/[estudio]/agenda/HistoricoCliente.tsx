@@ -261,7 +261,7 @@ export default function HistoricoCliente({
                             {aberto && (
                               <div className="mt-1 mb-2 flex flex-col gap-2.5 rounded-xl border border-border-subtle bg-foreground/[.03] p-3">
                                 {e.grupoId && (
-                                  <p className="text-xs text-muted">Treino em dupla: fica desmarcado para os dois clientes, como na Agenda.</p>
+                                  <p className="text-xs text-muted">Treino em dupla: desmarca para os dois clientes.</p>
                                 )}
                                 <fieldset className="flex flex-col gap-1.5">
                                   <legend className="text-[11px] font-semibold text-muted">Motivo (obrigatório)</legend>

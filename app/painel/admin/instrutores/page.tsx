@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft, ClipboardX, UserX } from 'lucide-react'
+import { ArrowLeft, ClipboardX, UserX, CircleHelp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEquipaDoEstudio, getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -81,9 +81,7 @@ export default async function AdminInstrutoresPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Avaliação de instrutores</h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudios.map((e) => e.nome).join(' + ')} · treinos dados por cada instrutor, a que clientes, e quantos tinham plano de treino.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')}</p>
 
       <Barra rotulo="Estúdio e período" className="mt-5 w-fit max-w-full">
         <BarraOpcoes
@@ -217,7 +215,11 @@ export default async function AdminInstrutoresPage({
         </>
       )}
 
-      <ul className="mt-6 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted">
+      <details className="mt-6 text-xs text-muted">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 py-1 font-medium hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <CircleHelp className="h-3.5 w-3.5" /> Como se contam os números
+        </summary>
+        <ul className="mt-1 list-disc space-y-1 pl-5 leading-relaxed">
         <li>
           Conta a partir de <strong>{diaCurto(INICIO_CONTROLO)}</strong>, só com treinos que já aconteceram (até hoje) e que não foram desmarcados.
         </li>
@@ -235,6 +237,7 @@ export default async function AdminInstrutoresPage({
         </li>
         <li>Treinos sem instrutor não contam para ninguém; planos sem treino associado ficam fora do “com plano”.</li>
       </ul>
+      </details>
     </div>
   )
 }

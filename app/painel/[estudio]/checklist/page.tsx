@@ -217,9 +217,7 @@ export default async function ChecklistPage({
             Editar checklist
           </summary>
           <div className="flex flex-col gap-6 border-t border-border-subtle p-4">
-            <p className="text-xs text-muted">
-              Alterar aqui não muda checklists já iniciadas — só as próximas.
-            </p>
+            <p className="text-xs text-muted">Só muda as próximas checklists.</p>
             <div className="rounded-xl border border-border-subtle p-3">
               <p className="text-sm font-semibold text-foreground">Checklist oficial (formulário de Abertura/Fecho)</p>
               <p className="mt-0.5 text-xs text-muted">

@@ -55,7 +55,7 @@ export default async function TabletCheckinPage({
         <Tablet className="h-7 w-7" /> Tablet de check-in
       </h1>
       <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · o cliente chega, escreve o seu nº de cliente e a presença no treino fica registada. Hoje:{' '}
+        {estudio.nome} · Hoje:{' '}
         <strong className="text-foreground">{(checkinsHoje ?? []).length}</strong> check-in{(checkinsHoje ?? []).length === 1 ? '' : 's'}.
       </p>
 
@@ -110,8 +110,9 @@ export default async function TabletCheckinPage({
             )}
           </section>
 
-          <section className="mt-8 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-foreground shadow-card">
-            <h2 className="font-semibold">Como pôr o tablet a funcionar</h2>
+          {/* Recolhido: só se lê uma vez, ao montar o tablet. */}
+          <details className="mt-8 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-foreground shadow-card">
+            <summary className="cursor-pointer font-semibold">Como pôr o tablet a funcionar</summary>
             <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted">
               <li>
                 No tablet, abra o link acima <strong className="text-foreground">num separador anónimo</strong> (Chrome: menu ⋮ → &quot;Novo
@@ -144,7 +145,7 @@ export default async function TabletCheckinPage({
               </li>
               <li>Se o link for parar a quem não devia, carregue em &quot;Desativar link&quot; e crie um novo.</li>
             </ol>
-          </section>
+          </details>
         </>
       )}
     </div>

@@ -36,9 +36,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
   return (
     <section id="produtos" className="scroll-mt-24">
       <TituloSeccao cor="laranja">Produtos</TituloSeccao>
-      <p className="mt-1 text-xs text-muted">
-        O que se vende para além dos serviços — bar, merchandising e outras categorias que criares.
-      </p>
+      
 
       <form action={criarProduto} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border-strong p-3">
         <input name="nome" required placeholder="Nome do produto" className={`${inputCls} flex-1 basis-40`} />

@@ -29,7 +29,7 @@ export default function JanelaLeads({ slug, children }: { slug: string; children
           />
           {alvo && (
             <Link href={`/painel/${slug}/leads/${alvo}`} className="mt-3 block text-center text-xs text-muted underline hover:text-foreground">
-              Abrir a ficha completa (contactos, histórico, converter em cliente)
+              Abrir a ficha completa
             </Link>
           )}
         </>

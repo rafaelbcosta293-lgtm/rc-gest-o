@@ -171,10 +171,7 @@ export default async function SimuladorPage({
       </Link>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Simulador &quot;E se…&quot;</h1>
-      <p className="mt-1 text-sm text-muted">
-        Parte dos rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados). Muda um rácio ou
-        uma meta — tudo o resto é recalculado com os rácios atuais do negócio.
-      </p>
+      <p className="mt-1 text-sm text-muted">Rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados).</p>
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>

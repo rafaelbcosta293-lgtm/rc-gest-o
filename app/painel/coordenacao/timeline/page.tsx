@@ -85,11 +85,7 @@ export default async function TimelineEmpresaPage({
         </h2>
         <div className="mt-2 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
           {diasComDados.length === 0 ? (
-            <p className="text-sm text-muted">
-              Ainda sem histórico — o snapshot diário (kpi_snapshots_daily) começa a acumular a
-              partir de hoje. Os zoom de semana/mês/ano ficam para quando houver dados suficientes
-              para fazer diferença.
-            </p>
+            <p className="text-sm text-muted">Ainda sem histórico: começa a acumular a partir de hoje.</p>
           ) : (
             <LineChart
               rotulosEixoX={diasComDados.map((d) => d.slice(8, 10))}

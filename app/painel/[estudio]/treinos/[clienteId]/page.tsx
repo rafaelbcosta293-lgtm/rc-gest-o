@@ -157,9 +157,7 @@ export default async function FichaClientePage({
               </p>
             </>
           ) : (
-            <p className="text-sm text-muted">
-              O primeiro treino que registares deixa aqui a nota para o próximo PT.
-            </p>
+            <p className="text-sm text-muted">Ainda sem nota para o próximo PT.</p>
           )}
         </div>
       </section>

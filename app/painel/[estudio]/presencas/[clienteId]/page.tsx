@@ -215,9 +215,7 @@ export default async function PresencasClientePage({
           Registar
         </SubmitButton>
       </form>
-      <p className="mt-2 text-xs text-muted">
-        Só pode existir um registo por dia — marcar de novo substitui o anterior desse dia.
-      </p>
+      <p className="mt-2 text-xs text-muted">Um registo por dia: marcar de novo substitui o anterior.</p>
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
         Registos de {MESES[mes - 1]} ({lista.length})

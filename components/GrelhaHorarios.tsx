@@ -416,11 +416,7 @@ function GrelhaEditavelInterior({
               </button>
             )
           })}
-          {ptAtivoId && (
-            <span className="text-[11px] text-muted">
-              — arrasta pelos blocos para marcar/desmarcar vários de uma vez
-            </span>
-          )}
+          
         </div>
       )}
       <div className="overflow-x-auto">

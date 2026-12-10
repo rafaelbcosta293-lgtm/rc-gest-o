@@ -158,7 +158,7 @@ export default async function PresencasPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Presenças
       </h1>
-      <p className="mt-1 text-sm text-muted">{estudio.nome} · quem treinou e quem faltou este mês.</p>
+      <p className="mt-1 text-sm text-muted">{estudio.nome}</p>
 
       <Barra rotulo="Mês" className="mt-5 w-fit max-w-full">
         <BarraPeriodo

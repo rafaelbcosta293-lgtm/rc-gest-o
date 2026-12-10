@@ -42,10 +42,7 @@ export default async function CategoriasPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Categorias de despesa</h1>
-      <p className="mt-1 text-sm text-muted">
-        Começam com as categorias e subcategorias do Excel. Podes acrescentar, mudar o nome ou desativar — desativar só
-        esconde das listas de escolha; mudar o nome atualiza também as despesas já lançadas.
-      </p>
+      <p className="mt-1 text-sm text-muted">Desativar só esconde das listas; mudar o nome atualiza as despesas já lançadas.</p>
 
       <SeparadoresDespesas ativo={ROTA} />
       <Mensagens error={sp.error} ok={sp.ok} />

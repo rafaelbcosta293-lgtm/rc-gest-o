@@ -254,9 +254,7 @@ export default async function VistaTarefas({
         <div className={`flex flex-wrap items-end justify-between gap-3 ${voltarPara ? 'mt-3' : ''}`}>
           <div>
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Tarefas</h1>
-            <p className="mt-1 text-sm text-muted">
-              {estudioDaqui ? `As tarefas de ${estudioDaqui.nome} e as da empresa toda.` : 'As tarefas dos dois estúdios e as da empresa toda.'}
-            </p>
+            
             <Ajuda className="mt-1">
               Para concluir uma tarefa indica-se quem a fez. As que não têm prazo ficam em “Para ir fazendo”; a estrela põe uma tarefa no foco da
               semana (até {MAX_FOCO_POR_PESSOA} de cada vez).
@@ -358,7 +356,7 @@ export default async function VistaTarefas({
             <Seccao titulo="Com prazo" tarefas={grupos.proximas} ctx={ctx} />
             <Seccao
               titulo="Para ir fazendo"
-              nota="Sem prazo — importantes, mas não urgentes. As que esperam há mais tempo aparecem primeiro."
+              nota="Sem prazo. As mais antigas primeiro."
               tarefas={grupos.paraIrFazendo}
               ctx={ctx}
             />

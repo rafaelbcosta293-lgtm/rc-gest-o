@@ -40,6 +40,7 @@ import {
   inputCls,
   nomeMes,
 } from './partes'
+import Ajuda from '@/components/Ajuda'
 
 const COLUNAS =
   'id, estudio_id, servico_id, data, categoria, subcategoria, descricao, valor, origem, pago, vencimento, pago_em, dias_aviso, recorrente_id'
@@ -120,10 +121,7 @@ export default async function DespesasPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Despesas</h1>
-      <p className="mt-1 text-sm text-muted">
-        Os gastos de {estudios.map((e) => e.nome).join(' + ')}, por categoria. As receitas vêm sempre dos pagamentos
-        registados pelos instrutores — aqui só se lançam as despesas, que entram na análise do Financeiro.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')} · por categoria</p>
 
       <SeparadoresDespesas ativo={ROTA_DESPESAS} qs={sp.estudio ? `?estudio=${sp.estudio}` : ''} />
       <Mensagens error={sp.error} ok={sp.ok} />
@@ -320,10 +318,10 @@ export default async function DespesasPage({
 
       {/* Custo por lead: depende sempre do que está lançado em "MKT - Anúncios". */}
       <TituloSeccao cor="teal">Custo por lead — anúncios ÷ leads</TituloSeccao>
-      <p className="mt-1 text-sm text-muted">
+      <Ajuda titulo="Como se calcula" className="mt-1">
         Calculado na hora, por estúdio: o que está lançado em &quot;MKT - Anúncios&quot; nesse estúdio a dividir pelas leads que lá entraram. Se
         alterares o valor de um anúncio, este número muda logo — aqui, na página de Leads, nos Objetivos e no Simulador.
-      </p>
+      </Ajuda>
       <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
         <table className="w-full text-sm">
           <thead>
@@ -358,10 +356,10 @@ export default async function DespesasPage({
           </tbody>
         </table>
       </div>
-      <p className="mt-1.5 text-xs text-muted">
+      <Ajuda titulo="Porque aparece “—”" className="mt-1.5">
         Sem valor (&quot;—&quot;) quando falta uma das duas coisas no mês: o anúncio lançado nesse estúdio ou leads registadas. A média junta só os
         meses que têm as duas e precisa de pelo menos {MIN_LEADS_CUSTO_POR_LEAD} leads.
-      </p>
+      </Ajuda>
     </div>
   )
 }
@@ -446,9 +444,7 @@ function FormDespesa({
           <input type="checkbox" name="pago" defaultChecked={despesa ? despesa.pago : true} className="h-4 w-4 accent-[var(--accent)]" />
           Já está paga
         </label>
-        <span className="text-xs text-muted">
-          Sem o visto, fica &quot;por pagar&quot; e aparece nos avisos uns dias antes da data.
-        </span>
+        <span className="text-xs text-muted">Sem o visto fica &quot;por pagar&quot;.</span>
         <span className="ml-auto flex items-center gap-2">
           {despesa && (
             <Link href={voltar} className={botaoSecCls}>

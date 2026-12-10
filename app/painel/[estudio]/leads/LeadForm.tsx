@@ -421,10 +421,7 @@ export default function LeadForm({
             </select>
           )}
           {moverPara && (
-            <p className="text-xs text-muted">
-              Ao guardar, esta lead passa para o estúdio escolhido — mantém o estado e o
-              histórico, só muda de onde é vista.
-            </p>
+            <p className="text-xs text-muted">A lead mantém o estado e o histórico.</p>
           )}
         </div>
       )}

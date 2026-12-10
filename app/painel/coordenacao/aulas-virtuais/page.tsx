@@ -83,9 +83,7 @@ export default async function AulasVirtuaisPage({
         <ArrowLeft className="h-4 w-4" /> Resumo
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Aulas virtuais</h1>
-      <p className="mt-1 text-sm text-muted">
-        Aulas em vídeo que os clientes com o serviço «{servico?.nome ?? 'Aulas Virtuais'}» veem na app do cliente, quando quiserem.
-      </p>
+      <p className="mt-1 text-sm text-muted">Vídeos para os clientes com o serviço «{servico?.nome ?? 'Aulas Virtuais'}».</p>
 
       {sp.error && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{sp.error}</p>}
       {sp.ok && MENSAGENS_OK[sp.ok] && (

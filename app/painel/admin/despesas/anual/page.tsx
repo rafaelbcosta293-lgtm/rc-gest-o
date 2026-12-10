@@ -107,10 +107,7 @@ export default async function DespesasAnualPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Despesas — vista anual</h1>
-      <p className="mt-1 text-sm text-muted">
-        A tabela do Excel: categorias e subcategorias à esquerda, meses em cima. Escreve o valor na célula e guarda — entra
-        nas Despesas do mês e no Financeiro.
-      </p>
+      <p className="mt-1 text-sm text-muted">Escreve o valor na célula e guarda.</p>
 
       <SeparadoresDespesas ativo={ROTA} qs={`?estudio=${estudio.slug}`} />
       <Mensagens error={sp.error} ok={sp.ok} />

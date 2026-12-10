@@ -88,9 +88,7 @@ export default function PainelTarefas({
         {/* Quem fez */}
         <section className="rounded-xl border border-border-subtle bg-surface p-4 lg:col-span-2">
           <h2 className="text-sm font-bold text-foreground">Quem realizou as tarefas</h2>
-          <p className="text-xs text-muted">
-            Tarefas concluídas por cada pessoa nos últimos 30 dias (o nome indicado ao concluir). Ao lado: as dos últimos 7 dias.
-          </p>
+          <p className="text-xs text-muted">Últimos 30 dias. Ao lado: últimos 7.</p>
           {est.porQuemFez.length === 0 ? (
             <p className="mt-4 text-sm text-muted">Ainda não há tarefas concluídas neste período.</p>
           ) : (
@@ -111,7 +109,7 @@ export default function PainelTarefas({
         {/* Concluídas por semana */}
         <section className="rounded-xl border border-border-subtle bg-surface p-4">
           <h2 className="text-sm font-bold text-foreground">Tarefas concluídas por semana</h2>
-          <p className="text-xs text-muted">Últimas 8 semanas, de segunda a domingo. A última é a semana em curso.</p>
+          <p className="text-xs text-muted">Últimas 8 semanas.</p>
           <div className="mt-4 flex h-40 items-end gap-2 border-b border-border-strong">
             {est.porSemana.map((s, i) => {
               const ultima = i === est.porSemana.length - 1
@@ -171,7 +169,7 @@ export default function PainelTarefas({
         {/* Há mais tempo em aberto */}
         <section className="rounded-xl border border-border-subtle bg-surface p-4">
           <h2 className="text-sm font-bold text-foreground">Abertas há mais tempo</h2>
-          <p className="text-xs text-muted">As tarefas que esperam há mais tempo (sem contar as rotinas que se repetem).</p>
+          
           {est.maisAntigas.length === 0 ? (
             <p className="mt-4 text-sm text-muted">Nada em aberto.</p>
           ) : (
@@ -195,7 +193,7 @@ export default function PainelTarefas({
         {haResponsaveis && (
           <section className="rounded-xl border border-border-subtle bg-surface p-4">
             <h2 className="text-sm font-bold text-foreground">Por responsável</h2>
-            <p className="text-xs text-muted">Tarefas abertas atribuídas a cada um. Ao lado: as que estão em atraso e as concluídas em 30 dias.</p>
+            <p className="text-xs text-muted">Ao lado: em atraso e concluídas em 30 dias.</p>
             {est.porPessoa.length === 0 ? (
               <p className="mt-4 text-sm text-muted">Ainda não há tarefas.</p>
             ) : (
@@ -218,7 +216,7 @@ export default function PainelTarefas({
         {/* Por lista */}
         <section className="rounded-xl border border-border-subtle bg-surface p-4">
           <h2 className="text-sm font-bold text-foreground">Por lista</h2>
-          <p className="text-xs text-muted">Tarefas abertas em cada lista. Ao lado: as concluídas em 30 dias.</p>
+          <p className="text-xs text-muted">Ao lado: concluídas em 30 dias.</p>
           {est.porLista.length === 0 ? (
             <p className="mt-4 text-sm text-muted">Ainda não há tarefas.</p>
           ) : (

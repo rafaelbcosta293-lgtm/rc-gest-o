@@ -127,9 +127,7 @@ export default function NovoEventoForm({
 
       {!experimental && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-muted">
-            Título (só se não houver cliente — ex: &quot;Briefing de equipa&quot;)
-          </label>
+          <label className="text-xs font-semibold text-muted">Título (sem cliente)</label>
           <input name="titulo" className={inputCls} />
         </div>
       )}
@@ -181,9 +179,7 @@ export default function NovoEventoForm({
         {repete && (
           <div className="mt-3 flex flex-col gap-2">
             {exigeInstrutor(tipo) && (
-              <p className="text-xs text-muted">
-                O instrutor fica só neste primeiro treino — nos seguintes escolhe-se um a um, por quem os der.
-              </p>
+              <p className="text-xs text-muted">O instrutor fica só no primeiro treino.</p>
             )}
             <label className="text-xs text-muted">Até quando</label>
             <div className="segmentos grid grid-cols-3">
@@ -225,10 +221,7 @@ export default function NovoEventoForm({
               <input type="date" name="repete_ate" required className={inputCls} />
             )}
             {limiteModo === 'indefinido' && (
-              <p className="text-xs text-muted">
-                Repete sempre à mesma hora, toda a semana (ou quinzena), até interromperes a série
-                na ficha de um dos eventos — não precisa de data de fim.
-              </p>
+              <p className="text-xs text-muted">Repete até parares a série.</p>
             )}
           </div>
         )}

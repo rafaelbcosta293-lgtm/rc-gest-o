@@ -208,9 +208,7 @@ export default function VistaCalendario({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Calendário</h1>
-      <p className="mt-1 text-sm text-muted">
-        Despesas, pagamentos e tarefas por dia. As despesas vêm sozinhas das Despesas; os lembretes escreves tu e podem repetir-se.
-      </p>
+      <p className="mt-1 text-sm text-muted">Despesas, pagamentos e tarefas por dia.</p>
 
       {ok && MENSAGENS_OK[ok] && (
         <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[ok]}</p>

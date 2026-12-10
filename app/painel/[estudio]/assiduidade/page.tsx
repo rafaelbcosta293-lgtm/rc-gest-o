@@ -232,10 +232,7 @@ export default async function RegistoHorasPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Registo de Horas</h1>
-          <p className="mt-1 text-sm text-muted">
-            Entradas e saídas de cada dia, saldo de horas do mês e fecho mensal
-            {modo === 'partilhada' ? ' — escolhe o teu nome para registares as tuas horas.' : '.'}
-          </p>
+          <p className="mt-1 text-sm text-muted">Entradas, saídas e saldo de horas do mês{modo === 'partilhada' ? ' — escolhe o teu nome.' : '.'}</p>
         </div>
         <Barra rotulo="Mês">
           <BarraPeriodo
@@ -348,9 +345,7 @@ export default async function RegistoHorasPage({
                       <input type="date" name="data" required defaultValue={diaForm} min={dias[0]} max={dias[dias.length - 1]} className={inputCls} />
                     </label>
                     {regForm?.ferias && (
-                      <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">
-                        Este dia está registado como férias. Para o trocar por horas, preenche a entrada e a saída e carrega em “Guardar horas”.
-                      </p>
+                      <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800">Dia registado como férias. Para o trocar por horas, preenche a entrada e a saída e guarda.</p>
                     )}
                     <div className="mt-3 grid grid-cols-2 gap-3">
                       <label className="flex flex-col gap-1 text-xs font-medium text-muted">
@@ -374,7 +369,7 @@ export default async function RegistoHorasPage({
                       Nota (opcional)
                       <input name="nota" defaultValue={regForm?.nota ?? ''} placeholder="Ex.: formação, saída mais cedo" className={inputCls} />
                     </label>
-                    <p className="mt-2 text-xs text-muted">Usa a 2.ª entrada/saída quando o dia tem dois turnos (manhã e tarde).</p>
+                    <p className="mt-2 text-xs text-muted">2.ª entrada/saída: dias com dois turnos.</p>
                     <SubmitButton pendingText="A guardar…" className="mt-3 w-full rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
                       {regForm && !regForm.ferias ? 'Guardar alterações' : regForm ? 'Guardar horas' : 'Registar horas'}
                     </SubmitButton>
@@ -391,9 +386,7 @@ export default async function RegistoHorasPage({
                         Dia de férias
                       </button>
                     )}
-                    <p className="mt-2 text-xs text-muted">
-                      “Dia de férias” regista o dia escolhido como férias (sem horas): desconta às horas do mês e segue no resumo para a administração.
-                    </p>
+                    
                   </>
                 )}
               </form>

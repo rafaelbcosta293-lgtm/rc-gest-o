@@ -127,11 +127,7 @@ export default async function EventoAgendaPage({
 
       {evento.serie_id && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-brand/[.06] px-3 py-2">
-          <p className="text-xs text-muted">
-            Esta é uma ocorrência de uma série de eventos repetidos — ao guardar ou apagar podes
-            escolher se é só este dia, este e os seguintes, ou toda a série. Desmarcar afeta
-            sempre só este dia.
-          </p>
+          <p className="text-xs text-muted">Parte de uma série repetida. Desmarcar afeta só este dia.</p>
           <ConfirmarAcao
             action={pararSerie}
             confirmacao="Parar esta série de vez? As próximas ocorrências já agendadas ficam desmarcadas (o histórico mantém-se); a série deixa de gerar mais."

@@ -137,11 +137,7 @@ export default async function FeriasPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Mapa de Férias</h1>
-          <p className="mt-1 text-sm text-muted">
-            {instrutor
-              ? 'Escolhe os teus dias de férias no calendário e envia o pedido à administração.'
-              : 'Pedidos de férias da equipa, regras e mapa oficial.'}
-          </p>
+          <p className="mt-1 text-sm text-muted">{instrutor ? 'Escolhe os dias no calendário e envia o pedido.' : 'Pedidos de férias da equipa, regras e mapa oficial.'}</p>
         </div>
         <Barra rotulo="Ano">
           <BarraPeriodo anterior={linkAno(ano - 1)} seguinte={linkAno(ano + 1)} titulo={ano} largura="6ch" />
@@ -302,9 +298,7 @@ export default async function FeriasPage({
 
           <section className="mt-8">
             <h2 className="text-lg font-semibold text-foreground">Mapa oficial {ano} — {estudio.nome}</h2>
-            <p className="mt-1 text-xs text-muted">
-              Dias de férias por mês. A verde, aprovados (entram no fecho mensal de horas); a âmbar, por aprovar.
-            </p>
+            <p className="mt-1 text-xs text-muted">Verde: aprovados. Âmbar: por aprovar.</p>
             <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-card">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
@@ -356,9 +350,7 @@ export default async function FeriasPage({
               <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                 <Lock className="h-4 w-4" /> Regras &amp; Períodos Interditos
               </h2>
-              <p className="mt-1 text-xs text-muted">
-                Nestes períodos os instrutores não conseguem escolher dias — veem um cadeado e o motivo.
-              </p>
+              
               {bloqueiosAno.length > 0 ? (
                 <ul className="mt-3 divide-y divide-border-subtle">
                   {bloqueiosAno.map((b) => (
@@ -423,9 +415,7 @@ export default async function FeriasPage({
               <input type="hidden" name="estudio_slug" value={slug} />
               <input type="hidden" name="ano" value={ano} />
               <h2 className="text-base font-semibold text-foreground">Limite em simultâneo</h2>
-              <p className="mt-1 text-xs text-muted">
-                Máximo de instrutores do mesmo estúdio de férias no mesmo dia. Vazio = sem limite.
-              </p>
+              <p className="mt-1 text-xs text-muted">Vazio = sem limite.</p>
               <div className="mt-3 flex items-center gap-2">
                 <input
                   type="number"

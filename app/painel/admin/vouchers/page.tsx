@@ -10,6 +10,7 @@ import { estadoDoVoucher, resumoVouchers, ROTULO_ESTADO_VOUCHER, type EstadoVouc
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
 import PortaSenha from '@/components/PortaSenha'
 import { desbloquearAdmin } from '../actions'
+import Ajuda from '@/components/Ajuda'
 
 export const metadata = { title: 'Vouchers' }
 
@@ -277,10 +278,10 @@ export default async function AdminVouchersPage({
         </div>
       )}
 
-      <p className="mt-4 text-xs text-muted">
+      <Ajuda className="mt-4">
         O dinheiro de um voucher conta no dia em que é vendido (Financeiro e fecho de caixa, categoria «Voucher»). Quando é usado, o
         cliente fica com um pagamento do plano a 0 € — por isso nunca conta duas vezes.
-      </p>
+      </Ajuda>
     </div>
   )
 }

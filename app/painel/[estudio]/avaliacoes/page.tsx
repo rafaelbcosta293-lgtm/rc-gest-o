@@ -68,9 +68,7 @@ export default async function AvaliacoesPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Avaliações
       </h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · avaliações físicas, reavaliações e evolução.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudio.nome}</p>
 
       <ListaAvaliacoes linhas={linhas} slug={slug} />
     </div>

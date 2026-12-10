@@ -21,6 +21,7 @@ import { diaCurto } from '@/lib/data/presencas'
 import { carregarDadosRelatorioComercial } from '@/lib/data/relatorioComercialDados'
 import { Barra, BarraPeriodo } from '@/components/Barra'
 import RelatorioComercial from '@/components/RelatorioComercial'
+import Ajuda from '@/components/Ajuda'
 
 const SEMANAS = 8
 const HORA_INICIO = 7
@@ -155,10 +156,10 @@ export default async function PainelComercialPage({
         <div className="mt-2">
           <RelatorioComercial dados={dadosRelatorio} dia={dia} hoje={hoje} />
         </div>
-        <p className="mt-2 text-xs text-muted">
+        <Ajuda className="mt-2">
           O mês e o ano vão até ao dia escolhido. Uma visita conta como realizada quando a lead passa a “Experimental realizada”; os walk-ins contam-se à
           parte das leads angariadas.
-        </p>
+        </Ajuda>
       </div>
 
       <div className="mt-8">

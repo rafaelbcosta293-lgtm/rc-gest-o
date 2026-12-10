@@ -12,6 +12,7 @@ import {
   eliminarInstrutor,
   removerAcesso,
 } from './equipaActions'
+import Ajuda from '@/components/Ajuda'
 
 const PAPEIS: { valor: string; nome: string; ajuda: string }[] = [
   { valor: 'pt', nome: 'Instrutor (PT)', ajuda: 'Treinos e o seu próprio trabalho' },
@@ -68,7 +69,7 @@ function CamposPerfil({
         </label>
       </div>
       <fieldset>
-        <legend className={rotulo}>Estúdios onde trabalha (aparece nas escalas, horas e como PT)</legend>
+        <legend className={rotulo}>Estúdios onde trabalha</legend>
         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
           {estudios.map((e) => (
             <label key={e.id} className="inline-flex items-center gap-1.5 text-sm text-foreground">
@@ -142,11 +143,11 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
   return (
     <section id="equipa" className="mt-10 scroll-mt-24">
       <h2 className="text-xl font-bold tracking-tight text-foreground">Instrutores e contas pessoais</h2>
-      <p className="mt-1 text-sm text-muted">
+      <Ajuda titulo="Perfil ou conta?" className="mt-1">
         Um <strong className="text-foreground">perfil</strong> é só a ficha do instrutor (para escalas, horas de trabalho, ficar
         associado a treinos e clientes) — não entra na app. Uma <strong className="text-foreground">conta</strong> é um perfil com
         email e palavra-passe, com as permissões que escolheres.
-      </p>
+      </Ajuda>
 
       <details className="mt-4 rounded-xl border border-border-subtle bg-surface p-4">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
@@ -156,7 +157,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
           <CamposPerfil estudios={estudios} />
           <div className="rounded-xl border border-border-subtle p-3">
             <p className="text-sm font-semibold text-foreground">Acesso à app (opcional)</p>
-            <p className="mt-0.5 text-xs text-muted">Deixa o email em branco para criar só o perfil. Podes dar-lhe acesso mais tarde.</p>
+            <p className="mt-0.5 text-xs text-muted">Sem email cria só o perfil.</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className={rotulo}>
                 Email

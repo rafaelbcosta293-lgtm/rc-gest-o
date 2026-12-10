@@ -214,7 +214,7 @@ export default async function AdminPagamentosPage({
         voltar={`/painel/admin/pagamentos?${new URLSearchParams(
           Object.entries({ estudio: sp.estudio, vista: sp.vista, mes: sp.mes, dia: sp.dia, ano: sp.ano }).filter((par): par is [string, string] => !!par[1])
         ).toString()}`}
-        descricao="Um documento por mês com os pagamentos, as vendas e o fecho de caixa de cada estúdio — quem pagou o quê, por que método, quem recebeu e as diferenças de caixa — para guardar fora da aplicação."
+        descricao="Um PDF por mês com os pagamentos, as vendas e o fecho de caixa de cada estúdio."
         mensagem={sp.arquivo}
         erro={sp.erroArquivo}
       />

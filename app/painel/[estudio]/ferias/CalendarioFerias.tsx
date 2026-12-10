@@ -157,10 +157,7 @@ export default function CalendarioFerias({
             {selecionados.length} {selecionados.length === 1 ? 'dia' : 'dias'} · {diasUteisEm(selecionados, slugFeriados)} úteis ·{' '}
             {intervaloDias(selecionados)}
           </p>
-          <p className="mt-0.5 text-xs text-muted">
-            Ao guardar, os dias selecionados serão enviados obrigatoriamente para aprovação da administração. O calendário
-            oficial só será atualizado após validação.
-          </p>
+          <p className="mt-0.5 text-xs text-muted">Os dias ficam a aguardar aprovação da administração.</p>
         </div>
         <button
           type="button"

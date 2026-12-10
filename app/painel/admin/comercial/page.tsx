@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, CircleHelp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -56,10 +56,7 @@ export default async function AdminComercialPage({
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Relatório comercial</h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudios.map((e) => e.nome).join(' + ')} · leads, contactos, marcações, visitas e inscrições, com a taxa de cada passo — ao dia, ao mês e no
-        acumulado do ano.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')}</p>
 
       <Barra rotulo="Estúdio e dia" className="mt-5 w-fit max-w-full">
         <BarraOpcoes
@@ -90,7 +87,11 @@ export default async function AdminComercialPage({
 
 function NotasDoRelatorio() {
   return (
-    <ul className="mt-4 list-disc space-y-1 pl-5 text-xs leading-relaxed text-muted">
+    <details className="mt-4 text-xs text-muted">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 py-1 font-medium hover:text-foreground [&::-webkit-details-marker]:hidden">
+        <CircleHelp className="h-3.5 w-3.5" /> Como se contam os números
+      </summary>
+      <ul className="mt-1 list-disc space-y-1 pl-5 leading-relaxed">
       <li>
         O <strong>mês</strong> e o <strong>ano</strong> vão do dia 1 (do mês ou de janeiro) até ao dia escolhido em cima.
       </li>
@@ -101,5 +102,6 @@ function NotasDoRelatorio() {
       </li>
       <li>Os walk-ins não entram nas leads angariadas: contam-se à parte, com a sua própria taxa de fecho.</li>
     </ul>
+    </details>
   )
 }

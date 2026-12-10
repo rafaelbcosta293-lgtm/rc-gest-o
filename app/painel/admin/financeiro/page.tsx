@@ -39,6 +39,7 @@ import PortaSenha from '@/components/PortaSenha'
 import StatCard from '@/components/StatCard'
 import GraficoFinanceiro from '@/components/GraficoFinanceiro'
 import ExportarCsvButton from '@/components/ExportarCsvButton'
+import Ajuda from '@/components/Ajuda'
 
 // Cores das séries, dentro da paleta da app (os gráficos ficam em cartões
 // brancos): dourado, preto e cinzentos; o vermelho só para perdas. Os
@@ -1059,12 +1060,12 @@ export default async function FinanceiroPage({
         <p className="mt-2 text-xs text-muted">Total aproximado por cobrar: {eur(valorEmAtraso)}.</p>
       </Seccao>
 
-      <p className="mt-10 text-xs text-muted">
+      <Ajuda titulo="Como se fazem estas contas" className="mt-10">
         Notas: receita = dinheiro efetivamente recebido (pagamentos de clientes + outras receitas), sem anulados. O histórico vem do Excel de cada
         estúdio e os totais mensais coincidem com o &quot;Volume de Negócio&quot; e o &quot;Total de Gastos&quot; desse Excel — as diferenças face às linhas
         individuais ficam em &quot;Ajuste de reconciliação (Excel)&quot;.
         {estudios.length < todosEstudios.length && ` Filtrado para ${estudios.map((e) => e.nome).join(', ')}.`}{' '}
-      </p>
+      </Ajuda>
     </div>
   )
 }

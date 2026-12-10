@@ -36,10 +36,7 @@ export default function FunilInversoForm({
           Sem leads suficientes nos últimos 90 dias para calcular taxas reais.
         </p>
       ) : resultado.leadsNecessarias == null ? (
-        <p className="mt-3 text-sm text-muted">
-          Ainda não houve nenhuma conversão (lead → cliente) nos últimos 90 dias — sem essa taxa não
-          há como calcular quantas leads seriam precisas.
-        </p>
+        <p className="mt-3 text-sm text-muted">Sem conversões nos últimos 90 dias: não dá para calcular.</p>
       ) : (
         <div className={`mt-3 grid gap-3 text-center ${custoPorLead != null ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
           <div>

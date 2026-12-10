@@ -281,10 +281,7 @@ export default async function PagamentosPage({
 
       <section id="vouchers" className="mt-10 scroll-mt-24">
         <h2 className="text-lg font-bold text-foreground">Vouchers de oferta</h2>
-        <p className="mt-1 text-sm text-muted">
-          Para quem compra uma oferta para outra pessoa — não é preciso ser cliente. O dinheiro entra nas contas de hoje; quando a
-          pessoa vier treinar, usa-se o voucher na ficha de pagamentos dela (fica com o plano sem pagar outra vez).
-        </p>
+        <p className="mt-1 text-sm text-muted">Oferta para outra pessoa, que não precisa de ser cliente.</p>
         {erroVoucher && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVoucher}</p>}
         {voucherFeito === 'anulado' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Voucher anulado.</p>}
         {voucherFeito === 'fatura' && (
@@ -388,9 +385,7 @@ export default async function PagamentosPage({
 
       <section id="vendas" className="mt-10 scroll-mt-24">
         <h2 className="text-lg font-bold text-foreground">Venda de produtos</h2>
-        <p className="mt-1 text-sm text-muted">
-          Bar, merchandising e outros produtos. Entra nas contas do dia e no fecho de caixa — não conta como mensalidade.
-        </p>
+        <p className="mt-1 text-sm text-muted">Bar, merchandising e outros produtos.</p>
         {erroVenda && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVenda}</p>}
         {venda === 'ok' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda registada.</p>}
         {venda === 'anulada' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda anulada.</p>}

@@ -407,9 +407,7 @@ export default function JanelaAula({
                         })
                       }}
                     >
-                      <p className="text-xs font-semibold text-violet-900 dark:text-violet-200">
-                        Sessão experimental — pessoa que ainda não é cliente. Conta para a lotação da aula.
-                      </p>
+                      <p className="text-xs font-semibold text-violet-900 dark:text-violet-200">Ainda não é cliente. Conta para a lotação da aula.</p>
                       <CamposSessaoExperimental leads={leads} estudioSlug={estudioSlug} estudioId={estudioId} semTipoDeVisita />
                       <div className="flex gap-2">
                         <button type="submit" className="rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-black hover:bg-brand-strong pointer-coarse:py-2.5">

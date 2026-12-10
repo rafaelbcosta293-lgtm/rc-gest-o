@@ -23,10 +23,7 @@ export default function SincronizarNifs() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Preencher NIFs a partir do ZS Go</h2>
-          <p className="mt-0.5 text-xs text-muted">
-            Procura, pelo nome, clientes que já têm NIF no ZS Go (de faturas anteriores a esta app)
-            e preenche-o aqui — só quando o nome é inequívoco dos dois lados.
-          </p>
+          <p className="mt-0.5 text-xs text-muted">Preenche o NIF de quem já o tem no ZS Go, quando o nome é inequívoco.</p>
         </div>
         <button
           type="button"

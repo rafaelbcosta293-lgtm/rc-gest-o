@@ -26,6 +26,7 @@ import { criarAulaAvulsa, guardarHorarioAula, guardarJanelaReserva, terminarHora
 import JanelaAula, { type ClienteOpcaoAula, type InscritoNaJanela } from './JanelaAula'
 import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import SubmitButton from '@/components/SubmitButton'
+import Ajuda from '@/components/Ajuda'
 
 const campoCls = 'rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-brand'
 const rotuloCls = 'flex flex-col gap-1 text-xs font-medium text-muted'
@@ -363,11 +364,11 @@ export default async function ConteudoAulas({
       )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Horário semanal das aulas</h2>
-      <p className="mt-1 text-xs text-muted">
+      <Ajuda className="mt-1">
         Cada linha repete-se todas as semanas, sem fim (menos nos dias em que o estúdio está fechado): as aulas ficam já criadas para as
         próximas {SEMANAS_ABERTAS} semanas e vão sendo acrescentadas todos os dias. As pessoas inscrevem-se aula a aula. Para mudar um horário, arrasta uma das aulas dele no mapa e escolhe «Esta e as seguintes» ou
         «Todas as da série».
-      </p>
+      </Ajuda>
       <ul className="mt-2 flex flex-col divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface">
         {horarios.map((h) => (
           <li key={h.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
@@ -410,10 +411,10 @@ export default async function ConteudoAulas({
       )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Reservas pela app</h2>
-      <p className="mt-1 text-xs text-muted">
+      <Ajuda className="mt-1">
         Como nos ginásios: cada pessoa só consegue reservar uma aula a partir de X horas antes do início (e até a aula
         começar), sempre até à lotação. A equipa pode inscrever pessoas a qualquer momento.
-      </p>
+      </Ajuda>
       <form action={guardarJanelaReserva} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-surface p-3">
         <input type="hidden" name="estudio_slug" value={slug} />
         <input type="hidden" name="voltar" value={aqui} />

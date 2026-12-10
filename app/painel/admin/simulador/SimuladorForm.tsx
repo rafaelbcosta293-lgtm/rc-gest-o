@@ -207,10 +207,7 @@ export default function SimuladorForm({
 
         <section className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Metas (ligadas entre si)</h2>
-          <p className="mt-1 text-xs text-muted">
-            Escreve uma meta — as outras ajustam-se com os rácios ao lado. Ex.: para 250 clientes, quantas leads, PTs e
-            marketing são precisos.
-          </p>
+          <p className="mt-1 text-xs text-muted">Escreve uma meta: as outras ajustam-se.</p>
           <div className="mt-3 flex flex-col gap-3">
             {METAS.map((m) => {
               const v = valorMeta(m.meta)

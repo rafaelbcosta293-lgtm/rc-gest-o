@@ -38,10 +38,7 @@ export default async function NumeroClienteSmsPage({
         <ArrowLeft className="h-4 w-4" /> Lembretes SMS
       </Link>
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">SMS com o nº de cliente</h1>
-      <p className="mt-1 text-sm text-muted">
-        Mensagem única, para o check-in no tablet. Vai para os clientes <strong>ativos</strong> e para quem tem <strong>treinos ou aulas marcados</strong>{' '}
-        daqui para a frente. Cada cliente só a recebe uma vez — se o envio parar a meio, voltar a carregar envia só aos que faltam.
-      </p>
+      <p className="mt-1 text-sm text-muted">Mensagem única para o check-in no tablet. Cada cliente só a recebe uma vez.</p>
 
       {sp.error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{sp.error}</p>}
       {sp.estudio && (

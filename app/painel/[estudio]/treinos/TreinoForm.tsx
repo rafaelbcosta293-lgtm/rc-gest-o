@@ -726,9 +726,7 @@ export default function TreinoForm({
         </div>
 
         {!jaAconteceu ? (
-          <p className="mt-2 text-sm text-muted">
-            Disponível a partir do dia do treino. Até lá, prepara o plano acima — os exercícios ficam guardados sozinhos.
-          </p>
+          <p className="mt-2 text-sm text-muted">Disponível a partir do dia do treino.</p>
         ) : (
           <form action={acaoRegisto} onChange={marcarSujo} onSubmit={limparSujo} className="mt-3 flex flex-col gap-4">
             <input type="hidden" name="estudio_slug" value={estudioSlug} />
@@ -788,10 +786,7 @@ export default function TreinoForm({
             </div>
 
             <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 dark:bg-amber-950">
-              <label className="block text-sm font-semibold text-amber-800 dark:text-amber-200">
-                ⚑ Nota para o próximo treino
-                <span className="font-normal"> — é isto que o próximo PT vai ler antes de começar</span>
-              </label>
+              <label className="block text-sm font-semibold text-amber-800 dark:text-amber-200">⚑ Nota para o próximo treino</label>
               <textarea
                 name="nota_proxima"
                 rows={3}

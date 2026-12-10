@@ -285,8 +285,7 @@ export default async function RetencaoPage({
           </table>
         </div>
         <p className="mt-2 text-xs text-muted">
-          Última atualização: {fmt(hoje)}. &quot;Mix por modalidade&quot; e a comparação face à mesma altura
-          do ano anterior ficam para uma fase seguinte.
+          Última atualização: {fmt(hoje)}.
         </p>
       </div>
     </div>

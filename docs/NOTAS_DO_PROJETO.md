@@ -156,6 +156,11 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   mandar.
 - A auditoria de layout mede-se, não se adivinha: alvos de toque, letra
   abaixo de 12px, contraste e deslize lateral, em 38 ecrãs no telemóvel.
+- Pouco texto no ecrã (pedido de 10 de dezembro de 2026: "menos instruções").
+  O subtítulo de uma página leva só dados ("Fátima · 66 clientes"), sem
+  explicações. Uma explicação que faça mesmo falta fica recolhida em
+  `<Ajuda>` ("Como funciona"); as dicas de campo têm uma linha curta. Avisos
+  de ações irreversíveis e mensagens de erro mantêm-se.
 - As animações de entrada de página e de janela não podem usar `both` nem
   `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
   cruz e da hora fora do sítio na Agenda.

@@ -351,8 +351,7 @@ export default async function ClientesPage({
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Clientes</h1>
           <p className="mt-1 text-sm text-muted">
-            {estudio.nome} · {clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'} ·
-            a ficha completa de cada um, num só sítio
+            {estudio.nome} · {clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'}
           </p>
         </div>
         <Barra rotulo="Ações" className="max-sm:w-full max-sm:justify-between">

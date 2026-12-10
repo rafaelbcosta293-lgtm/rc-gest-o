@@ -218,10 +218,7 @@ export default async function LeadPage({
             <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               Associar a outra ficha de cliente
             </summary>
-            <p className="mt-2 text-xs text-muted">
-              Para quando esta pessoa tem duas fichas: escolhe a que fica. A lead passa para essa; a outra não é apagada — elimina-se
-              depois, na página dela.
-            </p>
+            <p className="mt-2 text-xs text-muted">Para quando a pessoa tem duas fichas: escolhe a que fica.</p>
             <form action={associarLeadACliente} className="mt-3 flex flex-col gap-3">
               <input type="hidden" name="estudio_slug" value={slug} />
               <input type="hidden" name="lead_id" value={lead.id} />
@@ -289,9 +286,7 @@ export default async function LeadPage({
           <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
             Já é cliente? Associar a uma ficha existente
           </summary>
-          <p className="mt-2 text-xs text-muted">
-            A lead fica como Ganha e ligada à ficha que escolheres. Não se cria nenhuma ficha nova.
-          </p>
+          <p className="mt-2 text-xs text-muted">A lead fica Ganha e ligada à ficha escolhida.</p>
           <form action={associarLeadACliente} className="mt-3 flex flex-col gap-3">
             <input type="hidden" name="estudio_slug" value={slug} />
             <input type="hidden" name="lead_id" value={lead.id} />
@@ -447,10 +442,7 @@ export default async function LeadPage({
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
             Corrigir estúdio
           </h2>
-          <p className="mt-1 text-xs text-muted">
-            Útil para leads da Meta Ads que caem sempre no mesmo estúdio por omissão — move esta
-            lead para o estúdio certo sem perder o estado no funil nem o histórico.
-          </p>
+          
           <div className="mt-2 flex flex-wrap gap-2">
             {outrosEstudios.map((e) => (
               <ConfirmarAcao

@@ -16,6 +16,7 @@ import type { Estudio, Perfil } from '@/lib/supabase/database.types'
 import { ArrowLeft, Copy } from 'lucide-react'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import Ajuda from '@/components/Ajuda'
 
 const inputCls =
   'rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-sm outline-none focus:border-brand'
@@ -223,12 +224,12 @@ async function PainelHorariosEstudio({
           Não foi possível copiar o horário. Tenta de novo.
         </p>
       )}
-      <p className="mt-2 text-xs text-muted">
+      <Ajuda className="mt-2">
         Escolhe um instrutor em &quot;Pintar com&quot; e arrasta pelos blocos para marcar vários de
         uma vez (ex.: a semana toda de manhã). Sem ninguém escolhido, clica num bloco para
         escolher um ou vários instrutores à mão. A equipa vê esta escala em
         &quot;Horários&quot;, só para consulta.
-      </p>
+      </Ajuda>
       <div className="mt-4">
         <GrelhaHorarios
           key={`${slug}-${inicioSemana}-${sp[pk('v')] ?? ''}`}
@@ -273,9 +274,7 @@ async function PainelHorariosEstudio({
           Instrutores
         </summary>
         <div className="border-t border-border-subtle p-4">
-          <p className="text-xs text-muted">
-            Só quem tem acesso aqui aparece para escolher no planeamento da semana.
-          </p>
+          
 
           <form
             action={criarInstrutor}
@@ -301,10 +300,7 @@ async function PainelHorariosEstudio({
               Criar instrutor
             </SubmitButton>
           </form>
-          <p className="mt-1.5 text-xs text-muted">
-            Cria já a ficha com acesso a este estúdio. Se um dia quiser entrar na app, usa
-            &quot;Esqueci-me da password&quot; com este email.
-          </p>
+          <p className="mt-1.5 text-xs text-muted">Fica com acesso a este estúdio.</p>
 
           <div className="mt-3 flex flex-col gap-2">
             {perfis.map((p) => {

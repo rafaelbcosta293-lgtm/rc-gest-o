@@ -96,9 +96,7 @@ export default async function HorariosPage({
     <div className="mx-auto max-w-7xl px-4 py-10">
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Horários</h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudios.map((e) => e.nome).join(' e ')} · quem está em cada estúdio, a cada hora da semana.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' e ')}</p>
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">

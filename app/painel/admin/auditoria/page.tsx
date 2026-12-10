@@ -57,9 +57,7 @@ export default async function AuditoriaPage({
       </Link>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Registo de auditoria</h1>
-      <p className="mt-1 text-sm text-muted">
-        Quem alterou pagamentos, planos e preços, e quando — últimos 100 registos.
-      </p>
+      <p className="mt-1 text-sm text-muted">Últimos 100 registos.</p>
 
       <nav aria-label="Filtrar por tabela" className="barra desliza mt-4 w-fit max-w-full">
         <Link href="/painel/admin/auditoria" aria-current={!tabela ? 'page' : undefined} className="barra-item">

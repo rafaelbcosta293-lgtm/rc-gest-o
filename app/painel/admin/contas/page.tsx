@@ -83,14 +83,9 @@ export default async function ContasEstudiosPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Contas
       </h1>
-      <p className="mt-1 text-sm text-muted">
-        Contas partilhadas do negócio (em cima) e instrutores e contas pessoais (em baixo).
-      </p>
+      
       <h2 className="mt-6 text-xl font-bold tracking-tight text-foreground">Contas partilhadas</h2>
-      <p className="mt-1 text-sm text-muted">
-        A Coordenação e cada estúdio têm uma conta de email própria, partilhada pela equipa. Quem define a palavra-passe
-        és tu, aqui — escreve uma nova e dá-a a quem precisa de entrar.
-      </p>
+      <p className="mt-1 text-sm text-muted">A palavra-passe de cada conta define-se aqui.</p>
 
       {sucesso && (
         <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
@@ -121,10 +116,7 @@ export default async function ContasEstudiosPage({
           <p className="mt-0.5 font-mono text-xs text-muted">{EMAIL_GERAL}</p>
           <div className="mt-2">
             {!coordenacao.encontrada ? (
-              <p className="text-xs text-red-700 dark:text-red-400">
-                Esta conta ainda não existe, por isso ninguém consegue entrar nem recuperar a palavra-passe com este email.
-                Escreve uma palavra-passe aqui em baixo para a criar.
-              </p>
+              <p className="text-xs text-red-700 dark:text-red-400">Esta conta ainda não existe. Escreve uma palavra-passe para a criar.</p>
             ) : coordenacaoCompleta ? (
               <p className="text-xs text-teal-700 dark:text-teal-400">
                 ✓ Vê a área de Coordenação e os estúdios todos ({coordenacao.ligados.map((l) => l.nome).join(' + ')}).

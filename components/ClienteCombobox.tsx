@@ -90,9 +90,7 @@ export default function ClienteCombobox({
         </div>
       )}
       {aberto && termo && filtrados.length === 0 && (
-        <div className="absolute z-20 mt-1 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs text-muted shadow-pop">
-          Sem resultados — fica em branco para reunião/outro, sem cliente.
-        </div>
+        <div className="absolute z-20 mt-1 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-xs text-muted shadow-pop">Sem resultados.</div>
       )}
     </div>
   )

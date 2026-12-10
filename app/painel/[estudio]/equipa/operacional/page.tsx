@@ -225,10 +225,7 @@ export default async function OperacionalPage({
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted">
-          Ocupação dos Blocos Exclusivos e manutenção de máquinas ficam de fora: nenhum dos dois
-          módulos existe ainda nesta app.
-        </p>
+        
       </div>
     </div>
   )

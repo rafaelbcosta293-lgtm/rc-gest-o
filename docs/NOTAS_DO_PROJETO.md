@@ -182,8 +182,10 @@ para uma funcionalidade grande).
 
 ## Por decidir (à espera do Rafael)
 
-- Apagar as tabelas vazias `albuns` e `albuns_fotos` e o balde `albuns` na base
-  da gestão. Sobraram de um álbum de fotos que ele não quis dentro da app.
+- Apagar o balde de ficheiros `albuns` (vazio e privado) no painel do Supabase
+  da gestão, em Storage. Sobrou de um álbum de fotos que ele não quis dentro
+  da app; as tabelas já foram apagadas a 10 de dezembro de 2026. Por SQL não
+  dá: o Supabase protege as tabelas de Storage.
 - Planos de treino ligados a uma aula específica, e não só ao cliente.
 - As contas partilhadas dos estúdios poderem "Tirar acesso" à app do cliente.
   Hoje só a gestão pode.

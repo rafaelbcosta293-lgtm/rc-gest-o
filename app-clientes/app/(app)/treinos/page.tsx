@@ -34,7 +34,7 @@ export default async function TreinosPage() {
 
   return (
     <div>
-      <TituloPagina titulo="Treinos" subtitulo="Para marcar ou mudar de horário, fale com o seu treinador." />
+      <TituloPagina titulo="Treinos" subtitulo="Para marcar ou mudar, fale com o seu treinador." />
 
       {planos.length > 0 && (
         <Link href="/plano" className="mt-4 flex items-center gap-3.5 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border active:bg-soft">

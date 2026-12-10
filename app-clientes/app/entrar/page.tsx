@@ -26,7 +26,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
       </Formulario>
       <div className="mt-8 rounded-2xl bg-soft px-4 py-3.5 text-sm leading-snug text-muted">
         <p className="font-semibold text-foreground">Ainda não tem acesso ou esqueceu-se da password?</p>
-        <p className="mt-1">Peça à equipa do estúdio. Recebe um link por SMS para escolher a sua password.</p>
+        <p className="mt-1">Peça um link por SMS à equipa do estúdio.</p>
       </div>
       <p className="mt-auto pt-8 text-center text-xs text-zinc-400">RC Private Fitness Studio</p>
     </main>

@@ -16,7 +16,7 @@ export default async function AtivarPage({ searchParams }: { searchParams: Promi
         <Marca largura={168} />
       </div>
       <h1 className="mt-12 text-[1.7rem] leading-tight font-bold tracking-tight">Escolha a sua password</h1>
-      <p className="mt-1 text-[0.95rem] leading-snug text-muted">É o último passo. A partir de agora entra com o seu nº de cliente e esta password.</p>
+      <p className="mt-1 text-[0.95rem] leading-snug text-muted">Passa a entrar com o seu nº de cliente e esta password.</p>
       {!numero || !c ? (
         <>
           <p className="mt-6 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 text-sm leading-snug text-amber-900">

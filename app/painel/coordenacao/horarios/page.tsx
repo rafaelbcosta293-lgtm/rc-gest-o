@@ -73,7 +73,7 @@ export default async function HorariosCoordenacaoPage({
         Planeamento da semana
       </h1>
       <p className="mt-1 text-sm text-muted">
-        {estudios.map((e) => e.nome).join(' e ')} · escala e instrutores.
+        {estudios.map((e) => e.nome).join(' e ')}
       </p>
 
       {error && (

@@ -61,12 +61,12 @@ export default async function ProgressoPage() {
 
   return (
     <div>
-      <TituloPagina titulo="Progresso" subtitulo="As suas avaliações físicas e a assiduidade aos treinos." />
+      <TituloPagina titulo="Progresso" />
 
       <Seccao titulo="Avaliação física">
         {!ultima ? (
           <Vazio Icone={ClipboardList} titulo="Ainda sem avaliações">
-            Depois da sua primeira avaliação física, os resultados aparecem aqui.
+            Os resultados da sua primeira avaliação aparecem aqui.
           </Vazio>
         ) : (
           <>
@@ -149,7 +149,7 @@ export default async function ProgressoPage() {
       <Seccao titulo="Assiduidade">
         {meses.length === 0 ? (
           <Vazio Icone={ClipboardList} titulo="Ainda sem presenças">
-            As suas presenças nos treinos e nas aulas aparecem aqui.
+            As suas presenças aparecem aqui.
           </Vazio>
         ) : (
           <Cartao className="p-4">

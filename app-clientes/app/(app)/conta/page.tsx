@@ -32,7 +32,7 @@ export default async function ContaPage() {
             <span className="font-semibold">{conta.estudio_nome}</span>
           </div>
         </Cartao>
-        <p className="mt-2.5 px-1 text-sm leading-snug text-muted">O nº de cliente serve para entrar na app e para registar a presença no tablet à entrada do estúdio.</p>
+        <p className="mt-2.5 px-1 text-sm leading-snug text-muted">Serve para entrar na app e para o check-in no tablet do estúdio.</p>
       </Seccao>
 
       <Seccao titulo="Ajuda">
@@ -41,7 +41,7 @@ export default async function ContaPage() {
             <KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-muted" strokeWidth={1.8} />
             <div>
               <p className="font-semibold">Mudar a password</p>
-              <p className="mt-0.5 text-sm leading-snug text-muted">Peça à equipa do estúdio um novo link por SMS e escolha outra password.</p>
+              <p className="mt-0.5 text-sm leading-snug text-muted">Peça à equipa um novo link por SMS.</p>
             </div>
           </div>
           <div className="flex gap-3.5 px-4 py-3.5">
@@ -49,7 +49,7 @@ export default async function ContaPage() {
             <div>
               <p className="font-semibold">Abrir como uma app</p>
               <p className="mt-0.5 text-sm leading-snug text-muted">
-                No menu do browser escolha «Adicionar ao ecrã principal». Fica com um ícone no telemóvel e abre em ecrã inteiro.
+                No menu do browser, escolha «Adicionar ao ecrã principal».
               </p>
             </div>
           </div>

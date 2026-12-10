@@ -35,7 +35,7 @@ export default async function AulasPage() {
 
   return (
     <div>
-      <TituloPagina titulo="Aulas de grupo" subtitulo={`${conta.estudio_nome} · pode cancelar até 2 horas antes da aula.`} />
+      <TituloPagina titulo="Aulas de grupo" subtitulo={`${conta.estudio_nome} · cancelar até 2 horas antes`} />
 
       {aulas.length === 0 ? (
         <div className="mt-6">
@@ -126,7 +126,7 @@ export default async function AulasPage() {
 
                       {foraDosMeusServicos && !cancelada && (
                         <p className="mt-3 text-sm leading-snug text-muted">
-                          Não faz parte dos seus serviços. Se gostava de experimentar, fale com a equipa do estúdio.
+                          Não faz parte dos seus serviços. Fale com a equipa para experimentar.
                         </p>
                       )}
 

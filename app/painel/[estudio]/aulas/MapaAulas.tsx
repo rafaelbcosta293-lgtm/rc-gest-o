@@ -50,9 +50,7 @@ export default function MapaAulas({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted">
-          {podeEscrever
-            ? 'Arrasta uma aula para a mudar de hora ou de dia; clica num espaço vazio para criar uma.'
-            : 'A tua conta só pode ver as aulas.'}
+          {podeEscrever ? '' : 'A tua conta só pode ver as aulas.'}
         </p>
         <div className="barra">
           {/* A ajuda e o zoom da grelha vêm parar aqui. */}

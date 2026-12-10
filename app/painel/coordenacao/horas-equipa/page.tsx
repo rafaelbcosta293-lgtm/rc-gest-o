@@ -46,7 +46,7 @@ export default async function CoordenacaoHorasEquipaPage({
       </Link>
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Horas da equipa</h1>
-      <p className="mt-1 text-sm text-muted">Horas registadas por instrutor, esta semana.</p>
+      <p className="mt-1 text-sm text-muted">Esta semana.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-2">
         {estudios.map((estudio) => (

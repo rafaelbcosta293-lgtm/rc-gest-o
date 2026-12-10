@@ -48,7 +48,7 @@ export default async function AdminAgoraPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Agora</h1>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
         <span className="live-dot" aria-hidden />
-        {estudios.map((e) => e.nome).join(' e ')} · estado atual, ao vivo.
+        {estudios.map((e) => e.nome).join(' e ')} · ao vivo
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-2">

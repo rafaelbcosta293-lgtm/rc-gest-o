@@ -59,7 +59,7 @@ export default async function CoordenacaoPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Coordenação</h1>
       <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
         <span className="live-dot" aria-hidden />
-        {estudios.map((e) => e.nome).join(' e ')} · resumo rápido, ao vivo.
+        {estudios.map((e) => e.nome).join(' e ')} · ao vivo
       </p>
 
       {error && (

@@ -18,6 +18,7 @@ import ConfirmarAcao from '@/components/ConfirmarAcao'
 import FunilInversoForm from './FunilInversoForm'
 import type { Goal } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import Ajuda from '@/components/Ajuda'
 
 const ORDEM_FUNIL = Object.keys(ESTADOS_LEAD) as (keyof typeof ESTADOS_LEAD)[]
 const JANELA_FUNIL_DIAS = 90
@@ -310,12 +311,12 @@ export default async function ObjetivosPage({
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
         Calculadora de funil inverso
       </h2>
-      <p className="mt-1 text-xs text-muted">
+      <Ajuda className="mt-1">
         Usa as taxas reais dos últimos {JANELA_FUNIL_DIAS} dias.{' '}
         {custoPorLead
           ? `Investimento em anúncios = leads × custo por lead. ${explicarCustoPorLead(custoPorLead)}`
           : 'O investimento em anúncios necessário só aparece na conta da administração (usa as Despesas).'}
-      </p>
+      </Ajuda>
       <FunilInversoForm funil={funilRecente} contactosRecentes={contactosRecentes} custoPorLead={custoPorLead?.valor ?? null} />
     </div>
   )

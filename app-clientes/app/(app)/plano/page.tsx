@@ -22,7 +22,7 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
         <TituloPagina titulo="Plano de treino" />
         <div className="mt-6">
           <Vazio Icone={ClipboardList} titulo="Ainda não tem um plano aqui">
-            Quando o seu treinador lhe preparar um plano de treino, aparece neste ecrã.
+            O plano do seu treinador aparece aqui.
           </Vazio>
         </div>
       </div>
@@ -34,7 +34,7 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
     <div>
       <TituloPagina
         titulo={plano.titulo}
-        subtitulo={`${plano.autor ? `Preparado por ${plano.autor} · ` : ''}${dataCurta(plano.data, hoje)} · toque em cada exercício quando o acabar`}
+        subtitulo={`${plano.autor ? `Preparado por ${plano.autor} · ` : ''}${dataCurta(plano.data, hoje)}`}
       />
 
       {planos.length > 1 && (

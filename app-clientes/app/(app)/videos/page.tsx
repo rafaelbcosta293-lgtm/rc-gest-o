@@ -40,7 +40,7 @@ export default async function VideosPage() {
 
   return (
     <div>
-      <TituloPagina titulo="Aulas virtuais" subtitulo="Aulas em vídeo para fazer onde e quando quiser." />
+      <TituloPagina titulo="Aulas virtuais" />
 
       {aulas.length === 0 ? (
         <div className="mt-6">

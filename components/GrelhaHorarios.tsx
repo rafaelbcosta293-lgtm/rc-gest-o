@@ -4,17 +4,7 @@ import { Fragment, useEffect, useState, useSyncExternalStore, useTransition } fr
 import { BLOCOS_HORARIO, DIAS_SEMANA, chaveSlot, slotDentroDaGrelha } from '@/lib/data/horarios'
 import { fmt } from '@/lib/data/presencas'
 import type { Perfil } from '@/lib/supabase/database.types'
-import {
-  DiaEditavel,
-  DiaSoLeitura,
-  HorasTelemovel,
-  SeletorDia,
-  SemanaPorPessoa,
-  diasComTurnos,
-  nomeDoDia,
-  useDiaEscolhido,
-  useVistaHorario,
-} from './GrelhaHorariosTelemovel'
+import { DiaEditavel, DiaSoLeitura, HorasTelemovel, SemanaVisual, nomeDoDia } from './GrelhaHorariosTelemovel'
 
 export type SlotPt = { pt_id: string; nome: string }
 export type CorPt = { bg: string; tx: string }
@@ -191,20 +181,28 @@ function Cabecalho({ dias }: { dias: string[] }) {
 // os nomes de quem está em cada bloco, mas sem a tabela de horas por
 // instrutor — essa é uma ferramenta de quem planeia a escala.
 function GrelhaSoLeitura({ dias, slots, corPorPt, hoje }: PropsSoLeitura) {
-  const [indice] = useDiaEscolhido(dias, hoje)
-  const [vista] = useVistaHorario()
+  // Telemóvel: o dia que se abriu com um toque (nenhum, à partida).
+  const [diaAberto, setDiaAberto] = useState<number | null>(null)
   const nomes = new Map<string, string>()
   for (const lista of Object.values(slots)) for (const s of lista) nomes.set(s.pt_id, s.nome)
   const idsEm = (chave: string) => (slots[chave] ?? []).map((s) => s.pt_id)
   return (
     <>
-    {/* Telemóvel: o dia e a vista escolhem-se no cimo da página
-        (ControlosHorarioTelemovel), uma vez para todos os estúdios. */}
-    <div className="sm:hidden">
-      {vista === 'dia' ? (
-        <DiaSoLeitura dia={dias[indice]} idsEm={idsEm} nomes={nomes} corPorPt={corPorPt} />
-      ) : (
-        <SemanaPorPessoa dias={dias} idsEm={idsEm} nomes={nomes} corPorPt={corPorPt} hoje={hoje} />
+    <div className="flex flex-col gap-3 sm:hidden">
+      <SemanaVisual
+        dias={dias}
+        idsEm={idsEm}
+        nomes={nomes}
+        corPorPt={corPorPt}
+        hoje={hoje}
+        diaAberto={diaAberto}
+        aoTocarDia={(i) => setDiaAberto((atual) => (atual === i ? null : i))}
+      />
+      {diaAberto !== null && (
+        <>
+          <h3 className="px-0.5 text-[15px] font-semibold text-foreground">{nomeDoDia(dias, diaAberto)}</h3>
+          <DiaSoLeitura dia={dias[diaAberto]} idsEm={idsEm} nomes={nomes} corPorPt={corPorPt} />
+        </>
       )}
     </div>
     <div className="hidden overflow-x-auto sm:block">
@@ -312,7 +310,8 @@ function GrelhaEditavelInterior({
   guardar,
   lerRascunho,
 }: PropsEditavel & { lerRascunho: boolean }) {
-  const [indice, escolherDia] = useDiaEscolhido(dias, hoje)
+  // Telemóvel: o dia que se abriu com um toque para o planear.
+  const [diaAberto, setDiaAberto] = useState<number | null>(null)
   // Rascunho: o que ainda não foi guardado fica também no browser
   // (sessionStorage, por estúdio e semana). A página pode recarregar a
   // meio — ao guardar o outro estúdio depois de sair uma versão nova da
@@ -455,29 +454,37 @@ function GrelhaEditavelInterior({
         </div>
       )}
       <div className="flex flex-col gap-3 sm:hidden">
-        <SeletorDia
+        <SemanaVisual
           dias={dias}
-          indice={indice}
-          aoEscolher={(i) => {
-            escolherDia(i)
+          idsEm={(chave) => atribuicoes[chave] ?? []}
+          nomes={ptsPorId}
+          corPorPt={corPorPt}
+          hoje={hoje}
+          diaAberto={diaAberto}
+          aoTocarDia={(i) => {
+            setDiaAberto((atual) => (atual === i ? null : i))
             setAbertaChave(null)
           }}
-          hoje={hoje}
-          comTurnos={diasComTurnos(dias, (chave) => atribuicoes[chave] ?? [])}
         />
-        <h3 className="px-0.5 text-[15px] font-semibold text-foreground">{nomeDoDia(dias, indice)}</h3>
-        <DiaEditavel
-          dia={dias[indice]}
-          idsEm={(chave) => atribuicoes[chave] ?? []}
-          pts={pts}
-          corPorPt={corPorPt}
-          ptAtivoId={ptAtivoId}
-          abertaChave={abertaChave}
-          aoAbrir={setAbertaChave}
-          aoAlternar={alternarPt}
-        />
+        {diaAberto === null ? (
+          <p className="px-0.5 text-[13px] text-muted">Toque num dia para o planear.</p>
+        ) : (
+          <>
+            <h3 className="px-0.5 text-[15px] font-semibold text-foreground">{nomeDoDia(dias, diaAberto)}</h3>
+            <DiaEditavel
+              dia={dias[diaAberto]}
+              idsEm={(chave) => atribuicoes[chave] ?? []}
+              pts={pts}
+              corPorPt={corPorPt}
+              ptAtivoId={ptAtivoId}
+              abertaChave={abertaChave}
+              aoAbrir={setAbertaChave}
+              aoAlternar={alternarPt}
+            />
+          </>
+        )}
         <HorasTelemovel
-          indice={indice}
+          indice={diaAberto}
           blocosPorPt={contarBlocos(dias, (chave) => atribuicoes[chave] ?? [])}
           nomes={ptsPorId}
           corPorPt={corPorPt}

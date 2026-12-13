@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 10 de dezembro de 2026.
+Última atualização: 13 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -161,11 +161,13 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   explicações. Uma explicação que faça mesmo falta fica recolhida em
   `<Ajuda>` ("Como funciona"); as dicas de campo têm uma linha curta. Avisos
   de ações irreversíveis e mensagens de erro mantêm-se.
-- Horários no telemóvel (abaixo de 640px) não usam a grelha de 7 colunas:
-  mostram um dia de cada vez, com os blocos seguidos juntos numa linha, ou a
-  semana pessoa a pessoa (`components/GrelhaHorariosTelemovel.tsx`). Em
-  Coordenação, "Pintar com" e "Guardar" ficam presos ao fundo do ecrã. No
-  tablet e no computador continua a grelha.
+- Horários no telemóvel (abaixo de 640px): a semana inteira à largura do
+  ecrã, com cada turno num bloco de cor no dia certo e o primeiro nome ao alto
+  (`components/GrelhaHorariosTelemovel.tsx`). Tocar num dia abre-o por baixo;
+  em Coordenação é aí que se planeia, com "Pintar com" e "Guardar" presos ao
+  fundo. O Rafael não gostou da lista "por dia e por hora" (13 de dezembro de
+  2026): quer ver a semana, de forma visual. No tablet e no computador
+  continua a grelha.
 - As animações de entrada de página e de janela não podem usar `both` nem
   `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
   cruz e da hora fora do sítio na Agenda.

@@ -237,7 +237,6 @@ async function PainelHorariosEstudio({
           dias={diasSemana}
           slots={slots}
           corPorPt={corPorPt}
-          hoje={hoje}
           pts={listaPts}
           estudioSlug={slug}
           estudioId={estudio.id}
@@ -246,10 +245,10 @@ async function PainelHorariosEstudio({
         />
       </div>
 
-      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted max-sm:hidden">
+      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
         Horas planeadas esta semana
       </h3>
-      <div className="mt-1.5 flex flex-wrap gap-2 max-sm:hidden">
+      <div className="mt-1.5 flex flex-wrap gap-2">
         {resumoEscalaSemana.map((r) => (
           <div
             key={r.id}

@@ -161,13 +161,12 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   explicações. Uma explicação que faça mesmo falta fica recolhida em
   `<Ajuda>` ("Como funciona"); as dicas de campo têm uma linha curta. Avisos
   de ações irreversíveis e mensagens de erro mantêm-se.
-- Horários no telemóvel (abaixo de 640px): a semana inteira à largura do
-  ecrã, com cada turno num bloco de cor no dia certo e o primeiro nome ao alto
-  (`components/GrelhaHorariosTelemovel.tsx`). Tocar num dia abre-o por baixo;
-  em Coordenação é aí que se planeia, com "Pintar com" e "Guardar" presos ao
-  fundo. O Rafael não gostou da lista "por dia e por hora" (13 de dezembro de
-  2026): quer ver a semana, de forma visual. No tablet e no computador
-  continua a grelha.
+- Horários (escalas dos instrutores): a grelha semanal fica como está, também
+  no telemóvel, onde desliza para o lado. A 13 de dezembro de 2026 o Rafael
+  recusou duas tentativas de a redesenhar para o telemóvel (lista por dia e
+  semana em blocos de cor) e pediu "exatamente igual à versão anterior". Não
+  voltar a mexer no aspeto desta grelha sem ele pedir, e mostrar-lhe primeiro
+  um desenho antes de publicar mudanças de layout de que ele não deu exemplo.
 - As animações de entrada de página e de janela não podem usar `both` nem
   `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
   cruz e da hora fora do sítio na Agenda.

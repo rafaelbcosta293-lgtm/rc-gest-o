@@ -118,7 +118,7 @@ export default async function HorariosPage({
         Só para consulta — a escala é planeada em Coordenação.
       </p>
 
-      <div className="mt-4 flex flex-col gap-y-6 sm:gap-y-8">
+      <div className="mt-4 flex flex-col gap-y-8">
         {estudios.map((e) => (
           <section key={e.id}>
             {estudios.length > 1 && (
@@ -127,7 +127,7 @@ export default async function HorariosPage({
                 <h2 className="text-lg font-semibold text-foreground">{e.nome}</h2>
               </div>
             )}
-            <GrelhaHorarios dias={dias} slots={slotsPorEstudio.get(e.id) ?? {}} corPorPt={corPorPt} hoje={hoje} />
+            <GrelhaHorarios dias={dias} slots={slotsPorEstudio.get(e.id) ?? {}} corPorPt={corPorPt} />
           </section>
         ))}
       </div>

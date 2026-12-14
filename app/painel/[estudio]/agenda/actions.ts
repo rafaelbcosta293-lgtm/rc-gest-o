@@ -3,8 +3,11 @@
 import { randomUUID } from 'crypto'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
+import { after } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { enviarLembretesDosEventos } from '@/lib/data/lembretesSms'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getSessaoAtual } from '@/lib/data/sessao'
 import { ehContaFixa } from '@/lib/data/acessos'
@@ -27,6 +30,28 @@ import { papeisDaSessao } from '@/lib/data/sessao'
 
 import { tipoDeVisita } from '@/lib/data/relatorioComercial'
 import { exigeInstrutor, instrutorHerdado, MENSAGEM_FALTA_INSTRUTOR } from '@/lib/data/controloInstrutores'
+// Depois de marcar, mudar o dia/hora ou reativar uma marcação para hoje
+// ou para o próximo dia de lembretes, o envio automático dessa
+// marcação pode já ter passado: o lembrete sai logo, depois de a
+// resposta seguir (não atrasa a Agenda). Ver enviarLembretesDosEventos.
+function lembrarJaSeFaltar(ids: (string | null | undefined)[]) {
+  const lista = [...new Set(ids.filter((id): id is string => !!id))]
+  if (lista.length === 0) return
+  after(async () => {
+    try {
+      await enviarLembretesDosEventos(createAdminClient(), lista)
+    } catch (erro) {
+      console.error('[agenda] lembrete imediato não enviado:', erro instanceof Error ? erro.message : erro)
+    }
+  })
+}
+
+// O dia ou a hora de início mudaram? Só isso torna velho um lembrete já
+// enviado — mudar só a duração, o instrutor ou a nota não.
+function mudouDiaOuHora(antes: { data: string; hora_inicio: string }, data: string, horaInicio: string) {
+  return antes.data !== data || antes.hora_inicio.slice(0, 5) !== horaInicio.slice(0, 5)
+}
+
 function campoOuNull(formData: FormData, nome: string) {
   const v = formData.get(nome)
   if (typeof v !== 'string' || v.trim() === '') return null
@@ -549,11 +574,12 @@ export async function criarEvento(formData: FormData) {
     }))
   )
 
-  const { error } = await supabase.from('agenda_eventos').insert(linhas)
+  const { data: criados, error } = await supabase.from('agenda_eventos').insert(linhas).select('id')
 
   if (error) {
     redirect(`/painel/${estudioSlug}/agenda/novo?error=${encodeURIComponent(error.message)}`)
   }
+  lembrarJaSeFaltar((criados ?? []).map((c) => c.id))
 
   if (tipo === 'Sessão experimental') {
     const erroLead = await marcarLeadsDaExperimental(supabase, pessoas.map((x) => x.leadId), data, horaInicio, sessao.userId)
@@ -621,7 +647,10 @@ export async function atualizarEvento(formData: FormData) {
   const mudouQuandoOuHora =
     !!eventoAtual &&
     (eventoAtual.data !== data || eventoAtual.hora_inicio.slice(0, 5) !== horaInicio.slice(0, 5))
-  const repoeLembrete = eventoAtual?.lembrete_enviado === true && mudouQuandoOuHora
+  const repoeLembrete = mudouQuandoOuHora
+  // Linhas cujo dia/hora mudou — recebem o lembrete logo, se for para
+  // hoje ou amanhã (ver lembrarJaSeFaltar, no fim).
+  const idsComDiaOuHoraNovos: string[] = mudouQuandoOuHora ? [id] : []
 
   if (escopo === 'um' || !eventoAtual?.serie_id) {
     // Só afeta esta linha (uma ocorrência) — nunca o resto da série.
@@ -673,11 +702,12 @@ export async function atualizarEvento(formData: FormData) {
           .eq('grupo_id', eventoAtual.grupo_id)
           .eq('tipo', 'Sessão experimental')
           .neq('id', id)
-          .select('lead_id')
+          .select('id, lead_id')
         if (erroOutras) {
           redirect(`/painel/${estudioSlug}/agenda/${id}?error=${encodeURIComponent(erroOutras.message)}`)
         }
         for (const outra of outras ?? []) {
+          if (mudouQuandoOuHora) idsComDiaOuHoraNovos.push(outra.id)
           const erroOutraLead = await sincronizarVisitaLead(supabase, outra.lead_id, data, horaInicio)
           if (erroOutraLead) {
             redirect(`/painel/${estudioSlug}/agenda/${id}?error=${encodeURIComponent(erroOutraLead)}`)
@@ -702,6 +732,7 @@ export async function atualizarEvento(formData: FormData) {
     const idsReabrir = (linhas ?? [])
       .filter((l) => l.estado === 'Concluído' && !eventoJaTerminou(l.data, horaInicio, duracaoMin))
       .map((l) => l.id)
+    if (mudouQuandoOuHora) idsComDiaOuHoraNovos.push(...idsTodos)
 
     const { error } = await supabase
       .from('agenda_eventos')
@@ -756,6 +787,7 @@ export async function atualizarEvento(formData: FormData) {
     }
   }
 
+  lembrarJaSeFaltar(idsComDiaOuHoraNovos)
   revalidatePath(`/painel/${estudioSlug}/agenda`)
   redirect(`/painel/${estudioSlug}/agenda/${id}`)
 }
@@ -903,6 +935,7 @@ export async function reativarEvento(formData: FormData) {
   }
   revalidatePath(`/painel/${estudioSlug}/leads`)
 
+  lembrarJaSeFaltar([id])
   revalidatePath(`/painel/${estudioSlug}/agenda`)
   redirect(`/painel/${estudioSlug}/agenda/${id}`)
 }
@@ -1099,8 +1132,9 @@ export async function criarEventoRapido(
     }))
   })
 
-  const { error } = await supabase.from('agenda_eventos').insert(linhas)
+  const { data: criados, error } = await supabase.from('agenda_eventos').insert(linhas).select('id')
   if (error) return { error: error.message }
+  lembrarJaSeFaltar((criados ?? []).map((c) => c.id))
 
   if (experimental) {
     const erroLead = await marcarLeadsDaExperimental(supabase, pessoas.map((x) => x.leadId), input.data, input.horaInicio, sessao.userId)
@@ -1133,12 +1167,15 @@ export async function atualizarEventoRapido(
   // também, nunca confiando só nela.
   const pessoas = input.tipo === 'Sessão experimental' ? pessoasDaExperimental(input) : []
   if (input.escopo !== 'um' && input.serieId && !input.grupoId && pessoas.length < 2) {
-    let selecao = supabase.from('agenda_eventos').select('id, data, estado').eq('serie_id', input.serieId)
+    let selecao = supabase.from('agenda_eventos').select('id, data, hora_inicio, estado').eq('serie_id', input.serieId)
     if (input.escopo === 'seguintes') selecao = selecao.gte('data', input.data)
     const { data: linhas, error: erroLinhas } = await selecao
     if (erroLinhas) return { error: erroLinhas.message }
 
     const idsTodos = (linhas ?? []).map((l) => l.id)
+    // Cada ocorrência mantém o seu dia; se a hora mudou, o lembrete que
+    // já tivesse saído fala da hora antiga.
+    const idsHoraNova = (linhas ?? []).filter((l) => mudouDiaOuHora(l, l.data, input.horaInicio)).map((l) => l.id)
     const idsReabrir = (linhas ?? [])
       .filter((l) => l.estado === 'Concluído' && !eventoJaTerminou(l.data, input.horaInicio, input.duracaoMin))
       .map((l) => l.id)
@@ -1163,6 +1200,14 @@ export async function atualizarEventoRapido(
       })
       .in('id', idsTodos)
     if (error) return { error: error.message }
+    if (idsHoraNova.length > 0) {
+      const { error: erroLembrete } = await supabase
+        .from('agenda_eventos')
+        .update({ lembrete_enviado: false, lembrete_enviado_em: null })
+        .in('id', idsHoraNova)
+      if (erroLembrete) return { error: erroLembrete.message }
+      lembrarJaSeFaltar(idsHoraNova)
+    }
     if (exigeInstrutor(input.tipo)) {
       const { error: erroInstrutor } = await supabase.from('agenda_eventos').update({ pt_id: input.ptId }).eq('id', input.id)
       if (erroInstrutor) return { error: erroInstrutor.message }
@@ -1247,15 +1292,23 @@ export async function atualizarEventoRapido(
     }
 
     const sessao = await getSessaoAtual()
+    const paraLembrar: string[] = []
     for (const [indice, pessoa] of pessoas.entries()) {
       const daPessoa = { titulo: pessoa.titulo, lead_id: pessoa.leadId, telefone: pessoa.telefone }
       const idLinha = indice === 0 ? input.id : (linhaDaSegunda?.id ?? null)
-      const { error } = idLinha
-        ? await supabase.from('agenda_eventos').update({ ...daSessao, ...daPessoa }).eq('id', idLinha)
+      const linhaAntes = idLinha ? atuais.find((a) => a.id === idLinha) : undefined
+      const horaNova = !!linhaAntes && mudouDiaOuHora(linhaAntes, input.data, input.horaInicio)
+      const reporLembrete = horaNova ? { lembrete_enviado: false, lembrete_enviado_em: null } : {}
+      const { data: gravada, error } = idLinha
+        ? await supabase.from('agenda_eventos').update({ ...daSessao, ...daPessoa, ...reporLembrete }).eq('id', idLinha).select('id')
         : await supabase
             .from('agenda_eventos')
             .insert({ estudio_id: input.estudioId, criado_por: sessao.userId, ...daSessao, ...daPessoa })
+            .select('id')
       if (error) return { error: error.message }
+      // A pessoa nova tem lembrete por enviar; a que já estava, só se a
+      // sessão mudou de dia ou de hora.
+      if (!idLinha || horaNova) paraLembrar.push(...(gravada ?? []).map((g) => g.id))
 
       // O dia/hora pode ter mudado — tem de se refletir logo na lead,
       // senão ela fica a apontar para um horário que já não é o do
@@ -1269,6 +1322,7 @@ export async function atualizarEventoRapido(
       }
     }
 
+    lembrarJaSeFaltar(paraLembrar)
     revalidatePath(`/painel/${input.estudioSlug}/agenda`)
     return { ok: true }
   }
@@ -1317,6 +1371,7 @@ export async function atualizarEventoRapido(
     if (error) return { error: error.message }
   }
 
+  const paraLembrar: string[] = []
   if (paraManter.length > 0) {
     const { error } = await supabase
       .from('agenda_eventos')
@@ -1324,6 +1379,15 @@ export async function atualizarEventoRapido(
       .in('id', paraManter.map((a) => a.id))
     if (error) return { error: error.message }
 
+    const idsHoraNova = paraManter.filter((a) => mudouDiaOuHora(a, input.data, input.horaInicio)).map((a) => a.id)
+    if (idsHoraNova.length > 0) {
+      const { error: erroLembrete } = await supabase
+        .from('agenda_eventos')
+        .update({ lembrete_enviado: false, lembrete_enviado_em: null })
+        .in('id', idsHoraNova)
+      if (erroLembrete) return { error: erroLembrete.message }
+      paraLembrar.push(...idsHoraNova)
+    }
   }
 
   if (paraCriar.length > 0) {
@@ -1334,10 +1398,12 @@ export async function atualizarEventoRapido(
       criado_por: sessao.userId,
       ...camposPartilhados,
     }))
-    const { error } = await supabase.from('agenda_eventos').insert(linhas)
+    const { data: criados, error } = await supabase.from('agenda_eventos').insert(linhas).select('id')
     if (error) return { error: error.message }
+    paraLembrar.push(...(criados ?? []).map((c) => c.id))
   }
 
+  lembrarJaSeFaltar(paraLembrar)
   revalidatePath(`/painel/${input.estudioSlug}/agenda`)
   return { ok: true }
 }
@@ -1392,11 +1458,25 @@ async function aplicarASerie(
         data: dia,
         hora_inicio: input.horaInicio,
         ...(input.duracaoMin != null ? { duracao_min: input.duracaoMin } : {}),
-        lembrete_enviado: false,
-        lembrete_enviado_em: null,
       })
       .in('id', ids)
     if (erroUpdate) return erroUpdate.message
+  }
+  // Só as que mudaram de dia ou de hora perdem o lembrete já enviado
+  // (esticar a duração não o torna errado).
+  const idsHoraNova = visadas
+    .filter((v) => {
+      const antes = ocorrencias.find((o) => o.id === v.id)
+      return !!antes && mudouDiaOuHora(antes, v.dataNova, input.horaInicio)
+    })
+    .map((v) => v.id)
+  if (idsHoraNova.length > 0) {
+    const { error: erroLembrete } = await supabase
+      .from('agenda_eventos')
+      .update({ lembrete_enviado: false, lembrete_enviado_em: null })
+      .in('id', idsHoraNova)
+    if (erroLembrete) return erroLembrete.message
+    lembrarJaSeFaltar(idsHoraNova)
   }
   // Se a arrastada já estava concluída e a nova data/hora ainda não chegou, volta a "Agendado".
   const arrastadaAntes = ocorrencias.find((o) => o.id === input.id)
@@ -1450,7 +1530,7 @@ export async function moverEventoRapido(input: {
     }
   }
 
-  const selectQuery = supabase.from('agenda_eventos').select('estado, duracao_min')
+  const selectQuery = supabase.from('agenda_eventos').select('id, estado, duracao_min, data, hora_inicio')
   const { data: atuais, error: erroAtuais } = input.grupoId
     ? await selectQuery.eq('grupo_id', input.grupoId)
     : await selectQuery.eq('id', input.id)
@@ -1464,16 +1544,18 @@ export async function moverEventoRapido(input: {
 
   // Mover para outro dia/hora invalida um lembrete já enviado (ficou a
   // falar do dia errado) — repõe-se para o cron voltar a avisar na
-  // véspera do novo dia. Ver o mesmo cuidado em atualizarEvento.
+  // véspera do novo dia. Largar no mesmo sítio não mexe no lembrete.
+  // Ver o mesmo cuidado em atualizarEvento.
+  const mudou = (atuais ?? []).some((a) => mudouDiaOuHora(a, input.data, input.horaInicio))
   const query = supabase.from('agenda_eventos').update({
     data: input.data,
     hora_inicio: input.horaInicio,
-    lembrete_enviado: false,
-    lembrete_enviado_em: null,
+    ...(mudou ? { lembrete_enviado: false, lembrete_enviado_em: null } : {}),
     ...(reabrir ? { estado: 'Agendado' as const } : {}),
   })
   const { error } = input.grupoId ? await query.eq('grupo_id', input.grupoId) : await query.eq('id', input.id)
   if (error) return { error: error.message }
+  if (mudou) lembrarJaSeFaltar((atuais ?? []).map((a) => a.id))
 
   const erroLead = await sincronizarVisitasLeadsAposMover(supabase, { grupoId: input.grupoId, id: input.id })
   if (erroLead) return { error: erroLead }
@@ -1510,7 +1592,7 @@ export async function redimensionarEventoRapido(input: {
     return { ok: true }
   }
 
-  const selectQuery = supabase.from('agenda_eventos').select('estado, data')
+  const selectQuery = supabase.from('agenda_eventos').select('id, estado, data, hora_inicio')
   const { data: atuais, error: erroAtuais } = input.grupoId
     ? await selectQuery.eq('grupo_id', input.grupoId)
     : await selectQuery.eq('id', input.id)
@@ -1525,15 +1607,17 @@ export async function redimensionarEventoRapido(input: {
 
   // Mesmo cuidado que em moverEventoRapido: mudar a hora de início
   // invalida um lembrete já enviado (ficou a dizer uma hora errada).
+  // Esticar ou encolher só o fim não muda nada do que o lembrete diz.
+  const mudou = (atuais ?? []).some((a) => mudouDiaOuHora(a, a.data, input.horaInicio))
   const query = supabase.from('agenda_eventos').update({
     hora_inicio: input.horaInicio,
     duracao_min: input.duracaoMin,
-    lembrete_enviado: false,
-    lembrete_enviado_em: null,
+    ...(mudou ? { lembrete_enviado: false, lembrete_enviado_em: null } : {}),
     ...(reabrir ? { estado: 'Agendado' as const } : {}),
   })
   const { error } = input.grupoId ? await query.eq('grupo_id', input.grupoId) : await query.eq('id', input.id)
   if (error) return { error: error.message }
+  if (mudou) lembrarJaSeFaltar((atuais ?? []).map((a) => a.id))
 
   const erroLead = await sincronizarVisitasLeadsAposMover(supabase, { grupoId: input.grupoId, id: input.id })
   if (erroLead) return { error: erroLead }
@@ -1637,6 +1721,7 @@ export async function reativarEventoRapido(input: {
   const erroLead = await experimentalReativada(supabase, (linhasData ?? []).map((l) => l.id as string))
   if (erroLead) return { error: erroLead }
 
+  lembrarJaSeFaltar((linhasData ?? []).map((l) => l.id as string))
   revalidatePath(`/painel/${input.estudioSlug}/agenda`)
   revalidatePath(`/painel/${input.estudioSlug}/leads`)
   return { ok: true }

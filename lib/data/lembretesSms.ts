@@ -136,6 +136,35 @@ export function dataDeAmanhaEmLisboa(agora: Date = new Date()): string {
   return somarDias(hojeLisboa, 1)
 }
 
+// Lembrete para uma marcação do próprio dia (feita ou mudada depois de o
+// envio da véspera já ter passado): a mesma mensagem, com "amanhã" a
+// passar a "hoje" e "Bom dia" a "Olá" (pode sair a qualquer hora).
+export function templateDeHoje(template: string): string {
+  return template
+    .replace(/^(\s*)bom dia\b/iu, (_tudo, espaco: string) => `${espaco}Olá`)
+    .replace(/amanhã/iu, (tudo) => (tudo[0] === 'A' ? 'Hoje' : 'hoje'))
+}
+
+// Dia e hora (em minutos desde a meia-noite) em Lisboa.
+export function agoraEmLisboa(agora: Date = new Date()): { dia: string; minutos: number } {
+  const dia = agora.toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' })
+  const [h, m] = agora
+    .toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' })
+    .split(':')
+    .map(Number)
+  return { dia, minutos: h * 60 + m }
+}
+
+const hhmm = (minutos: number) => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`
+
+// Lembrete de uma marcação para hoje: só se ainda faltar pelo menos uma
+// hora para começar (em cima da hora já não serve de lembrete).
+export const ANTECEDENCIA_MINIMA_HOJE_MIN = 60
+// Envio imediato (ao marcar ou mudar na Agenda): só entre as 8:00 e as
+// 21:30, para não mandar mensagens a meio da noite. Fora disso, a
+// passagem das 10h do dia seguinte trata do que ficou por enviar.
+export const JANELA_ENVIO_IMEDIATO = { inicio: 8 * 60, fim: 21 * 60 + 30 }
+
 // Dias da semana em que os estúdios estão fechados (0 = domingo … 6 =
 // sábado, como Date.getDay()) — o domingo, em todos. Nesse dia nunca
 // há lembrete a sair (o telemóvel do gateway pode nem estar ligado),
@@ -152,6 +181,10 @@ function diaDaSemanaNumero(dataISO: string): number {
 // qualquer dia fechado, até ao próximo dia aberto. Nos estúdios sem
 // dias de fecho (ou em qualquer dia que não caia num deles) devolve a
 // mesma data recebida, sem alterar o comportamento de sempre.
+export function estudioFechadoEm(dataISO: string, estudioSlug: string): boolean {
+  return (DIAS_FECHO_POR_ESTUDIO[estudioSlug] ?? DIAS_FECHO_OMISSAO).includes(diaDaSemanaNumero(dataISO))
+}
+
 export function proximoDiaAlvoLembrete(amanha: string, estudioSlug: string): string {
   const fechados = DIAS_FECHO_POR_ESTUDIO[estudioSlug] ?? DIAS_FECHO_OMISSAO
   let dia = amanha
@@ -305,7 +338,10 @@ async function processarLembretesDoEstudio(
   templates: TemplatesLembrete,
   // Quantas vezes tentar a primeira mensagem se o telemóvel não responder
   // (o botão de reenvio no painel tenta só 1, para não ficar à espera).
-  tentativasSeOffline = TENTATIVAS_SE_OFFLINE
+  tentativasSeOffline = TENTATIVAS_SE_OFFLINE,
+  // Também o que ficou por avisar para hoje (marcado depois do envio da
+  // véspera) — só na primeira passagem da manhã.
+  hoje?: { dia: string; aPartirDe: string }
 ): Promise<ResultadoEstudio> {
   // Normalmente é mesmo "amanhã" — só avança quando amanhã cai num dia
   // de fecho deste estúdio (ver proximoDiaAlvoLembrete), para o
@@ -315,12 +351,40 @@ async function processarLembretesDoEstudio(
 
   // Tudo o que está marcado para esse dia: treinos, avaliações, sessões
   // experimentais e visitas, e as inscrições nas aulas de grupo.
-  const [pendentes, estadoInicial] = await Promise.all([
+  const [pendentesAlvo, pendentesHoje] = await Promise.all([
     carregarPendentesLembrete(admin, estudio.id, diaAlvo),
-    obterEstadoGateway(admin, estudio.id),
+    hoje && !estudioFechadoEm(hoje.dia, estudio.slug) ? carregarPendentesLembrete(admin, estudio.id, hoje.dia) : Promise.resolve([]),
   ])
+  const envios: EnvioLembrete[] = [
+    ...pendentesHoje
+      .filter((p) => p.hora_inicio.slice(0, 5) >= (hoje?.aPartirDe ?? '99:99'))
+      .map((p) => ({ pendente: p, texto: textoDoLembrete(p, templates, { hoje: true }) })),
+    ...pendentesAlvo.map((p) => ({ pendente: p, texto: textoDoLembrete(p, templates, { naoEAmanha: diaAlvo !== amanha }) })),
+  ]
+  return enviarLembretes(admin, estudio, envios, tentativasSeOffline)
+}
 
-  let estado = estadoInicial
+type EnvioLembrete = { pendente: PendenteLembrete; texto: string }
+
+function textoDoLembrete(p: PendenteLembrete, templates: TemplatesLembrete, modo: { hoje?: boolean; naoEAmanha?: boolean }): string {
+  return preencherTemplateLembrete(modo.hoje ? templateDeHoje(templates.diario) : templates.diario, {
+    nome: p.destino.nome,
+    data: p.data,
+    horaInicio: p.hora_inicio,
+    nomePreferido: p.destino.nomePreferido,
+    naoEAmanha: !modo.hoje && modo.naoEAmanha,
+    templateSabado: templates.sabado,
+    oQue: p.oQue,
+  })
+}
+
+async function enviarLembretes(
+  admin: SupabaseClient,
+  estudio: Pick<Estudio, 'id' | 'slug' | 'nome'>,
+  envios: EnvioLembrete[],
+  tentativasSeOffline: number
+): Promise<ResultadoEstudio> {
+  let estado = await obterEstadoGateway(admin, estudio.id)
 
   let enviados = 0
   let falhasPorNumero = 0
@@ -330,28 +394,19 @@ async function processarLembretesDoEstudio(
   // gateway recusaria sempre, e com três passagens por dia isso enchia
   // os registos de erros repetidos. Ficam por enviar (e contam como
   // falha) até alguém pôr o número — a página Lembretes SMS lista-os.
-  const semNumero = pendentes.filter((p) => !normalizarTelefoneSms(p.destino.telefone))
+  const semNumero = envios.filter((e) => !normalizarTelefoneSms(e.pendente.destino.telefone))
   falhasPorNumero += semNumero.length
   if (semNumero.length > 0) {
     console.warn(`Lembretes SMS (${estudio.slug}): ${semNumero.length} sem número de telemóvel válido — não enviados.`)
   }
-  const aEnviar = pendentes.filter((p) => normalizarTelefoneSms(p.destino.telefone))
+  const aEnviar = envios.filter((e) => normalizarTelefoneSms(e.pendente.destino.telefone))
 
   // Os lembretes saem pela ordem do horário do treino, do mais cedo para
   // o mais tarde: os eventos já vêm ordenados por hora e cada mensagem
   // leva uma prioridade abaixo da anterior, para o telemóvel as enviar
   // por essa mesma ordem (sem isto, a fila dele não a respeita).
-  for (const [indice, evento] of aEnviar.entries()) {
+  for (const [indice, { pendente: evento, texto }] of aEnviar.entries()) {
     const destino = evento.destino
-    const texto = preencherTemplateLembrete(templates.diario, {
-      nome: destino.nome,
-      data: evento.data,
-      horaInicio: evento.hora_inicio,
-      nomePreferido: destino.nomePreferido,
-      naoEAmanha: diaAlvo !== amanha,
-      templateSabado: templates.sabado,
-      oQue: evento.oQue,
-    })
     let resultado = await enviarSms(estudio.slug, destino.telefone ?? '', texto, { prioridade: prioridadePorOrdem(indice) })
     // O telemóvel não respondeu: antes de dar a passagem como falhada,
     // espera um pouco e tenta de novo (muitas vezes é só um soluço de
@@ -389,22 +444,74 @@ async function processarLembretesDoEstudio(
     estudioNome: estudio.nome,
     enviados,
     falhasPorNumero,
-    pendentesRestantes: pendentes.length - enviados,
+    pendentesRestantes: envios.length - enviados,
     gatewayOffline,
+  }
+}
+
+// Lembrete logo a seguir a marcar ou mudar na Agenda uma marcação para
+// hoje (a pelo menos uma hora de começar) ou para o próximo dia de
+// lembretes — o envio automático desse dia pode já ter passado. Só para
+// os eventos indicados e só os que ainda não têm lembrete enviado. Não
+// sai fora da janela das 8:00–21:30 nem num dia em que o estúdio está
+// fechado (o telemóvel pode estar desligado); aí fica para a passagem
+// das 10h do dia seguinte.
+export async function enviarLembretesDosEventos(admin: SupabaseClient, ids: string[], agora: Date = new Date()): Promise<void> {
+  if (ids.length === 0) return
+  const { dia: hoje, minutos } = agoraEmLisboa(agora)
+  if (minutos < JANELA_ENVIO_IMEDIATO.inicio || minutos >= JANELA_ENVIO_IMEDIATO.fim) return
+
+  const { data: eventos, error } = await admin.from('agenda_eventos').select('id, estudio_id, data').in('id', ids)
+  if (error) throw new Error(error.message)
+  if (!eventos?.length) return
+
+  const [estudios, templates] = await Promise.all([getEstudios(admin), obterTemplates(admin)])
+  const amanha = somarDias(hoje, 1)
+  const aPartirDe = hhmm(minutos + ANTECEDENCIA_MINIMA_HOJE_MIN)
+
+  for (const estudioId of new Set(eventos.map((e) => e.estudio_id as number))) {
+    const estudio = estudios.find((e) => e.id === estudioId)
+    if (!estudio || estudioFechadoEm(hoje, estudio.slug)) continue
+    const diaAlvo = proximoDiaAlvoLembrete(amanha, estudio.slug)
+    const destes = eventos.filter((e) => e.estudio_id === estudioId)
+    const idsDestes = new Set(destes.map((e) => e.id as string))
+    const dias = new Set(destes.map((e) => e.data as string))
+
+    const envios: EnvioLembrete[] = []
+    if (dias.has(hoje)) {
+      const pendentes = await carregarPendentesLembrete(admin, estudio.id, hoje)
+      for (const p of pendentes) {
+        if (p.origem !== 'evento' || !idsDestes.has(p.id) || p.hora_inicio.slice(0, 5) < aPartirDe) continue
+        envios.push({ pendente: p, texto: textoDoLembrete(p, templates, { hoje: true }) })
+      }
+    }
+    if (dias.has(diaAlvo) && diaAlvo !== hoje) {
+      const pendentes = await carregarPendentesLembrete(admin, estudio.id, diaAlvo)
+      for (const p of pendentes) {
+        if (p.origem !== 'evento' || !idsDestes.has(p.id)) continue
+        envios.push({ pendente: p, texto: textoDoLembrete(p, templates, { naoEAmanha: diaAlvo !== amanha }) })
+      }
+    }
+    if (envios.length > 0) await enviarLembretes(admin, estudio, envios, 1)
   }
 }
 
 // Partilhada pelo cron diário (processa todos os estúdios) e pelo
 // botão "Tentar Reenvio de Lembretes Pendentes" no painel (um estúdio
 // de cada vez — ver processarLembretesSmsDoEstudio).
-export async function processarLembretesSms(admin: SupabaseClient): Promise<ResultadoProcessamentoLembretes> {
+export async function processarLembretesSms(
+  admin: SupabaseClient,
+  opcoes: { incluirHoje?: boolean } = {}
+): Promise<ResultadoProcessamentoLembretes> {
   const amanha = dataDeAmanhaEmLisboa()
+  const agora = agoraEmLisboa()
+  const hoje = opcoes.incluirHoje ? { dia: agora.dia, aPartirDe: hhmm(agora.minutos + ANTECEDENCIA_MINIMA_HOJE_MIN) } : undefined
   const [estudios, templates] = await Promise.all([getEstudios(admin), obterTemplates(admin)])
 
   // Os estúdios ao mesmo tempo: cada um tem o seu telemóvel, e as novas
   // tentativas de um (que esperam) não atrasam o outro.
   const porEstudio: ResultadoEstudio[] = await Promise.all(
-    estudios.map((estudio) => processarLembretesDoEstudio(admin, estudio, amanha, templates))
+    estudios.map((estudio) => processarLembretesDoEstudio(admin, estudio, amanha, templates, TENTATIVAS_SE_OFFLINE, hoje))
   )
 
   return { porEstudio, gatewayOffline: porEstudio.some((r) => r.gatewayOffline) }

@@ -11,6 +11,10 @@ import {
   TEMPLATE_LEMBRETE_OMISSAO,
   templateSabadoDerivado,
   trocarAmanhaPorProximo,
+  templateDeHoje,
+  agoraEmLisboa,
+  estudioFechadoEm,
+  enviarLembretesDosEventos,
 } from './lembretesSms'
 
 describe('nomeDiaSemana', () => {
@@ -221,5 +225,38 @@ describe('destinoDaInscricao (aulas de grupo)', () => {
   })
   it('sem ninguém, não há a quem avisar', () => {
     expect(destinoDaInscricao({ convidado_nome: null, convidado_telefone: null, cliente: null })).toBeNull()
+  })
+})
+
+describe('lembrete para hoje', () => {
+  const modelo =
+    'Bom dia {nome}! Lembramos que amanhã, {dia_semana}, dia {dia_mes}, às {hora}, tem o seu treino no RC Private Fitness Studio.'
+
+  it('troca "amanhã" por "hoje" e "Bom dia" por "Olá", o resto fica igual', () => {
+    const texto = preencherTemplateLembrete(templateDeHoje(modelo), { nome: 'Diana Lopes', data: '2026-12-14', horaInicio: '18:30:00' })
+    expect(texto).toBe('Olá Diana! Lembramos que hoje, segunda-feira, dia 14, às 18:30, tem o seu treino no RC Private Fitness Studio.')
+  })
+
+  it('mantém a maiúscula de "Amanhã" e não mexe num modelo sem estas palavras', () => {
+    expect(templateDeHoje('Amanhã às {hora}.')).toBe('Hoje às {hora}.')
+    expect(templateDeHoje('Olá {nome}, até {dia_semana}!')).toBe('Olá {nome}, até {dia_semana}!')
+  })
+
+  it('a hora de Lisboa conta o horário de inverno e de verão', () => {
+    expect(agoraEmLisboa(new Date('2026-12-14T13:48:00Z'))).toEqual({ dia: '2026-12-14', minutos: 13 * 60 + 48 })
+    expect(agoraEmLisboa(new Date('2026-07-01T22:30:00Z'))).toEqual({ dia: '2026-07-01', minutos: 23 * 60 + 30 })
+    expect(agoraEmLisboa(new Date('2026-07-01T23:30:00Z'))).toEqual({ dia: '2026-07-02', minutos: 30 })
+  })
+
+  it('o domingo é dia fechado em todos os estúdios', () => {
+    expect(estudioFechadoEm('2026-12-13', 'fatima')).toBe(true)
+    expect(estudioFechadoEm('2026-12-14', 'leiria')).toBe(false)
+  })
+
+  it('fora da janela das 8:00–21:30 o envio imediato não faz nada (nem consulta a base de dados)', async () => {
+    const semUso = new Proxy({}, { get: () => { throw new Error('não devia consultar') } }) as never
+    await expect(enviarLembretesDosEventos(semUso, ['x'], new Date('2026-12-14T22:00:00Z'))).resolves.toBeUndefined()
+    await expect(enviarLembretesDosEventos(semUso, ['x'], new Date('2026-12-14T07:59:00Z'))).resolves.toBeUndefined()
+    await expect(enviarLembretesDosEventos(semUso, [], new Date('2026-12-14T12:00:00Z'))).resolves.toBeUndefined()
   })
 })

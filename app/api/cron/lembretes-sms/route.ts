@@ -26,7 +26,12 @@ export async function GET(request: Request) {
   const admin = createAdminClient()
 
   try {
-    const resultado = await processarLembretesSms(admin)
+    // A passagem das 10h (esta rota; as outras horas reutilizam este
+    // GET noutro caminho) também avisa o que ficou por avisar para hoje:
+    // marcações feitas depois da última passagem da véspera ou fora da
+    // janela do envio imediato da Agenda.
+    const primeiraDoDia = new URL(request.url).pathname.replace(/\/$/, '').endsWith('/api/cron/lembretes-sms')
+    const resultado = await processarLembretesSms(admin, { incluirHoje: primeiraDoDia })
     return Response.json({ ok: true, ...resultado })
   } catch (erro) {
     const mensagem = erro instanceof Error ? erro.message : String(erro)

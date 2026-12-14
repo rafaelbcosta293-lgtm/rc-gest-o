@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 // A fatura pede-se sempre (decisão do dono, 14 dez 2026): quem regista o
 // pagamento ou a venda só escolhe se o cliente quer contribuinte (e qual
-// o NIF) ou se a fatura sai em "Consumidor final". Não emite nada — a
+// o NIF) ou "Sem contribuinte" (a fatura sai em consumidor final). Não emite nada — a
 // fatura é emitida depois, na Faturação.
 //
 // Campos enviados: "fatura_tipo" ("nif" | "cf"), "nif" e, se
@@ -34,7 +34,7 @@ export default function EscolhaFatura({
           Com contribuinte
         </button>
         <button type="button" aria-pressed={tipo === 'cf'} onClick={() => setTipo('cf')} className="barra-item">
-          Consumidor final
+          Sem contribuinte
         </button>
       </div>
       {tipo === 'nif' && (

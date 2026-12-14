@@ -63,11 +63,11 @@ export default function FaturaDaVenda({
         <input type="hidden" name="ancora" value={ancora} />
         <label className="flex flex-col gap-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
           Nome na fatura
-          <input name="nome_fatura" defaultValue={nomeSugerido ?? ''} maxLength={120} placeholder="Em branco = consumidor final" className={campoCls} />
+          <input name="nome_fatura" defaultValue={nomeSugerido ?? ''} maxLength={120} placeholder="Em branco = sem contribuinte" className={campoCls} />
         </label>
         <label className="flex flex-col gap-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">
           NIF
-          <input name="nif" inputMode="numeric" maxLength={11} placeholder="Em branco = consumidor final" className={campoCls} />
+          <input name="nif" inputMode="numeric" maxLength={11} placeholder="Em branco = sem contribuinte" className={campoCls} />
         </label>
         <SubmitButton pendingText="A pedir…" className="mt-1 self-start rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-black hover:bg-brand-strong">
           Pedir à Administração

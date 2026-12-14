@@ -37,7 +37,7 @@ export async function criarPagamento(formData: FormData) {
     )
   }
 
-  // A fatura pede-se sempre: só se escolhe contribuinte ou consumidor final.
+  // A fatura pede-se sempre: só se escolhe com ou sem contribuinte.
   const fatura = faturaDoFormulario(formData)
   if (fatura.erro) {
     redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(fatura.erro)}`)
@@ -86,7 +86,7 @@ export async function criarPagamento(formData: FormData) {
 
   // Pedido de fatura: só cria um pedido pendente — nunca emite nada
   // daqui (emite-se na Faturação). O NIF indicado fica na ficha; em
-  // "Consumidor final" a ficha não muda.
+  // "Sem contribuinte" a ficha não muda.
   let erroFatura: string | null = null
   if (inserido?.id) {
     if (!fatura.consumidorFinal && fatura.nif) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
@@ -364,7 +364,7 @@ export async function registarVendaProduto(formData: FormData) {
 }
 
 // A escolha da fatura (componente EscolhaFatura): "Com contribuinte",
-// com o NIF (obrigatório e validado), ou "Consumidor final". Sem a
+// com o NIF (obrigatório e validado), ou "Sem contribuinte". Sem a
 // escolha (botões antigos de "Pedir fatura" nas listas) vale o NIF que
 // vier, se vier. O nome serve às vendas a quem não é cliente.
 type FaturaDoFormulario = { consumidorFinal: boolean; nome: string | null; nif: string | null; nota: string | null; erro: string | null }
@@ -376,9 +376,9 @@ function faturaDoFormulario(formData: FormData): FaturaDoFormulario {
   const nome = campoOuNull(formData, 'nome_fatura')?.slice(0, 120) ?? null
   const erro =
     tipo === 'nif' && !nif
-      ? 'Escreve o NIF do cliente ou escolhe "Consumidor final".'
+      ? 'Escreve o NIF do cliente ou escolhe "Sem contribuinte".'
       : nif && !nifValido(nif)
-        ? `O NIF ${nif} não é válido — corrige-o ou escolhe "Consumidor final".`
+        ? `O NIF ${nif} não é válido — corrige-o ou escolhe "Sem contribuinte".`
         : null
   return { consumidorFinal: false, nome, nif, nota, erro }
 }

@@ -284,7 +284,7 @@ function Linha({ linha: l, ehAdmin }: { linha: LinhaFaturacao; ehAdmin: boolean 
       <span className="col-span-3 flex flex-wrap items-center gap-1.5 sm:col-span-1">
         {p && p.estado !== 'rejeitada' && (
           <Etiqueta tom={p.temNif ? 'forte' : 'cinza'}>
-            {p.consumidorFinal ? 'Consumidor final' : p.temNif ? 'NIF' : 'Sem NIF'}
+            {p.consumidorFinal ? 'Sem contribuinte' : p.temNif ? 'NIF' : 'Sem NIF'}
           </Etiqueta>
         )}
         {estado}

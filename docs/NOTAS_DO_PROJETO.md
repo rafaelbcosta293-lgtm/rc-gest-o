@@ -137,9 +137,10 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 ## Faturas (decisões de 14 de dezembro de 2026)
 
 - Todo o pagamento, seguro, venda e voucher pede fatura: quem regista só
-  escolhe "Com contribuinte" (NIF obrigatório) ou "Consumidor final"
-  (`components/EscolhaFatura.tsx`). Em consumidor final a ficha do cliente
-  não muda e a fatura sai sem nome nem NIF.
+  escolhe "Com contribuinte" (NIF obrigatório) ou "Sem contribuinte"
+  (`components/EscolhaFatura.tsx`; pedido do Rafael: o botão diz "Sem
+  contribuinte", não "Consumidor final"). Sem contribuinte a ficha do
+  cliente não muda e a fatura sai em consumidor final, sem nome nem NIF.
 - Ecrã "Faturação" (`components/faturacao/`): dia a dia, linha a linha, com
   "Recebido" por linha e por método/dia, e emissão no ZS Go por dia ou do
   mês, só de pagamentos confirmados. Na Coordenação (Carolina, conta geral)

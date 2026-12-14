@@ -7,28 +7,18 @@ import { getSessaoAtual } from '@/lib/data/sessao'
 import { podeAcederAdmin } from '@/lib/data/acessos'
 import {
   rascunhoDoFormulario,
-  problemasParaEmitir,
-  precoSemIva,
-  chaveProduto,
-  chaveMetodo,
   normalizarNif,
   nifValido,
-  CONSUMIDOR_FINAL,
   type RascunhoFatura,
 } from '@/lib/data/faturas'
 import {
-  ErroZsgo,
-  procurarClientePorNif,
-  criarCliente,
-  emitirDocumentoVenda,
   listarClientesZsgo,
   type ClienteListadoZsgo,
 } from '@/lib/zsgo'
 import { normalizarTexto } from '@/lib/texto'
+import { emitirPedido } from '@/lib/faturacao/emitir'
 
 const PAGINA = '/painel/admin/faturas'
-// Código, no ZS Go, do cliente "Consumidor final" das vendas de balcão.
-const CHAVE_CONSUMIDOR_FINAL = 'zsgo_cliente_consumidor_final'
 
 function voltar(id: string, params: Record<string, string>): never {
   const q = new URLSearchParams(params).toString()
@@ -97,136 +87,11 @@ export async function emitirPedidoFatura(formData: FormData) {
   const erroGuardar = await guardar(id, rascunho)
   if (erroGuardar) voltar(id, { error: erroGuardar })
 
-  const problemas = problemasParaEmitir(rascunho)
-  if (problemas.length) voltar(id, { error: problemas.join(' ') })
-
-  // 2) Trinco: passa a "a_emitir" só se ainda estiver pendente/erro —
-  // um segundo clique (ou outro separador) já não passa daqui.
-  const { data: trancado, error: erroTrinco } = await supabase
-    .from('pedidos_fatura')
-    .update({ estado: 'a_emitir', ultimo_erro: null, atualizado_em: new Date().toISOString() })
-    .eq('id', id)
-    .in('estado', ['pendente', 'erro'])
-    .select('id, pagamento_id, receita_id, cliente_id, cliente:clientes(nif, zsgo_cliente_codigo)')
-    .maybeSingle()
-
-  if (erroTrinco) voltar(id, { error: erroTrinco.message })
-  if (!trancado) voltar(id, { error: 'Este pedido já está a ser emitido ou já foi tratado.' })
-
-  const clienteApp = trancado.cliente as unknown as {
-    nif: string | null
-    zsgo_cliente_codigo: string | null
-  } | null
-  const nif = normalizarNif(rascunho.cliente.nif)
-
-  async function falhar(mensagem: string, corpo: unknown = null): Promise<never> {
-    await supabase
-      .from('pedidos_fatura')
-      .update({
-        estado: 'erro',
-        ultimo_erro: mensagem,
-        zsgo_resposta: corpo as object | null,
-        atualizado_em: new Date().toISOString(),
-      })
-      .eq('id', id)
-    revalidatePath(PAGINA)
-    voltar(id, { error: mensagem })
-  }
-
-  // 3) Cliente no ZS Go: reaproveita o código guardado se o NIF for o
-  // mesmo; senão procura pelo NIF; senão cria.
-  let codigoCliente: string | null =
-    clienteApp?.zsgo_cliente_codigo && normalizarNif(clienteApp.nif) === nif
-      ? clienteApp.zsgo_cliente_codigo
-      : null
-  // Venda a quem não é cliente, sem nome nem NIF: usa-se sempre o mesmo
-  // "Consumidor final" do ZS Go (criado na primeira vez e lembrado), em
-  // vez de nascer um cliente novo no ZS Go a cada venda de balcão.
-  const anonimo = !trancado.cliente_id && !nif && rascunho.cliente.nome.trim() === CONSUMIDOR_FINAL
-  if (anonimo) {
-    const { data: lembrado } = await supabase.from('config').select('valor').eq('chave', CHAVE_CONSUMIDOR_FINAL).maybeSingle()
-    codigoCliente = (lembrado?.valor as string | null) || null
-  }
-  try {
-    if (!codigoCliente && nif) codigoCliente = await procurarClientePorNif(nif)
-    if (!codigoCliente) {
-      codigoCliente = await criarCliente({ ...rascunho.cliente, nif })
-      if (anonimo) await supabase.from('config').upsert({ chave: CHAVE_CONSUMIDOR_FINAL, valor: codigoCliente }, { onConflict: 'chave' })
-    }
-  } catch (e) {
-    const err = e instanceof ErroZsgo ? e : null
-    await falhar(
-      `Cliente no ZS Go: ${e instanceof Error ? e.message : 'erro desconhecido'}`,
-      err?.corpo ?? null
-    )
-  }
-
-  // Venda a quem não é cliente (produto ou voucher): não há ficha onde
-  // guardar o NIF nem o código do ZS Go.
-  if (trancado.cliente_id) {
-    await supabase
-      .from('clientes')
-      .update({ nif, zsgo_cliente_codigo: codigoCliente })
-      .eq('id', trancado.cliente_id)
-  }
-
-  // 4) Emite o documento.
-  let resultado: Awaited<ReturnType<typeof emitirDocumentoVenda>> | null = null
-  try {
-    resultado = await emitirDocumentoVenda({
-      clienteCodigo: codigoCliente as string,
-      tipo: rascunho.documento.tipo,
-      data: rascunho.documento.data,
-      metodoPagamentoId: rascunho.documento.zsgo_metodo_id,
-      referencia: `RC-${String(trancado.pagamento_id ?? trancado.receita_id).slice(0, 8)}`,
-      notas: rascunho.documento.notas,
-      linhas: rascunho.linhas.map((l) => ({
-        product_reference: l.produto_referencia as string,
-        quantity: l.quantidade,
-        unit_price_net: precoSemIva(l.preco_com_iva, l.iva),
-        notes: l.descricao || null,
-      })),
-      emailPara: rascunho.documento.enviar_email ? rascunho.cliente.email : null,
-    })
-  } catch (e) {
-    const err = e instanceof ErroZsgo ? e : null
-    const base = e instanceof Error ? e.message : 'erro desconhecido'
-    await falhar(
-      err?.incerto
-        ? `${base} Confirma no ZS Go (Vendas) se a fatura chegou a ser criada ANTES de tentar outra vez.`
-        : base,
-      err?.corpo ?? null
-    )
-  }
-
-  const r = resultado!
-  await supabase
-    .from('pedidos_fatura')
-    .update({
-      estado: 'emitida',
-      zsgo_documento_id: r.id,
-      zsgo_numero: r.numero,
-      zsgo_pdf_url: r.pdfUrl,
-      zsgo_resposta: r.resposta as object,
-      ultimo_erro: r.avisos.length ? r.avisos.join(' · ') : null,
-      resolvido_por: userData.user?.id ?? null,
-      resolvido_em: new Date().toISOString(),
-      atualizado_em: new Date().toISOString(),
-    })
-    .eq('id', id)
-
-  // 5) Lembra as escolhas (artigo por tipo de linha, método por método
-  // da app) para os próximos rascunhos já virem bem preenchidos.
-  const lembrar: { chave: string; valor: string }[] = []
-  for (const l of rascunho.linhas) {
-    if (l.produto_referencia && l.tipo !== 'outro') lembrar.push({ chave: chaveProduto(l.tipo, l.servico_chave), valor: l.produto_referencia })
-  }
-  if (rascunho.documento.metodo && rascunho.documento.zsgo_metodo_id) {
-    lembrar.push({ chave: chaveMetodo(rascunho.documento.metodo), valor: rascunho.documento.zsgo_metodo_id })
-  }
-  if (lembrar.length) await supabase.from('config').upsert(lembrar, { onConflict: 'chave' })
-
+  // 2) Emite (ver lib/faturacao/emitir.ts — o mesmo da Faturação).
+  const r = await emitirPedido(supabase, id, rascunho, userData.user?.id ?? null)
   revalidatePath(PAGINA)
+  if (!r.ok) voltar(id, { error: r.erro })
+
   revalidatePath('/painel/admin', 'layout')
   redirect(
     `${PAGINA}?ok=${encodeURIComponent(

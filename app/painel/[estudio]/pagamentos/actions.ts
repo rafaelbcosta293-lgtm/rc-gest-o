@@ -37,14 +37,10 @@ export async function criarPagamento(formData: FormData) {
     )
   }
 
-  const pedirFatura = formData.get('pedir_fatura') === 'on'
-  const nif = normalizarNif(campoOuNull(formData, 'nif'))
-  if (pedirFatura && nif && !nifValido(nif)) {
-    redirect(
-      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(
-        `O NIF ${nif} não é válido — corrige-o ou deixa em branco (consumidor final).`
-      )}`
-    )
+  // A fatura pede-se sempre: só se escolhe contribuinte ou consumidor final.
+  const fatura = faturaDoFormulario(formData)
+  if (fatura.erro) {
+    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(fatura.erro)}`)
   }
 
   const supabase = await createClient()
@@ -88,15 +84,17 @@ export async function criarPagamento(formData: FormData) {
   // inscrição nesse serviço e não mexe no estado nem na frequência de PT.
   await ativarPeloPlano(supabase, clienteId, plano, dataPagamento)
 
-  // "Pedir fatura": só cria um pedido pendente para a Administração
-  // validar — nunca emite nada daqui. O NIF indicado fica na ficha.
+  // Pedido de fatura: só cria um pedido pendente — nunca emite nada
+  // daqui (emite-se na Faturação). O NIF indicado fica na ficha; em
+  // "Consumidor final" a ficha não muda.
   let erroFatura: string | null = null
-  if (pedirFatura && inserido?.id) {
-    if (nif) await supabase.from('clientes').update({ nif }).eq('id', clienteId)
+  if (inserido?.id) {
+    if (!fatura.consumidorFinal && fatura.nif) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
     erroFatura = await criarPedidoFatura(supabase, {
       pagamentoId: inserido.id,
       pedidoPor: userData.user?.id ?? null,
-      nota: campoOuNull(formData, 'nota_fatura'),
+      nota: fatura.nota,
+      consumidorFinal: fatura.consumidorFinal,
     })
   }
 
@@ -127,6 +125,10 @@ export async function registarPagamentoSeguro(formData: FormData) {
   const valor = Number(formData.get('valor'))
   const dataPagamento =
     campoOuNull(formData, 'data_pagamento') ?? hojeEmLisboa()
+  const fatura = faturaDoFormulario(formData)
+  if (fatura.erro) {
+    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(fatura.erro)}`)
+  }
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
   const quemFez = await lerQuemFez(formData)
@@ -165,10 +167,15 @@ export async function registarPagamentoSeguro(formData: FormData) {
     )
   }
 
-  // Fatura do seguro: só o pedido (a Administração é que emite).
+  // Fatura do seguro: só o pedido (emite-se na Faturação).
   let erroFatura: string | null = null
-  if (formData.get('pedir_fatura') === 'on' && inserido?.id) {
-    erroFatura = await criarPedidoFatura(supabase, { pagamentoId: inserido.id, pedidoPor: userData.user?.id ?? null })
+  if (inserido?.id) {
+    if (!fatura.consumidorFinal && fatura.nif) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
+    erroFatura = await criarPedidoFatura(supabase, {
+      pagamentoId: inserido.id,
+      pedidoPor: userData.user?.id ?? null,
+      consumidorFinal: fatura.consumidorFinal,
+    })
   }
 
   revalidatePath(`/painel/${estudioSlug}/pagamentos`)
@@ -348,7 +355,7 @@ export async function registarVendaProduto(formData: FormData) {
   }).select('id').single()
   if (error) voltarVendas(slug, { erroVenda: error.message })
 
-  if (fatura.pedir && inserida?.id) {
+  if (inserida?.id) {
     const erroFatura = await pedirFaturaDeVenda(supabase, inserida.id, clienteId, fatura)
     if (erroFatura) voltarVendas(slug, { erroVenda: `Venda registada, mas o pedido de fatura falhou: ${erroFatura}` })
     voltarVendas(slug, { venda: 'fatura' })
@@ -356,23 +363,24 @@ export async function registarVendaProduto(formData: FormData) {
   voltarVendas(slug, { venda: 'ok' })
 }
 
-// Os campos "Pedir fatura" de uma venda (produto ou voucher): se foi
-// pedida, o nome para a fatura, o NIF (validado) e a nota para a
-// Administração.
-type FaturaDoFormulario = { pedir: boolean; nome: string | null; nif: string | null; nota: string | null; erro: string | null }
-function faturaDoFormulario(formData: FormData, pedirSempre = false): FaturaDoFormulario {
-  const pedir = pedirSempre || formData.get('pedir_fatura') === 'on'
+// A escolha da fatura (componente EscolhaFatura): "Com contribuinte",
+// com o NIF (obrigatório e validado), ou "Consumidor final". Sem a
+// escolha (botões antigos de "Pedir fatura" nas listas) vale o NIF que
+// vier, se vier. O nome serve às vendas a quem não é cliente.
+type FaturaDoFormulario = { consumidorFinal: boolean; nome: string | null; nif: string | null; nota: string | null; erro: string | null }
+function faturaDoFormulario(formData: FormData): FaturaDoFormulario {
+  const tipo = formData.get('fatura_tipo')
+  const nota = campoOuNull(formData, 'nota_fatura')?.slice(0, 300) ?? null
+  if (tipo === 'cf') return { consumidorFinal: true, nome: null, nif: null, nota, erro: null }
   const nif = normalizarNif(campoOuNull(formData, 'nif'))
-  return {
-    pedir,
-    nome: campoOuNull(formData, 'nome_fatura')?.slice(0, 120) ?? null,
-    nif,
-    nota: campoOuNull(formData, 'nota_fatura')?.slice(0, 300) ?? null,
-    erro:
-      pedir && nif && !nifValido(nif)
-        ? `O NIF ${nif} não é válido — corrige-o ou deixa em branco (consumidor final).`
-        : null,
-  }
+  const nome = campoOuNull(formData, 'nome_fatura')?.slice(0, 120) ?? null
+  const erro =
+    tipo === 'nif' && !nif
+      ? 'Escreve o NIF do cliente ou escolhe "Consumidor final".'
+      : nif && !nifValido(nif)
+        ? `O NIF ${nif} não é válido — corrige-o ou escolhe "Consumidor final".`
+        : null
+  return { consumidorFinal: false, nome, nif, nota, erro }
 }
 
 // Cria o pedido de fatura de uma venda. Se a venda ficou associada a um
@@ -381,16 +389,17 @@ async function pedirFaturaDeVenda(
   supabase: Awaited<ReturnType<typeof createClient>>,
   receitaId: string,
   clienteId: string | null,
-  fatura: Pick<FaturaDoFormulario, 'nome' | 'nif' | 'nota'>
+  fatura: Pick<FaturaDoFormulario, 'nome' | 'nif' | 'nota' | 'consumidorFinal'>
 ) {
   const { data: userData } = await supabase.auth.getUser()
-  if (clienteId && fatura.nif) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
+  if (clienteId && fatura.nif && !fatura.consumidorFinal) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
   return criarPedidoFaturaDeVenda(supabase, {
     receitaId,
     pedidoPor: userData.user?.id ?? null,
     nome: fatura.nome,
     nif: fatura.nif,
     nota: fatura.nota,
+    consumidorFinal: fatura.consumidorFinal,
   })
 }
 
@@ -402,7 +411,7 @@ export async function pedirFaturaDaVenda(formData: FormData) {
   const paraVouchers = formData.get('ancora') === 'vouchers'
   const voltar = paraVouchers ? voltarVouchers : voltarVendas
   const chaveErro = paraVouchers ? 'erroVoucher' : 'erroVenda'
-  const fatura = faturaDoFormulario(formData, true)
+  const fatura = faturaDoFormulario(formData)
   if (fatura.erro) voltar(slug, { [chaveErro]: fatura.erro })
 
   const supabase = await createClient()
@@ -486,7 +495,7 @@ export async function venderVoucher(formData: FormData) {
 
   // Fatura a quem comprou: o pedido nasce da venda (a pessoa pode nem
   // ter ficha) — o nome é o de quem compra, o NIF é o que foi indicado.
-  if (fatura.pedir) {
+  {
     const { data: vendido } = await supabase.from('vouchers').select('receita_id').eq('codigo', String(codigo)).maybeSingle()
     const erroFatura = vendido?.receita_id
       ? await pedirFaturaDeVenda(supabase, vendido.receita_id as string, null, { ...fatura, nome: comprador })

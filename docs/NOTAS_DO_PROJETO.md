@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 13 de dezembro de 2026.
+Última atualização: 14 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -134,6 +134,23 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Numa Sessão experimental o contacto vem do próprio evento (`titulo` e
   `telefone`), porque a pessoa ainda não é cliente.
 
+## Faturas (decisões de 14 de dezembro de 2026)
+
+- Todo o pagamento, seguro, venda e voucher pede fatura: quem regista só
+  escolhe "Com contribuinte" (NIF obrigatório) ou "Consumidor final"
+  (`components/EscolhaFatura.tsx`). Em consumidor final a ficha do cliente
+  não muda e a fatura sai sem nome nem NIF.
+- Ecrã "Faturação" (`components/faturacao/`): dia a dia, linha a linha, com
+  "Recebido" por linha e por método/dia, e emissão no ZS Go por dia ou do
+  mês, só de pagamentos confirmados. Na Coordenação (Carolina, conta geral)
+  não há totais do mês; na Administração há. A confirmação fica em
+  `faturacao_recebimentos` (só a gestão lê e escreve).
+- A emissão é a mesma para o editor da Administração e para a Faturação
+  (`lib/faturacao/emitir.ts`). A Coordenação emite com a chave do servidor,
+  porque só o admin escreve em `pedidos_fatura`.
+- Testar sem nunca carregar em "Emitir": nos testes no browser os botões de
+  emitir ficam com o pedido travado.
+
 ## Coisas do modelo de dados que enganam
 
 - Um treino com várias pessoas é uma linha por pessoa em `agenda_eventos`, com
@@ -221,3 +238,6 @@ para uma funcionalidade grande).
 - Rever o consumo da Vercel: lembrete marcado para 14 de dezembro de 2026.
 - Dois registos por acertar na gestão: Luis Pereira e Tiago Henning continuam
   como "experimental agendada" com a data já passada.
+- Faturação: escolher uma vez, em Administração → Faturas, o método do ZS Go
+  para "Numerário" e os artigos de inscrição, seguro e reativação. Até lá,
+  essas faturas aparecem com "Rever" e não saem em lote.

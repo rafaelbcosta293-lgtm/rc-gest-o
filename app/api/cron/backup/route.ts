@@ -70,6 +70,7 @@ const TABELAS: Record<string, string[]> = {
   outros_caixa: ['id'],
   pagamentos: ['id'],
   pedidos_fatura: ['id'],
+  faturacao_recebimentos: ['id'],
   pedidos_ferias: ['id'],
   perfis: ['id'],
   perfis_estudios: ['perfil_id', 'estudio_id'],

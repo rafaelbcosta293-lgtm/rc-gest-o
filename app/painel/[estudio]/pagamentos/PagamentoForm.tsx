@@ -4,6 +4,7 @@ import { agruparPorServico } from '@/lib/data/servicos'
 import { useState } from 'react'
 import SubmitButton from '@/components/SubmitButton'
 import QuemFez from '@/components/QuemFez'
+import EscolhaFatura from '@/components/EscolhaFatura'
 import type { Plano } from '@/lib/supabase/database.types'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 import { fimDoMes, validadeSugerida } from '@/lib/data/validadePagamento'
@@ -47,11 +48,6 @@ export default function PagamentoForm({
   const [valor, setValor] = useState('')
   const [desconto, setDesconto] = useState('')
   const [validoAte, setValidoAte] = useState(validadeSugerida(hoje, validadeAtual))
-  // A maior parte dos pagamentos pede fatura — vem já marcado, para não
-  // ser preciso clicar sempre; mesmo assim, ao guardar confirma-se
-  // sempre (abaixo), para nunca sair um pedido sem o instrutor dar por
-  // isso conscientemente.
-  const [pedirFatura, setPedirFatura] = useState(true)
   const { marcarSujo } = useAvisoSairSemGuardar()
 
   // Valor e desconto seguem sempre o preço do plano um em função do
@@ -88,19 +84,8 @@ export default function PagamentoForm({
     if (plano) setDesconto(calcularDesconto(plano.valor, novoValor))
   }
 
-  // Pergunta sempre, mesmo com a checkbox já marcada — a resposta é que
-  // decide o que realmente se envia, não a checkbox (que é só para não
-  // ter de se escrever o NIF/nota de propósito antes de confirmar).
-  function aoGuardar(formData: FormData) {
-    const querFatura = window.confirm(
-      'Pedir fatura à Administração para este pagamento?\n\n"OK" pede a fatura (o normal) · "Cancelar" regista o pagamento sem pedir fatura.'
-    )
-    formData.set('pedir_fatura', querFatura ? 'on' : '')
-    return action(formData)
-  }
-
   return (
-    <form action={aoGuardar} onChange={marcarSujo} className="mt-3 flex flex-col gap-2">
+    <form action={action} onChange={marcarSujo} className="mt-3 flex flex-col gap-2">
       <input type="hidden" name="estudio_slug" value={estudioSlug} />
       <input type="hidden" name="cliente_id" value={clienteId} />
 
@@ -245,38 +230,7 @@ export default function PagamentoForm({
         <textarea name="nota" rows={1} className={inputCls} />
       </div>
 
-      {/* Pedir fatura: não emite nada — só avisa a Administração, que
-          revê o rascunho pré-preenchido e decide se a fatura sai. */}
-      <div className="rounded-xl border border-border-subtle p-2">
-        <label className="flex items-center gap-2 text-xs font-medium text-foreground/80">
-          <input
-            type="checkbox"
-            name="pedir_fatura"
-            checked={pedirFatura}
-            onChange={(e) => setPedirFatura(e.target.checked)}
-          />
-          Pedir fatura à Administração
-        </label>
-        {pedirFatura && (
-          <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            <div className="flex flex-col gap-0.5">
-              <label className={labelCls}>NIF do cliente</label>
-              <input
-                name="nif"
-                inputMode="numeric"
-                maxLength={11}
-                defaultValue={clienteNif ?? ''}
-                placeholder="Em branco = consumidor final"
-                className={inputCls}
-              />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <label className={labelCls}>Nota para a Administração</label>
-              <input name="nota_fatura" placeholder="Opcional" className={inputCls} />
-            </div>
-          </div>
-        )}
-      </div>
+      <EscolhaFatura nifInicial={clienteNif} />
 
       <QuemFez pessoas={pessoas} euId={euId} rotulo="Recebido por" className="flex max-w-xs flex-col gap-1 text-xs font-medium text-muted" />
 

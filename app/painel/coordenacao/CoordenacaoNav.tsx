@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  Receipt,
   Home,
   KeyRound,
   CalendarCheck2,
@@ -27,6 +28,7 @@ const PASTAS = [
   { href: '/painel/coordenacao/sessoes-experimentais', label: 'Sessões experimentais', icone: CalendarCheck2 },
   { href: '/painel/coordenacao/horas-equipa', label: 'Horas da equipa', icone: Clock },
   { href: '/painel/coordenacao/pendencias', label: 'Pendências', icone: AlertTriangle },
+  { href: '/painel/coordenacao/faturacao', label: 'Faturação', icone: Receipt },
   { href: '/painel/coordenacao/horarios', label: 'Horários', icone: AlarmClock },
   { href: '/painel/coordenacao/aulas-virtuais', label: 'Aulas virtuais', icone: MonitorPlay },
   { href: '/painel/coordenacao/marketing', label: 'Marketing', icone: Megaphone },

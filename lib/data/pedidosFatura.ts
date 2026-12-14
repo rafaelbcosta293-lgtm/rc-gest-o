@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { montarRascunho, montarRascunhoDeVenda, chaveProduto, type TipoLinhaFatura } from './faturas'
+import { montarRascunho, montarRascunhoDeVenda, chaveProduto, paraConsumidorFinal, type TipoLinhaFatura } from './faturas'
 import { ruaComNumero } from './fichaCliente'
 
 const TIPOS_LINHA: TipoLinhaFatura[] = ['mensalidade', 'inscricao', 'seguro', 'reativacao', 'outro']
@@ -24,7 +24,12 @@ export async function lerConfigFatura(supabase: SupabaseClient) {
 // Não emite nada: só a Administração emite, depois de validar.
 export async function criarPedidoFatura(
   supabase: SupabaseClient,
-  { pagamentoId, pedidoPor, nota }: { pagamentoId: string; pedidoPor: string | null; nota?: string | null }
+  {
+    pagamentoId,
+    pedidoPor,
+    nota,
+    consumidorFinal = false,
+  }: { pagamentoId: string; pedidoPor: string | null; nota?: string | null; consumidorFinal?: boolean }
 ): Promise<string | null> {
   const { data: pagamento, error: erroPag } = await supabase
     .from('pagamentos')
@@ -54,7 +59,7 @@ export async function criarPedidoFatura(
   if (!cliente) return 'Cliente do pagamento não encontrado.'
 
   const config = await lerConfigFatura(supabase)
-  const rascunho = montarRascunho({
+  const rascunhoBase = montarRascunho({
     pagamento: {
       valor: Number(pagamento.valor),
       desconto: Number(pagamento.desconto),
@@ -77,6 +82,9 @@ export async function criarPedidoFatura(
     cliente: { ...cliente, morada: ruaComNumero(cliente.morada, cliente.morada_numero) },
     config,
   })
+  // "Consumidor final": a fatura sai sem os dados do cliente (o
+  // pagamento continua ligado a ele na app).
+  const rascunho = consumidorFinal ? paraConsumidorFinal(rascunhoBase) : rascunhoBase
 
   const { error } = await supabase.from('pedidos_fatura').insert({
     pagamento_id: pagamento.id,
@@ -111,7 +119,15 @@ export async function criarPedidoFaturaDeVenda(
     nome,
     nif,
     nota,
-  }: { receitaId: string; pedidoPor: string | null; nome?: string | null; nif?: string | null; nota?: string | null }
+    consumidorFinal = false,
+  }: {
+    receitaId: string
+    pedidoPor: string | null
+    nome?: string | null
+    nif?: string | null
+    nota?: string | null
+    consumidorFinal?: boolean
+  }
 ): Promise<string | null> {
   const [{ data: venda, error: erroVenda }, { data: voucher }] = await Promise.all([
     supabase
@@ -148,7 +164,7 @@ export async function criarPedidoFaturaDeVenda(
   )
 
   const config = await lerConfigFatura(supabase)
-  const rascunho = montarRascunhoDeVenda({
+  const rascunhoBase = montarRascunhoDeVenda({
     venda: {
       descricao: (venda.descricao as string | null) ?? (venda.categoria as string),
       valor: Number(venda.valor),
@@ -175,6 +191,7 @@ export async function criarPedidoFaturaDeVenda(
       : { nome: nome || (voucher?.comprador_nome as string | undefined) || null, nif: nif ?? null },
     config,
   })
+  const rascunho = consumidorFinal ? paraConsumidorFinal(rascunhoBase) : rascunhoBase
 
   const { error } = await supabase.from('pedidos_fatura').insert({
     receita_id: venda.id,

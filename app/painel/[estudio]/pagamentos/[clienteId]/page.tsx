@@ -1,4 +1,5 @@
 import QuemFez from '@/components/QuemFez'
+import EscolhaFatura from '@/components/EscolhaFatura'
 import { carregarServicos } from '@/lib/data/servicos'
 import { dadosQuemFez } from '@/lib/data/quemFez'
 import AtalhosDoCliente from '@/components/AtalhosDoCliente'
@@ -193,9 +194,7 @@ export default async function PagamentosClientePage({
           />
         </div>
         <QuemFez pessoas={pessoas} euId={euId} rotulo="Recebido por" />
-        <label className="flex items-center gap-2 py-2 text-xs font-medium text-foreground/80">
-          <input type="checkbox" name="pedir_fatura" defaultChecked /> Pedir fatura à Administração
-        </label>
+        <EscolhaFatura nifInicial={cliente.nif ?? null} className="basis-full" />
         <SubmitButton
           pendingText="A guardar…"
           className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"

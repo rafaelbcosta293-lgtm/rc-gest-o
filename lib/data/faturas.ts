@@ -217,6 +217,39 @@ export function montarRascunho(d: DadosParaRascunho): RascunhoFatura {
 // Nome que vai na fatura quando quem compra não quis dizer quem é.
 export const CONSUMIDOR_FINAL = 'Consumidor final'
 
+// Fatura em "Consumidor final": sem nome, NIF nem morada de ninguém (a
+// escolha do registo do pagamento quando o cliente não quer contribuinte).
+export function paraConsumidorFinal(r: RascunhoFatura): RascunhoFatura {
+  return {
+    ...r,
+    cliente: { nome: CONSUMIDOR_FINAL, nif: null, morada: null, codigo_postal: null, cidade: null, email: null },
+    documento: { ...r.documento, enviar_email: false },
+  }
+}
+
+export function ehConsumidorFinal(r: Pick<RascunhoFatura, 'cliente'>): boolean {
+  return !normalizarNif(r.cliente.nif) && r.cliente.nome.trim() === CONSUMIDOR_FINAL
+}
+
+// Completa um rascunho com o artigo e o método do ZS Go que a app já
+// aprendeu (escolhidos numa emissão anterior), só onde ainda estão em
+// branco — nunca troca o que já lá está. Serve para emitir em lote os
+// pedidos antigos, feitos antes de essas escolhas estarem guardadas.
+export function completarComConfig(r: RascunhoFatura, config: Record<string, string | null>): RascunhoFatura {
+  return {
+    ...r,
+    documento: {
+      ...r.documento,
+      zsgo_metodo_id: r.documento.zsgo_metodo_id || (r.documento.metodo ? config[chaveMetodo(r.documento.metodo)] || null : null),
+    },
+    linhas: r.linhas.map((l) =>
+      l.produto_referencia || l.tipo === 'outro'
+        ? l
+        : { ...l, produto_referencia: config[chaveProduto(l.tipo, l.tipo === 'mensalidade' ? l.servico_chave : null)] || null }
+    ),
+  }
+}
+
 export type DadosParaRascunhoDeVenda = {
   venda: { descricao: string; valor: number; quantidade: number; metodo: string | null; data: string }
   // Voucher: vende-se já o plano, por isso usa o artigo da mensalidade

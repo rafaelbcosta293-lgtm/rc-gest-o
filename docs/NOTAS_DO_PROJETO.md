@@ -90,6 +90,9 @@ A base de dados é a real. Por ordem de preferência:
    app. Confirmar depois por SQL que ficou a zero.
 3. **Cliente Teste**: existe na gestão e na app do cliente, onde o número de
    cliente é a palavra `TESTE`. Tem de propósito um plano de treino de teste.
+   É permanente (pedido de 17 de dezembro de 2026): serve para testar sempre
+   que a app evolui. Nunca o apagar nem desativar. Depois de um teste, só se
+   repõe a palavra-passe dele se tiver sido trocada.
 
 **Ver a gestão por dentro num browser.** Existe uma conta "Revisão técnica
 (temporária)", id `82754c47-818c-46f8-acaf-8cde16cce32b`, que está sempre

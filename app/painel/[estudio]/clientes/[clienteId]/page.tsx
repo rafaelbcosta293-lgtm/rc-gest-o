@@ -209,7 +209,9 @@ export default async function FichaCompletaClientePage({
           <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
             {meses !== null ? meses : '—'}
           </strong>
-          <span className="block text-xs leading-tight text-muted">meses ativo</span>
+          <span className="block text-xs leading-tight text-muted">
+            {c.inicio_contrato ? `meses ativo · entrou a ${fmt(c.inicio_contrato)}` : 'meses ativo · sem data de entrada'}
+          </span>
         </div>
         <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
           <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">

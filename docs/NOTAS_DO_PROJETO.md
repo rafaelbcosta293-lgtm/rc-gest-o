@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 14 de dezembro de 2026.
+Última atualização: 16 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -151,6 +151,18 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   porque só o admin escreve em `pedidos_fatura`.
 - Testar sem nunca carregar em "Emitir": nos testes no browser os botões de
   emitir ficam com o pedido travado.
+
+## Leads do dia (16 de dezembro de 2026)
+
+- Ecrã na Coordenação (`app/painel/coordenacao/leads-do-dia`, regras em
+  `lib/data/leadsDoDia.ts`): as mesmas regras do agente das 8:14, viradas
+  para a coordenadora agir. Cada lead tem mensagem pronta, "Passar a…" (cria
+  uma tarefa para hoje do instrutor, `origem = 'leads-do-dia'`,
+  `origem_id = '<lead>:<dia>'`) e "Feito" (regista o contacto na lead e
+  limpa o próximo contacto que era para hoje). Uma lead contactada hoje sai
+  de "Por fazer" e vai para "Feitas hoje".
+- Se as regras do agente das 8:14 mudarem, mudar também `acaoDaLead`, para
+  o relatório do Rafael e o ecrã da Carolina dizerem o mesmo.
 
 ## Coisas do modelo de dados que enganam
 

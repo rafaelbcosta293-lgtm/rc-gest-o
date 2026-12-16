@@ -2,6 +2,7 @@
 
 import {
   Receipt,
+  PhoneCall,
   Home,
   KeyRound,
   CalendarCheck2,
@@ -24,6 +25,7 @@ import MenuTelemovel from '@/components/MenuTelemovel'
 const PASTAS = [
   { href: '/painel/coordenacao', label: 'Resumo', icone: Home, exato: true },
   { href: '/painel/coordenacao/tarefas', label: 'Tarefas', icone: ListTodo },
+  { href: '/painel/coordenacao/leads-do-dia', label: 'Leads do dia', icone: PhoneCall },
   { href: '/painel/coordenacao/checklist', label: 'Checklist', icone: KeyRound },
   { href: '/painel/coordenacao/sessoes-experimentais', label: 'Sessões experimentais', icone: CalendarCheck2 },
   { href: '/painel/coordenacao/horas-equipa', label: 'Horas da equipa', icone: Clock },

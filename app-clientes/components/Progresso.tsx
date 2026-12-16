@@ -1,9 +1,10 @@
 import { ArrowDownRight, ArrowUpRight, ClipboardList, Minus } from 'lucide-react'
+import GraficoLinha from '@/components/GraficoLinha'
 import { Cartao, Seccao, Vazio } from '@/components/ui'
 import type { Avaliacao, Presenca } from '@/lib/dados'
 import { dataCurta, hojeLisboa, nomeMes } from '@/lib/datas'
 import { criarSupabase } from '@/lib/supabase'
-import { plural, presencasPorMes, variacao } from '@/lib/vistas'
+import { objetivoDoMes, plural, presencasPorMes, variacao } from '@/lib/vistas'
 
 const num = (v: number | null, casas = 1) => (v == null ? '—' : Number(v).toLocaleString('pt-PT', { maximumFractionDigits: casas }))
 
@@ -35,7 +36,14 @@ export default async function Progresso() {
   ])
   const presencas = (presData ?? []) as Presenca[]
   const avaliacoes = (avData ?? []) as Avaliacao[]
-  const meses = presencasPorMes(presencas).slice(0, 6)
+  const todosMeses = presencasPorMes(presencas)
+  const meses = todosMeses.slice(0, 6)
+  const mesAtual = hoje.slice(0, 7)
+  const { feitas, objetivo } = objetivoDoMes(todosMeses, mesAtual)
+  const evolucao = (campo: 'peso_kg' | 'massa_gorda_pct') =>
+    avaliacoes.filter((a) => a[campo] != null).map((a) => ({ data: a.data, valor: Number(a[campo]) }))
+  const pesos = evolucao('peso_kg')
+  const gorduras = evolucao('massa_gorda_pct')
   const maximo = Math.max(1, ...meses.map((m) => m.presentes))
   const ultima = avaliacoes[0]
   const primeira = avaliacoes[avaliacoes.length - 1]
@@ -105,6 +113,16 @@ export default async function Progresso() {
               </p>
             )}
 
+            {(pesos.length > 1 || gorduras.length > 1) && (
+              <Cartao className="mt-3 p-4">
+                <p className="font-semibold">Evolução</p>
+                <div className="mt-3 grid gap-2.5">
+                  <GraficoLinha titulo="Peso" pontos={pesos} unidade="kg" hoje={hoje} />
+                  <GraficoLinha titulo="Massa gorda" pontos={gorduras} unidade="%" hoje={hoje} />
+                </div>
+              </Cartao>
+            )}
+
             {varias && (
               <Cartao className="mt-3 overflow-hidden">
                 <table className="w-full text-sm">
@@ -149,7 +167,30 @@ export default async function Progresso() {
           </Vazio>
         ) : (
           <Cartao className="p-4">
-            <p className="text-sm text-muted">Presenças nos últimos {plural(meses.length, 'mês', 'meses')}</p>
+            <div className="rounded-xl bg-soft p-3.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="text-xs font-medium text-muted">Este mês</p>
+                {objetivo != null && <p className="text-xs font-medium text-muted">Objetivo: {objetivo}</p>}
+              </div>
+              <p className="mt-1 text-2xl leading-none font-bold tabular-nums">
+                {feitas} <span className="text-sm font-semibold text-muted">{feitas === 1 ? 'presença' : 'presenças'}</span>
+              </p>
+              {objetivo != null && (
+                <>
+                  <div
+                    className="mt-3 h-2 overflow-hidden rounded-full bg-white"
+                    role="img"
+                    aria-label={`${feitas} de ${objetivo} presenças do objetivo deste mês`}
+                  >
+                    <div className="h-full rounded-full bg-brand-strong" style={{ width: `${Math.min(100, (feitas / objetivo) * 100)}%` }} />
+                  </div>
+                  <p className="mt-2 text-xs leading-snug text-muted">
+                    {feitas >= objetivo ? 'Objetivo atingido. Continue assim!' : `Faltam ${objetivo - feitas} para igualar a sua média dos últimos meses.`}
+                  </p>
+                </>
+              )}
+            </div>
+            <p className="mt-4 text-sm text-muted">Presenças nos últimos {plural(meses.length, 'mês', 'meses')}</p>
             <ul className="mt-3 space-y-3">
               {meses.map((m) => (
                 <li key={m.mes}>

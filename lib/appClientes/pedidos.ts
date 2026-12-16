@@ -6,7 +6,7 @@ import { instanteLisboa } from './tempo'
 export type PedidoApp = {
   id: string
   conta_id: string
-  tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino'
+  tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino' | 'lista_espera' | 'sair_lista_espera' | 'responder_aviso' | 'interesse_servico'
   alvo: string
   nota: string | null
   criado_em: string
@@ -21,7 +21,14 @@ export const RESPOSTAS = {
   desmarcado: 'O treino foi desmarcado.',
   semConta: 'A sua conta não tem acesso. Fale com a equipa do estúdio.',
   foraDeTempo: 'O pedido não foi tratado a tempo. Fale com a equipa do estúdio.',
+  saiuDaEspera: 'Saiu da lista de espera.',
+  mantem: 'Obrigado! Fica com o novo horário.',
+  cancelouAviso: 'A sua reserva foi cancelada.',
+  interesse: 'Pedido enviado. A equipa vai contactá-lo.',
 } as const
+
+export const naListaDeEspera = (posicao: number) =>
+  `Está na lista de espera (n.º ${posicao}). Se vagar um lugar, fica com ele e recebe um aviso.`
 
 export type EventoParaDesmarcar = {
   id: string

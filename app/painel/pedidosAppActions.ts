@@ -25,3 +25,22 @@ export async function recusarPedidoApp(formData: FormData) {
     .eq('estado', 'em_analise')
   revalidatePath('/painel', 'layout')
 }
+
+// A equipa viu o que o cliente registou no plano (notas, nota final):
+// sai da faixa de avisos. Só os do próprio estúdio (regras da base).
+export async function marcarRegistosVistos(formData: FormData) {
+  const ids = String(formData.get('ids') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => /^[0-9a-f-]{36}$/i.test(s))
+    .slice(0, 50)
+  if (ids.length === 0) return
+  const sessao = await getSessaoAtual()
+  const supabase = await createClient()
+  await supabase
+    .from('planos_registos_cliente')
+    .update({ visto_em: new Date().toISOString(), visto_por: sessao.perfil?.id ?? null })
+    .in('id', ids)
+    .is('visto_em', null)
+  revalidatePath('/painel', 'layout')
+}

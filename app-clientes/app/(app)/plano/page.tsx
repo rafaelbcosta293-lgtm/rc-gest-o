@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { ClipboardList } from 'lucide-react'
+import Cronometro from '@/components/Cronometro'
 import ExerciciosDoPlano from '@/components/ExerciciosDoPlano'
 import { TituloPagina, Vazio } from '@/components/ui'
-import { contaAtual, planosDeTreino } from '@/lib/dados'
+import { contaAtual, planosDeTreino, registosDoPlano } from '@/lib/dados'
 import { dataCurta, hojeLisboa, instanteAtual } from '@/lib/datas'
 
 export const metadata = { title: 'Plano de treino' }
@@ -30,6 +31,7 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
   }
 
   const plano = planos.find((x) => x.id === p) ?? planos[0]
+  const registos = await registosDoPlano(plano.id, hoje)
   return (
     <div>
       <TituloPagina
@@ -59,7 +61,8 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
         </nav>
       )}
 
-      <ExerciciosDoPlano key={plano.id} planoId={plano.id} hoje={hoje} exercicios={plano.exercicios} />
+      <ExerciciosDoPlano key={plano.id} planoId={plano.id} hoje={hoje} exercicios={plano.exercicios} registoHoje={registos.hoje} anterior={registos.anterior} />
+      <Cronometro />
     </div>
   )
 }

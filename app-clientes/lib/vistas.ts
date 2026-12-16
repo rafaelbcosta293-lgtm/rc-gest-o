@@ -115,3 +115,14 @@ export function juntarMarcacoes(treinos: Treino[], aulasReservadas: Aula[], agor
   ]
   return lista.filter((m) => !jaPassou(m.data, m.hora, agora)).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
 }
+
+// Objetivo de presenças para o mês corrente: igualar a média dos três
+// meses anteriores (com pelo menos uma presença), nunca menos de 4.
+// Sem histórico, não há objetivo.
+export function objetivoDoMes(meses: MesPresencas[], mesAtual: string): { feitas: number; objetivo: number | null } {
+  const feitas = meses.find((m) => m.mes === mesAtual)?.presentes ?? 0
+  const anteriores = meses.filter((m) => m.mes < mesAtual && m.presentes > 0).slice(0, 3)
+  if (anteriores.length === 0) return { feitas, objetivo: null }
+  const media = anteriores.reduce((s, m) => s + m.presentes, 0) / anteriores.length
+  return { feitas, objetivo: Math.max(4, Math.ceil(media)) }
+}

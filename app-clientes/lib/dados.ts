@@ -45,7 +45,7 @@ export type Treino = { id: string; data: string; hora_inicio: string; duracao_mi
 // individual de quem faz Treino Acompanhado).
 export type ExercicioPlano = { bloco: string; nome: string; series: string | null; reps: string | null; carga: string | null; descanso: string | null; nota: string | null }
 export type Plano = { id: string; data: string; titulo: string; autor: string | null; exercicios: ExercicioPlano[] }
-export type Pedido = { id: string; tipo: string; alvo: string; estado: string; resposta: string | null; criado_em: string }
+export type Pedido = { id: string; tipo: string; alvo: string; nota: string | null; estado: string; resposta: string | null; criado_em: string }
 export type Presenca = { id: string; data: string; estado: string; tipo: string }
 export type Avaliacao = {
   id: string
@@ -99,7 +99,7 @@ export async function pedidosEmCurso(): Promise<Pedido[]> {
   const supabase = await criarSupabase()
   const { data } = await supabase
     .from('pedidos')
-    .select('id, tipo, alvo, estado, resposta, criado_em')
+    .select('id, tipo, alvo, nota, estado, resposta, criado_em')
     .order('criado_em', { ascending: false })
     .limit(50)
   return (data ?? []) as Pedido[]
@@ -139,4 +139,72 @@ export async function aulasParaReservar(conta: Conta, hoje: string): Promise<{ a
   const inscrito = new Set((inscricoesData ?? []).filter((i) => i.estado !== 'Cancelada').map((i) => i.aula_id as string))
   const aulas = ((aulasData ?? []) as Aula[]).filter((a) => aulaVisivel(a, inscrito.has(a.id), conta.servicos))
   return { aulas, inscrito }
+}
+
+// Avisos do estúdio por responder (horário alterado, lugar na lista de espera).
+export type Aviso = {
+  id: string
+  tipo: 'horario_alterado' | 'lugar_lista_espera'
+  alvo_tipo: 'aula' | 'treino'
+  alvo_id: string
+  titulo: string
+  data_antes: string | null
+  hora_antes: string | null
+  data: string
+  hora: string
+}
+export async function avisosPorResponder(): Promise<Aviso[]> {
+  const supabase = await criarSupabase()
+  const { data } = await supabase
+    .from('avisos')
+    .select('id, tipo, alvo_tipo, alvo_id, titulo, data_antes, hora_antes, data, hora')
+    .order('data')
+    .order('hora')
+  return (data ?? []) as Aviso[]
+}
+
+// Em que listas de espera está (aula → posição).
+export const listaDeEspera = cache(async (): Promise<Map<string, number>> => {
+  const supabase = await criarSupabase()
+  const { data } = await supabase.from('lista_espera').select('aula_id, posicao')
+  return new Map((data ?? []).map((e) => [e.aula_id as string, e.posicao as number]))
+})
+
+export async function aulasPorId(ids: string[]): Promise<Aula[]> {
+  if (ids.length === 0) return []
+  const supabase = await criarSupabase()
+  const { data } = await supabase.from('aulas').select(COLUNAS_AULA).in('id', ids).order('data').order('hora_inicio')
+  return (data ?? []) as Aula[]
+}
+
+// Serviços do estúdio (para "Outros serviços").
+export type ServicoEstudio = { nome: string; descricao: string | null }
+export async function servicosDoEstudio(): Promise<ServicoEstudio[]> {
+  const supabase = await criarSupabase()
+  const { data } = await supabase.from('info').select('valor').eq('chave', 'servicos').maybeSingle()
+  try {
+    const lista = JSON.parse((data?.valor as string | undefined) ?? '[]')
+    return Array.isArray(lista) ? lista.filter((s) => s && typeof s.nome === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+// O que o cliente escreveu no plano: o registo de hoje e o anterior
+// (para mostrar "da última vez").
+export type NotaExercicio = { i: number; exercicio: string; nota: string }
+export type RegistoPlano = { id: string; data: string; notas: NotaExercicio[]; nota_final: string | null; concluido_em: string | null }
+export async function registosDoPlano(planoId: string, hoje: string): Promise<{ hoje: RegistoPlano | null; anterior: RegistoPlano | null }> {
+  const supabase = await criarSupabase()
+  const { data } = await supabase
+    .from('registos_plano')
+    .select('id, data, notas, nota_final, concluido_em')
+    .eq('plano_id', planoId)
+    .order('data', { ascending: false })
+    .limit(6)
+  const lista = ((data ?? []) as RegistoPlano[]).map((r) => ({ ...r, notas: Array.isArray(r.notas) ? r.notas : [] }))
+  return {
+    hoje: lista.find((r) => r.data === hoje) ?? null,
+    anterior: lista.find((r) => r.data < hoje && r.notas.length > 0) ?? null,
+  }
 }

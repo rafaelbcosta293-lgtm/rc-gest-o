@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { CalendarClock, CalendarPlus, CalendarX2 } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
-import { BlocoData, Cartao, Etiqueta, TituloPagina, Vazio } from '@/components/ui'
-import { aulasParaReservar, contaAtual, marcacoesFuturas, pedidosEmCurso } from '@/lib/dados'
+import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
+import { aulasParaReservar, aulasPorId, contaAtual, listaDeEspera, marcacoesFuturas, pedidosEmCurso } from '@/lib/dados'
 import { diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
 import { estadoAula, ultimoPedidoPorAlvo, type Marcacao } from '@/lib/vistas'
 
@@ -14,7 +14,13 @@ export default async function MarcacoesPage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, { aulas }] = await Promise.all([marcacoesFuturas(hoje, agora), pedidosEmCurso(), aulasParaReservar(conta, hoje)])
+  const [marcacoes, pedidos, { aulas }, espera] = await Promise.all([
+    marcacoesFuturas(hoje, agora),
+    pedidosEmCurso(),
+    aulasParaReservar(conta, hoje),
+    listaDeEspera(),
+  ])
+  const emEspera = (await aulasPorId([...espera.keys()])).filter((a) => a.estado === 'Aberta' && a.data >= hoje)
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
   const recusaRecente = (alvo: string) => {
     const p = pedidoDe.get(alvo)
@@ -98,6 +104,48 @@ export default async function MarcacoesPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {emEspera.length > 0 && (
+        <Seccao titulo="Lista de espera">
+          <ul className="space-y-3">
+            {emEspera.map((a) => {
+              const pedido = pedidoDe.get(a.id)
+              const emCurso = pedido && (pedido.estado === 'pendente' || pedido.estado === 'em_analise')
+              return (
+                <li key={a.id}>
+                  <Cartao className="px-4 pt-4 pb-2.5">
+                    <div className="flex items-start gap-3.5">
+                      <BlocoData dia={a.data} destaque={a.data === hoje} />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm text-muted first-letter:uppercase">
+                          {diaPorExtenso(a.data, hoje)} · <span className="font-semibold text-foreground tabular-nums">{a.hora_inicio.slice(0, 5)}</span>
+                        </p>
+                        <p className="mt-0.5 leading-tight font-semibold">{a.servico}</p>
+                        <p className="mt-1 text-sm text-muted">Se vagar um lugar, fica com ele.</p>
+                      </div>
+                      <Etiqueta tom="espera">n.º {espera.get(a.id)}</Etiqueta>
+                    </div>
+                    <div className="mt-3 border-t border-border pt-1.5 [&>p]:py-2">
+                      {emCurso ? (
+                        <p className="text-sm font-medium text-muted">A confirmar com o estúdio…</p>
+                      ) : (
+                        <BotaoPedido
+                          tipo="sair_lista_espera"
+                          alvo={a.id}
+                          rotulo="Sair da lista de espera"
+                          icone={<CalendarX2 className="h-4 w-4" />}
+                          variante="discreto"
+                          confirmar={{ titulo: 'Sair da lista de espera?', texto: `${a.servico}, ${diaPorExtenso(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}.`, botao: 'Sim, sair' }}
+                        />
+                      )}
+                    </div>
+                  </Cartao>
+                </li>
+              )
+            })}
+          </ul>
+        </Seccao>
       )}
 
       {aulas.length > 0 && (

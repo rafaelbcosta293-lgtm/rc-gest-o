@@ -1,13 +1,19 @@
 'use client'
 
-import { useMemo, useSyncExternalStore } from 'react'
-import { Check, RotateCcw } from 'lucide-react'
-import type { ExercicioPlano } from '@/lib/dados'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { Check, CircleAlert, CircleCheck, LoaderCircle, PencilLine, RotateCcw } from 'lucide-react'
+import Folha from './Folha'
+import { guardarRegisto } from '@/app/(app)/plano/actions'
+import type { ExercicioPlano, NotaExercicio, RegistoPlano } from '@/lib/dados'
 
 // Os exercícios de um plano, por blocos (aquecimento, principal…), para
 // seguir durante o treino: toca-se em cada exercício para o dar como
 // feito. As marcas ficam só neste telemóvel e só valem para o dia de
 // hoje — amanhã o plano aparece limpo outra vez.
+//
+// Em cada exercício o cliente pode escrever uma nota livre (cargas, como
+// correu), guardada sozinha; ao concluir o treino, uma nota final
+// opcional. Tudo isto chega à equipa, na gestão.
 
 function Dado({ rotulo, valor }: { rotulo: string; valor: string | null }) {
   if (!valor) return null
@@ -48,8 +54,80 @@ function escrever(chave: string, feitos: number[]) {
   ouvintes.forEach((aviso) => aviso())
 }
 
-export default function ExerciciosDoPlano({ planoId, hoje, exercicios }: { planoId: string; hoje: string; exercicios: ExercicioPlano[] }) {
+type Gravacao = { tipo: 'parado' } | { tipo: 'a_guardar' } | { tipo: 'guardado' } | { tipo: 'erro'; texto: string }
+
+const horaCurta = (iso: string) =>
+  new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
+
+export default function ExerciciosDoPlano({
+  planoId,
+  hoje,
+  exercicios,
+  registoHoje = null,
+  anterior = null,
+}: {
+  planoId: string
+  hoje: string
+  exercicios: ExercicioPlano[]
+  registoHoje?: RegistoPlano | null
+  anterior?: RegistoPlano | null
+}) {
   const chave = `rc-plano:${planoId}:${hoje}`
+
+  // Notas por exercício (pelo número da linha no plano).
+  const [notas, setNotas] = useState<Record<number, string>>(() => Object.fromEntries((registoHoje?.notas ?? []).map((n) => [n.i, n.nota])))
+  const [abertas, setAbertas] = useState<Set<number>>(() => new Set())
+  const [gravacao, setGravacao] = useState<Gravacao>({ tipo: 'parado' })
+  const [concluido, setConcluido] = useState<string | null>(registoHoje?.concluido_em ?? null)
+  const [notaFinal, setNotaFinal] = useState(registoHoje?.nota_final ?? '')
+  const [folha, setFolha] = useState(false)
+  const [aConcluir, setAConcluir] = useState(false)
+  const temporizador = useRef<number | null>(null)
+  const ultimaVez = useMemo(() => new Map((anterior?.notas ?? []).map((n) => [n.i, n.nota])), [anterior])
+
+  const lista = (n: Record<number, string>): NotaExercicio[] =>
+    Object.entries(n)
+      .filter(([, v]) => v.trim())
+      .map(([i, v]) => ({ i: Number(i), exercicio: exercicios[Number(i)]?.nome ?? '', nota: v }))
+      .sort((a, b) => a.i - b.i)
+
+  async function gravar(n: Record<number, string>) {
+    setGravacao({ tipo: 'a_guardar' })
+    const r = await guardarRegisto({ planoId, notas: lista(n) })
+    setGravacao('erro' in r ? { tipo: 'erro', texto: r.erro } : { tipo: 'guardado' })
+  }
+
+  function escreverNota(i: number, valor: string) {
+    const novo = { ...notas, [i]: valor.slice(0, 500) }
+    setNotas(novo)
+    if (temporizador.current) window.clearTimeout(temporizador.current)
+    temporizador.current = window.setTimeout(() => void gravar(novo), 1200)
+  }
+  // Ao sair do campo, guarda já (sem esperar).
+  function sairDoCampo() {
+    if (!temporizador.current) return
+    window.clearTimeout(temporizador.current)
+    temporizador.current = null
+    void gravar(notas)
+  }
+  useEffect(() => () => {
+    if (temporizador.current) window.clearTimeout(temporizador.current)
+  }, [])
+
+  async function concluir() {
+    if (temporizador.current) window.clearTimeout(temporizador.current)
+    temporizador.current = null
+    setAConcluir(true)
+    const r = await guardarRegisto({ planoId, notas: lista(notas), notaFinal, concluir: true })
+    setAConcluir(false)
+    if ('erro' in r) {
+      setGravacao({ tipo: 'erro', texto: r.erro })
+      return
+    }
+    setFolha(false)
+    setGravacao({ tipo: 'guardado' })
+    setConcluido(r.concluido_em ?? new Date().toISOString())
+  }
   // No servidor (e no primeiro desenho) nada está marcado; as marcas de
   // hoje só se conhecem no telemóvel.
   const bruto = useSyncExternalStore(
@@ -98,6 +176,23 @@ export default function ExerciciosDoPlano({ planoId, hoje, exercicios }: { plano
           </button>
         )}
       </div>
+      <p aria-live="polite" className="mt-2 min-h-5 text-xs font-medium">
+        {gravacao.tipo === 'a_guardar' && (
+          <span className="inline-flex items-center gap-1 text-muted">
+            <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> A guardar as notas…
+          </span>
+        )}
+        {gravacao.tipo === 'guardado' && (
+          <span className="inline-flex items-center gap-1 text-emerald-800">
+            <CircleCheck className="h-3.5 w-3.5" /> Notas guardadas
+          </span>
+        )}
+        {gravacao.tipo === 'erro' && (
+          <span role="alert" className="inline-flex items-center gap-1 text-red-800">
+            <CircleAlert className="h-3.5 w-3.5" /> {gravacao.texto}
+          </span>
+        )}
+      </p>
 
       {blocos.map((b, bi) => (
         <section key={`${b.nome}-${bi}`} className="mt-6">
@@ -105,15 +200,16 @@ export default function ExerciciosDoPlano({ planoId, hoje, exercicios }: { plano
           <ul className="space-y-2.5">
             {b.itens.map(({ i, e }) => {
               const feito = feitos.has(i)
+              const nota = notas[i] ?? ''
+              const aEscrever = abertas.has(i) || !!nota
+              const antes = ultimaVez.get(i)
               return (
-                <li key={i}>
+                <li key={i} className={`overflow-hidden rounded-2xl shadow-card ring-1 ring-border ${feito ? 'bg-soft' : 'bg-surface'}`}>
                   <button
                     type="button"
                     onClick={() => alternar(i)}
                     aria-pressed={feito}
-                    className={`flex w-full items-start gap-3.5 rounded-2xl p-4 text-left shadow-card ring-1 transition active:scale-[.99] ${
-                      feito ? 'bg-soft ring-border' : 'bg-surface ring-border'
-                    }`}
+                    className="flex w-full items-start gap-3.5 p-4 pb-3 text-left transition active:bg-soft"
                   >
                     <span
                       aria-hidden
@@ -136,12 +232,89 @@ export default function ExerciciosDoPlano({ planoId, hoje, exercicios }: { plano
                       {e.nota && <span className="mt-2.5 block text-sm leading-snug text-muted">{e.nota}</span>}
                     </span>
                   </button>
+                  <div className="px-4 pb-3 pl-[3.75rem]">
+                    {antes && (
+                      <p className="mb-1.5 text-xs leading-snug text-muted">
+                        <span className="font-semibold">Da última vez:</span> {antes}
+                      </p>
+                    )}
+                    {aEscrever ? (
+                      <textarea
+                        value={nota}
+                        onChange={(ev) => escreverNota(i, ev.target.value)}
+                        onBlur={sairDoCampo}
+                        autoFocus={abertas.has(i) && !nota}
+                        rows={2}
+                        maxLength={500}
+                        aria-label={`Nota sobre ${e.nome}`}
+                        placeholder="Carga, repetições, como correu…"
+                        className="w-full resize-none rounded-xl border border-border bg-white px-3 py-2.5 text-base leading-snug outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setAbertas(new Set(abertas).add(i))}
+                        className="-ml-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-zinc-700 active:bg-soft"
+                      >
+                        <PencilLine className="h-4 w-4" /> Nota
+                      </button>
+                    )}
+                  </div>
                 </li>
               )
             })}
           </ul>
         </section>
       ))}
+
+      {/* Fim do treino: nota final opcional para os treinadores. */}
+      <div className="mt-7">
+        {concluido ? (
+          <div className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
+            <p className="flex items-center gap-2 font-semibold text-emerald-900">
+              <CircleCheck className="h-5 w-5" /> Treino concluído às {horaCurta(concluido)}
+            </p>
+            <p className="mt-1 text-sm leading-snug text-emerald-900/80">O seu treinador vai ver as notas.</p>
+            {notaFinal.trim() && <p className="mt-2 rounded-xl bg-white/70 px-3 py-2 text-sm leading-snug">“{notaFinal.trim()}”</p>}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setFolha(true)}
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[0.95rem] font-semibold text-white active:bg-zinc-800"
+          >
+            <Check className="h-[1.1rem] w-[1.1rem]" /> Concluir treino
+          </button>
+        )}
+      </div>
+
+      <Folha titulo="Concluir o treino" aberta={folha} aoFechar={() => setFolha(false)}>
+        <label className="mt-3 block">
+          <span className="text-sm font-medium text-zinc-700">Nota para o seu treinador (opcional)</span>
+          <textarea
+            value={notaFinal}
+            onChange={(ev) => setNotaFinal(ev.target.value.slice(0, 1000))}
+            rows={4}
+            maxLength={1000}
+            placeholder="Como se sentiu, o que custou mais, dores…"
+            className="mt-1.5 w-full resize-none rounded-xl border border-border bg-white px-3.5 py-3 text-base outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+          />
+        </label>
+        <div className="mt-5 grid gap-2.5">
+          <button
+            type="button"
+            onClick={() => void concluir()}
+            disabled={aConcluir}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[0.95rem] font-semibold text-white active:bg-zinc-800 disabled:opacity-70"
+          >
+            {aConcluir && <LoaderCircle className="h-4 w-4 animate-spin" />}
+            {aConcluir ? 'A guardar…' : 'Concluir treino'}
+          </button>
+          <button type="button" onClick={() => setFolha(false)} className="h-12 rounded-xl text-[0.95rem] font-semibold text-muted active:bg-soft">
+            Voltar
+          </button>
+        </div>
+      </Folha>
     </div>
   )
 }

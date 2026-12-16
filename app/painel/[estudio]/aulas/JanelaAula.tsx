@@ -76,6 +76,7 @@ export default function JanelaAula({
   estudioSlug,
   aula,
   inscritos,
+  listaEspera = [],
   clientes,
   leads,
   estudioId,
@@ -88,6 +89,8 @@ export default function JanelaAula({
   estudioSlug: string
   aula: AulaNaJanela
   inscritos: InscritoNaJanela[]
+  // Por ordem: quem pediu primeiro entra primeiro, se vagar um lugar.
+  listaEspera?: { id: string; nome: string }[]
   clientes: ClienteOpcaoAula[]
   // Leads do CRM, para a sessão experimental de quem ainda não é cliente.
   leads: LeadOpcao[]
@@ -333,6 +336,22 @@ export default function JanelaAula({
               </li>
             ))}
           </ul>
+
+          {listaEspera.length > 0 && (
+            <>
+              <h3 className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">Lista de espera</h3>
+              <ol className="mt-1 flex flex-col divide-y divide-border-subtle">
+                {listaEspera.map((e, n) => (
+                  <li key={e.id} className="flex items-center gap-2 py-1.5 text-sm text-foreground">
+                    <span className="w-5 text-right text-xs font-semibold tabular-nums text-muted">{n + 1}.</span>
+                    <span className="font-medium">{e.nome}</span>
+                    <span className="text-[11px] text-muted">· pela app</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-1 text-xs text-muted">Se vagar um lugar, o primeiro entra sozinho (até 2 horas antes) e recebe um aviso.</p>
+            </>
+          )}
 
           {podeEscrever && aula.estado === 'Aberta' && (
             <div className="mt-3">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aulaVisivel, estadoAula, juntarMarcacoes, plural, presencasPorMes, ultimoPedidoPorAlvo, vagas, variacao } from './vistas'
+import { aulaVisivel, estadoAula, juntarMarcacoes, objetivoDoMes, plural, presencasPorMes, ultimoPedidoPorAlvo, vagas, variacao } from './vistas'
 import { emailDaConta, limparNumeroCliente } from './supabase'
 import { dataCurta, diaLongo, diaPorExtenso, nomeMes, quandoAbre, tituloDia } from './datas'
 import type { Aula } from './dados'
@@ -34,7 +34,7 @@ describe('aulas', () => {
     expect(estadoAula({ ...aula, estado: 'Cancelada' }, true, undefined, new Date('2026-12-01T10:00:00Z'))).toEqual({ tipo: 'cancelada' })
   })
   it('pedido em curso tem prioridade', () => {
-    const p = { id: 'p', tipo: 'inscrever_aula', alvo: 'a1', estado: 'pendente', resposta: null, criado_em: '' }
+    const p = { id: 'p', tipo: 'inscrever_aula', alvo: 'a1', nota: null, estado: 'pendente', resposta: null, criado_em: '' }
     expect(estadoAula(aula, false, p, new Date('2026-12-01T10:00:00Z'))).toEqual({ tipo: 'em_curso' })
     expect(ultimoPedidoPorAlvo([p, { ...p, id: 'q', estado: 'aceite' }]).get('a1')?.id).toBe('p')
   })
@@ -105,5 +105,22 @@ describe('marcações', () => {
     expect(lista.map((m) => m.chave)).toEqual(['aula-a1', 'treino-t1', 'aula-a2'])
     expect(lista[0].hora).toBe('19:00')
     expect(lista[2].cancelada).toBe(true)
+  })
+})
+
+describe('objetivo de presenças do mês', () => {
+  it('iguala a média dos três meses anteriores, nunca abaixo de 4', () => {
+    const meses = [
+      { mes: '2026-12', presentes: 3, faltas: 0 },
+      { mes: '2026-11', presentes: 9, faltas: 1 },
+      { mes: '2026-10', presentes: 8, faltas: 0 },
+      { mes: '2026-09', presentes: 6, faltas: 0 },
+      { mes: '2026-08', presentes: 20, faltas: 0 },
+    ]
+    expect(objetivoDoMes(meses, '2026-12')).toEqual({ feitas: 3, objetivo: 8 }) // (9+8+6)/3 = 7,7
+    expect(objetivoDoMes([{ mes: '2026-11', presentes: 1, faltas: 0 }], '2026-12')).toEqual({ feitas: 0, objetivo: 4 })
+  })
+  it('sem histórico não há objetivo', () => {
+    expect(objetivoDoMes([{ mes: '2026-12', presentes: 2, faltas: 0 }], '2026-12')).toEqual({ feitas: 2, objetivo: null })
   })
 })

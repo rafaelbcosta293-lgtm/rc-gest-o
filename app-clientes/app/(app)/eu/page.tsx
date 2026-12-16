@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChevronRight, LogOut, MonitorPlay } from 'lucide-react'
+import BotaoConvite from '@/components/BotaoConvite'
 import Progresso from '@/components/Progresso'
 import { Cartao, Etiqueta, Seccao } from '@/components/ui'
 import { contaAtual, totalAulasVirtuais } from '@/lib/dados'
@@ -46,6 +47,15 @@ export default async function EuPage() {
       )}
 
       <Progresso />
+
+      <Seccao titulo="Convidar um amigo">
+        <Cartao className="p-4">
+          <p className="text-[0.95rem] leading-snug">Conhece alguém que gostava de treinar connosco? Envie-lhe o seu convite.</p>
+          <div className="mt-3">
+            <BotaoConvite />
+          </div>
+        </Cartao>
+      </Seccao>
 
       <Seccao titulo="Conta">
         <Cartao className="divide-y divide-border text-sm">

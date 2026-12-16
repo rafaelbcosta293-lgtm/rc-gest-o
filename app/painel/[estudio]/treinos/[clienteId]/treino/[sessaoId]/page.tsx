@@ -8,6 +8,7 @@ import { associarTreino, registarTreino } from '../actions'
 import { rotuloTreinoMarcado, treinosMarcadosDoCliente } from '@/lib/data/controloInstrutoresDados'
 import SubmitButton from '@/components/SubmitButton'
 import PlanoNaApp from '@/app/painel/[estudio]/treinos/PlanoNaApp'
+import RegistosDoCliente from '@/components/RegistosDoCliente'
 import TreinoForm, { type LinhaExercicio } from '../../../TreinoForm'
 import type { BlocoTipo } from '@/lib/data/constantes'
 import { ArrowLeft, CalendarCheck, CalendarX } from 'lucide-react'
@@ -210,6 +211,8 @@ export default async function EditarTreinoPage({
         inicial={!!sessao.na_app}
         temContaNaApp={!!contaApp?.ativa}
       />
+
+      <RegistosDoCliente supabase={supabase} sessaoId={sessao.id} />
 
       <TreinoForm
         estudioSlug={slug}

@@ -1,14 +1,22 @@
 import Link from 'next/link'
 import { ArrowRight, CalendarPlus, ClipboardList, Clock, UserRound } from 'lucide-react'
 import { Cartao, Etiqueta, Seccao, type Tom } from '@/components/ui'
-import { aulasParaReservar, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino } from '@/lib/dados'
+import CartaoAviso from '@/components/CartaoAviso'
+import OutrosServicos from '@/components/OutrosServicos'
+import { aulasParaReservar, avisosPorResponder, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, servicosDoEstudio } from '@/lib/dados'
 import { diaLongo, diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
 
 const PEDIDO: Record<string, string> = {
   inscrever_aula: 'Reserva de aula',
   cancelar_aula: 'Cancelamento de aula',
   desmarcar_treino: 'Desmarcação de treino',
+  lista_espera: 'Lista de espera',
+  sair_lista_espera: 'Saída da lista de espera',
+  responder_aviso: 'Resposta a um aviso',
+  interesse_servico: 'Pedido de informações',
 }
+// Nestes, a resposta do estúdio diz o que aconteceu (ex.: a posição na lista).
+const MOSTRA_RESPOSTA = new Set(['lista_espera', 'responder_aviso', 'interesse_servico'])
 const ESTADO_PEDIDO: Record<string, { texto: string; tom: Tom }> = {
   pendente: { texto: 'A confirmar', tom: 'espera' },
   em_analise: { texto: 'Com a equipa', tom: 'espera' },
@@ -16,21 +24,36 @@ const ESTADO_PEDIDO: Record<string, { texto: string; tom: Tom }> = {
   recusado: { texto: 'Recusado', tom: 'erro' },
 }
 
-// Hoje: só a próxima sessão, o plano (para abrir durante o treino) e os
-// pedidos que ainda esperam resposta. O resto está nos outros separadores.
+// Hoje: os avisos do estúdio por responder, a próxima sessão, o plano
+// (para abrir durante o treino), os pedidos que ainda esperam resposta e
+// os serviços que o cliente ainda não tem. O resto está nos outros
+// separadores.
 export default async function HojePage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, planos, { aulas }] = await Promise.all([
+  const [marcacoes, pedidos, planos, { aulas }, avisos, servicos] = await Promise.all([
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
     planosDeTreino(),
     aulasParaReservar(conta, hoje),
+    avisosPorResponder(),
+    servicosDoEstudio(),
   ])
+  const emCurso = (p: { estado: string }) => p.estado === 'pendente' || p.estado === 'em_analise'
+  const avisosAResponder = new Set(pedidos.filter((p) => p.tipo === 'responder_aviso' && p.estado === 'pendente').map((p) => p.alvo))
+  // Já respondido (a resposta chegou, a cópia ainda não): sai daqui.
+  const avisosRespondidos = new Set(pedidos.filter((p) => p.tipo === 'responder_aviso' && p.estado !== 'pendente' && p.estado !== 'recusado').map((p) => p.alvo))
+  // Outros serviços: só quando se sabe quais tem (as aulas em vídeo contam à parte).
+  const tem = new Set([...(conta.servicos ?? []), ...(conta.aulas_virtuais ? ['Aulas Virtuais'] : [])])
+  const outros = conta.servicos == null ? [] : servicos.filter((s) => !tem.has(s.nome))
+  const semanaPassada = agora.getTime() - 7 * 86400_000
+  const interesses = new Set(
+    pedidos.filter((p) => p.tipo === 'interesse_servico' && p.estado !== 'recusado' && new Date(p.criado_em).getTime() > semanaPassada).map((p) => p.nota ?? '')
+  )
   const proxima = marcacoes.find((m) => !m.cancelada)
   const recentes = pedidos
-    .filter((p) => p.estado === 'pendente' || p.estado === 'em_analise' || new Date(p.criado_em).getTime() > agora.getTime() - 86400_000)
+    .filter((p) => emCurso(p) || new Date(p.criado_em).getTime() > agora.getTime() - 86400_000)
     .slice(0, 3)
 
   return (
@@ -39,6 +62,12 @@ export default async function HojePage() {
         <p className="text-sm text-muted first-letter:uppercase">{diaLongo(hoje)}</p>
         <h1 className="mt-0.5 text-[1.7rem] leading-tight font-bold tracking-tight">Olá, {conta.nome}</h1>
       </header>
+
+      {avisos
+        .filter((a) => !avisosRespondidos.has(a.id))
+        .map((a) => (
+          <CartaoAviso key={a.id} aviso={a} hoje={hoje} aResponder={avisosAResponder.has(a.id)} />
+        ))}
 
       {proxima ? (
         <Link href="/marcacoes" className="mt-5 block rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 active:scale-[.99]">
@@ -92,13 +121,22 @@ export default async function HojePage() {
                     <p className="font-semibold">{PEDIDO[p.tipo] ?? 'Pedido'}</p>
                     <Etiqueta tom={e.tom}>{e.texto}</Etiqueta>
                   </div>
-                  {p.resposta && p.estado === 'recusado' && <p className="mt-1 text-sm leading-snug text-muted">{p.resposta}</p>}
+                  {p.resposta && (p.estado === 'recusado' || (p.estado === 'aceite' && MOSTRA_RESPOSTA.has(p.tipo))) && (
+                    <p className="mt-1 text-sm leading-snug text-muted">{p.resposta}</p>
+                  )}
+                  {p.tipo === 'responder_aviso' && p.nota === 'cancelou' && p.estado === 'aceite' && aulas.length > 0 && (
+                    <Link href="/aulas" className="mt-2 inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4">
+                      <CalendarPlus className="h-4 w-4" /> Escolher outra aula
+                    </Link>
+                  )}
                 </div>
               )
             })}
           </Cartao>
         </Seccao>
       )}
+
+      <OutrosServicos servicos={outros} contaId={conta.id} pedidos={interesses} />
     </div>
   )
 }

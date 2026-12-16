@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { CalendarX2, ChevronLeft } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import { Etiqueta, TituloPagina, Vazio } from '@/components/ui'
-import { aulasParaReservar, contaAtual, pedidosEmCurso, type Aula } from '@/lib/dados'
+import { aulasParaReservar, contaAtual, listaDeEspera, pedidosEmCurso, type Aula } from '@/lib/dados'
 import { diaDoMes, diaSemanaCurto, hojeLisboa, instanteAtual, quandoAbre, tituloDia } from '@/lib/datas'
 import { estadoAula, ultimoPedidoPorAlvo, vagas } from '@/lib/vistas'
 
@@ -13,7 +13,7 @@ export default async function AulasPage() {
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
   // Só as aulas dos serviços do cliente (e as que já tem reservadas).
-  const [{ aulas: todas, inscrito }, pedidos] = await Promise.all([aulasParaReservar(conta, hoje), pedidosEmCurso()])
+  const [{ aulas: todas, inscrito }, pedidos, espera] = await Promise.all([aulasParaReservar(conta, hoje), pedidosEmCurso(), listaDeEspera()])
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
   // Aulas que já começaram hoje só interessam a quem lá está inscrito.
   const aulas = todas.filter((a) => estadoAula(a, inscrito.has(a.id), undefined, agora).tipo !== 'terminada')
@@ -85,7 +85,7 @@ export default async function AulasPage() {
                         ) : eu ? (
                           <Etiqueta tom="ok">Reservada</Etiqueta>
                         ) : e.tipo === 'cheia' ? (
-                          <Etiqueta tom="neutro">Cheia</Etiqueta>
+                          espera.has(a.id) ? <Etiqueta tom="espera">Em espera · n.º {espera.get(a.id)}</Etiqueta> : <Etiqueta tom="neutro">Cheia</Etiqueta>
                         ) : e.tipo === 'por_abrir' ? (
                           <Etiqueta tom="neutro">Em breve</Etiqueta>
                         ) : null}
@@ -124,7 +124,23 @@ export default async function AulasPage() {
                             As reservas abrem <span className="font-medium text-foreground">{quandoAbre(e.abre, agora)}</span>.
                           </p>
                         )}
-                        {e.tipo === 'cheia' && <p className="text-sm text-muted">Se alguém cancelar, o lugar volta a aparecer aqui.</p>}
+                        {e.tipo === 'cheia' &&
+                          (espera.has(a.id) ? (
+                            <>
+                              <p className="text-sm leading-snug text-muted">Se vagar um lugar, fica com ele e recebe um aviso aqui.</p>
+                              <div className="mt-1">
+                                <BotaoPedido
+                                  tipo="sair_lista_espera"
+                                  alvo={a.id}
+                                  rotulo="Sair da lista de espera"
+                                  variante="discreto"
+                                  confirmar={{ titulo: 'Sair da lista de espera?', texto: `${a.servico}, ${tituloDia(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}.`, botao: 'Sim, sair' }}
+                                />
+                              </div>
+                            </>
+                          ) : (
+                            <BotaoPedido tipo="lista_espera" alvo={a.id} rotulo="Entrar na lista de espera" variante="secundario" largo avisoAnterior={recusa} />
+                          ))}
                         {cancelada && <p className="text-sm text-muted">{eu ? 'Esta aula foi cancelada pelo estúdio. A sua reserva ficou sem efeito.' : 'Aula cancelada pelo estúdio.'}</p>}
                       </div>
                     </li>

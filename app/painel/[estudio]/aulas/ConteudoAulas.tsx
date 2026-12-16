@@ -147,7 +147,7 @@ export default async function ConteudoAulas({
   const aberta = sp.aula ? ((aulasData ?? []) as Aula[]).find((a) => a.id === sp.aula) ?? null : null
   let janela: React.ReactNode = null
   if (aberta) {
-    const [{ data: insc }, { data: clientesData }, { data: noServico }, { data: leadsData }] = await Promise.all([
+    const [{ data: insc }, { data: clientesData }, { data: noServico }, { data: leadsData }, { data: esperaData }] = await Promise.all([
       supabase
         .from('aulas_inscricoes')
         .select('id, cliente_id, convidado_nome, estado, origem, criado_em')
@@ -157,11 +157,15 @@ export default async function ConteudoAulas({
       supabase.from('clientes_servicos').select('cliente_id, estado').eq('servico_id', aberta.servico_id),
       // Leads do CRM, para pôr na aula quem vem experimentar.
       supabase.from('leads').select('id, nome, telefone').eq('estudio_id', estudio.id).neq('estado', 'Perdida').order('nome'),
+      // Lista de espera (pedida na app quando a aula está cheia).
+      supabase.from('aulas_lista_espera').select('id, cliente_id').eq('aula_id', aberta.id).eq('estado', 'em_espera').order('criado_em'),
     ])
     const estadoServico = new Map((noServico ?? []).map((c) => [c.cliente_id as string, c.estado as string]))
     const nomes = new Map((clientesData ?? []).map((c) => [c.id as string, c.nome as string]))
     // Nomes de quem está inscrito mas já não aparece na lista (inativos).
-    const emFalta = (insc ?? []).map((i) => i.cliente_id as string | null).filter((id): id is string => !!id && !nomes.has(id))
+    const emFalta = [...(insc ?? []), ...(esperaData ?? [])]
+      .map((i) => i.cliente_id as string | null)
+      .filter((id): id is string => !!id && !nomes.has(id))
     if (emFalta.length) {
       const { data: extra } = await supabase.from('clientes').select('id, nome').in('id', emFalta)
       for (const c of extra ?? []) nomes.set(c.id as string, c.nome as string)
@@ -201,6 +205,7 @@ export default async function ConteudoAulas({
           motivoCancelamento: aberta.motivo_cancelamento,
         }}
         inscritos={inscritos}
+        listaEspera={(esperaData ?? []).map((e) => ({ id: e.id as string, nome: nomes.get(e.cliente_id as string) ?? '—' }))}
         clientes={clientes}
         leads={(leadsData ?? []) as LeadOpcao[]}
         estudioId={estudio.id}

@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 16 de dezembro de 2026.
+Última atualização: 17 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -68,11 +68,11 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (66 ficheiros, 567 testes),
+`npx eslint app components lib`, `npx vitest run` (67 ficheiros, 576 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
-ficheiros, 19 testes) e o mesmo build.
+ficheiros, 21 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de
@@ -127,6 +127,43 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   existia. Os planos sem treino da Agenda de meses anteriores saem da app.
 - As funções `sync_…` da base da app estão abertas ao papel `anon` de
   propósito. Retirar essa permissão parte a sincronização.
+
+## Avisos, lista de espera, notas do plano e convites (17 de dezembro de 2026)
+
+- **Horário alterado.** Mudar o dia ou a hora de uma aula com inscritos, ou de
+  um Treino/Avaliação da Agenda (depois dos primeiros 15 minutos), cria um
+  aviso por cliente (`app_clientes_avisos`, gatilhos na base da gestão). Na
+  app aparece no topo do Hoje: "Fico com o novo horário" ou "Não posso ir".
+  O cliente continua marcado até responder. "Não posso" numa aula cancela a
+  reserva (mesmo a menos de 2 horas); num treino vira um pedido de
+  desmarcação para a equipa (faixa violeta). O lembrete da véspera da aula
+  volta a sair, com a hora nova. Voltar ao horário antigo apaga o aviso.
+- **SMS de recurso** (só aulas): sem resposta em 2 horas (15 minutos se a
+  aula for nas 3 horas seguintes; 10 minutos para quem não tem a app),
+  entre as 8:00 e as 21:30, nunca ao domingo. Só sai com
+  `config.app_avisos_sms = 'ligado'`, depois de o Rafael aprovar o texto
+  (`lib/appClientes/avisos.ts`) e receber um teste no telemóvel.
+  Notificações no telemóvel pela própria app ficaram para depois: precisam
+  da app instalada no ecrã principal.
+- **Lista de espera** (`aulas_lista_espera`): numa aula cheia o cliente pede
+  para entrar na lista. Quando vaga um lugar, entra sozinho o primeiro com a
+  mensalidade em dia, até 2 horas antes, e recebe o aviso "Ganhou lugar".
+  A janela da aula na gestão mostra a lista.
+- **Notas no plano**: em cada exercício o cliente escreve notas livres
+  (cargas, como correu), guardadas sozinhas; ao concluir, uma nota final
+  opcional. Chegam a `planos_registos_cliente`. Os treinos concluídos
+  aparecem na faixa violeta ("Treinos registados na app") até alguém
+  carregar em "Visto"; tudo aparece na página do plano. A app mostra "Da
+  última vez" e um cronómetro de descanso.
+- **Progresso**: gráficos de peso e de massa gorda e presenças do mês, com o
+  objetivo de igualar a média dos três meses anteriores (mínimo 4).
+- **Convidar um amigo**: link `/c/<código>` (página pública). O amigo deixa
+  nome, telemóvel e consentimento; a gestão cria uma lead
+  "Member-get-member" com quem convidou na nota. Os dados do amigo saem da
+  base da app 30 dias depois.
+- **Outros serviços**: no Hoje, os serviços que o cliente não tem, com
+  "Quero saber mais". Cria uma tarefa para hoje no estúdio
+  (`origem = 'app-interesse'`).
 
 ## SMS
 
@@ -247,11 +284,9 @@ para uma funcionalidade grande).
 
 ## Por decidir (à espera do Rafael)
 
-- Aplicar a migração `20261216190000_servicos_mudam_na_app.sql` (mudar os
-  serviços de um cliente passa para a app em até um minuto). Ficou à espera
-  da aprovação dele a 16 de dezembro de 2026. Até lá demora até 5 minutos.
-- Apagar a tabela `privado.backup_pw_teste` na base da app do cliente
-  (cópia temporária da palavra-passe do Cliente Teste, já reposta).
+- Aprovar o texto do SMS de recurso dos avisos de horário e ligar o envio
+  (`config.app_avisos_sms`).
+- Notificações no telemóvel pela app (precisa da app no ecrã principal).
 
 - Apagar o balde de ficheiros `albuns` (vazio e privado) no painel do Supabase
   da gestão, em Storage. Sobrou de um álbum de fotos que ele não quis dentro

@@ -7,6 +7,7 @@ import { somarDiasIso } from './tempo'
 import {
   impressao,
   montarAulas,
+  montarServicosInfo,
   montarDadosConta,
   type AulaGestao,
   type AvaliacaoGestao,
@@ -16,8 +17,11 @@ import {
   type PlanoGestao,
   type PresencaGestao,
 } from './copia'
+import { enviarSmsDosAvisos, montarAvisosApp, posicoesNaEspera, type AvisoGestao, type EntradaEspera } from './avisos'
+import { receberConvites, receberRegistos } from './recebidos'
 import {
   RESPOSTAS,
+  naListaDeEspera,
   avaliarDesmarcacao,
   erroDeRegra,
   fecharDesmarcacao,
@@ -50,6 +54,9 @@ type Conta = {
 
 export type RelatorioSync = {
   pedidos: number
+  registos: number
+  convites: number
+  sms: number
   aulas: number
   aulasVirtuais: number
   contasCopiadas: number
@@ -71,7 +78,7 @@ export async function sincronizarAppClientes(
 ): Promise<RelatorioSync> {
   const soPedidos = opcoes.soPedidos === true
   const { app, token } = ligarAppClientes()
-  const rel: RelatorioSync = { pedidos: 0, aulas: 0, aulasVirtuais: 0, contasCopiadas: 0, contasVistas: 0, removidas: 0, erros: [] }
+  const rel: RelatorioSync = { pedidos: 0, registos: 0, convites: 0, sms: 0, aulas: 0, aulasVirtuais: 0, contasCopiadas: 0, contasVistas: 0, removidas: 0, erros: [] }
   const hoje = hojeEmLisboa(agora)
 
   // 1) Contas de clientes apagados na gestão → desligar na app.
@@ -96,7 +103,7 @@ export async function sincronizarAppClientes(
 
   const [{ data: estudiosData }, { data: servicosData }, { data: perfisData }] = await Promise.all([
     admin.from('estudios').select('id, slug'),
-    admin.from('servicos').select('id, nome, reserva_abre_horas'),
+    admin.from('servicos').select('id, chave, nome, reserva_abre_horas, ativo, ordem').order('ordem'),
     admin.from('perfis').select('id, nome'),
   ])
   const slugs = new Map((estudiosData ?? []).map((e) => [e.id as number, e.slug as string]))
@@ -159,14 +166,14 @@ export async function sincronizarAppClientes(
       respostas.push(anterior) // já decidido antes: só reenviar a resposta
       continue
     }
-    const r = await tratarPedido(admin, p, conta, agora)
+    const r = await tratarPedido(admin, p, conta, agora, hoje)
     if (!r) continue // erro passageiro: tenta na próxima volta
     const { error } = await admin.from('app_clientes_pedidos').upsert({
       id: p.id,
       cliente_id: conta.cliente_id,
       estudio_id: conta.estudio_id,
-      tipo: p.tipo,
-      alvo: p.alvo,
+      tipo: r.guardarComo?.tipo ?? p.tipo,
+      alvo: r.guardarComo?.alvo ?? p.alvo,
       nota: p.nota,
       criado_em: p.criado_em,
       estado: r.estado,
@@ -178,8 +185,17 @@ export async function sincronizarAppClientes(
       rel.erros.push(`registo do pedido: ${error.message}`)
       continue
     }
-    respostas.push(r)
+    respostas.push({ id: r.id, estado: r.estado, resposta: r.resposta })
     afetados.add(conta.conta_id)
+  }
+
+  // 3b) Notas do plano e convites feitos na app.
+  {
+    const ligadas = new Map(ativas.map((c) => [c.conta_id, { cliente_id: c.cliente_id, estudio_id: c.estudio_id }]))
+    const [reg, conv] = await Promise.all([receberRegistos(admin, app, token, ligadas), receberConvites(admin, app, token, ligadas)])
+    rel.registos = reg.n
+    rel.convites = conv.n
+    for (const e of [reg.erro, conv.erro]) if (e) rel.erros.push(e)
   }
 
   if (soPedidos && respostas.length === 0) return rel
@@ -256,6 +272,22 @@ export async function sincronizarAppClientes(
     }
   }
 
+  // 4c) Serviços do estúdio ("Outros serviços" e página do convite), e
+  //     SMS dos avisos que ficaram sem resposta.
+  if (!soPedidos) {
+    const { error } = await app.rpc('sync_guardar_info', {
+      p_token: token,
+      p_chave: 'servicos',
+      p_valor: JSON.stringify(montarServicosInfo((servicosData ?? []) as { chave: string; nome: string; ativo: boolean }[])),
+    })
+    if (error) rel.erros.push(`serviços: ${error.message}`)
+    try {
+      rel.sms = await enviarSmsDosAvisos(admin, agora)
+    } catch (e) {
+      rel.erros.push(`sms dos avisos: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+
   // 5) Cópia dos dados de cada conta (as afetadas já, as outras de 5 em 5 min).
   const limite = agora.getTime() - MINUTOS_ENTRE_COPIAS * 60_000
   const devidas = ativas
@@ -265,7 +297,7 @@ export async function sincronizarAppClientes(
   if (devidas.length === 0) return rel
 
   const ids = devidas.map((c) => c.cliente_id)
-  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR] = await Promise.all([
+  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR] = await Promise.all([
     admin.from('clientes').select('id, nome, nome_preferido').in('id', ids),
     admin
       .from('agenda_eventos')
@@ -304,8 +336,22 @@ export async function sincronizarAppClientes(
       .limit(2000),
     // Serviços em que cada cliente está inscrito (os inativos não contam).
     admin.from('clientes_servicos').select('cliente_id, servico_id, estado').in('cliente_id', ids).neq('estado', 'Inativo').limit(5000),
+    // Avisos por responder (horário alterado, lugar na lista de espera).
+    admin
+      .from('app_clientes_avisos')
+      .select('id, cliente_id, estudio_id, tipo, alvo_tipo, alvo_id, titulo, data_antes, hora_antes, data, hora, criado_em, atualizado_em')
+      .in('cliente_id', ids)
+      .is('respondido_em', null)
+      .gte('data', hoje)
+      .limit(2000),
+    // Listas de espera em que estão (a posição conta com toda a lista).
+    admin.from('aulas_lista_espera').select('aula_id, cliente_id').in('cliente_id', ids).eq('estado', 'em_espera').limit(2000),
   ])
-  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR]) if (r.error) throw new Error(r.error.message)
+  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR]) if (r.error) throw new Error(r.error.message)
+  const aulasEmEspera = [...new Set((esperaR.data ?? []).map((e) => e.aula_id as string))].filter((id) => aulasNaApp.has(id))
+  const listas = aulasEmEspera.length
+    ? (await admin.from('aulas_lista_espera').select('aula_id, cliente_id, criado_em').in('aula_id', aulasEmEspera).eq('estado', 'em_espera').limit(5000)).data ?? []
+    : []
 
   const agrupar = <T extends { cliente_id: string }>(xs: T[]) => {
     const m = new Map<string, T[]>()
@@ -323,6 +369,7 @@ export async function sincronizarAppClientes(
   const avaliacoes = agrupar((avaliacoesR.data ?? []) as AvaliacaoGestao[])
   const planos = agrupar((planosR.data ?? []) as unknown as PlanoGestao[])
   const servicosDe = agrupar((servicosR.data ?? []) as { cliente_id: string; servico_id: number }[])
+  const avisosDe = agrupar((avisosR.data ?? []) as AvisoGestao[])
 
   const mudaram: { conta: Conta; dados: DadosConta; hash: string }[] = []
   const iguais: Conta[] = []
@@ -340,6 +387,8 @@ export async function sincronizarAppClientes(
       aulasNaApp,
       servicos,
       nomes,
+      avisos: montarAvisosApp(avisosDe.get(conta.cliente_id) ?? [], agora),
+      espera: posicoesNaEspera(listas as EntradaEspera[], conta.cliente_id),
     })
     // As inscrições dependem das aulas que estão na app: entram na impressão.
     const hash = impressao(dados)
@@ -379,18 +428,20 @@ export async function sincronizarAppClientes(
   }
 }
 
-async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, agora: Date): Promise<RespostaPedido | null> {
+type Decisao = RespostaPedido & { guardarComo?: { tipo: 'desmarcar_treino'; alvo: string } }
+
+async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, agora: Date, hoje: string): Promise<Decisao | null> {
+  const recusa = (error: { code?: string; message: string }) => {
+    const msg = erroDeRegra(error)
+    return msg ? { id: p.id, estado: 'recusado' as const, resposta: msg } : null
+  }
   if (p.tipo === 'inscrever_aula') {
     const { error } = await admin.rpc('inscrever_em_aula_app', { p_aula: p.alvo, p_cliente: conta.cliente_id })
-    if (!error) return { id: p.id, estado: 'aceite', resposta: RESPOSTAS.inscrito }
-    const msg = erroDeRegra(error)
-    return msg ? { id: p.id, estado: 'recusado', resposta: msg } : null
+    return error ? recusa(error) : { id: p.id, estado: 'aceite', resposta: RESPOSTAS.inscrito }
   }
   if (p.tipo === 'cancelar_aula') {
     const { error } = await admin.rpc('cancelar_inscricao_app', { p_aula: p.alvo, p_cliente: conta.cliente_id })
-    if (!error) return { id: p.id, estado: 'aceite', resposta: RESPOSTAS.cancelado }
-    const msg = erroDeRegra(error)
-    return msg ? { id: p.id, estado: 'recusado', resposta: msg } : null
+    return error ? recusa(error) : { id: p.id, estado: 'aceite', resposta: RESPOSTAS.cancelado }
   }
   if (p.tipo === 'desmarcar_treino') {
     const { data, error } = await admin
@@ -399,8 +450,73 @@ async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, a
       .eq('id', p.alvo)
       .maybeSingle()
     if (error) return null
-    const recusa = avaliarDesmarcacao((data as EventoParaDesmarcar | null) ?? null, conta.cliente_id, agora)
-    return recusa ? { id: p.id, estado: 'recusado', resposta: recusa } : { id: p.id, estado: 'em_analise', resposta: RESPOSTAS.emAnalise }
+    const r = avaliarDesmarcacao((data as EventoParaDesmarcar | null) ?? null, conta.cliente_id, agora)
+    return r ? { id: p.id, estado: 'recusado', resposta: r } : { id: p.id, estado: 'em_analise', resposta: RESPOSTAS.emAnalise }
+  }
+  if (p.tipo === 'lista_espera') {
+    const { data, error } = await admin.rpc('entrar_lista_espera_app', { p_aula: p.alvo, p_cliente: conta.cliente_id })
+    return error ? recusa(error) : { id: p.id, estado: 'aceite', resposta: naListaDeEspera(Number(data) || 1) }
+  }
+  if (p.tipo === 'sair_lista_espera') {
+    const { error } = await admin.rpc('sair_lista_espera_app', { p_aula: p.alvo, p_cliente: conta.cliente_id })
+    return error ? recusa(error) : { id: p.id, estado: 'aceite', resposta: RESPOSTAS.saiuDaEspera }
+  }
+  if (p.tipo === 'responder_aviso') {
+    const resposta = p.nota === 'confirmou' || p.nota === 'cancelou' || p.nota === 'nao_posso' ? p.nota : null
+    if (!resposta) return { id: p.id, estado: 'recusado', resposta: 'Resposta inválida.' }
+    const { data: aviso, error: erroAviso } = await admin
+      .from('app_clientes_avisos')
+      .select('id, alvo_tipo, alvo_id')
+      .eq('id', p.alvo)
+      .eq('cliente_id', conta.cliente_id)
+      .maybeSingle()
+    if (erroAviso) return null
+    if (!aviso) return { id: p.id, estado: 'recusado', resposta: 'Este aviso já não está ativo.' }
+    // "Não posso" num treino: fica um pedido de desmarcação para a equipa
+    // (a mesma faixa e o mesmo fecho dos pedidos de desmarcação).
+    let decisao: Decisao = {
+      id: p.id,
+      estado: 'aceite',
+      resposta: resposta === 'confirmou' ? RESPOSTAS.mantem : RESPOSTAS.cancelouAviso,
+    }
+    if (resposta === 'nao_posso' || (resposta === 'cancelou' && aviso.alvo_tipo === 'treino')) {
+      const { data: ev, error } = await admin
+        .from('agenda_eventos')
+        .select('id, cliente_id, tipo, estado, data, hora_inicio')
+        .eq('id', aviso.alvo_id)
+        .maybeSingle()
+      if (error) return null
+      const r = avaliarDesmarcacao((ev as EventoParaDesmarcar | null) ?? null, conta.cliente_id, agora)
+      decisao = r
+        ? { id: p.id, estado: 'recusado', resposta: r }
+        : { id: p.id, estado: 'em_analise', resposta: RESPOSTAS.emAnalise, guardarComo: { tipo: 'desmarcar_treino', alvo: aviso.alvo_id as string } }
+    }
+    const final = resposta === 'cancelou' && aviso.alvo_tipo === 'treino' ? 'nao_posso' : resposta
+    const { error } = await admin.rpc('responder_aviso_app', { p_aviso: aviso.id, p_cliente: conta.cliente_id, p_resposta: final })
+    if (error) return recusa(error)
+    return decisao
+  }
+  if (p.tipo === 'interesse_servico') {
+    const servico = (p.nota ?? '').trim().slice(0, 60)
+    if (!servico) return { id: p.id, estado: 'recusado', resposta: 'Pedido inválido.' }
+    const { data: cli } = await admin.from('clientes').select('nome, telefone').eq('id', conta.cliente_id).maybeSingle()
+    const nome = (cli?.nome as string | undefined) ?? 'Cliente'
+    // Uma tarefa para hoje, na lista do estúdio (sem duplicar o mesmo pedido).
+    const { data: ja } = await admin.from('tarefas').select('id').eq('origem', 'app-interesse').eq('origem_id', p.id).limit(1)
+    if (!ja?.length) {
+      const { error } = await admin.from('tarefas').insert({
+        titulo: `Contactar ${nome}: quer saber mais sobre ${servico}`,
+        descricao: `Pedido feito na app do cliente.${cli?.telefone ? ` Telefone: ${cli.telefone}.` : ''}`,
+        lista: 'Tarefas diárias',
+        estudio_id: conta.estudio_id,
+        prazo: hoje,
+        estado: 'por_fazer',
+        origem: 'app-interesse',
+        origem_id: p.id,
+      })
+      if (error) return null
+    }
+    return { id: p.id, estado: 'aceite', resposta: RESPOSTAS.interesse }
   }
   return { id: p.id, estado: 'recusado', resposta: 'Pedido inválido.' }
 }

@@ -27,6 +27,8 @@ export default function BotaoPedido({
   comNota = false,
   icone,
   avisoAnterior,
+  notaFixa,
+  depois,
 }: {
   tipo: TipoPedido
   alvo: string
@@ -38,6 +40,10 @@ export default function BotaoPedido({
   icone?: React.ReactNode
   // Resposta a um pedido anterior recusado (para não se perder ao voltar ao ecrã).
   avisoAnterior?: string | null
+  // Valor que segue sempre com o pedido (ex.: a resposta a um aviso).
+  notaFixa?: string
+  // O que mostrar por baixo da confirmação (ex.: "Escolher outra aula").
+  depois?: React.ReactNode
 }) {
   const router = useRouter()
   const [fase, setFase] = useState<Fase>({ tipo: 'parado' })
@@ -54,7 +60,7 @@ export default function BotaoPedido({
   async function enviar() {
     setAberta(false)
     setFase({ tipo: 'a_enviar' })
-    const r = await criarPedido(tipo, alvo, comNota ? nota : undefined)
+    const r = await criarPedido(tipo, alvo, notaFixa ?? (comNota ? nota : undefined))
     if ('erro' in r) {
       setFase({ tipo: 'parado', erro: r.erro })
       return
@@ -87,10 +93,13 @@ export default function BotaoPedido({
 
   if (fase.tipo === 'fim') {
     return (
-      <p aria-live="polite" className={`flex items-start gap-2 text-sm leading-snug font-medium ${fase.ok ? 'text-emerald-800' : 'text-red-800'}`}>
-        {fase.ok ? <CircleCheck className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" /> : <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />}
-        <span>{fase.texto}</span>
-      </p>
+      <div aria-live="polite">
+        <p className={`flex items-start gap-2 text-sm leading-snug font-medium ${fase.ok ? 'text-emerald-800' : 'text-red-800'}`}>
+          {fase.ok ? <CircleCheck className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" /> : <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />}
+          <span>{fase.texto}</span>
+        </p>
+        {fase.ok && depois}
+      </div>
     )
   }
 

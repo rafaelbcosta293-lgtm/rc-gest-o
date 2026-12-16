@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { primeiroNome } from '@/lib/data/clientes'
 import { instanteLisboa } from './tempo'
+import type { AvisoApp } from './avisos'
 
 // O que se copia para a base de dados da app do cliente. Funções puras:
 // recebem linhas da gestão e devolvem SÓ os campos que o cliente pode
@@ -167,6 +168,9 @@ export type DadosConta = {
   treinos: { id: string; data: string; hora_inicio: string; duracao_min: number; servico: string | null; instrutor: string | null; estado: string }[]
   presencas: { id: string; data: string; estado: string; tipo: string }[]
   avaliacoes: Omit<AvaliacaoGestao, 'cliente_id'>[]
+  // Avisos por responder e lugar nas listas de espera.
+  avisos: AvisoApp[]
+  espera: { aula_id: string; posicao: number }[]
 }
 
 const porDataHora = <T extends { data: string; hora_inicio?: string; id: string }>(a: T, b: T) =>
@@ -185,6 +189,8 @@ export function montarDadosConta(input: {
   planos?: PlanoGestao[]
   // Ids dos serviços em que o cliente está inscrito (não inativos).
   servicosDoCliente?: number[]
+  avisos?: AvisoApp[]
+  espera?: { aula_id: string; posicao: number }[]
 }): DadosConta {
   const nomeServico = (id: number | null) => (id != null ? input.servicos.get(id)?.nome ?? null : null)
   const treinos = input.eventos
@@ -225,7 +231,23 @@ export function montarDadosConta(input: {
         return resto
       })
       .sort(porDataHora),
+    avisos: input.avisos ?? [],
+    espera: (input.espera ?? []).filter((e) => input.aulasNaApp.has(e.aula_id)),
   }
+}
+
+// Serviços do estúdio, para a app mostrar os que o cliente ainda não tem
+// ("Outros serviços") e para a página do convite. Uma linha cada.
+export const DESCRICAO_SERVICO: Record<string, string> = {
+  pt: 'Treino individual com um PT, com um plano feito para si.',
+  acompanhado: 'Treino em grupo pequeno, com um PT a acompanhar.',
+  pilates: 'Aulas em grupo para força, postura e mobilidade.',
+  nutricao: 'Consultas de nutrição e plano alimentar.',
+  virtuais: 'Aulas em vídeo para treinar em casa.',
+}
+
+export function montarServicosInfo(servicos: { chave: string; nome: string; ativo: boolean }[]): { nome: string; descricao: string | null }[] {
+  return servicos.filter((s) => s.ativo).map((s) => ({ nome: s.nome, descricao: DESCRICAO_SERVICO[s.chave] ?? null }))
 }
 
 // Impressão digital dos dados de uma conta: só se envia de novo quando muda.

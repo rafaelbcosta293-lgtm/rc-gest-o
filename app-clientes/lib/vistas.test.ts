@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estadoAula, plural, presencasPorMes, ultimoPedidoPorAlvo, vagas, variacao } from './vistas'
+import { aulaVisivel, estadoAula, juntarMarcacoes, plural, presencasPorMes, ultimoPedidoPorAlvo, vagas, variacao } from './vistas'
 import { emailDaConta, limparNumeroCliente } from './supabase'
 import { dataCurta, diaLongo, diaPorExtenso, nomeMes, quandoAbre, tituloDia } from './datas'
 import type { Aula } from './dados'
@@ -84,5 +84,26 @@ describe('outros', () => {
     expect(quandoAbre('2026-11-29T19:00:00Z', agora)).toBe('hoje às 19:00')
     expect(quandoAbre('2026-11-30T19:00:00Z', agora)).toBe('amanhã às 19:00')
     expect(quandoAbre('2026-12-02T19:00:00Z', agora)).toBe('qua, 2 dez às 19:00')
+  })
+})
+
+describe('marcações', () => {
+  it('só mostra aulas dos serviços do cliente, ou onde já tem lugar', () => {
+    expect(aulaVisivel(aula, false, ['Treino Acompanhado'])).toBe(false)
+    expect(aulaVisivel(aula, true, ['Treino Acompanhado'])).toBe(true)
+    expect(aulaVisivel(aula, false, ['Pilates'])).toBe(true)
+    expect(aulaVisivel(aula, false, null)).toBe(true)
+  })
+  it('junta treinos e aulas por ordem, sem o que passou nem treinos desmarcados', () => {
+    const agora = new Date('2026-12-02T12:00:00Z')
+    const treinos = [
+      { id: 't1', data: '2026-12-03', hora_inicio: '10:00:00', duracao_min: 60, servico: 'Treino Personalizado', instrutor: 'Rui', estado: 'Agendado' },
+      { id: 't2', data: '2026-12-02', hora_inicio: '09:00:00', duracao_min: 60, servico: null, instrutor: null, estado: 'Agendado' },
+      { id: 't3', data: '2026-12-04', hora_inicio: '09:00:00', duracao_min: 60, servico: null, instrutor: null, estado: 'Cancelado' },
+    ]
+    const lista = juntarMarcacoes(treinos, [aula, { ...aula, id: 'a2', data: '2026-12-05', estado: 'Cancelada' }], agora)
+    expect(lista.map((m) => m.chave)).toEqual(['aula-a1', 'treino-t1', 'aula-a2'])
+    expect(lista[0].hora).toBe('19:00')
+    expect(lista[2].cancelada).toBe(true)
   })
 })

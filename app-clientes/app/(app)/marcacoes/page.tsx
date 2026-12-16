@@ -1,0 +1,113 @@
+import Link from 'next/link'
+import { CalendarClock, CalendarPlus, CalendarX2 } from 'lucide-react'
+import BotaoPedido from '@/components/BotaoPedido'
+import { BlocoData, Cartao, Etiqueta, TituloPagina, Vazio } from '@/components/ui'
+import { aulasParaReservar, contaAtual, marcacoesFuturas, pedidosEmCurso } from '@/lib/dados'
+import { diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
+import { estadoAula, ultimoPedidoPorAlvo, type Marcacao } from '@/lib/vistas'
+
+export const metadata = { title: 'Marcações' }
+
+// Treinos marcados e aulas reservadas, numa só lista. Daqui pede-se para
+// desmarcar um treino, cancela-se uma aula, ou vai-se reservar outra.
+export default async function MarcacoesPage() {
+  const conta = await contaAtual()
+  const agora = instanteAtual()
+  const hoje = hojeLisboa(agora)
+  const [marcacoes, pedidos, { aulas }] = await Promise.all([marcacoesFuturas(hoje, agora), pedidosEmCurso(), aulasParaReservar(conta, hoje)])
+  const pedidoDe = ultimoPedidoPorAlvo(pedidos)
+  const recusaRecente = (alvo: string) => {
+    const p = pedidoDe.get(alvo)
+    return p?.estado === 'recusado' && new Date(p.criado_em).getTime() > agora.getTime() - 86400_000 ? p.resposta : null
+  }
+
+  const acao = (m: Marcacao) => {
+    const pedido = pedidoDe.get(m.id)
+    const emCurso = pedido && (pedido.estado === 'pendente' || pedido.estado === 'em_analise')
+    if (m.cancelada) return <p className="text-sm text-muted">Aula cancelada pelo estúdio.</p>
+    if (emCurso) return <p className="text-sm font-medium text-muted">A confirmar com o estúdio…</p>
+    if (m.tipo === 'treino') {
+      return (
+        <BotaoPedido
+          tipo="desmarcar_treino"
+          alvo={m.id}
+          rotulo="Pedir desmarcação"
+          icone={<CalendarX2 className="h-4 w-4" />}
+          variante="discreto"
+          comNota
+          avisoAnterior={recusaRecente(m.id)}
+          confirmar={{
+            titulo: 'Pedir para desmarcar',
+            texto: `${m.titulo}, ${diaPorExtenso(m.data, hoje).toLowerCase()} às ${m.hora}. A equipa confirma a desmarcação.`,
+            botao: 'Enviar pedido',
+          }}
+        />
+      )
+    }
+    const e = m.aula ? estadoAula(m.aula, true, pedido, agora) : null
+    if (e?.tipo === 'cancelar') {
+      return (
+        <BotaoPedido
+          tipo="cancelar_aula"
+          alvo={m.id}
+          rotulo="Cancelar reserva"
+          icone={<CalendarX2 className="h-4 w-4" />}
+          variante="discreto"
+          avisoAnterior={recusaRecente(m.id)}
+          confirmar={{
+            titulo: 'Cancelar a reserva?',
+            texto: `${m.titulo}, ${diaPorExtenso(m.data, hoje).toLowerCase()} às ${m.hora}. O lugar fica livre para outra pessoa.`,
+            botao: 'Sim, cancelar reserva',
+          }}
+        />
+      )
+    }
+    return <p className="text-sm text-muted">Se não puder vir, avise a equipa.</p>
+  }
+
+  return (
+    <div>
+      <TituloPagina titulo="Marcações" />
+
+      {marcacoes.length === 0 ? (
+        <div className="mt-4">
+          <Vazio Icone={CalendarClock} titulo="Sem marcações">
+            Combine o próximo treino com o seu treinador.
+          </Vazio>
+        </div>
+      ) : (
+        <ul className="mt-4 space-y-3">
+          {marcacoes.map((m) => (
+            <li key={m.chave}>
+              <Cartao className={`px-4 pt-4 pb-2.5 ${m.cancelada ? 'bg-soft/70' : ''}`}>
+                <div className="flex items-start gap-3.5">
+                  <BlocoData dia={m.data} destaque={m.data === hoje} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-muted first-letter:uppercase">
+                      {diaPorExtenso(m.data, hoje)} · <span className="font-semibold text-foreground tabular-nums">{m.hora}</span>
+                    </p>
+                    <p className={`mt-0.5 leading-tight font-semibold ${m.cancelada ? 'text-muted line-through decoration-1' : ''}`}>{m.titulo}</p>
+                    <p className="mt-1 text-sm text-muted">
+                      {m.duracao} min{m.instrutor ? ` · com ${m.instrutor}` : ''}
+                    </p>
+                  </div>
+                  {m.cancelada ? <Etiqueta tom="neutro">Cancelada</Etiqueta> : m.tipo === 'aula' ? <Etiqueta tom="ok">Reservada</Etiqueta> : null}
+                </div>
+                <div className="mt-3 border-t border-border pt-1.5 [&>p]:py-2">{acao(m)}</div>
+              </Cartao>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {aulas.length > 0 && (
+        <Link
+          href="/aulas"
+          className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.95rem] font-bold text-zinc-900 active:bg-brand-strong"
+        >
+          <CalendarPlus className="h-[1.1rem] w-[1.1rem]" /> Reservar uma aula
+        </Link>
+      )}
+    </div>
+  )
+}

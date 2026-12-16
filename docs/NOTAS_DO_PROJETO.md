@@ -68,11 +68,11 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (63 ficheiros, 548 testes),
+`npx eslint app components lib`, `npx vitest run` (66 ficheiros, 567 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
-ficheiros, 17 testes) e o mesmo build.
+ficheiros, 19 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de
@@ -112,10 +112,19 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Um pedido feito na app (reservar aula, por exemplo) avisa logo a gestão:
   gatilho `avisar_gestao` na base da app chama `/api/app-clientes/aviso`. A
   resposta chega à app em cerca de 2 segundos.
-- A app só deixa reservar aulas dos serviços em que o cliente está inscrito.
-  As outras aparecem apagadas, com "Outro serviço".
+- A app do cliente tem 4 separadores (decisão de 16 de dezembro de 2026,
+  pedido "muito simples, sem informação repetida"): Hoje (próxima sessão,
+  plano e pedidos), Marcações (treinos e aulas reservadas; "Reservar uma
+  aula" abre `/aulas`), Plano (só para quem tem plano na app) e Eu
+  (progresso, aulas em vídeo e conta). `/treinos`, `/progresso` e `/conta`
+  redirecionam. Cada coisa aparece num só sítio.
+- A app só mostra as aulas dos serviços em que o cliente está inscrito (e as
+  que ele já tem reservadas). As outras não aparecem.
 - Os planos de treino marcados "na app" (`sessoes.na_app`) aparecem ao cliente
-  de Treino Acompanhado.
+  de Treino Acompanhado. Na gestão, em Treino Acompanhado, cada cliente tem o
+  "plano do mês" (`lib/data/planoDoMes.ts`): "Criar plano de <mês>" copia o
+  último plano e põe-no na app; "Pôr na app" usa um plano do mês que já
+  existia. Os planos sem treino da Agenda de meses anteriores saem da app.
 - As funções `sync_…` da base da app estão abertas ao papel `anon` de
   propósito. Retirar essa permissão parte a sincronização.
 
@@ -237,6 +246,12 @@ papel), Argent (a app é web e já se testa num browser) e Superpowers (opcional
 para uma funcionalidade grande).
 
 ## Por decidir (à espera do Rafael)
+
+- Aplicar a migração `20261216190000_servicos_mudam_na_app.sql` (mudar os
+  serviços de um cliente passa para a app em até um minuto). Ficou à espera
+  da aprovação dele a 16 de dezembro de 2026. Até lá demora até 5 minutos.
+- Apagar a tabela `privado.backup_pw_teste` na base da app do cliente
+  (cópia temporária da palavra-passe do Cliente Teste, já reposta).
 
 - Apagar o balde de ficheiros `albuns` (vazio e privado) no painel do Supabase
   da gestão, em Storage. Sobrou de um álbum de fotos que ele não quis dentro

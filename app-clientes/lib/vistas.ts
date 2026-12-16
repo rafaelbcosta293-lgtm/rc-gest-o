@@ -1,4 +1,5 @@
-import type { Aula, Pedido } from './dados'
+import type { Aula, Pedido, Treino } from './dados'
+import { jaPassou } from './datas'
 
 // O que mostrar em cada aula (função pura, testada).
 export type EstadoAula =
@@ -60,4 +61,57 @@ export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1
 export function variacao(de: number | null, para: number | null): number | null {
   if (de == null || para == null) return null
   return Math.round((Number(para) - Number(de)) * 10) / 10
+}
+
+// Uma aula aparece na app se for de um serviço em que o cliente está
+// inscrito, ou se ele já lá tiver lugar (posto pela equipa, ex.: uma aula
+// experimental). servicos = null: ainda não se sabe, mostra-se tudo.
+export function aulaVisivel(aula: Pick<Aula, 'servico'>, inscrito: boolean, servicos: string[] | null): boolean {
+  return inscrito || servicos == null || servicos.includes(aula.servico)
+}
+
+// Treinos marcados e aulas reservadas numa só lista, por ordem. Fica de
+// fora o que já passou e os treinos desmarcados; uma aula cancelada pelo
+// estúdio fica (o cliente tem de saber), marcada como cancelada.
+export type Marcacao = {
+  chave: string
+  tipo: 'treino' | 'aula'
+  id: string
+  data: string
+  hora: string
+  duracao: number
+  titulo: string
+  instrutor: string | null
+  cancelada: boolean
+  aula?: Aula
+}
+export function juntarMarcacoes(treinos: Treino[], aulasReservadas: Aula[], agora: Date): Marcacao[] {
+  const lista: Marcacao[] = [
+    ...treinos
+      .filter((t) => t.estado !== 'Cancelado')
+      .map((t) => ({
+        chave: `treino-${t.id}`,
+        tipo: 'treino' as const,
+        id: t.id,
+        data: t.data,
+        hora: t.hora_inicio.slice(0, 5),
+        duracao: t.duracao_min,
+        titulo: t.servico ?? 'Treino',
+        instrutor: t.instrutor,
+        cancelada: false,
+      })),
+    ...aulasReservadas.map((a) => ({
+      chave: `aula-${a.id}`,
+      tipo: 'aula' as const,
+      id: a.id,
+      data: a.data,
+      hora: a.hora_inicio.slice(0, 5),
+      duracao: a.duracao_min,
+      titulo: a.servico,
+      instrutor: a.instrutor,
+      cancelada: a.estado !== 'Aberta',
+      aula: a,
+    })),
+  ]
+  return lista.filter((m) => !jaPassou(m.data, m.hora, agora)).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
 }

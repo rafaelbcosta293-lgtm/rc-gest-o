@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import Marca from '@/components/Marca'
 import Navegacao from '@/components/Navegacao'
-import { contaAtual } from '@/lib/dados'
+import { contaAtual, planosDeTreino } from '@/lib/dados'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const conta = await contaAtual()
+  const [conta, planos] = await Promise.all([contaAtual(), planosDeTreino()])
   return (
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <header className="sticky top-0 z-30 bg-background pt-[env(safe-area-inset-top)]">
@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Marca largura={84} />
           </Link>
           <Link
-            href="/conta"
+            href="/eu"
             aria-label="A minha conta"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-sm font-bold text-brand active:scale-95"
           >
@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </header>
       <main className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
-      <Navegacao comVideos={conta.aulas_virtuais} />
+      <Navegacao comPlano={planos.length > 0} />
     </div>
   )
 }

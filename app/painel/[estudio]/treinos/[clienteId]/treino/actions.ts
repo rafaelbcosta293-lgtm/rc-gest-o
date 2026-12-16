@@ -8,6 +8,7 @@ import { getSessaoAtual } from '@/lib/data/sessao'
 import { getEquipaDoEstudio } from '@/lib/data/estudios'
 import { treinosMarcadosDoCliente } from '@/lib/data/controloInstrutoresDados'
 import { ehTipoTreino } from '@/lib/data/tiposTreino'
+import { inicioDoMes, tituloPlanoDoMes } from '@/lib/data/planoDoMes'
 
 // As presenças contam só a partir dos eventos da Agenda (ver
 // lib/data/agenda.ts e o cron de presenças) — planear ou registar um
@@ -141,6 +142,106 @@ export async function iniciarTreino(formData: FormData) {
     redirect(`/painel/${estudioSlug}/treinos/${clienteId}?error=${encodeURIComponent(resultado.error)}`)
   }
   redirect(resultado.href)
+}
+
+// Treino Acompanhado, na lista de clientes: o "plano do mês" que o
+// cliente segue na app. Com plano_id, põe esse plano (já existente) na
+// app; sem ele, cria o plano deste mês, já na app, com os exercícios do
+// último plano do cliente (para não começar do zero). Os planos de meses
+// anteriores saem da app, para o cliente ver só o deste mês. Abre o plano
+// para se acertarem os exercícios.
+export async function planoDoMes(formData: FormData) {
+  const estudioSlug = String(formData.get('estudio_slug') ?? '')
+  const clienteId = String(formData.get('cliente_id') ?? '')
+  const planoId = String(formData.get('plano_id') ?? '') || null
+  const voltar = `/painel/${estudioSlug}/acompanhado`
+  const erro = (m: string): never => redirect(`${voltar}?error=${encodeURIComponent(m)}`)
+  const hoje = hojeLisboa()
+  const titulo = tituloPlanoDoMes(hoje)
+  const supabase = await createClient()
+
+  const { data: cliente } = await supabase.from('clientes').select('id, estudio_id').eq('id', clienteId).maybeSingle()
+  if (!cliente) return erro('Cliente não encontrado.')
+  const estudioId = cliente.estudio_id as number
+
+  let id: string
+  if (planoId) {
+    const { data: plano } = await supabase.from('sessoes').select('id, foco').eq('id', planoId).eq('cliente_id', clienteId).maybeSingle()
+    if (!plano) return erro('Plano não encontrado.')
+    const { error } = await supabase.from('sessoes').update({ na_app: true, foco: plano.foco || titulo }).eq('id', planoId)
+    if (error) return erro('Não foi possível pôr o plano na app.')
+    id = planoId
+  } else {
+    // Dois toques seguidos: se o plano deste mês já está na app, abre-se.
+    const { data: jaHa } = await supabase
+      .from('sessoes')
+      .select('id')
+      .eq('cliente_id', clienteId)
+      .eq('na_app', true)
+      .gte('data', inicioDoMes(hoje))
+      .order('data', { ascending: false })
+      .limit(1)
+    if (jaHa && jaHa.length > 0) redirect(`/painel/${estudioSlug}/treinos/${clienteId}/treino/${jaHa[0].id}`)
+
+    const { data: anteriores } = await supabase
+      .from('sessoes')
+      .select('id, tipo_treino, sessao_exercicios(ordem, bloco, exercicio_id, exercicio_nome, series, reps, carga, descanso, nota)')
+      .eq('cliente_id', clienteId)
+      .order('data', { ascending: false })
+      .order('criado_em', { ascending: false })
+      .limit(15)
+    type Anterior = { id: string; tipo_treino: string | null; sessao_exercicios: (Omit<LinhaCopiada, 'id'> & { ordem: number })[] }
+    const anterior = ((anteriores ?? []) as unknown as Anterior[]).find((s) => (s.sessao_exercicios ?? []).length > 0)
+
+    const { data: novo, error } = await supabase
+      .from('sessoes')
+      .insert({
+        cliente_id: clienteId,
+        estudio_id: estudioId,
+        data: hoje,
+        pt_id: await autorPorOmissao(supabase, estudioId),
+        agenda_evento_id: null,
+        nota_proxima: '',
+        na_app: true,
+        foco: titulo,
+        tipo_treino: anterior?.tipo_treino ?? null,
+      })
+      .select('id')
+      .single()
+    if (error || !novo) return erro('Não foi possível criar o plano.')
+    id = novo.id as string
+    if (anterior) {
+      const linhas = [...anterior.sessao_exercicios]
+        .sort((a, b) => a.ordem - b.ordem)
+        .map((l, ordem) => ({
+          sessao_id: id,
+          ordem,
+          bloco: l.bloco,
+          exercicio_id: l.exercicio_id,
+          exercicio_nome: l.exercicio_nome,
+          series: l.series,
+          reps: l.reps,
+          carga: l.carga,
+          descanso: l.descanso,
+          nota: l.nota,
+        }))
+      await supabase.from('sessao_exercicios').insert(linhas)
+    }
+  }
+
+  // Na app fica só o plano deste mês.
+  await supabase
+    .from('sessoes')
+    .update({ na_app: false })
+    .eq('cliente_id', clienteId)
+    .eq('na_app', true)
+    .is('agenda_evento_id', null)
+    .lt('data', inicioDoMes(hoje))
+    .neq('id', id)
+
+  revalidatePath(voltar)
+  revalidatePath(`/painel/${estudioSlug}/treinos/${clienteId}`)
+  redirect(`/painel/${estudioSlug}/treinos/${clienteId}/treino/${id}`)
 }
 
 // Cabeçalho do plano (tipo de treino, quem o fez, foco e — só num plano

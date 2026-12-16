@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MonitorPlay, Play } from 'lucide-react'
+import { ChevronLeft, MonitorPlay, Play } from 'lucide-react'
 import { Cartao, Seccao, TituloPagina, Vazio } from '@/components/ui'
 import { aulasVirtuais, contaAtual, totalAulasVirtuais } from '@/lib/dados'
 import { ancora, capaDoVideo, porCategoria, resumoDaAula } from '@/lib/videos'
@@ -16,6 +16,9 @@ export default async function VideosPage() {
     const total = await totalAulasVirtuais()
     return (
       <div>
+        <Link href="/eu" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+          <ChevronLeft className="h-4 w-4" /> Eu
+        </Link>
         <TituloPagina titulo="Aulas virtuais" />
         <div className="mt-4 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-brand">
@@ -40,7 +43,10 @@ export default async function VideosPage() {
 
   return (
     <div>
-      <TituloPagina titulo="Aulas virtuais" />
+      <Link href="/eu" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+          <ChevronLeft className="h-4 w-4" /> Eu
+        </Link>
+        <TituloPagina titulo="Aulas virtuais" />
 
       {aulas.length === 0 ? (
         <div className="mt-6">

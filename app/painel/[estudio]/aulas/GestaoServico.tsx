@@ -4,6 +4,9 @@ import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
 import { fmt } from '@/lib/data/presencas'
 import { emAtraso, semAulaMarcada, DIAS_SEM_AULA, type ClienteDoServico, type ResumoServico } from '@/lib/data/gestaoServicoGrupo'
 import Ajuda from '@/components/Ajuda'
+import SubmitButton from '@/components/SubmitButton'
+import { nomeDoMes, type EstadoPlanoMes } from '@/lib/data/planoDoMes'
+import { planoDoMes } from '../treinos/[clienteId]/treino/actions'
 
 function Cartao({ valor, rotulo, destaque }: { valor: string | number; rotulo: string; destaque?: boolean }) {
   return (
@@ -52,7 +55,7 @@ export default function GestaoServico({
   mostrarInativos,
   hrefInativos,
   comPlano = false,
-  planosNaApp = {},
+  planosDoMes = {},
 }: {
   slug: string
   servicoNome: string
@@ -64,8 +67,8 @@ export default function GestaoServico({
   // Treino Acompanhado: cada cliente pode ter um plano de treino
   // individual — o atalho leva aos planos dele (ver e criar).
   comPlano?: boolean
-  // Quantos planos cada cliente tem à vista na app do cliente.
-  planosNaApp?: Record<string, number>
+  // O plano do mês de cada cliente na app do cliente.
+  planosDoMes?: Record<string, EstadoPlanoMes>
 }) {
   const atrasados = clientes.filter(emAtraso)
   const semAula = clientes.filter((c) => semAulaMarcada(c, hoje))
@@ -148,7 +151,7 @@ export default function GestaoServico({
                 <th className="py-1.5 pr-2 font-semibold">Próxima aula</th>
                 <th className="py-1.5 pr-2 font-semibold">Aulas este mês</th>
                 <th className="py-1.5 pr-2 font-semibold">Também PT</th>
-                {comPlano && <th className="py-1.5 font-semibold max-sm:hidden">Plano individual</th>}
+                {comPlano && <th className="py-1.5 font-semibold max-sm:hidden">Plano na app</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
@@ -162,12 +165,9 @@ export default function GestaoServico({
                     {/* No telemóvel a tabela desliza para o lado e a coluna
                         do plano fica fora do ecrã: o atalho vem também aqui. */}
                     {comPlano && (
-                      <Link
-                        href={`/painel/${slug}/treinos/${c.clienteId}`}
-                        className="mt-1 flex w-fit items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground sm:hidden"
-                      >
-                        <ClipboardList className="h-3.5 w-3.5" /> Plano
-                      </Link>
+                      <div className="mt-1 sm:hidden">
+                        <PlanoDoMes slug={slug} clienteId={c.clienteId} estado={planosDoMes[c.clienteId] ?? { tipo: 'nenhum' }} hoje={hoje} />
+                      </div>
                     )}
                   </td>
                   <td className="py-1.5 pr-2">
@@ -181,18 +181,7 @@ export default function GestaoServico({
                   <td className="py-1.5 pr-2">{c.estadoPt ? <Etiqueta estado={c.estadoPt} /> : <span className="text-xs text-muted">—</span>}</td>
                   {comPlano && (
                     <td className="py-1.5 max-sm:hidden">
-                      <span className="flex items-center gap-2">
-                      <Link
-                        href={`/painel/${slug}/treinos/${c.clienteId}`}
-                        title={`Planos de treino de ${c.nome}`}
-                        className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
-                      >
-                        <ClipboardList className="h-3.5 w-3.5" /> Plano
-                      </Link>
-                      <span className={`text-xs ${planosNaApp[c.clienteId] ? 'text-foreground' : 'text-muted'}`}>
-                        {planosNaApp[c.clienteId] ? `${planosNaApp[c.clienteId]} na app` : 'nenhum na app'}
-                      </span>
-                      </span>
+                      <PlanoDoMes slug={slug} clienteId={c.clienteId} estado={planosDoMes[c.clienteId] ?? { tipo: 'nenhum' }} hoje={hoje} />
                     </td>
                   )}
                 </tr>
@@ -210,5 +199,38 @@ export default function GestaoServico({
         </div>
       </section>
     </div>
+  )
+}
+
+// O plano do mês de um cliente de Treino Acompanhado: o que está na app
+// e o botão para o pôr lá (criar o deste mês, ou pôr na app o que já há).
+function PlanoDoMes({ slug, clienteId, estado, hoje }: { slug: string; clienteId: string; estado: EstadoPlanoMes; hoje: string }) {
+  const mes = nomeDoMes(hoje)
+  const botao = 'inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-black hover:bg-brand-strong'
+  if (estado.tipo === 'na_app') {
+    return (
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-semibold text-foreground">Plano de {mes} · na app</span>
+        <Link
+          href={`/painel/${slug}/treinos/${clienteId}/treino/${estado.id}`}
+          className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+        >
+          <ClipboardList className="h-3.5 w-3.5" /> Editar
+        </Link>
+      </span>
+    )
+  }
+  return (
+    <form action={planoDoMes} className="flex flex-wrap items-center gap-2">
+      <input type="hidden" name="estudio_slug" value={slug} />
+      <input type="hidden" name="cliente_id" value={clienteId} />
+      {estado.tipo === 'fora' && <input type="hidden" name="plano_id" value={estado.id} />}
+      <span className="text-xs font-semibold text-red-700 dark:text-red-300">
+        {estado.tipo === 'fora' ? `Plano de ${fmt(estado.data)} fora da app` : estado.tipo === 'antigo' ? `Na app: plano de ${estado.mes}` : 'Sem plano na app'}
+      </span>
+      <SubmitButton pendingText="A abrir…" className={botao}>
+        {estado.tipo === 'fora' ? 'Pôr na app' : `Criar plano de ${mes}`}
+      </SubmitButton>
+    </form>
   )
 }

@@ -7,6 +7,7 @@ import { carregarServicos } from '@/lib/data/servicos'
 import { carregarClientesDoServico, carregarOcupacaoSemana, resumir } from '@/lib/data/gestaoServicoGrupo'
 import ConteudoAulas, { type ParamsAulas } from './ConteudoAulas'
 import GestaoServico from './GestaoServico'
+import { estadoPlanoDoMes, inicioDoMes, type EstadoPlanoMes, type PlanoResumo } from '@/lib/data/planoDoMes'
 
 // A página de um serviço de grupo (Treino Acompanhado ou Pilates), tudo
 // isolado: números, pagamentos em atraso, quem não tem aulas marcadas,
@@ -32,16 +33,18 @@ export default async function PaginaServicoGrupo({
     carregarClientesDoServico(supabase, estudio.id, servico.id, hoje),
     carregarOcupacaoSemana(supabase, estudio.id, servico.id, dias[0], dias[6]),
   ])
-  // Treino Acompanhado: quantos planos de cada cliente estão na app.
-  const planosNaApp: Record<string, number> = {}
+  // Treino Acompanhado: o plano do mês de cada cliente na app do cliente.
+  const planosDoMes: Record<string, EstadoPlanoMes> = {}
   if (chave === 'acompanhado' && clientes.length > 0) {
     const { data } = await supabase
       .from('sessoes')
-      .select('cliente_id')
-      .eq('na_app', true)
+      .select('id, cliente_id, data, na_app, agenda_evento_id')
       .in('cliente_id', clientes.map((c) => c.clienteId))
+      .or(`na_app.eq.true,data.gte.${inicioDoMes(hoje)}`)
       .limit(5000)
-    for (const p of data ?? []) planosNaApp[p.cliente_id as string] = (planosNaApp[p.cliente_id as string] ?? 0) + 1
+    const porCliente = new Map<string, PlanoResumo[]>()
+    for (const p of (data ?? []) as (PlanoResumo & { cliente_id: string })[]) porCliente.set(p.cliente_id, [...(porCliente.get(p.cliente_id) ?? []), p])
+    for (const c of clientes) planosDoMes[c.clienteId] = estadoPlanoDoMes(porCliente.get(c.clienteId) ?? [], hoje)
   }
   const basePath = `/painel/${slug}/${chave}`
   const mostrarInativos = sp.inativos === '1'
@@ -67,7 +70,7 @@ export default async function PaginaServicoGrupo({
           mostrarInativos={mostrarInativos}
           hrefInativos={hrefInativos}
           comPlano={chave === 'acompanhado'}
-          planosNaApp={planosNaApp}
+          planosDoMes={planosDoMes}
         />
       }
     />

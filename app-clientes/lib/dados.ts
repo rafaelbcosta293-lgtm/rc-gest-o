@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { criarSupabase } from './supabase'
+import { aulaVisivel, juntarMarcacoes, type Marcacao } from './vistas'
 
 export type Conta = {
   id: string
@@ -110,3 +111,32 @@ export const planosDeTreino = cache(async (): Promise<Plano[]> => {
   const { data } = await supabase.from('planos').select('id, data, titulo, autor, exercicios').order('data', { ascending: false }).order('id')
   return ((data ?? []) as unknown as Plano[]).map((p) => ({ ...p, exercicios: Array.isArray(p.exercicios) ? p.exercicios : [] }))
 })
+
+const COLUNAS_AULA = 'id, servico, data, hora_inicio, duracao_min, instrutor, lotacao, ocupadas, estado, reserva_abre_em, cancelar_ate'
+
+// Treinos marcados e aulas reservadas, de hoje em diante, numa só lista.
+export async function marcacoesFuturas(hoje: string, agora: Date): Promise<Marcacao[]> {
+  const supabase = await criarSupabase()
+  const [{ data: treinos }, { data: inscricoes }] = await Promise.all([
+    supabase.from('treinos').select('id, data, hora_inicio, duracao_min, servico, instrutor, estado').gte('data', hoje).order('data').order('hora_inicio'),
+    supabase.from('inscricoes').select(`estado, aula:aulas(${COLUNAS_AULA})`).neq('estado', 'Cancelada'),
+  ])
+  const aulas = (inscricoes ?? []).flatMap((i) => {
+    const a = i.aula as unknown as Aula | null
+    return a && a.data >= hoje ? [a] : []
+  })
+  return juntarMarcacoes((treinos ?? []) as Treino[], aulas, agora)
+}
+
+// As aulas que o cliente pode ver para reservar: de hoje em diante, só
+// dos seus serviços (e as que já tem reservadas).
+export async function aulasParaReservar(conta: Conta, hoje: string): Promise<{ aulas: Aula[]; inscrito: Set<string> }> {
+  const supabase = await criarSupabase()
+  const [{ data: aulasData }, { data: inscricoesData }] = await Promise.all([
+    supabase.from('aulas').select(COLUNAS_AULA).gte('data', hoje).order('data').order('hora_inicio'),
+    supabase.from('inscricoes').select('aula_id, estado'),
+  ])
+  const inscrito = new Set((inscricoesData ?? []).filter((i) => i.estado !== 'Cancelada').map((i) => i.aula_id as string))
+  const aulas = ((aulasData ?? []) as Aula[]).filter((a) => aulaVisivel(a, inscrito.has(a.id), conta.servicos))
+  return { aulas, inscrito }
+}

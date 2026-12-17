@@ -226,9 +226,9 @@ export async function carregarFaturacao(
         data: p.data_pagamento,
         cliente: cliente?.nome ?? '—',
         descricao:
-          p.mensalidade === false && !p.inclui_seguro
+          p.mensalidade === false && !p.inclui_seguro && !p.inclui_inscricao && !p.inclui_reativacao
             ? p.nota || 'Pagamento'
-            : descricaoPagamento({ plano: um(p.plano), inclui_inscricao: p.inclui_inscricao, inclui_seguro: p.inclui_seguro, inclui_reativacao: p.inclui_reativacao }),
+            : descricaoPagamento({ plano: um(p.plano), inclui_inscricao: p.inclui_inscricao, inclui_seguro: p.inclui_seguro, inclui_reativacao: p.inclui_reativacao, mensalidade: p.mensalidade }),
         metodo: metodoFaturacao(p.metodo),
         valor: arred(Number(p.valor)),
         recebidoPor: um(p.quem)?.nome ?? um(p.registou)?.nome ?? null,

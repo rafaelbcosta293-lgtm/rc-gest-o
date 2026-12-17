@@ -97,6 +97,43 @@ describe('pagamento só do seguro', () => {
   })
 })
 
+describe('taxas com o valor pago (registo novo)', () => {
+  it('usa o valor pago de cada taxa e a mensalidade é o total sem as taxas', () => {
+    const r = montarRascunho({
+      pagamento: { ...pagamento, valor: 359.5, desconto: 0, valor_inscricao: 30, valor_seguro: 18.5, valor_reativacao: null },
+      plano: { nome: 'Express 8', valor: 330 },
+      cliente,
+      config,
+    })
+    expect(r.linhas.map((l) => [l.tipo, l.preco_com_iva])).toEqual([
+      ['mensalidade', 311],
+      ['inscricao', 30],
+      ['seguro', 18.5],
+    ])
+    expect(totalRascunho(r)).toBe(359.5)
+  })
+
+  it('só taxas: uma linha por taxa, com o valor pago', () => {
+    const r = montarRascunho({
+      pagamento: {
+        ...pagamento,
+        valor: 63.5,
+        mensalidade: false,
+        valor_inscricao: 45,
+        valor_seguro: 18.5,
+        valor_reativacao: null,
+      },
+      plano: { nome: 'Express 8', valor: 330 },
+      cliente,
+      config,
+    })
+    expect(r.linhas.map((l) => [l.tipo, l.preco_com_iva])).toEqual([
+      ['inscricao', 45],
+      ['seguro', 18.5],
+    ])
+  })
+})
+
 describe('montarRascunhoDeVenda', () => {
   const venda = { descricao: 'Água 0,5 L', valor: 1.5, quantidade: 1, metodo: 'MB Way', data: '2026-12-01' }
   it('produto a quem não é cliente: consumidor final, uma linha "outro" por escolher', () => {

@@ -132,6 +132,11 @@ export type DadosParaRascunho = {
     inclui_inscricao: boolean
     inclui_seguro: boolean
     inclui_reativacao: boolean
+    // Valor pago de cada taxa (pagamentos novos). Vazio nos antigos, em
+    // que a taxa só estava marcada e se usa o preço de tabela.
+    valor_inscricao?: number | null
+    valor_seguro?: number | null
+    valor_reativacao?: number | null
     nota: string | null
     // false = pagamento só de um extra (ex.: "registar só o seguro"): o
     // plano que lá está é só o do último pagamento, não foi pago agora.
@@ -177,18 +182,28 @@ export function montarRascunho(d: DadosParaRascunho): RascunhoFatura {
   const [ano, mes] = p.data_pagamento.split('-').map(Number)
   const periodo = `${MESES_PT[(mes ?? 1) - 1]} ${ano}`
 
+  // Pagamento novo: cada taxa tem o valor que foi mesmo pago (com o
+  // desconto que tiver tido) e o "valor" é o total.
+  const comValoresDasTaxas = p.valor_inscricao != null || p.valor_seguro != null || p.valor_reativacao != null
+  const taxas = () => {
+    if (p.inclui_inscricao) linhas.push(linha('inscricao', 'Taxa de inscrição', p.valor_inscricao ?? numeroConfig(config.taxa_inscricao)))
+    if (p.inclui_seguro) linhas.push(linha('seguro', 'Seguro anual', p.valor_seguro ?? numeroConfig(config.seguro_anual)))
+    if (p.inclui_reativacao) linhas.push(linha('reativacao', 'Taxa de reativação', p.valor_reativacao ?? numeroConfig(config.taxa_reativacao)))
+  }
+
   const linhas: LinhaRascunho[] = []
   if (p.mensalidade === false) {
+    if (comValoresDasTaxas) taxas()
     // Só o extra, pelo valor que foi mesmo pago.
-    linhas.push(p.inclui_seguro ? linha('seguro', 'Seguro anual', Number(p.valor)) : linha('outro', p.nota || 'Pagamento', Number(p.valor)))
-  } else if (d.plano) {
-    const precoComDesconto = Number(d.plano.valor) - (p.desconto || 0)
-    linhas.push(linha('mensalidade', `Mensalidade ${d.plano.nome} — ${periodo}`, precoComDesconto))
-  }
-  if (p.mensalidade !== false) {
-    if (p.inclui_inscricao) linhas.push(linha('inscricao', 'Taxa de inscrição', numeroConfig(config.taxa_inscricao)))
-    if (p.inclui_seguro) linhas.push(linha('seguro', 'Seguro anual', numeroConfig(config.seguro_anual)))
-    if (p.inclui_reativacao) linhas.push(linha('reativacao', 'Taxa de reativação', numeroConfig(config.taxa_reativacao)))
+    else linhas.push(p.inclui_seguro ? linha('seguro', 'Seguro anual', Number(p.valor)) : linha('outro', p.nota || 'Pagamento', Number(p.valor)))
+  } else {
+    if (d.plano) {
+      const precoComDesconto = comValoresDasTaxas
+        ? Number(p.valor) - Number(p.valor_inscricao ?? 0) - Number(p.valor_seguro ?? 0) - Number(p.valor_reativacao ?? 0)
+        : Number(d.plano.valor) - (p.desconto || 0)
+      linhas.push(linha('mensalidade', `Mensalidade ${d.plano.nome} — ${periodo}`, precoComDesconto))
+    }
+    taxas()
   }
   // Sem nada selecionado (não devia acontecer): uma linha com o valor pago.
   if (linhas.length === 0) linhas.push(linha('mensalidade', `Mensalidade — ${periodo}`, Number(p.valor)))

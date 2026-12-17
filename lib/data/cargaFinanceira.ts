@@ -11,6 +11,7 @@ type LinhaPagamento = {
   data_pagamento: string
   valido_ate: string
   mensalidade: boolean | null
+  valor_mensalidade: number | string | null
   clientes: { estudio_id: number } | { estudio_id: number }[]
 }
 
@@ -25,7 +26,7 @@ export async function carregarPagamentosAnalise(
     (de, ate) =>
       supabase
         .from('pagamentos_ativos')
-        .select('cliente_id, valor, desconto, metodo, plano_id, data_pagamento, valido_ate, mensalidade, clientes!inner(estudio_id)')
+        .select('cliente_id, valor, valor_mensalidade, desconto, metodo, plano_id, data_pagamento, valido_ate, mensalidade, clientes!inner(estudio_id)')
         .order('id')
         .range(de, ate),
     { emParalelo: 6 }
@@ -35,17 +36,22 @@ export async function carregarPagamentosAnalise(
   for (const p of data) {
     const c = Array.isArray(p.clientes) ? p.clientes[0] : p.clientes
     if (!c || !idsEstudios.has(c.estudio_id)) continue
-    pagamentos.push({
+    const base = {
       cliente_id: p.cliente_id,
       estudio_id: c.estudio_id,
-      valor: Number(p.valor),
       desconto: Number(p.desconto ?? 0),
       metodo: p.metodo,
       plano_id: p.plano_id,
       data_pagamento: p.data_pagamento,
       valido_ate: p.valido_ate,
-      mensalidade: p.mensalidade !== false,
-    })
+    }
+    const total = Number(p.valor)
+    const daMensalidade = p.mensalidade !== false && p.valor_mensalidade != null ? Number(p.valor_mensalidade) : total
+    // Inscrição/seguro pagos junto com a mensalidade: contam em euros,
+    // mas à parte (não são mensalidade, nem entram no MRR).
+    const taxas = Math.round((total - daMensalidade) * 100) / 100
+    pagamentos.push({ ...base, valor: daMensalidade, mensalidade: p.mensalidade !== false })
+    if (taxas > 0) pagamentos.push({ ...base, valor: taxas, desconto: 0, mensalidade: false })
   }
   return pagamentos
 }

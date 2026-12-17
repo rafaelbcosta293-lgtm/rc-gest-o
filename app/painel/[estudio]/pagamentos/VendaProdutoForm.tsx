@@ -22,12 +22,18 @@ export default function VendaProdutoForm({
   estudioId,
   produtos,
   clientes,
+  clienteFixo = null,
+  voltar = null,
   action,
 }: {
   slug: string
   estudioId: number
   produtos: ProdutoVenda[]
   clientes: ClienteOpcao[]
+  // Venda feita na ficha de pagamentos de um cliente: o cliente já está
+  // escolhido e, ao registar, volta-se a essa ficha.
+  clienteFixo?: { id: string; nome: string; nif: string | null } | null
+  voltar?: string | null
   action: (formData: FormData) => void
 }) {
   const [produtoId, setProdutoId] = useState('')
@@ -42,7 +48,13 @@ export default function VendaProdutoForm({
     <form action={action} className="rounded-xl border border-border-subtle bg-surface p-4">
       <input type="hidden" name="estudio_slug" value={slug} />
       <input type="hidden" name="estudio_id" value={estudioId} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_90px_120px_1fr_1.5fr_auto] lg:items-end">
+      {voltar && <input type="hidden" name="voltar" value={voltar} />}
+      {clienteFixo && <input type="hidden" name="cliente_id" value={clienteFixo.id} />}
+      <div
+        className={`grid grid-cols-1 gap-3 sm:grid-cols-2 lg:items-end ${
+          clienteFixo ? 'lg:grid-cols-[2fr_90px_120px_1fr_auto]' : 'lg:grid-cols-[2fr_90px_120px_1fr_1.5fr_auto]'
+        }`}
+      >
         <div className="flex flex-col gap-0.5">
           <label className={labelCls}>Produto</label>
           <select
@@ -55,18 +67,24 @@ export default function VendaProdutoForm({
             }}
             className={inputCls}
           >
-            <option value="">— escolhe um produto —</option>
-            {categorias.map((c) => (
-              <optgroup key={c} label={c}>
-                {produtos
-                  .filter((p) => p.categoria === c)
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.nome} · {eur(p.valor)}
-                    </option>
-                  ))}
-              </optgroup>
-            ))}
+            <option value="">— escolhe o produto —</option>
+            {categorias.length === 1
+              ? produtos.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome} · {eur(p.valor)}
+                  </option>
+                ))
+              : categorias.map((c) => (
+                  <optgroup key={c} label={c}>
+                    {produtos
+                      .filter((p) => p.categoria === c)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.nome} · {eur(p.valor)}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
           </select>
         </div>
         <div className="flex flex-col gap-0.5">
@@ -108,16 +126,22 @@ export default function VendaProdutoForm({
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-0.5">
-          <label className={labelCls}>Cliente (opcional)</label>
-          <ClienteCombobox clientes={clientes} placeholder="Sem cliente — escreve para associar" />
-        </div>
+        {!clienteFixo && (
+          <div className="flex flex-col gap-0.5">
+            <label className={labelCls}>Cliente (opcional)</label>
+            <ClienteCombobox clientes={clientes} placeholder="Sem cliente — escreve para associar" />
+          </div>
+        )}
         <SubmitButton pendingText="A registar…" className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
           Registar venda
         </SubmitButton>
       </div>
 
-      <EscolhaFatura className="mt-3" mostrarNome rotuloNome="Nome na fatura (se não for cliente)" />
+      {clienteFixo ? (
+        <EscolhaFatura className="mt-3" nifInicial={clienteFixo.nif} />
+      ) : (
+        <EscolhaFatura className="mt-3" mostrarNome rotuloNome="Nome na fatura (se não for cliente)" />
+      )}
     </form>
   )
 }

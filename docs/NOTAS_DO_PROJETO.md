@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (69 ficheiros, 588 testes),
+`npx eslint app components lib`, `npx vitest run` (70 ficheiros, 595 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (3
@@ -219,6 +219,29 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - O teclado com o nº de cliente continua igual. O cabeçalho
   `Permissions-Policy` da app do cliente deixa usar a câmara (só a própria
   app).
+
+## Registo de pagamentos (17 de dezembro de 2026)
+
+- Pedido do Rafael: "selecionar o tipo de produto ou serviço e só depois
+  abre o formulário". Na ficha de pagamentos do cliente escolhe-se
+  primeiro "O que está a pagar?" (`RegistarPagamento.tsx`): um serviço
+  (só os que têm planos), as taxas (Inscrição, Seguro, Reativação),
+  "Usar voucher" ou uma categoria de produtos (Bar, Merchandising). Só
+  depois aparece o formulário disso. Na página de Pagamentos o mesmo:
+  "Pagamento de um cliente", "Voucher de oferta" ou uma categoria
+  (`EscolherRegisto.tsx`).
+- Inscrição, seguro e reativação já não são quadradinhos: escolhem-se
+  como um serviço, com valor e desconto próprios (preço de tabela em
+  config). Um serviço junta-se com as taxas num só pagamento. O `valor`
+  do pagamento é o total (entra na caixa); cada taxa fica em
+  `valor_inscricao`/`valor_seguro`/`valor_reativacao` e a base calcula
+  `valor_mensalidade` (total sem taxas), que é o que contam o MRR e o
+  "último valor" (`v_resumo_pagamentos_cliente`). Só taxas = pagamento
+  com `mensalidade = false`, com o plano e a validade da última
+  mensalidade. Regras em `lib/data/taxas.ts`.
+- Pagamentos antigos (antes de 17 de dezembro de 2026) têm as colunas
+  das taxas vazias: neles o `valor` era só a mensalidade e as taxas não
+  entraram na caixa.
 
 ## SMS
 

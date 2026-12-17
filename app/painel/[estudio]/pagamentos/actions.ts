@@ -11,6 +11,9 @@ import { criarPedidoFatura, criarPedidoFaturaDeVenda } from '@/lib/data/pedidosF
 import { normalizarNif, nifValido } from '@/lib/data/faturas'
 import { calcularTransicaoAutomatica } from '@/lib/data/estadoClientes'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { colunasDasTaxas, lerEuros, somarTaxas, taxasDoFormulario } from '@/lib/data/taxas'
+
+const METODOS_VENDA = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
 
 function campoOuNull(formData: FormData, nome: string) {
   const v = formData.get(nome)
@@ -21,59 +24,84 @@ function campoOuNull(formData: FormData, nome: string) {
 export async function criarPagamento(formData: FormData) {
   const estudioSlug = formData.get('estudio_slug') as string
   const clienteId = formData.get('cliente_id') as string
+  const voltar = (erro?: string): never =>
+    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}${erro ? `?error=${encodeURIComponent(erro)}` : ''}`)
 
-  // Plano, valor, método, data de pagamento e válido até são sempre
-  // obrigatórios — o formulário já impede isto com "required", mas
-  // confirma-se aqui também (nunca confiar só na validação do browser).
+  // O que se está a pagar: um plano (mensalidade de um serviço) e/ou as
+  // taxas (inscrição, seguro, reativação), cada uma com o valor pago.
+  // O "valor" do pagamento é o total — é esse que entra na caixa.
   const planoId = campoOuNull(formData, 'plano_id')
+  const { taxas, erro: erroTaxas } = taxasDoFormulario(formData)
+  if (erroTaxas) voltar(erroTaxas)
+  const soTaxas = !planoId
+  if (soTaxas && Object.keys(taxas).length === 0) voltar('Escolhe o que está a pagar.')
+
   const valorBruto = campoOuNull(formData, 'valor')
   const descontoBruto = campoOuNull(formData, 'desconto')
   const metodo = campoOuNull(formData, 'metodo')
-  const dataPagamento = campoOuNull(formData, 'data_pagamento')
-  const validoAte = campoOuNull(formData, 'valido_ate')
-  if (!planoId || !valorBruto || !metodo || !dataPagamento || !validoAte) {
-    redirect(
-      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(
-        'Plano, valor, método, data de pagamento e válido até são obrigatórios.'
-      )}`
-    )
+  const dataPagamento = campoOuNull(formData, 'data_pagamento') ?? hojeEmLisboa()
+  const validoAteForm = campoOuNull(formData, 'valido_ate')
+  // Confirma-se aqui também (nunca confiar só na validação do browser).
+  if (!metodo || !METODOS_VENDA.includes(metodo)) voltar('Escolhe o método de pagamento.')
+  const valorMensalidade = soTaxas ? 0 : lerEuros(valorBruto)
+  if (!soTaxas && (valorMensalidade === null || valorMensalidade < 0 || !validoAteForm)) {
+    voltar('Plano, valor e válido até são obrigatórios.')
   }
+  const total = Math.round(((valorMensalidade ?? 0) + somarTaxas(taxas)) * 100) / 100
 
   // A fatura pede-se sempre: só se escolhe com ou sem contribuinte.
   const fatura = faturaDoFormulario(formData)
-  if (fatura.erro) {
-    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(fatura.erro)}`)
-  }
+  if (fatura.erro) voltar(fatura.erro)
 
   const supabase = await createClient()
   const { data: userData } = await supabase.auth.getUser()
   // Quem recebeu (a pessoa, não a conta do estúdio).
   const quemFez = await lerQuemFez(formData)
 
+  // Só taxas: não é mensalidade (não mexe em "em dia" nem no estado).
+  // Fica com o plano e a validade da última mensalidade, como os
+  // seguros pagos à parte sempre ficaram.
+  let planoGravado = planoId
+  let validoAte = validoAteForm
+  if (soTaxas) {
+    const { data: ultima, error: erroUltima } = await supabase
+      .from('pagamentos_ativos')
+      .select('plano_id, valido_ate')
+      .eq('cliente_id', clienteId)
+      .eq('mensalidade', true)
+      .order('data_pagamento', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (erroUltima) voltar(erroUltima.message)
+    planoGravado = ultima?.plano_id ?? null
+    validoAte = ultima?.valido_ate ?? dataPagamento
+  }
+
   const [{ data: inserido, error }, { data: plano }] = await Promise.all([
-    supabase.from('pagamentos').insert({
-      cliente_id: clienteId,
-      plano_id: planoId,
-      valor: Number(valorBruto),
-      desconto: descontoBruto ? Number(descontoBruto) : 0,
-      metodo,
-      data_pagamento: dataPagamento,
-      valido_ate: validoAte,
-      inclui_inscricao: formData.get('inclui_inscricao') === 'on',
-      inclui_seguro: formData.get('inclui_seguro') === 'on',
-      inclui_reativacao: formData.get('inclui_reativacao') === 'on',
-      nota: campoOuNull(formData, 'nota'),
-      registado_por: userData.user?.id ?? null,
-      quem_fez: quemFez,
-    }).select('id').single(),
-    supabase.from('planos').select('sessoes_por_semana, servico_id').eq('id', planoId).maybeSingle(),
+    supabase
+      .from('pagamentos')
+      .insert({
+        cliente_id: clienteId,
+        plano_id: planoGravado,
+        valor: total,
+        desconto: !soTaxas && descontoBruto ? Number(descontoBruto) : 0,
+        metodo,
+        data_pagamento: dataPagamento,
+        valido_ate: validoAte,
+        mensalidade: !soTaxas,
+        ...colunasDasTaxas(taxas),
+        nota: campoOuNull(formData, 'nota')?.slice(0, 300) ?? null,
+        registado_por: userData.user?.id ?? null,
+        quem_fez: quemFez,
+      })
+      .select('id')
+      .single(),
+    soTaxas
+      ? Promise.resolve({ data: null })
+      : supabase.from('planos').select('sessoes_por_semana, servico_id').eq('id', planoId).maybeSingle(),
   ])
 
-  if (error) {
-    redirect(
-      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(error.message)}`
-    )
-  }
+  if (error) voltar(error.message)
 
   // Uma mensalidade paga é o sinal mais forte de que o cliente está
   // ativo: reativa sempre, mesmo que o estado tivesse sido alterado à
@@ -84,7 +112,7 @@ export async function criarPagamento(formData: FormData) {
   //
   // Pagamento de outro serviço (aulas de grupo, nutrição): ativa a
   // inscrição nesse serviço e não mexe no estado nem na frequência de PT.
-  await ativarPeloPlano(supabase, clienteId, plano, dataPagamento)
+  if (!soTaxas) await ativarPeloPlano(supabase, clienteId, plano, dataPagamento)
 
   // Pedido de fatura: só cria um pedido pendente — nunca emite nada
   // daqui (emite-se na Faturação). O NIF indicado fica na ficha; em
@@ -104,93 +132,10 @@ export async function criarPagamento(formData: FormData) {
   revalidatePath(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
   revalidatePath(`/painel/${estudioSlug}/clientes`)
   revalidatePath(`/painel/${estudioSlug}/clientes/${clienteId}`)
+  revalidatePath(`/painel/${estudioSlug}/fecho-caixa`)
   revalidatePath('/painel/admin', 'layout')
-  if (erroFatura) {
-    redirect(
-      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(
-        `Pagamento registado, mas o pedido de fatura falhou: ${erroFatura}`
-      )}`
-    )
-  }
-  redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
-}
-
-// Regista só a renovação do seguro, sem exigir uma mensalidade junto
-// (ao contrário de criarPagamento, que serve para o pagamento completo).
-// Não mexe no estado da mensalidade do cliente: reaproveita o plano e o
-// "válido até" do último pagamento já existente (ou, não havendo
-// nenhum, usa a própria data deste pagamento) — nunca pior do que já
-// estava, só acrescenta o seguro.
-export async function registarPagamentoSeguro(formData: FormData) {
-  const estudioSlug = formData.get('estudio_slug') as string
-  const clienteId = formData.get('cliente_id') as string
-  const valor = Number(formData.get('valor'))
-  const dataPagamento =
-    campoOuNull(formData, 'data_pagamento') ?? hojeEmLisboa()
-  const fatura = faturaDoFormulario(formData)
-  if (fatura.erro) {
-    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(fatura.erro)}`)
-  }
-  const supabase = await createClient()
-  const { data: userData } = await supabase.auth.getUser()
-  const quemFez = await lerQuemFez(formData)
-
-  const { data: ultimoPagamento, error: erroUltimo } = await supabase
-    .from('pagamentos_ativos')
-    .select('plano_id, valido_ate')
-    .eq('cliente_id', clienteId)
-    .eq('mensalidade', true)
-    .order('data_pagamento', { ascending: false })
-    .limit(1)
-    .maybeSingle()
-
-  if (erroUltimo) {
-    redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(erroUltimo.message)}`)
-  }
-
-  const { data: inserido, error } = await supabase.from('pagamentos').insert({
-    cliente_id: clienteId,
-    plano_id: ultimoPagamento?.plano_id ?? null,
-    valor,
-    data_pagamento: dataPagamento,
-    valido_ate: ultimoPagamento?.valido_ate ?? dataPagamento,
-    inclui_seguro: true,
-    // Um seguro é um extra: conta em euros, nunca como mensalidade
-    // (não faz de ninguém um cliente ativo ou pagante).
-    mensalidade: false,
-    nota: 'Pagamento do seguro',
-    registado_por: userData.user?.id ?? null,
-    quem_fez: quemFez,
-  }).select('id').single()
-
-  if (error) {
-    redirect(
-      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(error.message)}`
-    )
-  }
-
-  // Fatura do seguro: só o pedido (emite-se na Faturação).
-  let erroFatura: string | null = null
-  if (inserido?.id) {
-    if (!fatura.consumidorFinal && fatura.nif) await supabase.from('clientes').update({ nif: fatura.nif }).eq('id', clienteId)
-    erroFatura = await criarPedidoFatura(supabase, {
-      pagamentoId: inserido.id,
-      pedidoPor: userData.user?.id ?? null,
-      consumidorFinal: fatura.consumidorFinal,
-    })
-  }
-
-  revalidatePath(`/painel/${estudioSlug}/pagamentos`)
-  revalidatePath(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
-  revalidatePath('/painel/admin', 'layout')
-  if (erroFatura) {
-    redirect(
-      `/painel/${estudioSlug}/pagamentos/${clienteId}?error=${encodeURIComponent(
-        `Seguro registado, mas o pedido de fatura falhou: ${erroFatura}`
-      )}`
-    )
-  }
-  redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}`)
+  if (erroFatura) voltar(`Pagamento registado, mas o pedido de fatura falhou: ${erroFatura}`)
+  redirect(`/painel/${estudioSlug}/pagamentos/${clienteId}?pago=${total.toFixed(2)}`)
 }
 
 // "Pedir fatura" de um pagamento que já estava registado sem ela (ou
@@ -302,12 +247,17 @@ export async function anularPagamento(formData: FormData) {
 // Fica em receitas_outras com a categoria do produto: entra nas contas
 // em euros e no fecho de caixa, nunca como mensalidade nem como cliente.
 
-const METODOS_VENDA = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
-
-function voltarVendas(slug: string, params: Record<string, string> = {}): never {
-  const qs = new URLSearchParams(params).toString()
+function voltarVendas(slug: string, params: Record<string, string> = {}, destino: string | null = null): never {
   revalidatePath(`/painel/${slug}/pagamentos`)
   revalidatePath(`/painel/${slug}/fecho-caixa`)
+  // Venda feita na ficha de pagamentos de um cliente: volta lá, com a
+  // mensagem na mesma chave da ficha ("error") ou a confirmação.
+  if (destino && destino.startsWith(`/painel/${slug}/pagamentos/`) && /^[/\w-]+$/.test(destino)) {
+    revalidatePath(destino)
+    const erro = params.erroVenda
+    redirect(`${destino}?${erro ? `error=${encodeURIComponent(erro)}` : `venda=${params.venda ?? 'ok'}`}`)
+  }
+  const qs = new URLSearchParams(params).toString()
   redirect(`/painel/${slug}/pagamentos${qs ? `?${qs}` : ''}#vendas`)
 }
 
@@ -319,10 +269,11 @@ export async function registarVendaProduto(formData: FormData) {
   const metodo = campoOuNull(formData, 'metodo')
   const clienteId = campoOuNull(formData, 'cliente_id')
   const valorTexto = campoOuNull(formData, 'valor')
+  const destino = campoOuNull(formData, 'voltar')
   if (!estudioId || !produtoId || !metodo || !(quantidade >= 1 && quantidade <= 999)) {
-    voltarVendas(slug, { erroVenda: 'Escolhe o produto, a quantidade e o método de pagamento.' })
+    voltarVendas(slug, { erroVenda: 'Escolhe o produto, a quantidade e o método de pagamento.' }, destino)
   }
-  if (!METODOS_VENDA.includes(metodo)) voltarVendas(slug, { erroVenda: 'Método de pagamento inválido.' })
+  if (!METODOS_VENDA.includes(metodo)) voltarVendas(slug, { erroVenda: 'Método de pagamento inválido.' }, destino)
 
   const supabase = await createClient()
   const { data: produto, error: erroProduto } = await supabase
@@ -330,18 +281,18 @@ export async function registarVendaProduto(formData: FormData) {
     .select('id, nome, valor, ativo, categoria:produto_categorias(nome)')
     .eq('id', produtoId)
     .maybeSingle()
-  if (erroProduto || !produto || !produto.ativo) voltarVendas(slug, { erroVenda: 'Produto não encontrado.' })
+  if (erroProduto || !produto || !produto.ativo) voltarVendas(slug, { erroVenda: 'Produto não encontrado.' }, destino)
 
   const precoTabela = Math.round(Number(produto.valor) * quantidade * 100) / 100
   const valor = valorTexto ? Number(valorTexto.replace(/\s/g, '').replace(',', '.')) : precoTabela
-  if (!Number.isFinite(valor) || valor < 0) voltarVendas(slug, { erroVenda: 'O total não é um valor válido.' })
+  if (!Number.isFinite(valor) || valor < 0) voltarVendas(slug, { erroVenda: 'O total não é um valor válido.' }, destino)
 
   const categoria = produto.categoria as unknown as { nome: string } | { nome: string }[] | null
   const nomeCategoria = (Array.isArray(categoria) ? categoria[0]?.nome : categoria?.nome) ?? 'Produtos'
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(new Date())
 
   const fatura = faturaDoFormulario(formData)
-  if (fatura.erro) voltarVendas(slug, { erroVenda: fatura.erro })
+  if (fatura.erro) voltarVendas(slug, { erroVenda: fatura.erro }, destino)
 
   const { data: inserida, error } = await supabase.from('receitas_outras').insert({
     estudio_id: estudioId,
@@ -355,14 +306,14 @@ export async function registarVendaProduto(formData: FormData) {
     quantidade,
     cliente_id: clienteId,
   }).select('id').single()
-  if (error) voltarVendas(slug, { erroVenda: error.message })
+  if (error) voltarVendas(slug, { erroVenda: error.message }, destino)
 
   if (inserida?.id) {
     const erroFatura = await pedirFaturaDeVenda(supabase, inserida.id, clienteId, fatura)
-    if (erroFatura) voltarVendas(slug, { erroVenda: `Venda registada, mas o pedido de fatura falhou: ${erroFatura}` })
-    voltarVendas(slug, { venda: 'fatura' })
+    if (erroFatura) voltarVendas(slug, { erroVenda: `Venda registada, mas o pedido de fatura falhou: ${erroFatura}` }, destino)
+    voltarVendas(slug, { venda: 'fatura' }, destino)
   }
-  voltarVendas(slug, { venda: 'ok' })
+  voltarVendas(slug, { venda: 'ok' }, destino)
 }
 
 // A escolha da fatura (componente EscolhaFatura): "Com contribuinte",

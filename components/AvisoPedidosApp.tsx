@@ -86,7 +86,7 @@ export default async function AvisoPedidosApp({ supabase, estudioId, slug }: { s
                   <strong>{c ? nomeCurto(c.nome, c.nome_preferido) : 'Cliente'}</strong> quer oferecer {v ? resumoPedidoVoucher(v) : 'um voucher'}
                   {v?.mensagem && <span className="opacity-80"> — “{v.mensagem}”</span>}
                 </span>
-                <Link href={`/painel/${slug}/pagamentos?pedidoVoucher=${p.id}#vouchers`} className="font-medium underline underline-offset-2">
+                <Link href={`/painel/${slug}/pagamentos?pedidoVoucher=${p.id}#registar`} className="font-medium underline underline-offset-2">
                   Registar a venda
                 </Link>
                 <form action={recusarPedidoApp} className="flex items-center gap-1">

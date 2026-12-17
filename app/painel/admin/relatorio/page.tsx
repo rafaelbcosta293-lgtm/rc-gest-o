@@ -52,7 +52,7 @@ export default async function RelatorioConsolidadoPage({
     supabase.from('clientes').select('id, estudio_id, estado').eq('cliente_pt', true).eq('teste', false),
     supabase.from('activities').select('tipo, criado_em').in('tipo', ['Cancelamento', 'Suspensão', 'Reativação']),
     supabase.from('alerts').select('estudio_id, severidade').neq('estado', 'Resolvido'),
-    supabase.from('pagamentos_ativos').select('cliente_id, valor, data_pagamento, valido_ate, mensalidade').gte('data_pagamento', inicio),
+    supabase.from('pagamentos_ativos').select('cliente_id, valor, valor_mensalidade, data_pagamento, valido_ate, mensalidade').gte('data_pagamento', inicio),
   ])
 
   for (const erro of [erroLeads, erroClientes, erroAtividades, erroAlertas, erroPagamentos]) {
@@ -71,7 +71,8 @@ export default async function RelatorioConsolidadoPage({
     // Clientes e MRR: só mensalidades (seguros e extras contam só em €).
     if (!p.mensalidade) continue
     if (!maisRecentePorCliente.has(p.cliente_id)) {
-      maisRecentePorCliente.set(p.cliente_id, { valor: p.valor, valido_ate: p.valido_ate })
+      // Só a mensalidade: a inscrição e o seguro pagos junto não são receita mensal.
+      maisRecentePorCliente.set(p.cliente_id, { valor: Number(p.valor_mensalidade ?? p.valor), valido_ate: p.valido_ate })
     }
   }
   const mrr = mrrAtual(Array.from(maisRecentePorCliente.values()), hoje)

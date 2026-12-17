@@ -5,8 +5,9 @@ import { fmt } from '@/lib/data/presencas'
 import { segurosPorPagar } from '@/lib/data/clientes'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
-import VendaProdutoForm, { type ProdutoVenda } from './VendaProdutoForm'
-import VoucherForm, { type PedidoVoucherForm, type PlanoVoucher } from './VoucherForm'
+import type { ProdutoVenda } from './VendaProdutoForm'
+import type { PedidoVoucherForm, PlanoVoucher } from './VoucherForm'
+import EscolherRegisto from './EscolherRegisto'
 import { lerPedidoVoucher, resumoPedidoVoucher } from '@/lib/appClientes/pedidos'
 import { anularVendaProduto, anularVoucher, pedirFaturaDaVenda, registarVendaProduto, venderVoucher } from './actions'
 import FaturaDaVenda from './FaturaDaVenda'
@@ -298,6 +299,21 @@ export default async function PagamentosPage({
         .
       </p>
 
+      <EscolherRegisto
+        slug={slug}
+        estudioId={estudio.id}
+        clientes={clientesBase.map((c) => ({ id: c.id, nome: c.nome }))}
+        planos={planosVoucher}
+        servicos={servicos}
+        produtos={produtos}
+        pessoas={pessoas}
+        euId={euId}
+        pedido={pedidoDoVoucher}
+        inicial={pedidoDoVoucher || erroVoucher ? 'voucher' : null}
+        venderVoucher={venderVoucher}
+        registarVenda={registarVendaProduto}
+      />
+
       <ListaPagamentos
         slug={slug}
         atrasados={linhasAtrasados}
@@ -307,8 +323,9 @@ export default async function PagamentosPage({
       />
 
       <section id="vouchers" className="mt-10 scroll-mt-24">
-        <h2 className="text-lg font-bold text-foreground">Vouchers de oferta</h2>
-        <p className="mt-1 text-sm text-muted">Oferta para outra pessoa, que não precisa de ser cliente.</p>
+        {(vouchersPorUsar.length > 0 || erroVoucher || voucherFeito) && (
+          <h2 className="text-lg font-bold text-foreground">Vouchers de oferta</h2>
+        )}
         {erroVoucher && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVoucher}</p>}
         {voucherFeito === 'anulado' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Voucher anulado.</p>}
         {voucherFeito === 'fatura' && (
@@ -320,19 +337,6 @@ export default async function PagamentosPage({
             {faturaPedida === 'pedida' && ' Fatura pedida à Administração.'}
           </p>
         )}
-
-        <div className="mt-3">
-          <VoucherForm
-            slug={slug}
-            estudioId={estudio.id}
-            planos={planosVoucher}
-            servicos={servicos}
-            pessoas={pessoas}
-            euId={euId}
-            pedido={pedidoDoVoucher}
-            action={venderVoucher}
-          />
-        </div>
 
         {vouchersPorUsar.length > 0 && (
           <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
@@ -412,35 +416,21 @@ export default async function PagamentosPage({
       </section>
 
       <section id="vendas" className="mt-10 scroll-mt-24">
-        <h2 className="text-lg font-bold text-foreground">Venda de produtos</h2>
-        <p className="mt-1 text-sm text-muted">Bar, merchandising e outros produtos.</p>
+        {(vendasHoje.length > 0 || erroVenda || venda) && <h2 className="text-lg font-bold text-foreground">Vendas de hoje</h2>}
         {erroVenda && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVenda}</p>}
         {venda === 'ok' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda registada.</p>}
         {venda === 'anulada' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda anulada.</p>}
         {venda === 'fatura' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Fatura pedida à Administração.</p>}
-
-        <div className="mt-3">
-          {produtos.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border-subtle p-5 text-sm text-muted">
-              Ainda não há produtos. A administração cria-os em Administração → Serviços / Produtos.
-            </p>
-          ) : (
-            <VendaProdutoForm
-              slug={slug}
-              estudioId={estudio.id}
-              produtos={produtos}
-              clientes={clientesBase.map((c) => ({ id: c.id, nome: c.nome }))}
-              action={registarVendaProduto}
-            />
-          )}
-        </div>
+        {produtos.length === 0 && (
+          <p className="mt-3 text-xs text-muted">Ainda não há produtos. A administração cria-os em Administração → Serviços / Produtos.</p>
+        )}
 
         {vendasHoje.length > 0 && (
           <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
-                  <th className="px-4 py-2 font-semibold">Vendas de hoje</th>
+                  <th className="px-4 py-2 font-semibold">Produto</th>
                   <th className="px-4 py-2 font-semibold">Categoria</th>
                   <th className="px-4 py-2 font-semibold">Cliente</th>
                   <th className="px-4 py-2 font-semibold">Método</th>

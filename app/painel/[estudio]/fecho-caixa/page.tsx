@@ -169,7 +169,7 @@ export default async function FechoCaixaPage({
   const { data: pagamentosHojeData, error: erroPagamentos } = idsClientes.length
     ? await supabase
         .from('pagamentos_ativos')
-        .select('valor, metodo, inclui_inscricao, inclui_seguro, inclui_reativacao, cliente:clientes(nome), plano:planos(nome)')
+        .select('valor, metodo, mensalidade, inclui_inscricao, inclui_seguro, inclui_reativacao, cliente:clientes(nome), plano:planos(nome)')
         .in('cliente_id', idsClientes)
         .eq('data_pagamento', hoje)
     : { data: [], error: null }
@@ -181,6 +181,7 @@ export default async function FechoCaixaPage({
   type PagamentoHoje = {
     valor: number
     metodo: string | null
+    mensalidade: boolean
     inclui_inscricao: boolean
     inclui_seguro: boolean
     inclui_reativacao: boolean

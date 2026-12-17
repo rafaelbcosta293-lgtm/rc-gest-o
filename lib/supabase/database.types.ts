@@ -484,6 +484,16 @@ export type Pagamento = {
   inclui_inscricao: boolean
   inclui_seguro: boolean
   inclui_reativacao: boolean
+  // false = pagamento só de taxas/extras: conta em euros, não como
+  // mensalidade (não põe ninguém "em dia").
+  mensalidade: boolean
+  // Quanto se pagou de cada taxa (dentro do "valor", que é o total).
+  // Vazio nos pagamentos antigos, em que o "valor" era só a mensalidade.
+  valor_inscricao: number | null
+  valor_seguro: number | null
+  valor_reativacao: number | null
+  // Calculado pela base de dados: o total sem as taxas.
+  valor_mensalidade: number
   nota: string | null
   // Mensalidade paga com um voucher de oferta (ver lib/data/vouchers.ts):
   // vale 0 € — o dinheiro contou no dia em que o voucher foi vendido — e

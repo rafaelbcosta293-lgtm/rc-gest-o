@@ -1,3 +1,5 @@
+import { nomeDasTaxas } from './taxas'
+
 function arredondar(valor: number): number {
   return Math.round(valor * 100) / 100
 }
@@ -38,14 +40,17 @@ export function somarPorGrupoMetodo(
 }
 
 // A "descrição" que aparece junto do nome do sócio no fecho em papel —
-// o nome do plano, ou "Seguro" quando é só o seguro a ser pago à
-// parte (ver registarPagamentoSeguro, que não associa plano nenhum).
+// o nome do plano e as taxas, ou só as taxas ("Inscrição + Seguro")
+// num pagamento só de taxas. Sem plano nem taxa marcada: "Seguro" (os
+// seguros antigos, registados sem plano).
 export function descricaoPagamento(p: {
   plano: { nome: string } | null
   inclui_inscricao: boolean
   inclui_seguro: boolean
   inclui_reativacao: boolean
+  mensalidade?: boolean
 }): string {
+  if (p.mensalidade === false && (p.inclui_inscricao || p.inclui_seguro || p.inclui_reativacao)) return nomeDasTaxas(p)
   if (!p.plano) return 'Seguro'
   const partes = [p.plano.nome.trim()]
   if (p.inclui_inscricao) partes.push('inscrição')

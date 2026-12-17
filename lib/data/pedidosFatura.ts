@@ -34,7 +34,7 @@ export async function criarPedidoFatura(
   const { data: pagamento, error: erroPag } = await supabase
     .from('pagamentos')
     .select(
-      'id, cliente_id, valor, desconto, metodo, data_pagamento, valido_ate, inclui_inscricao, inclui_seguro, inclui_reativacao, nota, anulado_em, mensalidade, voucher, plano:planos(nome, valor, servico:servicos(chave)), cliente:clientes(id, nome, nif, morada, morada_numero, codigo_postal, cidade, email, estudio_id)'
+      'id, cliente_id, valor, desconto, metodo, data_pagamento, valido_ate, inclui_inscricao, inclui_seguro, inclui_reativacao, valor_inscricao, valor_seguro, valor_reativacao, nota, anulado_em, mensalidade, voucher, plano:planos(nome, valor, servico:servicos(chave)), cliente:clientes(id, nome, nif, morada, morada_numero, codigo_postal, cidade, email, estudio_id)'
     )
     .eq('id', pagamentoId)
     .maybeSingle()
@@ -69,6 +69,9 @@ export async function criarPedidoFatura(
       inclui_inscricao: pagamento.inclui_inscricao,
       inclui_seguro: pagamento.inclui_seguro,
       inclui_reativacao: pagamento.inclui_reativacao,
+      valor_inscricao: pagamento.valor_inscricao == null ? null : Number(pagamento.valor_inscricao),
+      valor_seguro: pagamento.valor_seguro == null ? null : Number(pagamento.valor_seguro),
+      valor_reativacao: pagamento.valor_reativacao == null ? null : Number(pagamento.valor_reativacao),
       nota: pagamento.nota,
       mensalidade: pagamento.mensalidade,
     },

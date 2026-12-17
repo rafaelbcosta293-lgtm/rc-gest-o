@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { CheckCircle2, Delete, AlertTriangle, HeartHandshake } from 'lucide-react'
 import { registarPresenca } from './actions'
+import QrPresenca from './QrPresenca'
 import { limparNumero, mensagemCheckin, type ResultadoCheckin } from '@/lib/data/checkin'
 
 const SEGUNDOS_RESULTADO = 4
 // Mensalidade por regularizar: o aviso fica mais tempo no ecrã.
 const SEGUNDOS_SEM_MENSALIDADE = 10
 
-export default function TecladoCheckin({ token }: { token: string }) {
+export default function TecladoCheckin({ token, baseApp }: { token: string; baseApp: string }) {
   const [numero, setNumero] = useState('')
   const [resultado, setResultado] = useState<ResultadoCheckin | null>(null)
   const [pendente, iniciar] = useTransition()
@@ -87,66 +88,78 @@ export default function TecladoCheckin({ token }: { token: string }) {
       <p className="text-sm font-semibold uppercase tracking-[0.2em] text-zinc-500">RC Private Fitness Studio</p>
       <h1 className="mt-2 text-center text-3xl font-bold tracking-tight sm:text-4xl">Registar presença</h1>
 
-      {resultado?.estado === 'sem_mensalidade' ? (
-        <MensalidadeEmFalta resultado={resultado} onFechar={limpar} />
-      ) : msg ? (
-        <div
-          role="status"
-          aria-live="polite"
-          onClick={limpar}
-          className={`mt-10 flex w-full max-w-md flex-col items-center rounded-3xl px-6 py-12 text-center shadow-lg ${
-            msg.tom === 'ok'
-              ? 'bg-emerald-600 text-white'
-              : msg.tom === 'info'
-                ? 'bg-sky-50 text-sky-950 ring-1 ring-sky-200'
-                : msg.tom === 'aviso'
-                  ? 'bg-amber-100 text-amber-950'
-                  : 'bg-red-100 text-red-950'
-          }`}
-        >
-          {msg.tom === 'ok' ? (
-            <CheckCircle2 className="h-20 w-20" />
-          ) : msg.tom === 'info' ? (
-            <HeartHandshake className="h-16 w-16 text-sky-600" />
+      <div className="flex w-full flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-center lg:gap-12">
+        <div className="flex w-full max-w-md flex-col items-center">
+          {resultado?.estado === 'sem_mensalidade' ? (
+            <MensalidadeEmFalta resultado={resultado} onFechar={limpar} />
+          ) : msg ? (
+            <div
+              role="status"
+              aria-live="polite"
+              onClick={limpar}
+              className={`mt-10 flex w-full max-w-md flex-col items-center rounded-3xl px-6 py-12 text-center shadow-lg ${
+                msg.tom === 'ok'
+                  ? 'bg-emerald-600 text-white'
+                  : msg.tom === 'info'
+                    ? 'bg-sky-50 text-sky-950 ring-1 ring-sky-200'
+                    : msg.tom === 'aviso'
+                      ? 'bg-amber-100 text-amber-950'
+                      : 'bg-red-100 text-red-950'
+              }`}
+            >
+              {msg.tom === 'ok' ? (
+                <CheckCircle2 className="h-20 w-20" />
+              ) : msg.tom === 'info' ? (
+                <HeartHandshake className="h-16 w-16 text-sky-600" />
+              ) : (
+                <AlertTriangle className="h-16 w-16" />
+              )}
+              <p className="mt-4 text-2xl font-bold">{msg.titulo}</p>
+              <p className="mt-2 text-lg">{msg.texto}</p>
+            </div>
           ) : (
-            <AlertTriangle className="h-16 w-16" />
+            <div className="mt-6 w-full max-w-sm">
+              <p className="text-center text-base text-zinc-600">Escreva o seu nº de cliente (só os números)</p>
+              <div
+                className="mt-3 flex h-16 items-center justify-center rounded-2xl border-2 border-zinc-300 bg-white text-4xl font-bold tracking-[0.3em] tabular-nums"
+                aria-label="Nº de cliente"
+              >
+                {numero || <span className="text-2xl font-normal tracking-normal text-zinc-300">nº de cliente</span>}
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-3">
+                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+                  <Tecla key={d} onClick={() => carregar(d)}>
+                    {d}
+                  </Tecla>
+                ))}
+                <Tecla onClick={apagar} aria-label="Apagar">
+                  <Delete className="h-8 w-8" />
+                </Tecla>
+                <Tecla onClick={() => carregar('0')}>0</Tecla>
+                <Tecla onClick={() => setNumero('')} aria-label="Limpar">
+                  <span className="text-lg font-semibold">Limpar</span>
+                </Tecla>
+              </div>
+              <button
+                type="button"
+                onClick={registar}
+                disabled={!numero || pendente}
+                className="mt-4 h-16 w-full rounded-2xl bg-zinc-900 text-xl font-bold text-white shadow-md transition active:scale-[.98] disabled:opacity-40"
+              >
+                {pendente ? 'A registar…' : 'Registar presença'}
+              </button>
+            </div>
           )}
-          <p className="mt-4 text-2xl font-bold">{msg.titulo}</p>
-          <p className="mt-2 text-lg">{msg.texto}</p>
         </div>
-      ) : (
-        <div className="mt-6 w-full max-w-sm">
-          <p className="text-center text-base text-zinc-600">Escreva o seu nº de cliente (só os números)</p>
-          <div
-            className="mt-3 flex h-16 items-center justify-center rounded-2xl border-2 border-zinc-300 bg-white text-4xl font-bold tracking-[0.3em] tabular-nums"
-            aria-label="Nº de cliente"
-          >
-            {numero || <span className="text-2xl font-normal tracking-normal text-zinc-300">nº de cliente</span>}
-          </div>
-          <div className="mt-4 grid grid-cols-3 gap-3">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-              <Tecla key={d} onClick={() => carregar(d)}>
-                {d}
-              </Tecla>
-            ))}
-            <Tecla onClick={apagar} aria-label="Apagar">
-              <Delete className="h-8 w-8" />
-            </Tecla>
-            <Tecla onClick={() => carregar('0')}>0</Tecla>
-            <Tecla onClick={() => setNumero('')} aria-label="Limpar">
-              <span className="text-lg font-semibold">Limpar</span>
-            </Tecla>
-          </div>
-          <button
-            type="button"
-            onClick={registar}
-            disabled={!numero || pendente}
-            className="mt-4 h-16 w-full rounded-2xl bg-zinc-900 text-xl font-bold text-white shadow-md transition active:scale-[.98] disabled:opacity-40"
-          >
-            {pendente ? 'A registar…' : 'Registar presença'}
-          </button>
+        <div className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.2em] text-zinc-400 lg:flex-col lg:self-stretch lg:pt-6">
+          <span className="h-px w-10 bg-zinc-300 lg:h-full lg:w-px" />
+          ou
+          <span className="h-px w-10 bg-zinc-300 lg:h-full lg:w-px" />
         </div>
-      )}
+        <div className="flex w-full justify-center lg:w-auto lg:pt-6">
+          <QrPresenca token={token} baseApp={baseApp} />
+        </div>
+      </div>
     </main>
   )
 }

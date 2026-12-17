@@ -3,8 +3,9 @@ import { ArrowRight, CalendarPlus, ClipboardList, Clock, UserRound } from 'lucid
 import { Cartao, Etiqueta, Seccao, type Tom } from '@/components/ui'
 import CartaoAviso from '@/components/CartaoAviso'
 import OutrosServicos, { AVALIACAO_EXTRA } from '@/components/OutrosServicos'
-import { aulasParaReservar, avisosPorResponder, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, servicosDoEstudio } from '@/lib/dados'
-import { diaLongo, diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
+import RegistarPresenca from '@/components/RegistarPresenca'
+import { aulasParaReservar, avisosPorResponder, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, presencaDeAgora, servicosDoEstudio } from '@/lib/dados'
+import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual } from '@/lib/datas'
 
 const PEDIDO: Record<string, string> = {
   inscrever_aula: 'Reserva de aula',
@@ -33,13 +34,14 @@ export default async function HojePage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, planos, { aulas }, avisos, servicos] = await Promise.all([
+  const [marcacoes, pedidos, planos, { aulas }, avisos, servicos, presenca] = await Promise.all([
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
     planosDeTreino(),
     aulasParaReservar(conta, hoje),
     avisosPorResponder(),
     servicosDoEstudio(),
+    presencaDeAgora(hoje, agora),
   ])
   const emCurso = (p: { estado: string }) => p.estado === 'pendente' || p.estado === 'em_analise'
   const avisosAResponder = new Set(pedidos.filter((p) => p.tipo === 'responder_aviso' && p.estado === 'pendente').map((p) => p.alvo))
@@ -49,7 +51,12 @@ export default async function HojePage() {
   const tem = new Set([...(conta.servicos ?? []), ...(conta.aulas_virtuais ? ['Aulas Virtuais'] : [])])
   const outros = conta.servicos == null ? [] : [...servicos.filter((s) => !tem.has(s.nome)), AVALIACAO_EXTRA]
   const proxima = marcacoes.find((m) => !m.cancelada)
+  // Perto da hora de um treino ou aula (de 30 min antes a 30 min depois
+  // do fim), o cartão mostra essa sessão e o botão para registar presença.
+  const sessao = presenca?.sessao ?? proxima
+  const comecou = !!presenca && presenca.sessao.hora <= horaLisboa(agora)
   const recentes = pedidos
+    .filter((p) => p.tipo !== 'checkin')
     .filter((p) => emCurso(p) || new Date(p.criado_em).getTime() > agora.getTime() - 86400_000)
     .slice(0, 3)
 
@@ -66,25 +73,19 @@ export default async function HojePage() {
           <CartaoAviso key={a.id} aviso={a} hoje={hoje} aResponder={avisosAResponder.has(a.id)} />
         ))}
 
-      {proxima ? (
+      {sessao && presenca ? (
+        <div className="mt-5 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 dark:ring-1 dark:ring-border">
+          <p className="text-xs font-semibold tracking-[0.1em] text-brand uppercase">{comecou ? 'Agora' : 'Próxima sessão'}</p>
+          <DadosSessao sessao={sessao} hoje={hoje} />
+          <RegistarPresenca contaId={conta.id} registada={presenca.registada} />
+        </div>
+      ) : sessao ? (
         <Link href="/marcacoes" className="mt-5 block rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 transition-transform active:scale-[.98] dark:ring-1 dark:ring-border">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold tracking-[0.1em] text-brand uppercase">Próxima sessão</p>
             <ArrowRight className="h-4 w-4 text-zinc-500" />
           </div>
-          <p className="mt-3 text-[0.95rem] text-zinc-300 first-letter:uppercase">{diaPorExtenso(proxima.data, hoje)}</p>
-          <p className="mt-0.5 text-[2.6rem] leading-none font-bold tracking-tight tabular-nums">{proxima.hora}</p>
-          <p className="mt-3 text-lg leading-snug font-semibold">{proxima.titulo}</p>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-300">
-            <span className="inline-flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-zinc-500" /> {proxima.duracao} min
-            </span>
-            {proxima.instrutor && (
-              <span className="inline-flex items-center gap-1.5">
-                <UserRound className="h-4 w-4 text-zinc-500" /> {proxima.instrutor}
-              </span>
-            )}
-          </div>
+          <DadosSessao sessao={sessao} hoje={hoje} />
         </Link>
       ) : (
         <div className="mt-5 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 dark:ring-1 dark:ring-border">
@@ -135,5 +136,25 @@ export default async function HojePage() {
 
       <OutrosServicos servicos={outros} contaId={conta.id} servicosVoucher={servicos.map((s) => s.nome)} />
     </div>
+  )
+}
+
+function DadosSessao({ sessao, hoje }: { sessao: { data: string; hora: string; titulo: string; duracao: number; instrutor: string | null }; hoje: string }) {
+  return (
+    <>
+      <p className="mt-3 text-[0.95rem] text-zinc-300 first-letter:uppercase">{diaPorExtenso(sessao.data, hoje)}</p>
+      <p className="mt-0.5 text-[2.6rem] leading-none font-bold tracking-tight tabular-nums">{sessao.hora}</p>
+      <p className="mt-3 text-lg leading-snug font-semibold">{sessao.titulo}</p>
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-300">
+        <span className="inline-flex items-center gap-1.5">
+          <Clock className="h-4 w-4 text-zinc-500" /> {sessao.duracao} min
+        </span>
+        {sessao.instrutor && (
+          <span className="inline-flex items-center gap-1.5">
+            <UserRound className="h-4 w-4 text-zinc-500" /> {sessao.instrutor}
+          </span>
+        )}
+      </div>
+    </>
   )
 }

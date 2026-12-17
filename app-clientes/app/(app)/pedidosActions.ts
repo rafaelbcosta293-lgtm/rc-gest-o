@@ -7,7 +7,7 @@ import { criarSupabase } from '@/lib/supabase'
 // mensalidade, prazos) e responde — em regra em poucos segundos (a base de
 // dados avisa a gestão na hora), no pior caso na volta do minuto.
 export type ResultadoPedido = { id: string } | { erro: string }
-const TIPOS = ['inscrever_aula', 'cancelar_aula', 'desmarcar_treino', 'lista_espera', 'sair_lista_espera', 'responder_aviso', 'interesse_servico', 'voucher'] as const
+const TIPOS = ['inscrever_aula', 'cancelar_aula', 'desmarcar_treino', 'lista_espera', 'sair_lista_espera', 'responder_aviso', 'interesse_servico', 'voucher', 'checkin'] as const
 export type TipoPedido = (typeof TIPOS)[number]
 
 export async function criarPedido(tipo: TipoPedido, alvo: string, nota?: string): Promise<ResultadoPedido> {

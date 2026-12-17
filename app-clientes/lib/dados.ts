@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { criarSupabase } from './supabase'
 import { aulaVisivel, juntarMarcacoes, type Marcacao } from './vistas'
+import { sessaoParaPresenca, type SessaoHoje } from './presenca'
 
 export type Conta = {
   id: string
@@ -207,4 +208,32 @@ export async function registosDoPlano(planoId: string, hoje: string): Promise<{ 
     hoje: lista.find((r) => r.data === hoje) ?? null,
     anterior: lista.find((r) => r.data < hoje && r.notas.length > 0) ?? null,
   }
+}
+
+// A sessão de hoje a que o cliente pode registar presença agora (treino
+// ou aula reservada; as avaliações não contam, como no tablet), e se a
+// presença já está registada.
+export async function presencaDeAgora(hoje: string, agora: Date): Promise<{ sessao: SessaoHoje; registada: boolean } | null> {
+  const supabase = await criarSupabase()
+  const [{ data: treinos }, { data: inscricoes }, { data: presencas }] = await Promise.all([
+    supabase.from('treinos').select('id, data, hora_inicio, duracao_min, servico, instrutor, estado').eq('data', hoje).neq('estado', 'Cancelado'),
+    supabase.from('inscricoes').select(`estado, aula:aulas(${COLUNAS_AULA})`).neq('estado', 'Cancelada'),
+    supabase.from('presencas').select('estado, tipo').eq('data', hoje).eq('tipo', 'Treino'),
+  ])
+  const presenteNasAulas = new Set<string>()
+  const sessoes: SessaoHoje[] = [
+    ...((treinos ?? []) as Treino[])
+      .filter((t) => t.servico !== 'Avaliação física')
+      .map((t) => ({ tipo: 'treino' as const, id: t.id, data: t.data, hora: t.hora_inicio.slice(0, 5), duracao: t.duracao_min, titulo: t.servico ?? 'Treino', instrutor: t.instrutor })),
+    ...(inscricoes ?? []).flatMap((i) => {
+      const a = i.aula as unknown as Aula | null
+      if (!a || a.data !== hoje || a.estado !== 'Aberta') return []
+      if (i.estado === 'Presente') presenteNasAulas.add(a.id)
+      return [{ tipo: 'aula' as const, id: a.id, data: a.data, hora: a.hora_inicio.slice(0, 5), duracao: a.duracao_min, titulo: a.servico, instrutor: a.instrutor }]
+    }),
+  ]
+  const sessao = sessaoParaPresenca(sessoes, hoje, agora)
+  if (!sessao) return null
+  const registada = sessao.tipo === 'aula' ? presenteNasAulas.has(sessao.id) : (presencas ?? []).some((p) => p.estado === 'Presente')
+  return { sessao, registada }
 }

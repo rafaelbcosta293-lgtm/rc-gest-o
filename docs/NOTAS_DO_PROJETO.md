@@ -68,11 +68,11 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (68 ficheiros, 581 testes),
+`npx eslint app components lib`, `npx vitest run` (69 ficheiros, 587 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
-Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
-ficheiros, 22 testes) e o mesmo build.
+Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (3
+ficheiros, 26 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de
@@ -198,6 +198,27 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   em curso por cliente.
 - A loja de merchandising ficou para depois, de propósito: primeiro ver se
   os vouchers são usados.
+
+## Presença por QR (17 de dezembro de 2026)
+
+- O tablet de presenças (`/checkin/<token>`) mostra o teclado e, ao lado
+  (por baixo com o tablet em pé), um QR que muda a cada 30 segundos
+  (`app/checkin/[token]/QrPresenca.tsx`). O código são os 12 primeiros
+  caracteres de sha256("<token do tablet>:<janela de 30 s>")
+  (`lib/data/codigoQr.ts`). É o tablet que o calcula, com a hora do servidor.
+- Na app do cliente, de 30 minutos antes do início até 30 minutos depois do
+  fim de um treino ou aula de hoje, o cartão do Hoje mostra "Registar
+  presença": abre a câmara (`components/LeitorQR.tsx`, jsQR no iPhone) e
+  envia um pedido `checkin` com o código. Ler o QR com a câmara normal do
+  telemóvel abre `/presenca?c=…` na app, que regista logo.
+- A gestão confirma o código (`registar_checkin_app`, só com a chave de
+  serviço) e regista com as mesmas regras do teclado
+  (`checkin_do_cliente`, partilhada com `registar_checkin`). Aceita códigos
+  de até 1 minuto antes e 30 segundos depois do pedido; um pedido com mais de
+  5 minutos já não conta. As avaliações não contam, como no tablet.
+- O teclado com o nº de cliente continua igual. O cabeçalho
+  `Permissions-Policy` da app do cliente deixa usar a câmara (só a própria
+  app).
 
 ## SMS
 

@@ -21,3 +21,8 @@ export async function registarPresenca(token: string, numero: string): Promise<R
   }
   return lerResultado(data)
 }
+
+// Hora do servidor, para o QR do tablet não depender do relógio do tablet.
+export async function horaDoServidor(): Promise<number> {
+  return Date.now()
+}

@@ -27,6 +27,7 @@ import {
   erroDeRegra,
   fecharDesmarcacao,
   lerPedidoVoucher,
+  respostaCheckinApp,
   type EventoParaDesmarcar,
   type PedidoApp,
   type RespostaPedido,
@@ -505,6 +506,14 @@ async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, a
     // Vouchers) ou recusar na faixa violeta.
     if (!lerPedidoVoucher(p.nota)) return { id: p.id, estado: 'recusado', resposta: RESPOSTAS.voucherInvalido }
     return { id: p.id, estado: 'em_analise', resposta: RESPOSTAS.voucher }
+  }
+  if (p.tipo === 'checkin') {
+    // Presença pelo QR do tablet: o código tem de ser de um tablet do
+    // estúdio e do momento em que o pedido foi feito.
+    const { data, error } = await admin.rpc('registar_checkin_app', { p_cliente: conta.cliente_id, p_codigo: p.nota, p_quando: p.criado_em })
+    if (error) return null
+    const r = respostaCheckinApp(data)
+    return r ? { id: p.id, ...r } : null
   }
   if (p.tipo === 'interesse_servico') {
     const servico = (p.nota ?? '').trim().slice(0, 60)

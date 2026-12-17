@@ -6,7 +6,7 @@ import { instanteLisboa } from './tempo'
 export type PedidoApp = {
   id: string
   conta_id: string
-  tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino' | 'lista_espera' | 'sair_lista_espera' | 'responder_aviso' | 'interesse_servico' | 'voucher'
+  tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino' | 'lista_espera' | 'sair_lista_espera' | 'responder_aviso' | 'interesse_servico' | 'voucher' | 'checkin'
   alvo: string
   nota: string | null
   criado_em: string
@@ -61,6 +61,30 @@ export function resumoPedidoVoucher(v: PedidoVoucher): string {
 // A resposta que chega à app quando a equipa regista a venda.
 export function respostaVoucherPronto(codigo: string, para: string | null): string {
   return `O voucher ${codigo}${para ? ` para ${para}` : ''} está pronto. Pode levantá-lo no estúdio.`
+}
+
+// Presença registada pela app (QR do tablet). O resultado vem de
+// registar_checkin_app, com as mesmas regras do teclado do tablet.
+export function respostaCheckinApp(dados: unknown): { estado: 'aceite' | 'recusado'; resposta: string } | null {
+  const d = (dados ?? {}) as { estado?: unknown; tipo?: unknown; hora?: unknown; repetido?: unknown }
+  const sessao = d.tipo === 'aula' ? 'na aula' : 'no treino'
+  const hora = typeof d.hora === 'string' ? ` das ${d.hora}` : ''
+  switch (d.estado) {
+    case 'ok':
+      return d.repetido === true
+        ? { estado: 'aceite', resposta: `A sua presença ${sessao}${hora} já estava registada.` }
+        : { estado: 'aceite', resposta: `Presença registada ${sessao}${hora}. Bom treino!` }
+    case 'sem_mensalidade':
+      return { estado: 'recusado', resposta: 'Presença não registada: mensalidade por regularizar. Fale com o seu instrutor.' }
+    case 'recusado':
+      return { estado: 'recusado', resposta: 'Não encontrámos um treino ou aula seu agora. A presença regista-se a partir de 30 minutos antes.' }
+    case 'codigo_invalido':
+      return { estado: 'recusado', resposta: 'O código já mudou. Leia outra vez o código do tablet.' }
+    case 'atrasado':
+      return { estado: 'recusado', resposta: 'O registo demorou demasiado. Leia outra vez o código do tablet.' }
+    default:
+      return null
+  }
 }
 
 export const naListaDeEspera = (posicao: number) =>

@@ -162,11 +162,17 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   objetivo de igualar a média dos três meses anteriores (mínimo 4).
 - **Convidar um amigo**: link `/c/<código>` (página pública). O amigo deixa
   nome, telemóvel e consentimento; a gestão cria uma lead
-  "Member-get-member" com quem convidou na nota. Os dados do amigo saem da
-  base da app 30 dias depois.
-- **Outros serviços**: no Hoje, os serviços que o cliente não tem, com
-  "Quero saber mais". Cria uma tarefa para hoje no estúdio
-  (`origem = 'app-interesse'`).
+  "Member-get-member" com quem convidou na nota. Se o amigo já tiver uma
+  lead em aberto, o convite junta-se à nota dela. Os dados do amigo saem
+  da base da app 30 dias depois.
+- **Outros serviços**: no Hoje, uma montra que passa sozinha com os
+  serviços que o cliente não tem, cada um com cor e ilustração próprias
+  (`app-clientes/components/IlustracaoServico.tsx`, desenhos em SVG feitos
+  à mão no estilo dos pictogramas desportivos). "Quero saber mais" cria
+  uma lead quente para contactar hoje (origem "App do cliente", serviço de
+  interesse preenchido; pedido de 17 de dezembro de 2026: "entrar para o
+  CRM"). Se o cliente já tiver uma lead em aberto, o pedido junta-se à
+  nota dela. Pode voltar a pedir no dia seguinte.
 
 ## SMS
 

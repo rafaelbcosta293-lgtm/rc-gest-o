@@ -45,6 +45,9 @@ export async function criarLeadAutomatica(
     campanha?: string | null
     nota?: string | null
     externalId?: string | null
+    modalidadeInteresse?: string | null
+    temperatura?: 'Fria' | 'Morna' | 'Quente'
+    proximoContacto?: string | null
   }
 ): Promise<ResultadoLeadAutomatica> {
   if (input.externalId) {
@@ -81,6 +84,9 @@ export async function criarLeadAutomatica(
       campanha: input.campanha ?? null,
       nota: input.nota ?? null,
       external_id: input.externalId ?? null,
+      ...(input.modalidadeInteresse ? { modalidade_interesse: input.modalidadeInteresse } : {}),
+      ...(input.temperatura ? { temperatura: input.temperatura } : {}),
+      ...(input.proximoContacto ? { proximo_contacto: input.proximoContacto } : {}),
     })
     .select('id')
     .single()

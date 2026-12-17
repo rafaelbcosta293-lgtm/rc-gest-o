@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { criarLeadAutomatica, normalizarTelefoneLead } from '@/lib/data/leads'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 
 // O que chega da app do cliente fora dos pedidos: as notas que o cliente
 // escreve no plano de treino e os convites a amigos. A gestão vai buscar
@@ -99,6 +100,54 @@ export function leadDoConvite(c: ConviteApp, quemConvida: { nome: string; estudi
   }
 }
 
+export const ORIGEM_INTERESSE = 'App do cliente'
+
+// Lead criada quando um cliente carrega em "Quero saber mais" num serviço
+// que ainda não tem: entra no CRM como uma lead quente, para contactar hoje.
+export function leadDoInteresse(
+  pedidoId: string,
+  servico: string,
+  cliente: { nome: string; telefone: string | null; email: string | null; estudio_id: number },
+  hoje: string
+) {
+  return {
+    estudioId: cliente.estudio_id,
+    nome: cliente.nome.trim().slice(0, 80) || 'Cliente',
+    telefone: normalizarTelefoneLead(cliente.telefone),
+    email: cliente.email?.trim() || null,
+    origem: ORIGEM_INTERESSE,
+    nota: notaDoInteresse(servico, hoje),
+    externalId: `app-interesse:${pedidoId}`,
+    modalidadeInteresse: servico,
+    temperatura: 'Quente' as const,
+    proximoContacto: hoje,
+  }
+}
+
+export function notaDoInteresse(servico: string, hoje: string) {
+  const [a, m, d] = hoje.split('-')
+  return `Cliente atual. Pediu na app, a ${d}/${m}/${a}, para saber mais sobre ${servico}.`
+}
+
+// A pessoa já tinha uma lead em aberto com o mesmo telefone: em vez de
+// criar outra, junta-se o pedido à nota dessa lead e volta a pô-la para
+// contactar hoje (se não houver já um contacto marcado para antes).
+export async function juntarALeadAberta(admin: SupabaseClient, leadId: string, texto: string, hoje: string): Promise<boolean> {
+  const { data: lead, error } = await admin.from('leads').select('nota, proximo_contacto').eq('id', leadId).maybeSingle()
+  if (error || !lead) return false
+  const nota = lead.nota as string | null
+  if (nota?.includes(texto)) return true
+  const prox = lead.proximo_contacto as string | null
+  const { error: e } = await admin
+    .from('leads')
+    .update({
+      nota: nota ? `${nota}\n${texto}` : texto,
+      ...(!prox || prox > hoje ? { proximo_contacto: hoje } : {}),
+    })
+    .eq('id', leadId)
+  return !e
+}
+
 export async function receberConvites(
   admin: SupabaseClient,
   app: SupabaseClient,
@@ -121,8 +170,12 @@ export async function receberConvites(
       lidos.push(c.id)
       continue
     }
-    const r = await criarLeadAutomatica(admin, leadDoConvite(c, { nome: nomeCliente.get(conta.cliente_id) ?? 'um cliente', estudio_id: conta.estudio_id }))
-    if ('ok' in r) lidos.push(c.id)
+    const dados = leadDoConvite(c, { nome: nomeCliente.get(conta.cliente_id) ?? 'um cliente', estudio_id: conta.estudio_id })
+    const r = await criarLeadAutomatica(admin, dados)
+    if (!('ok' in r)) continue
+    // O amigo já era uma lead em aberto: o convite fica escrito na nota dela.
+    if (r.duplicado && !(await juntarALeadAberta(admin, r.id, dados.nota, hojeEmLisboa()))) continue
+    lidos.push(c.id)
   }
   if (lidos.length) {
     const { error: e } = await app.rpc('sync_marcar_convites', { p_token: token, p_ids: lidos })

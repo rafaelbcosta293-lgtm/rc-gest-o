@@ -88,15 +88,6 @@ button {
   .vitrine-progresso {
     animation: vitrine-progresso linear forwards;
   }
-  .vitrine-luz {
-    animation: vitrine-deriva 9s ease-in-out infinite alternate;
-  }
-  .vitrine-luz-2 {
-    animation: vitrine-deriva 11s ease-in-out -4s infinite alternate-reverse;
-  }
-  .vitrine-icone {
-    animation: vitrine-flutuar 6s ease-in-out infinite;
-  }
   .vitrine-item .vitrine-cartao {
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s;
     transform: scale(0.95);
@@ -111,6 +102,90 @@ button {
     background-size: 250% 100%;
     animation: vitrine-reflexo 1.6s ease-out 0.3s 1 both;
   }
+  /* Ilustrações dos serviços: só o cartão à vista se mexe. */
+  .vitrine-item[data-ativo] .ilu-brilho {
+    animation: ilu-brilho 2.4s ease-in-out infinite;
+  }
+  .vitrine-item[data-ativo] .ilu-piscar {
+    animation: ilu-piscar 1.6s ease-in-out infinite;
+  }
+  .vitrine-item[data-ativo] .ilu-balanco {
+    animation: ilu-balanco 3.2s ease-in-out infinite;
+  }
+  .vitrine-item[data-ativo] .ilu-agachar {
+    animation: ilu-subir 1.8s ease-in-out infinite;
+    --ilu-d: 4px;
+  }
+  .vitrine-item[data-ativo] .ilu-levantar {
+    animation: ilu-subir 1.6s ease-in-out infinite;
+    --ilu-d: -5px;
+  }
+  .vitrine-item[data-ativo] .ilu-saltar {
+    animation: ilu-subir 0.9s ease-in-out infinite;
+    --ilu-d: -3px;
+  }
+  .vitrine-item[data-ativo] .ilu-pauzinhos {
+    animation: ilu-pauzinhos 2.6s ease-in-out infinite;
+  }
+}
+.ilu-brilho {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ilu-balanco {
+  transform-box: view-box;
+  transform-origin: 98px 112px;
+}
+.ilu-pauzinhos {
+  transform-box: view-box;
+  transform-origin: 152px 92px;
+}
+@keyframes ilu-brilho {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.5);
+    opacity: 0.4;
+  }
+}
+@keyframes ilu-piscar {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes ilu-balanco {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes ilu-subir {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--ilu-d));
+  }
+}
+@keyframes ilu-pauzinhos {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
 }
 @keyframes vitrine-progresso {
   from {
@@ -118,23 +193,6 @@ button {
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes vitrine-deriva {
-  from {
-    transform: translate(0, 0) scale(1);
-  }
-  to {
-    transform: translate(-18px, 14px) scale(1.15);
-  }
-}
-@keyframes vitrine-flutuar {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-8deg);
-  }
-  50% {
-    transform: translateY(-8px) rotate(-3deg);
   }
 }
 @keyframes vitrine-reflexo {

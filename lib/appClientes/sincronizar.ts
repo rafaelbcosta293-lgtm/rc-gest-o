@@ -18,7 +18,8 @@ import {
   type PresencaGestao,
 } from './copia'
 import { enviarSmsDosAvisos, montarAvisosApp, posicoesNaEspera, type AvisoGestao, type EntradaEspera } from './avisos'
-import { receberConvites, receberRegistos } from './recebidos'
+import { juntarALeadAberta, leadDoInteresse, receberConvites, receberRegistos } from './recebidos'
+import { criarLeadAutomatica } from '@/lib/data/leads'
 import {
   RESPOSTAS,
   naListaDeEspera,
@@ -499,22 +500,22 @@ async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, a
   if (p.tipo === 'interesse_servico') {
     const servico = (p.nota ?? '').trim().slice(0, 60)
     if (!servico) return { id: p.id, estado: 'recusado', resposta: 'Pedido inválido.' }
-    const { data: cli } = await admin.from('clientes').select('nome, telefone').eq('id', conta.cliente_id).maybeSingle()
-    const nome = (cli?.nome as string | undefined) ?? 'Cliente'
-    // Uma tarefa para hoje, na lista do estúdio (sem duplicar o mesmo pedido).
-    const { data: ja } = await admin.from('tarefas').select('id').eq('origem', 'app-interesse').eq('origem_id', p.id).limit(1)
-    if (!ja?.length) {
-      const { error } = await admin.from('tarefas').insert({
-        titulo: `Contactar ${nome}: quer saber mais sobre ${servico}`,
-        descricao: `Pedido feito na app do cliente.${cli?.telefone ? ` Telefone: ${cli.telefone}.` : ''}`,
-        lista: 'Tarefas diárias',
-        estudio_id: conta.estudio_id,
-        prazo: hoje,
-        estado: 'por_fazer',
-        origem: 'app-interesse',
-        origem_id: p.id,
-      })
-      if (error) return null
+    const { data: cli, error: erroCli } = await admin.from('clientes').select('nome, telefone, email').eq('id', conta.cliente_id).maybeSingle()
+    if (erroCli) return null
+    // Entra nas Leads (CRM), quente e para contactar hoje. Se a pessoa já
+    // tiver uma lead em aberto com o mesmo telefone, o pedido junta-se a ela.
+    const dados = leadDoInteresse(
+      p.id,
+      servico,
+      { nome: (cli?.nome as string | undefined) ?? 'Cliente', telefone: (cli?.telefone as string | null) ?? null, email: (cli?.email as string | null) ?? null, estudio_id: conta.estudio_id },
+      hoje
+    )
+    const { data: ja, error: erroJa } = await admin.from('leads').select('id').eq('external_id', dados.externalId).maybeSingle()
+    if (erroJa) return null
+    if (!ja) {
+      const r = await criarLeadAutomatica(admin, dados)
+      if ('error' in r) return null
+      if (r.duplicado && !(await juntarALeadAberta(admin, r.id, dados.nota, hoje))) return null
     }
     return { id: p.id, estado: 'aceite', resposta: RESPOSTAS.interesse }
   }

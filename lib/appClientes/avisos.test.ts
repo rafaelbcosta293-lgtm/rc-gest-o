@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { avisoPrecisaSms, horaDeEnviarSms, montarAvisosApp, posicoesNaEspera, textoSmsAviso, type AvisoGestao } from './avisos'
-import { leadDoConvite, limparNotas } from './recebidos'
+import { leadDoConvite, leadDoInteresse, limparNotas } from './recebidos'
 import { montarServicosInfo } from './copia'
 
 const base: AvisoGestao = {
@@ -93,6 +93,22 @@ describe('o que chega da app', () => {
     )
     expect(l).toMatchObject({ estudioId: 2, nome: 'Rita', telefone: '+351912345678', origem: 'Member-get-member', externalId: 'app-convite:k1' })
     expect(l.nota).toBe('Convidado(a) pela app do cliente por Ana Silva. Interesse: Pilates.')
+  })
+
+  it('cria uma lead quente, para hoje, quando o cliente quer saber mais de um serviço', () => {
+    const l = leadDoInteresse('p9', 'Pilates', { nome: ' Ana Silva ', telefone: '912 345 678', email: '', estudio_id: 1 }, '2026-12-17')
+    expect(l).toMatchObject({
+      estudioId: 1,
+      nome: 'Ana Silva',
+      telefone: '+351912345678',
+      email: null,
+      origem: 'App do cliente',
+      externalId: 'app-interesse:p9',
+      modalidadeInteresse: 'Pilates',
+      temperatura: 'Quente',
+      proximoContacto: '2026-12-17',
+    })
+    expect(l.nota).toBe('Cliente atual. Pediu na app, a 17/12/2026, para saber mais sobre Pilates.')
   })
 
   it('lista só os serviços ativos, com a descrição curta', () => {

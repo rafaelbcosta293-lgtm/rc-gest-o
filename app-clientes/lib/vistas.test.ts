@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { aulaVisivel, estadoAula, juntarMarcacoes, objetivoDoMes, plural, presencasPorMes, ultimoPedidoPorAlvo, vagas, variacao } from './vistas'
+import { aulaVisivel, estadoAula, resumoExercicio, juntarMarcacoes, objetivoDoMes, plural, presencasPorMes, ultimoPedidoPorAlvo, vagas, variacao } from './vistas'
 import { emailDaConta, limparNumeroCliente } from './supabase'
 import { dataCurta, diaLongo, diaPorExtenso, nomeMes, quandoAbre, tituloDia } from './datas'
 import type { Aula } from './dados'
@@ -122,5 +122,15 @@ describe('objetivo de presenças do mês', () => {
   })
   it('sem histórico não há objetivo', () => {
     expect(objetivoDoMes([{ mes: '2026-12', presentes: 2, faltas: 0 }], '2026-12')).toEqual({ feitas: 2, objetivo: null })
+  })
+})
+
+describe('resumoExercicio', () => {
+  it('junta séries, repetições e carga numa linha', () => {
+    expect(resumoExercicio({ series: '3', reps: '12', carga: '10 kg' })).toBe('3 × 12 · 10 kg')
+    expect(resumoExercicio({ series: '1', reps: '5 min', carga: null })).toBe('5 min')
+    expect(resumoExercicio({ series: '4', reps: null, carga: ' ' })).toBe('4 séries')
+    expect(resumoExercicio({ series: null, reps: '40 s', carga: null })).toBe('40 s')
+    expect(resumoExercicio({ series: null, reps: null, carga: null })).toBe('')
   })
 })

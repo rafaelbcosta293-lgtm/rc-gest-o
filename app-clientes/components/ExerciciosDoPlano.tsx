@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Check, CircleAlert, CircleCheck, LoaderCircle, PencilLine, RotateCcw } from 'lucide-react'
+import { Check, CircleAlert, CircleCheck, LoaderCircle, PencilLine, RotateCcw, Timer } from 'lucide-react'
 import Folha from './Folha'
 import { guardarRegisto } from '@/app/(app)/plano/actions'
 import type { ExercicioPlano, NotaExercicio, RegistoPlano } from '@/lib/dados'
+import { resumoExercicio } from '@/lib/vistas'
 
 // Os exercícios de um plano, por blocos (aquecimento, principal…), para
 // seguir durante o treino: toca-se em cada exercício para o dar como
@@ -14,16 +15,6 @@ import type { ExercicioPlano, NotaExercicio, RegistoPlano } from '@/lib/dados'
 // Em cada exercício o cliente pode escrever uma nota livre (cargas, como
 // correu), guardada sozinha; ao concluir o treino, uma nota final
 // opcional. Tudo isto chega à equipa, na gestão.
-
-function Dado({ rotulo, valor }: { rotulo: string; valor: string | null }) {
-  if (!valor) return null
-  return (
-    <span className="flex flex-col">
-      <span className="text-[0.65rem] leading-none font-semibold tracking-wide text-muted uppercase">{rotulo}</span>
-      <span className="mt-1 text-[0.95rem] leading-none font-semibold tabular-nums">{valor}</span>
-    </span>
-  )
-}
 
 // As marcas vivem no armazenamento do telemóvel (com uma cópia em
 // memória, para o modo privado, onde não há armazenamento).
@@ -163,7 +154,7 @@ export default function ExerciciosDoPlano({
 
   return (
     <div>
-      <div className="mt-5 flex items-center gap-3">
+      <div className="mt-4 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${nFeitos} de ${total} exercícios feitos`}>
           <div className="h-full rounded-full bg-zinc-900 transition-[width]" style={{ width: `${total ? (nFeitos / total) * 100 : 0}%` }} />
         </div>
@@ -176,7 +167,7 @@ export default function ExerciciosDoPlano({
           </button>
         )}
       </div>
-      <p aria-live="polite" className="mt-2 min-h-5 text-xs font-medium">
+      <p aria-live="polite" className="mt-1 min-h-4 text-xs font-medium">
         {gravacao.tipo === 'a_guardar' && (
           <span className="inline-flex items-center gap-1 text-muted">
             <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> A guardar as notas…
@@ -195,71 +186,97 @@ export default function ExerciciosDoPlano({
       </p>
 
       {blocos.map((b, bi) => (
-        <section key={`${b.nome}-${bi}`} className="mt-6">
-          <h2 className="mb-2.5 px-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase">{b.nome}</h2>
-          <ul className="space-y-2.5">
+        <section key={`${b.nome}-${bi}`} className="mt-4">
+          <h2 className="mb-1.5 px-1 text-[0.75rem] font-semibold tracking-[0.08em] text-muted uppercase">{b.nome}</h2>
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-border">
             {b.itens.map(({ i, e }) => {
               const feito = feitos.has(i)
               const nota = notas[i] ?? ''
-              const aEscrever = abertas.has(i) || !!nota
+              const aEscrever = abertas.has(i)
               const antes = ultimaVez.get(i)
+              const resumo = resumoExercicio(e)
+              const fecharNota = () => {
+                sairDoCampo()
+                const novo = new Set(abertas)
+                novo.delete(i)
+                setAbertas(novo)
+              }
               return (
-                <li key={i} className={`overflow-hidden rounded-2xl shadow-card ring-1 ring-border ${feito ? 'bg-soft' : 'bg-surface'}`}>
-                  <button
-                    type="button"
-                    onClick={() => alternar(i)}
-                    aria-pressed={feito}
-                    className="flex w-full items-start gap-3.5 p-4 pb-3 text-left transition active:bg-soft"
-                  >
-                    <span
-                      aria-hidden
-                      className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                        feito ? 'border-zinc-900 bg-zinc-900 text-brand' : 'border-zinc-300 text-transparent'
+                <li key={i} className={feito ? 'bg-soft' : undefined}>
+                  <div className="flex items-center">
+                    <button
+                      type="button"
+                      onClick={() => alternar(i)}
+                      aria-pressed={feito}
+                      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left transition-colors active:bg-soft"
+                    >
+                      <span
+                        aria-hidden
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                          feito ? 'border-zinc-900 bg-zinc-900 text-brand' : 'border-zinc-300 text-transparent'
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-[0.95rem] leading-snug font-semibold ${feito ? 'text-muted line-through' : ''}`}>{e.nome}</span>
+                        {(resumo || e.descanso) && (
+                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[0.82rem] leading-snug text-muted tabular-nums">
+                            {resumo && <span className="font-medium text-zinc-700">{resumo}</span>}
+                            {e.descanso && (
+                              <span className="inline-flex items-center gap-1">
+                                <Timer aria-hidden className="h-3.5 w-3.5" />
+                                <span className="sr-only">Descanso</span>
+                                {e.descanso}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      // Com a nota aberta, o toque no lápis não tira o foco ao campo (fecha-a ele).
+                      onMouseDown={(ev) => aEscrever && ev.preventDefault()}
+                      onClick={() => (aEscrever ? fecharNota() : setAbertas(new Set(abertas).add(i)))}
+                      aria-label={nota ? `Editar a nota sobre ${e.nome}` : `Escrever uma nota sobre ${e.nome}`}
+                      aria-expanded={aEscrever}
+                      className={`mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:bg-soft ${
+                        nota ? 'text-zinc-900' : 'text-zinc-400'
                       }`}
                     >
-                      <Check className="h-4 w-4" strokeWidth={3} />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className={`block text-[1.05rem] leading-snug font-semibold ${feito ? 'text-muted line-through' : ''}`}>{e.nome}</span>
-                      {(e.series || e.reps || e.carga || e.descanso) && (
-                        <span className="mt-2.5 flex flex-wrap gap-x-6 gap-y-2.5">
-                          <Dado rotulo="Séries" valor={e.series} />
-                          <Dado rotulo="Repetições" valor={e.reps} />
-                          <Dado rotulo="Carga" valor={e.carga} />
-                          <Dado rotulo="Descanso" valor={e.descanso} />
-                        </span>
-                      )}
-                      {e.nota && <span className="mt-2.5 block text-sm leading-snug text-muted">{e.nota}</span>}
-                    </span>
-                  </button>
-                  <div className="px-4 pb-3 pl-[3.75rem]">
-                    {antes && (
-                      <p className="mb-1.5 text-xs leading-snug text-muted">
-                        <span className="font-semibold">Da última vez:</span> {antes}
-                      </p>
-                    )}
-                    {aEscrever ? (
-                      <textarea
-                        value={nota}
-                        onChange={(ev) => escreverNota(i, ev.target.value)}
-                        onBlur={sairDoCampo}
-                        autoFocus={abertas.has(i) && !nota}
-                        rows={2}
-                        maxLength={500}
-                        aria-label={`Nota sobre ${e.nome}`}
-                        placeholder="Carga, repetições, como correu…"
-                        className="w-full resize-none rounded-xl border border-border bg-white px-3 py-2.5 text-base leading-snug outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setAbertas(new Set(abertas).add(i))}
-                        className="-ml-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-zinc-700 active:bg-soft"
-                      >
-                        <PencilLine className="h-4 w-4" /> Nota
-                      </button>
-                    )}
+                      <PencilLine className="h-[1.1rem] w-[1.1rem]" strokeWidth={nota ? 2.4 : 2} />
+                    </button>
                   </div>
+                  {(e.nota || antes || nota || aEscrever) && (
+                    <div className="-mt-1 space-y-1 pr-3.5 pb-2.5 pl-[3.25rem] text-[0.8rem] leading-snug">
+                      {e.nota && <p className="text-muted">{e.nota}</p>}
+                      {antes && (
+                        <p className="text-muted">
+                          <span className="font-semibold">Da última vez:</span> {antes}
+                        </p>
+                      )}
+                      {aEscrever ? (
+                        <textarea
+                          value={nota}
+                          onChange={(ev) => escreverNota(i, ev.target.value)}
+                          onBlur={fecharNota}
+                          autoFocus
+                          rows={2}
+                          maxLength={500}
+                          aria-label={`Nota sobre ${e.nome}`}
+                          placeholder="Carga, repetições, como correu…"
+                          className="mt-1 w-full resize-none rounded-xl border border-border bg-white px-3 py-2 text-base leading-snug outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+                        />
+                      ) : (
+                        nota && (
+                          <button type="button" onClick={() => setAbertas(new Set(abertas).add(i))} className="block w-full text-left font-medium text-zinc-800">
+                            <span className="text-muted">A minha nota:</span> {nota}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
                 </li>
               )
             })}
@@ -268,7 +285,7 @@ export default function ExerciciosDoPlano({
       ))}
 
       {/* Fim do treino: nota final opcional para os treinadores. */}
-      <div className="mt-7">
+      <div className="mt-6">
         {concluido ? (
           <div className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
             <p className="flex items-center gap-2 font-semibold text-emerald-900">

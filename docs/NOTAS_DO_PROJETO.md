@@ -72,7 +72,7 @@ Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
-ficheiros, 21 testes) e o mesmo build.
+ficheiros, 22 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de
@@ -158,6 +158,10 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   aparecem na faixa violeta ("Treinos registados na app") até alguém
   carregar em "Visto"; tudo aparece na página do plano. A app mostra "Da
   última vez" e um cronómetro de descanso.
+- **Plano em lista** (pedido de 17 de dezembro de 2026: "compacta ao
+  máximo"): uma caixa por bloco e uma linha por exercício, com os números
+  juntos ("3 × 12 · 10 kg", descanso com o relógio). A nota de cada
+  exercício abre no lápis à direita.
 - **Progresso**: gráficos de peso e de massa gorda e presenças do mês, com o
   objetivo de igualar a média dos três meses anteriores (mínimo 4).
 - **Convidar um amigo**: link `/c/<código>` (página pública). O amigo deixa

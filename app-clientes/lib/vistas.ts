@@ -1,4 +1,4 @@
-import type { Aula, Pedido, Treino } from './dados'
+import type { Aula, ExercicioPlano, Pedido, Treino } from './dados'
 import { jaPassou } from './datas'
 
 // O que mostrar em cada aula (função pura, testada).
@@ -125,4 +125,14 @@ export function objetivoDoMes(meses: MesPresencas[], mesAtual: string): { feitas
   if (anteriores.length === 0) return { feitas, objetivo: null }
   const media = anteriores.reduce((s, m) => s + m.presentes, 0) / anteriores.length
   return { feitas, objetivo: Math.max(4, Math.ceil(media)) }
+}
+
+// Séries, repetições e carga numa só linha: "3 × 12 · 10 kg" (o descanso
+// aparece ao lado, com o ícone do relógio).
+// Uma série só ("1" × "5 min") mostra apenas o tempo ou as repetições.
+export function resumoExercicio(e: Pick<ExercicioPlano, 'series' | 'reps' | 'carga'>): string {
+  const series = e.series?.trim()
+  const reps = e.reps?.trim()
+  const volume = series && reps ? (series === '1' ? reps : `${series} × ${reps}`) : series ? `${series} séries` : reps || ''
+  return [volume, e.carga?.trim()].filter(Boolean).join(' · ')
 }

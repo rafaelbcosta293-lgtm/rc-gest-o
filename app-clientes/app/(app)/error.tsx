@@ -10,7 +10,7 @@ export default function Erro({ reset }: { error: Error; reset: () => void }) {
       </span>
       <h1 className="mt-4 text-xl font-bold tracking-tight">Não foi possível carregar</h1>
       <p className="mt-1.5 text-[0.95rem] leading-snug text-muted">Verifique a ligação à internet e tente de novo.</p>
-      <button type="button" onClick={reset} className="mt-6 h-12 rounded-xl bg-zinc-900 px-6 text-[0.95rem] font-semibold text-white active:bg-zinc-800">
+      <button type="button" onClick={reset} className="mt-6 h-12 rounded-xl bg-ink px-6 text-[0.95rem] font-semibold text-on-ink active:bg-ink-press">
         Tentar de novo
       </button>
     </div>

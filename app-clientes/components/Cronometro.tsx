@@ -35,7 +35,7 @@ export default function Cronometro() {
       }}
       aria-label={aContar ? `Parar o cronómetro (${mmss(passou)})` : 'Começar a contar o descanso'}
       className={`fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 inline-flex h-12 items-center gap-2 rounded-full px-4 text-[0.95rem] font-bold shadow-lg ring-1 transition active:scale-95 ${
-        aContar ? 'bg-zinc-900 text-brand ring-zinc-900' : 'bg-surface text-foreground ring-border'
+        aContar ? 'bg-zinc-900 text-brand ring-zinc-900 dark:bg-zinc-800 dark:ring-zinc-700' : 'bg-surface text-foreground ring-border'
       }`}
     >
       <Timer className="h-5 w-5" />

@@ -29,12 +29,12 @@ export function Cartao({ children, className = '' }: { children: React.ReactNode
 }
 
 const TONS = {
-  neutro: 'bg-soft text-zinc-700',
-  ok: 'bg-emerald-100 text-emerald-800',
-  aviso: 'bg-amber-100 text-amber-900',
-  erro: 'bg-red-100 text-red-800',
-  info: 'bg-sky-100 text-sky-800',
-  espera: 'bg-violet-100 text-violet-800',
+  neutro: 'bg-soft text-label',
+  ok: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300',
+  aviso: 'bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-200',
+  erro: 'bg-red-100 dark:bg-red-500/20 text-red-800 dark:text-red-300',
+  info: 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300',
+  espera: 'bg-violet-100 dark:bg-violet-500/20 text-violet-800 dark:text-violet-300',
 } as const
 export type Tom = keyof typeof TONS
 
@@ -49,10 +49,10 @@ export function BlocoData({ dia, destaque = false }: { dia: string; destaque?: b
   const d = new Date(`${dia}T12:00:00Z`)
   return (
     <div
-      className={`flex h-[3.25rem] w-12 shrink-0 flex-col items-center justify-center rounded-xl ${destaque ? 'bg-zinc-900 text-white' : 'bg-soft text-foreground'}`}
+      className={`flex h-[3.25rem] w-12 shrink-0 flex-col items-center justify-center rounded-xl ${destaque ? 'bg-zinc-900 text-white dark:bg-brand dark:text-zinc-900' : 'bg-soft text-foreground'}`}
       aria-hidden
     >
-      <span className={`text-[0.65rem] leading-none font-semibold tracking-wide uppercase ${destaque ? 'text-brand' : 'text-muted'}`}>{DIAS_CURTOS[d.getUTCDay()]}</span>
+      <span className={`text-[0.65rem] leading-none font-semibold tracking-wide uppercase ${destaque ? 'text-brand dark:text-zinc-900/70' : 'text-muted'}`}>{DIAS_CURTOS[d.getUTCDay()]}</span>
       <span className="mt-1 text-lg leading-none font-bold tabular-nums">{d.getUTCDate()}</span>
     </div>
   )

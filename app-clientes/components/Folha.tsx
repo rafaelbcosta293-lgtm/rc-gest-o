@@ -1,12 +1,35 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+
+// Curva das folhas do iOS: arranca depressa e assenta devagar.
+const CURVA = 'cubic-bezier(0.32, 0.72, 0, 1)'
+const SAIDA_MS = 320
+// Antes de começar a arrastar, o dedo tem de andar isto (assim um toque num
+// botão da folha continua a ser só um toque).
+const LIMIAR = 10
 
 // Folha que sobe do fundo do ecrã (confirmações e pequenos formulários),
 // em vez das janelas de aviso do browser. Vai direta para o fim da página,
 // para não herdar a cor nem o movimento do cartão onde está o botão.
+// Como no iPhone: segue o dedo para baixo (1:1), resiste se puxada para
+// cima, fecha se for largada a meio caminho ou com um gesto rápido, e sai
+// pelo mesmo caminho por onde entrou.
 export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: string; aberta: boolean; aoFechar: () => void; children: React.ReactNode }) {
+  const [montada, setMontada] = useState(aberta)
+  const [aSair, setASair] = useState(false)
+  // Abrir de novo durante a saída, ou fechar: muda o estado já neste render.
+  if (aberta && (!montada || aSair)) {
+    setMontada(true)
+    setASair(false)
+  }
+  if (!aberta && montada && !aSair) setASair(true)
+
+  const painel = useRef<HTMLDivElement>(null)
+  const fundo = useRef<HTMLButtonElement>(null)
+  const arrasto = useRef<{ id: number; y0: number; y: number; t: number; v: number; ativo: boolean; arrastou: boolean } | null>(null)
+
   useEffect(() => {
     if (!aberta) return
     const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && aoFechar()
@@ -19,12 +42,130 @@ export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: 
     }
   }, [aberta, aoFechar])
 
-  if (!aberta) return null
+  // Reaberta a meio da saída: volta a subir a partir de onde está.
+  useEffect(() => {
+    if (!aberta) return
+    const p = painel.current
+    const f = fundo.current
+    if (!p || !f || !p.style.transform) return
+    p.style.transition = `transform 0.5s ${CURVA}`
+    p.style.transform = ''
+    f.style.transition = 'opacity 0.35s'
+    f.style.opacity = ''
+  }, [aberta])
+
+  // Fechar: desce pelo mesmo caminho e só depois sai da página.
+  useEffect(() => {
+    if (!aSair) return
+    const p = painel.current
+    const f = fundo.current
+    if (p && f) {
+      p.style.transition = `transform ${SAIDA_MS}ms ${CURVA}`
+      p.style.transform = 'translateY(100%)'
+      f.style.transition = `opacity ${SAIDA_MS}ms`
+      f.style.opacity = '0'
+    }
+    const t = setTimeout(() => setMontada(false), SAIDA_MS)
+    return () => clearTimeout(t)
+  }, [aSair])
+
+  function mover(y: number) {
+    const p = painel.current
+    const f = fundo.current
+    if (!p || !f) return
+    const altura = p.offsetHeight || 1
+    // Para baixo segue o dedo; para cima resiste cada vez mais (como no iOS).
+    const d = y >= 0 ? y : -((0.55 * -y * 120) / (120 + 0.55 * -y))
+    p.style.transform = `translateY(${d}px)`
+    f.style.opacity = String(Math.max(0, 1 - Math.max(0, d) / altura))
+  }
+
+  function aoPousar(e: React.PointerEvent) {
+    if (e.button !== 0 || aSair) return
+    if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
+    arrasto.current = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0, ativo: false, arrastou: false }
+  }
+
+  function aoMexer(e: React.PointerEvent) {
+    const a = arrasto.current
+    if (!a || a.id !== e.pointerId) return
+    const dy = e.clientY - a.y0
+    if (!a.ativo) {
+      if (Math.abs(dy) < LIMIAR) return
+      a.ativo = true
+      a.arrastou = true
+      a.y0 = e.clientY
+      painel.current?.setPointerCapture(e.pointerId)
+      if (painel.current) painel.current.style.transition = 'none'
+      if (fundo.current) fundo.current.style.transition = 'none'
+    }
+    const dt = e.timeStamp - a.t
+    if (dt > 0) a.v = 0.8 * ((e.clientY - a.y) / dt) + 0.2 * a.v
+    a.y = e.clientY
+    a.t = e.timeStamp
+    mover(e.clientY - a.y0)
+  }
+
+  function aoLargar(e: React.PointerEvent) {
+    const a = arrasto.current
+    if (!a || a.id !== e.pointerId) return
+    if (!a.ativo) {
+      arrasto.current = null
+      return
+    }
+    a.ativo = false
+    const p = painel.current
+    const f = fundo.current
+    if (!p || !f) return
+    const d = Math.max(0, e.clientY - a.y0)
+    const altura = p.offsetHeight
+    // Para onde a folha iria com o embalo do dedo (projeção de velocidade).
+    const projetado = d + a.v * 250
+    if (projetado > altura / 2 || a.v > 0.5) {
+      const ms = Math.max(140, Math.min(SAIDA_MS, (altura - d) / Math.max(a.v, 1.2)))
+      p.style.transition = `transform ${ms}ms ${CURVA}`
+      p.style.transform = 'translateY(100%)'
+      f.style.transition = `opacity ${ms}ms`
+      f.style.opacity = '0'
+      setTimeout(aoFechar, ms)
+    } else {
+      p.style.transition = `transform 0.45s ${CURVA}`
+      p.style.transform = ''
+      f.style.transition = 'opacity 0.3s'
+      f.style.opacity = ''
+    }
+  }
+
+  // Depois de um arrasto, o "toque" final não carrega no botão por baixo do dedo.
+  function aoCarregar(e: React.MouseEvent) {
+    if (arrasto.current?.arrastou) {
+      e.preventDefault()
+      e.stopPropagation()
+    }
+    arrasto.current = null
+  }
+
+  if (!montada) return null
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={titulo}>
-      <button type="button" aria-label="Fechar" onClick={aoFechar} className="absolute inset-0 animate-aparecer bg-black/45" />
-      <div className="relative w-full max-w-lg animate-subir rounded-t-3xl bg-surface px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-zinc-200" aria-hidden />
+    <div
+      className={`fixed inset-0 z-50 flex items-end justify-center ${aSair ? 'pointer-events-none' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={titulo}
+    >
+      <button ref={fundo} type="button" aria-label="Fechar" onClick={aoFechar} className="absolute inset-0 animate-aparecer bg-black/45" />
+      <div
+        ref={painel}
+        onPointerDown={aoPousar}
+        onPointerMove={aoMexer}
+        onPointerUp={aoLargar}
+        onPointerCancel={aoLargar}
+        onClickCapture={aoCarregar}
+        className="relative w-full max-w-lg animate-subir touch-none rounded-t-3xl bg-surface px-5 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl will-change-transform dark:ring-1 dark:ring-white/10"
+      >
+        <div className="flex h-6 items-start justify-center" aria-hidden>
+          <div className="mt-1 h-[5px] w-9 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+        </div>
         <h2 className="text-lg font-bold tracking-tight">{titulo}</h2>
         {children}
       </div>

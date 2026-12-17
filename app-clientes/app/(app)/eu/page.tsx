@@ -17,7 +17,7 @@ export default async function EuPage() {
   return (
     <div>
       <header className="flex items-center gap-4 pt-3">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xl font-bold text-brand">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xl font-bold text-brand dark:bg-soft">
           {conta.nome.trim().charAt(0).toUpperCase() || 'C'}
         </span>
         <div className="min-w-0">
@@ -30,7 +30,7 @@ export default async function EuPage() {
 
       {(conta.aulas_virtuais || totalVideos > 0) && (
         <Link href="/videos" className="mt-5 flex items-center gap-3.5 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border active:bg-soft">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-brand">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-brand dark:bg-soft">
             <MonitorPlay className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
@@ -42,7 +42,7 @@ export default async function EuPage() {
               <span className="mt-0.5 block text-sm leading-snug text-muted">{plural(totalVideos, 'aula', 'aulas')}</span>
             )}
           </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-zinc-300" />
+          <ChevronRight className="h-5 w-5 shrink-0 text-faint" />
         </Link>
       )}
 
@@ -67,7 +67,7 @@ export default async function EuPage() {
           </p>
         </Cartao>
         <form action={sair} className="mt-3">
-          <button className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-red-700 ring-1 ring-border active:bg-soft">
+          <button className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-red-700 dark:text-red-400 ring-1 ring-border active:bg-soft">
             <LogOut className="h-[1.1rem] w-[1.1rem]" /> Terminar sessão
           </button>
         </form>

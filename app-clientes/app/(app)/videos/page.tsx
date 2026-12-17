@@ -20,7 +20,7 @@ export default async function VideosPage() {
           <ChevronLeft className="h-4 w-4" /> Eu
         </Link>
         <TituloPagina titulo="Aulas virtuais" />
-        <div className="mt-4 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10">
+        <div className="mt-4 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 dark:ring-1 dark:ring-border">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-brand">
             <MonitorPlay className="h-5 w-5" />
           </span>
@@ -75,7 +75,7 @@ export default async function VideosPage() {
               <Cartao className="divide-y divide-border">
                 {g.aulas.map((a) => (
                   <Link key={a.id} href={`/videos/${a.id}`} className="flex items-center gap-3.5 p-3 active:bg-soft">
-                    <span className="relative block aspect-video w-[7.25rem] shrink-0 overflow-hidden rounded-xl bg-zinc-200">
+                    <span className="relative block aspect-video w-[7.25rem] shrink-0 overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-800">
                       {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pela app */}
                       <img src={capaDoVideo(a.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
                       <span className="absolute inset-0 flex items-center justify-center bg-black/15">

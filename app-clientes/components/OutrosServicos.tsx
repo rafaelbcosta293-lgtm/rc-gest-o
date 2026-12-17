@@ -62,11 +62,6 @@ export default function OutrosServicos({ servicos, contaId }: { servicos: Servic
                     largo
                     sobreEscuro
                     voltarApos={6000}
-                    confirmar={{
-                      titulo: `Saber mais sobre ${s.nome}?`,
-                      texto: 'A equipa do estúdio contacta-o para explicar como funciona.',
-                      botao: 'Pedir contacto',
-                    }}
                   />
                 </div>
               </div>

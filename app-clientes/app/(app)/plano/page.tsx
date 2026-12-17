@@ -51,7 +51,7 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
                 scroll={false}
                 aria-current={ativo ? 'page' : undefined}
                 className={`inline-flex h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold whitespace-nowrap ${
-                  ativo ? 'bg-zinc-900 text-white' : 'bg-surface text-foreground ring-1 ring-border active:bg-soft'
+                  ativo ? 'bg-ink text-on-ink' : 'bg-surface text-foreground ring-1 ring-border active:bg-soft'
                 }`}
               >
                 {x.titulo}

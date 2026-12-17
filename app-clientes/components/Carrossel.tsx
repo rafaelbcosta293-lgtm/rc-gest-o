@@ -119,11 +119,11 @@ export default function Carrossel({ children, rotulo }: { children: React.ReactN
               }}
               className="flex h-6 items-center px-0.5"
             >
-              <span className={`relative block h-1.5 overflow-hidden rounded-full bg-zinc-300 transition-[width] duration-300 ${i === ativo ? 'w-6' : 'w-1.5'}`}>
+              <span className={`relative block h-1.5 overflow-hidden rounded-full bg-zinc-300 transition-[width] dark:bg-zinc-700 duration-300 ${i === ativo ? 'w-6' : 'w-1.5'}`}>
                 {i === ativo && (
                   <span
                     key={`${ativo}-${ciclo}-${aAndar}`}
-                    className={`absolute inset-0 origin-left rounded-full bg-zinc-900 ${aAndar ? 'vitrine-progresso' : ''}`}
+                    className={`absolute inset-0 origin-left rounded-full bg-ink ${aAndar ? 'vitrine-progresso' : ''}`}
                     style={{ animationDuration: `${espera}ms` }}
                   />
                 )}

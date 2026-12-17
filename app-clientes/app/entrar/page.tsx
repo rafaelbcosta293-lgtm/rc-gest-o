@@ -15,7 +15,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
       <h1 className="mt-12 text-[1.7rem] leading-tight font-bold tracking-tight">Entrar</h1>
       <p className="mt-1 text-[0.95rem] text-muted">Use o seu nº de cliente e a sua password.</p>
       {ativada && (
-        <p className="mt-5 flex items-start gap-2 rounded-xl bg-emerald-50 px-3.5 py-3 text-sm leading-snug text-emerald-800">
+        <p className="mt-5 flex items-start gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 px-3.5 py-3 text-sm leading-snug text-emerald-800 dark:text-emerald-300">
           <CircleCheck className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />
           <span>Conta ativada. Já pode entrar.</span>
         </p>
@@ -28,7 +28,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
         <p className="font-semibold text-foreground">Ainda não tem acesso ou esqueceu-se da password?</p>
         <p className="mt-1">Peça um link por SMS à equipa do estúdio.</p>
       </div>
-      <p className="mt-auto pt-8 text-center text-xs text-zinc-400">RC Private Fitness Studio</p>
+      <p className="mt-auto pt-8 text-center text-xs text-faint">RC Private Fitness Studio</p>
     </main>
   )
 }

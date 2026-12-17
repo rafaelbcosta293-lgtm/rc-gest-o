@@ -44,7 +44,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
           <Cartao className="divide-y divide-border">
             {outras.map((a) => (
               <Link key={a.id} href={`/videos/${a.id}`} className="flex items-center gap-3.5 p-3 active:bg-soft">
-                <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-200">
+                <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
                   {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pela app */}
                   <img src={capaDoVideo(a.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/15">

@@ -12,13 +12,14 @@ const ITENS = [
   { href: '/eu', rotulo: 'Eu', Icone: UserRound, tambem: ['/progresso', '/conta', '/videos'] },
 ]
 
-// Barra de navegação fixa ao fundo, ao alcance do polegar. "Plano" só
-// aparece a quem tem um plano de treino na app.
+// Barra de separadores ao fundo, como no iOS: vidro translúcido, o separador
+// ativo na cor da marca (ícone e nome), sem "comprimido" por trás, e cada
+// toque esbate logo o separador. "Plano" só aparece a quem tem plano na app.
 export default function Navegacao({ comPlano = false }: { comPlano?: boolean }) {
   const caminho = usePathname()
   const itens = ITENS.filter((i) => !i.soComPlano || comPlano)
   return (
-    <nav aria-label="Navegação principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl">
+    <nav aria-label="Navegação principal" className="vidro-barra fixed inset-x-0 bottom-0 z-30 border-t-[0.5px] border-border pb-[env(safe-area-inset-bottom)]">
       <ul className={`mx-auto grid max-w-lg px-2 ${itens.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
         {itens.map(({ href, rotulo, Icone, tambem }) => {
           const ativo = href === '/' ? caminho === '/' : [href, ...tambem].some((h) => caminho === h || caminho.startsWith(`${h}/`))
@@ -27,11 +28,9 @@ export default function Navegacao({ comPlano = false }: { comPlano?: boolean }) 
               <Link
                 href={href}
                 aria-current={ativo ? 'page' : undefined}
-                className={`flex flex-col items-center gap-1 pt-2 pb-2 text-[0.75rem] font-semibold transition-colors ${ativo ? 'text-foreground' : 'text-zinc-500'}`}
+                className={`flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[0.75rem] font-medium transition-opacity duration-150 active:opacity-50 active:duration-0 ${ativo ? 'text-brand-ink' : 'text-muted'}`}
               >
-                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${ativo ? 'bg-zinc-900 text-brand' : ''}`}>
-                  <Icone className="h-[1.35rem] w-[1.35rem]" strokeWidth={ativo ? 2.2 : 1.9} />
-                </span>
+                <Icone className="h-7 w-7" strokeWidth={ativo ? 2.1 : 1.7} />
                 {rotulo}
               </Link>
             </li>

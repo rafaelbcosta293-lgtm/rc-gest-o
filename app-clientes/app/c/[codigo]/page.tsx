@@ -32,7 +32,7 @@ export default async function ConvitePage({ params }: { params: Promise<{ codigo
           <p className="mt-2 text-[0.95rem] leading-snug text-muted">Este link já não é válido. Peça um novo a quem o convidou.</p>
         </>
       )}
-      <p className="mt-auto pt-8 text-center text-xs text-zinc-400">RC Private Fitness Studio</p>
+      <p className="mt-auto pt-8 text-center text-xs text-faint">RC Private Fitness Studio</p>
     </main>
   )
 }

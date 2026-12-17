@@ -14,7 +14,7 @@ const num = (v: number | null, casas = 1) => (v == null ? '—' : Number(v).toLo
 function Variacao({ valor, unidade, bom }: { valor: number | null; unidade: string; bom?: 'descer' | 'subir' }) {
   if (valor == null) return null
   const Icone = valor === 0 ? Minus : valor < 0 ? ArrowDownRight : ArrowUpRight
-  const cor = !bom || valor === 0 ? 'text-muted' : (bom === 'descer' ? valor < 0 : valor > 0) ? 'text-emerald-700' : 'text-amber-700'
+  const cor = !bom || valor === 0 ? 'text-muted' : (bom === 'descer' ? valor < 0 : valor > 0) ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'
   return (
     <p className={`mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold ${cor}`}>
       <Icone className="h-3.5 w-3.5" />
@@ -178,7 +178,7 @@ export default async function Progresso() {
               {objetivo != null && (
                 <>
                   <div
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-white"
+                    className="mt-3 h-2 overflow-hidden rounded-full bg-white dark:bg-zinc-700"
                     role="img"
                     aria-label={`${feitas} de ${objetivo} presenças do objetivo deste mês`}
                   >
@@ -202,7 +202,7 @@ export default async function Progresso() {
                     </span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-soft">
-                    <div className="h-full rounded-full bg-zinc-900" style={{ width: `${(m.presentes / maximo) * 100}%` }} />
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${(m.presentes / maximo) * 100}%` }} />
                   </div>
                 </li>
               ))}

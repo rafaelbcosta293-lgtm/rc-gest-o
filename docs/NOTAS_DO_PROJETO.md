@@ -243,6 +243,16 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 ## Aspeto
 
 - Tema claro por omissão; o escuro é opção por aparelho (cookie `rc_tema`).
+- **App do cliente, revisão ao estilo Apple (17 de dezembro de 2026)**: o
+  modo escuro segue o telemóvel (`prefers-color-scheme`, sem botão), com
+  cores em `app-clientes/app/globals.css` ("ink" para botões principais e
+  barras, "label", "faint", "track"); cores novas levam a variante `dark:`.
+  Letra do sistema (SF Pro no iPhone), sem Geist. Cabeçalho e barra de
+  separadores em vidro (`.vidro`, `.vidro-barra`), opacos com "Reduzir
+  transparência"; "Mais contraste" reforça textos e linhas. Separador ativo
+  na cor da marca, sem comprimido. A folha (`components/Folha.tsx`) fecha a
+  arrastar para baixo e sai pelo mesmo caminho. "Quero saber mais" envia logo,
+  sem pergunta (só ações que não se desfazem pedem confirmação).
 - Linha visual próxima do iOS, já afinada em cinco levas. Mudanças de estilo
   seguem o que existe, não partem do zero.
 - Em ecrãs táteis, uma regra geral em `app/globals.css` dá 40px de altura

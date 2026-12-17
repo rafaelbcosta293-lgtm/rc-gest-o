@@ -45,9 +45,9 @@ export default async function AulasPage() {
                   <a
                     key={d}
                     href={`#dia-${d}`}
-                    className={`relative flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-2xl ring-1 active:scale-95 ${d === hoje ? 'bg-zinc-900 text-white ring-zinc-900' : 'bg-surface text-foreground ring-border'}`}
+                    className={`relative flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-2xl ring-1 active:scale-95 ${d === hoje ? 'bg-ink text-on-ink ring-ink' : 'bg-surface text-foreground ring-border'}`}
                   >
-                    <span className={`text-[0.65rem] leading-none font-semibold tracking-wide uppercase ${d === hoje ? 'text-brand' : 'text-muted'}`}>{d === hoje ? 'hoje' : diaSemanaCurto(d)}</span>
+                    <span className={`text-[0.65rem] leading-none font-semibold tracking-wide uppercase ${d === hoje ? 'text-brand dark:text-[#7a5f1a]' : 'text-muted'}`}>{d === hoje ? 'hoje' : diaSemanaCurto(d)}</span>
                     <span className="mt-1 text-lg leading-none font-bold tabular-nums">{diaDoMes(d)}</span>
                     {tem && <span aria-label="tem uma aula reservada" className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />}
                   </a>
@@ -94,7 +94,7 @@ export default async function AulasPage() {
                       {!cancelada && e.tipo !== 'por_abrir' && (
                         <div className="mt-3.5 flex items-center gap-3">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${a.ocupadas} de ${a.lotacao} lugares ocupados`}>
-                            <div className="h-full rounded-full bg-zinc-900" style={{ width: `${Math.min(100, (a.ocupadas / a.lotacao) * 100)}%` }} />
+                            <div className="h-full rounded-full bg-ink" style={{ width: `${Math.min(100, (a.ocupadas / a.lotacao) * 100)}%` }} />
                           </div>
                           <p className="shrink-0 text-xs font-medium text-muted">{vagas(a)}</p>
                         </div>
@@ -117,7 +117,7 @@ export default async function AulasPage() {
                             }}
                           />
                         )}
-                        {e.tipo === 'em_curso' && <p className="text-sm font-medium text-violet-800">A confirmar com o estúdio…</p>}
+                        {e.tipo === 'em_curso' && <p className="text-sm font-medium text-violet-800 dark:text-violet-300">A confirmar com o estúdio…</p>}
                         {e.tipo === 'inscrito' && <p className="text-sm text-muted">Já não é possível cancelar pela app. Se não puder vir, avise a equipa.</p>}
                         {e.tipo === 'por_abrir' && (
                           <p className="text-sm text-muted">

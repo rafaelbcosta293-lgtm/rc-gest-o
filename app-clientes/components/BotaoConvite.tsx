@@ -51,12 +51,12 @@ export default function BotaoConvite() {
         Enviar convite
       </button>
       {fase === 'copiado' && (
-        <p aria-live="polite" className="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-800">
+        <p aria-live="polite" className="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-300">
           <CircleCheck className="h-4 w-4" /> Link copiado. Cole-o numa mensagem.
         </p>
       )}
       {fase === 'erro' && (
-        <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-red-800">
+        <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm text-red-800 dark:text-red-300">
           <CircleAlert className="h-4 w-4" /> Não foi possível criar o convite. Tente de novo.
         </p>
       )}

@@ -42,23 +42,23 @@ export default function GraficoLinha({ titulo, pontos, unidade, hoje, casas = 1 
         {titulo} <span className="font-normal">({unidade})</span>
       </figcaption>
       <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="mt-1 block h-auto w-full overflow-visible" role="img" aria-label={descricao}>
-        <line x1={M.esq} x2={LARGURA - M.dir} y1={ALTURA - M.baixo} y2={ALTURA - M.baixo} stroke="#e4e4e7" strokeWidth={1} />
-        <path d={caminho} fill="none" stroke="#18181b" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <line x1={M.esq} x2={LARGURA - M.dir} y1={ALTURA - M.baixo} y2={ALTURA - M.baixo} className="stroke-track" strokeWidth={1} />
+        <path d={caminho} fill="none" className="stroke-ink" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {ps.map((p) => (
-          <circle key={p.data} cx={x(p.data)} cy={y(p.valor)} r={4.5} fill="#18181b" stroke="#f4f4f5" strokeWidth={2}>
+          <circle key={p.data} cx={x(p.data)} cy={y(p.valor)} r={4.5} className="fill-ink stroke-surface" strokeWidth={2}>
             <title>{`${dataCurta(p.data, hoje)}: ${fmt(p.valor, casas)} ${unidade}`}</title>
           </circle>
         ))}
-        <text x={x(primeiro.data)} y={y(primeiro.valor) - 10} textAnchor="start" className="fill-zinc-600 text-[12px] font-semibold tabular-nums">
+        <text x={x(primeiro.data)} y={y(primeiro.valor) - 10} textAnchor="start" className="fill-label text-[12px] font-semibold tabular-nums">
           {fmt(primeiro.valor, casas)}
         </text>
-        <text x={x(ultimo.data)} y={y(ultimo.valor) - 10} textAnchor="end" className="fill-zinc-900 text-[13px] font-bold tabular-nums">
+        <text x={x(ultimo.data)} y={y(ultimo.valor) - 10} textAnchor="end" className="fill-foreground text-[13px] font-bold tabular-nums">
           {fmt(ultimo.valor, casas)}
         </text>
-        <text x={M.esq} y={ALTURA - 4} textAnchor="start" className="fill-zinc-500 text-[11px]">
+        <text x={M.esq} y={ALTURA - 4} textAnchor="start" className="fill-muted text-[11px]">
           {dataCurta(primeiro.data, hoje)}
         </text>
-        <text x={LARGURA - M.dir} y={ALTURA - 4} textAnchor="end" className="fill-zinc-500 text-[11px]">
+        <text x={LARGURA - M.dir} y={ALTURA - 4} textAnchor="end" className="fill-muted text-[11px]">
           {dataCurta(ultimo.data, hoje)}
         </text>
       </svg>

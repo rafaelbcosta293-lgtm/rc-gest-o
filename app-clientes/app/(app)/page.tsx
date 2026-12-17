@@ -66,7 +66,7 @@ export default async function HojePage() {
         ))}
 
       {proxima ? (
-        <Link href="/marcacoes" className="mt-5 block rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 active:scale-[.99]">
+        <Link href="/marcacoes" className="mt-5 block rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 transition-transform active:scale-[.98] dark:ring-1 dark:ring-border">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold tracking-[0.1em] text-brand uppercase">Próxima sessão</p>
             <ArrowRight className="h-4 w-4 text-zinc-500" />
@@ -86,7 +86,7 @@ export default async function HojePage() {
           </div>
         </Link>
       ) : (
-        <div className="mt-5 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10">
+        <div className="mt-5 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 dark:ring-1 dark:ring-border">
           <p className="text-xs font-semibold tracking-[0.1em] text-brand uppercase">Próxima sessão</p>
           <p className="mt-3 text-lg leading-snug font-semibold">Ainda não tem nada marcado</p>
           {aulas.length > 0 && (
@@ -121,7 +121,7 @@ export default async function HojePage() {
                     <p className="mt-1 text-sm leading-snug text-muted">{p.resposta}</p>
                   )}
                   {p.tipo === 'responder_aviso' && p.nota === 'cancelou' && p.estado === 'aceite' && aulas.length > 0 && (
-                    <Link href="/aulas" className="mt-2 inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4">
+                    <Link href="/aulas" className="mt-2 inline-flex h-10 items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4 transition-opacity active:opacity-60">
                       <CalendarPlus className="h-4 w-4" /> Escolher outra aula
                     </Link>
                   )}

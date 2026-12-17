@@ -13,28 +13,28 @@ export default function CartaoAviso({ aviso, hoje, aResponder }: { aviso: Aviso;
   const eAula = aviso.alvo_tipo === 'aula'
 
   return (
-    <div className="mt-5 rounded-3xl bg-amber-50 p-5 ring-1 ring-amber-300">
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-amber-900 uppercase">
+    <div className="mt-5 rounded-3xl bg-amber-50 dark:bg-amber-500/15 p-5 ring-1 ring-amber-300 dark:ring-amber-500/40">
+      <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-amber-900 dark:text-amber-200 uppercase">
         {lugar ? <CircleCheckBig className="h-4 w-4" /> : <BellRing className="h-4 w-4" />}
         {lugar ? 'Ganhou lugar na aula' : 'Horário alterado'}
       </p>
       <p className="mt-3 text-lg leading-snug font-semibold">{aviso.titulo}</p>
 
       {lugar || !aviso.hora_antes ? (
-        <p className="mt-1 text-[0.95rem] text-zinc-700 first-letter:uppercase">
+        <p className="mt-1 text-[0.95rem] text-label first-letter:uppercase">
           {quando(aviso.data)} às <span className="font-semibold text-foreground tabular-nums">{aviso.hora}</span>
         </p>
       ) : (
         <div className="mt-2">
           {mudouDia && (
-            <p className="text-[0.95rem] text-zinc-700 first-letter:uppercase">
+            <p className="text-[0.95rem] text-label first-letter:uppercase">
               <span className="line-through decoration-1">{quando(aviso.data_antes!)}</span> → <span className="font-semibold text-foreground">{quando(aviso.data)}</span>
             </p>
           )}
-          {!mudouDia && <p className="text-[0.95rem] text-zinc-700 first-letter:uppercase">{quando(aviso.data)}</p>}
+          {!mudouDia && <p className="text-[0.95rem] text-label first-letter:uppercase">{quando(aviso.data)}</p>}
           <p className="mt-1 flex items-baseline gap-3 tabular-nums">
-            <span className="text-lg text-zinc-500 line-through decoration-1">{aviso.hora_antes}</span>
-            <span aria-hidden className="text-zinc-400">→</span>
+            <span className="text-lg text-muted line-through decoration-1">{aviso.hora_antes}</span>
+            <span aria-hidden className="text-faint">→</span>
             <span className="text-[2.2rem] leading-none font-bold tracking-tight">{aviso.hora}</span>
           </p>
           <p className="sr-only">
@@ -44,7 +44,7 @@ export default function CartaoAviso({ aviso, hoje, aResponder }: { aviso: Aviso;
       )}
 
       {aResponder ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-violet-800">
+        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-violet-800 dark:text-violet-300">
           <LoaderCircle className="h-4 w-4 animate-spin" /> A confirmar com o estúdio…
         </p>
       ) : (

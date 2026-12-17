@@ -156,7 +156,7 @@ export default function ExerciciosDoPlano({
     <div>
       <div className="mt-4 flex items-center gap-3">
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${nFeitos} de ${total} exercícios feitos`}>
-          <div className="h-full rounded-full bg-zinc-900 transition-[width]" style={{ width: `${total ? (nFeitos / total) * 100 : 0}%` }} />
+          <div className="h-full rounded-full bg-ink transition-[width]" style={{ width: `${total ? (nFeitos / total) * 100 : 0}%` }} />
         </div>
         <p className="shrink-0 text-xs font-medium text-muted tabular-nums">
           {nFeitos} de {total}
@@ -174,12 +174,12 @@ export default function ExerciciosDoPlano({
           </span>
         )}
         {gravacao.tipo === 'guardado' && (
-          <span className="inline-flex items-center gap-1 text-emerald-800">
+          <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-300">
             <CircleCheck className="h-3.5 w-3.5" /> Notas guardadas
           </span>
         )}
         {gravacao.tipo === 'erro' && (
-          <span role="alert" className="inline-flex items-center gap-1 text-red-800">
+          <span role="alert" className="inline-flex items-center gap-1 text-red-800 dark:text-red-300">
             <CircleAlert className="h-3.5 w-3.5" /> {gravacao.texto}
           </span>
         )}
@@ -213,7 +213,7 @@ export default function ExerciciosDoPlano({
                       <span
                         aria-hidden
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                          feito ? 'border-zinc-900 bg-zinc-900 text-brand' : 'border-zinc-300 text-transparent'
+                          feito ? 'border-zinc-900 bg-zinc-900 text-brand dark:border-brand dark:bg-brand dark:text-zinc-900' : 'border-zinc-300 text-transparent dark:border-zinc-600'
                         }`}
                       >
                         <Check className="h-3.5 w-3.5" strokeWidth={3} />
@@ -222,7 +222,7 @@ export default function ExerciciosDoPlano({
                         <span className={`block text-[0.95rem] leading-snug font-semibold ${feito ? 'text-muted line-through' : ''}`}>{e.nome}</span>
                         {(resumo || e.descanso) && (
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[0.82rem] leading-snug text-muted tabular-nums">
-                            {resumo && <span className="font-medium text-zinc-700">{resumo}</span>}
+                            {resumo && <span className="font-medium text-label">{resumo}</span>}
                             {e.descanso && (
                               <span className="inline-flex items-center gap-1">
                                 <Timer aria-hidden className="h-3.5 w-3.5" />
@@ -242,7 +242,7 @@ export default function ExerciciosDoPlano({
                       aria-label={nota ? `Editar a nota sobre ${e.nome}` : `Escrever uma nota sobre ${e.nome}`}
                       aria-expanded={aEscrever}
                       className={`mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors active:bg-soft ${
-                        nota ? 'text-zinc-900' : 'text-zinc-400'
+                        nota ? 'text-foreground' : 'text-faint'
                       }`}
                     >
                       <PencilLine className="h-[1.1rem] w-[1.1rem]" strokeWidth={nota ? 2.4 : 2} />
@@ -266,11 +266,11 @@ export default function ExerciciosDoPlano({
                           maxLength={500}
                           aria-label={`Nota sobre ${e.nome}`}
                           placeholder="Carga, repetições, como correu…"
-                          className="mt-1 w-full resize-none rounded-xl border border-border bg-white px-3 py-2 text-base leading-snug outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+                          className="mt-1 w-full resize-none rounded-xl border border-border bg-surface px-3 py-2 text-base leading-snug outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
                         />
                       ) : (
                         nota && (
-                          <button type="button" onClick={() => setAbertas(new Set(abertas).add(i))} className="block w-full text-left font-medium text-zinc-800">
+                          <button type="button" onClick={() => setAbertas(new Set(abertas).add(i))} className="block w-full text-left font-medium text-label transition-opacity active:opacity-60">
                             <span className="text-muted">A minha nota:</span> {nota}
                           </button>
                         )
@@ -287,18 +287,18 @@ export default function ExerciciosDoPlano({
       {/* Fim do treino: nota final opcional para os treinadores. */}
       <div className="mt-6">
         {concluido ? (
-          <div className="rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200">
-            <p className="flex items-center gap-2 font-semibold text-emerald-900">
+          <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4 ring-1 ring-emerald-200 dark:ring-emerald-500/30">
+            <p className="flex items-center gap-2 font-semibold text-emerald-900 dark:text-emerald-300">
               <CircleCheck className="h-5 w-5" /> Treino concluído às {horaCurta(concluido)}
             </p>
-            <p className="mt-1 text-sm leading-snug text-emerald-900/80">O seu treinador vai ver as notas.</p>
-            {notaFinal.trim() && <p className="mt-2 rounded-xl bg-white/70 px-3 py-2 text-sm leading-snug">“{notaFinal.trim()}”</p>}
+            <p className="mt-1 text-sm leading-snug text-emerald-900/80 dark:text-emerald-200/80">O seu treinador vai ver as notas.</p>
+            {notaFinal.trim() && <p className="mt-2 rounded-xl bg-white/70 px-3 py-2 dark:bg-black/30 text-sm leading-snug">“{notaFinal.trim()}”</p>}
           </div>
         ) : (
           <button
             type="button"
             onClick={() => setFolha(true)}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[0.95rem] font-semibold text-white active:bg-zinc-800"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press"
           >
             <Check className="h-[1.1rem] w-[1.1rem]" /> Concluir treino
           </button>
@@ -307,14 +307,14 @@ export default function ExerciciosDoPlano({
 
       <Folha titulo="Concluir o treino" aberta={folha} aoFechar={() => setFolha(false)}>
         <label className="mt-3 block">
-          <span className="text-sm font-medium text-zinc-700">Nota para o seu treinador (opcional)</span>
+          <span className="text-sm font-medium text-label">Nota para o seu treinador (opcional)</span>
           <textarea
             value={notaFinal}
             onChange={(ev) => setNotaFinal(ev.target.value.slice(0, 1000))}
             rows={4}
             maxLength={1000}
             placeholder="Como se sentiu, o que custou mais, dores…"
-            className="mt-1.5 w-full resize-none rounded-xl border border-border bg-white px-3.5 py-3 text-base outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+            className="mt-1.5 w-full resize-none rounded-xl border border-border bg-surface px-3.5 py-3 text-base outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
           />
         </label>
         <div className="mt-5 grid gap-2.5">
@@ -322,7 +322,7 @@ export default function ExerciciosDoPlano({
             type="button"
             onClick={() => void concluir()}
             disabled={aConcluir}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-900 text-[0.95rem] font-semibold text-white active:bg-zinc-800 disabled:opacity-70"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press disabled:opacity-70"
           >
             {aConcluir && <LoaderCircle className="h-4 w-4 animate-spin" />}
             {aConcluir ? 'A guardar…' : 'Concluir treino'}

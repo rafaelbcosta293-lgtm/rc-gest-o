@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (69 ficheiros, 587 testes),
+`npx eslint app components lib`, `npx vitest run` (69 ficheiros, 588 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (3
@@ -275,6 +275,11 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Serviços: 1 Treino Personalizado, 2 Treino Acompanhado, 3 Pilates,
   4 Nutrição, 5 Aulas Virtuais. Um cliente está "ligado" a um serviço se o
   estado não for `Inativo`.
+- Um serviço novo fica Pendente até ao primeiro pagamento, menos a
+  Nutrição (decisão de 17 de dezembro de 2026): paga-se por consulta,
+  depois de a fazer, por isso entra logo Ativa e o acerto automático da
+  noite (`/api/cron/estado-clientes`) não lhe mexe. Só sai à mão
+  (`pagoPorConsulta` em `lib/data/servicos.ts`).
 - Os pagamentos em atraso contam-se com `contar_pagamentos_em_atraso(estudio)`,
   a mesma conta do menu.
 - Uma lead sai das listas "a tratar" quando se regista um contacto, se marca o

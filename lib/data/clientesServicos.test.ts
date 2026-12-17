@@ -7,6 +7,12 @@ describe('planoDeInscricoes', () => {
   it('serviço novo entra Pendente com início hoje; PT não entra aqui', () => {
     expect(planoDeInscricoes([1, 3], [], hoje)).toEqual([{ servicoId: 3, estado: 'Pendente', saiu_em: null, inicio: hoje }])
   })
+  it('Nutrição (paga por consulta) entra logo Ativa, também ao voltar', () => {
+    expect(planoDeInscricoes([4], [], hoje)).toEqual([{ servicoId: 4, estado: 'Ativo', saiu_em: null, inicio: hoje }])
+    expect(planoDeInscricoes([4], [{ servicoId: 4, estado: 'Inativo', inicio: '2026-01-01', saiuEm: '2026-05-01' }], hoje)).toEqual([
+      { servicoId: 4, estado: 'Ativo', saiu_em: null },
+    ])
+  })
   it('tirar um serviço deixa-o Inativo com a data de saída', () => {
     expect(planoDeInscricoes([1], [{ servicoId: 2, estado: 'Ativo', inicio: '2026-10-01', saiuEm: null }], hoje)).toEqual([
       { servicoId: 2, estado: 'Inativo', saiu_em: hoje },

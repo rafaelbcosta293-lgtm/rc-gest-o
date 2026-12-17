@@ -4,6 +4,15 @@ import type { Servico } from '@/lib/supabase/database.types'
 // Os serviços do estúdio. O Treino Personalizado é o id 1: é o serviço
 // por omissão de tudo o que não diz outro (e de todo o histórico).
 export const SERVICO_PT = 1
+export const SERVICO_NUTRICAO = 4
+
+// Serviços pagos por consulta, depois de a fazer (Nutrição): não há
+// mensalidade, por isso ficam Ativos logo que se escolhem e o acerto
+// automático de estado por falta de pagamento não lhes mexe. Só saem
+// à mão (tirando o serviço na ficha).
+export function pagoPorConsulta(servicoId: number): boolean {
+  return servicoId === SERVICO_NUTRICAO
+}
 
 export async function carregarServicos(supabase: SupabaseClient, { soAtivos = false } = {}): Promise<Servico[]> {
   let q = supabase.from('servicos').select('id, chave, nome, formato, ordem, ativo, lotacao_omissao, reserva_abre_horas').order('ordem')

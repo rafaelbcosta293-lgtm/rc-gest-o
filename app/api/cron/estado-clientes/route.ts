@@ -2,6 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios } from '@/lib/data/estudios'
 import { calcularTransicaoAutomatica, melhorEstado } from '@/lib/data/estadoClientes'
+import { pagoPorConsulta } from '@/lib/data/servicos'
 import type { Cliente, EstadoCliente } from '@/lib/supabase/database.types'
 
 // Corre uma vez por dia (ver .github/workflows/estado-clientes.yml).
@@ -83,7 +84,8 @@ export async function GET(request: Request) {
   }
 
   // ── Outros serviços (aulas de grupo, nutrição) ─────────────────────
-  // As mesmas regras, por serviço, com os pagamentos desse serviço.
+  // As mesmas regras, por serviço, com os pagamentos desse serviço. A
+  // Nutrição fica de fora: paga-se por consulta, depois de a fazer.
   const [{ data: inscricoesData, error: erroInscricoes }, { data: validadesData, error: erroValidades }] =
     await Promise.all([
       admin.from('clientes_servicos').select('cliente_id, servico_id, estado, estado_automatico'),
@@ -100,6 +102,7 @@ export async function GET(request: Request) {
   }[]
   let mudancasServicos = 0
   for (const i of inscricoes) {
+    if (pagoPorConsulta(i.servico_id)) continue
     const novo = calcularTransicaoAutomatica(
       {
         id: i.cliente_id,

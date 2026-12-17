@@ -1,7 +1,7 @@
 'use server'
 
 import { hojeEmLisboa } from '@/lib/data/hoje'
-import { SERVICO_PT, carregarServicos } from '@/lib/data/servicos'
+import { SERVICO_PT, carregarServicos, pagoPorConsulta } from '@/lib/data/servicos'
 import { aplicarInscricoes, carregarInscricoes, servicosDoFormulario, servicosLigados } from '@/lib/data/clientesServicos'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
@@ -61,12 +61,13 @@ export async function criarCliente(formData: FormData) {
   const supabase = await createClient()
 
   // Serviços escolhidos: sem o Treino Personalizado, o cliente não é de
-  // PT (não entra nas métricas de PT) e fica Pendente até pagar.
+  // PT (não entra nas métricas de PT) e fica Pendente até pagar — ou
+  // Ativo logo, se tiver Nutrição (paga por consulta, depois de a fazer).
   const servicos = servicosDoFormulario(formData)
   const ePt = servicos === null || servicos.includes(SERVICO_PT)
   const { data, error } = await supabase
     .from('clientes')
-    .insert({ ...camposComuns(formData), estudio_id: estudioId, cliente_pt: ePt, ...(ePt ? {} : { estado: 'Pendente' }) })
+    .insert({ ...camposComuns(formData), estudio_id: estudioId, cliente_pt: ePt, ...(ePt ? {} : { estado: servicos?.some(pagoPorConsulta) ? 'Ativo' : 'Pendente' }) })
     .select('id')
     .single()
   if (data && servicos) await aplicarInscricoes(supabase, data.id, servicos, hojeEmLisboa())

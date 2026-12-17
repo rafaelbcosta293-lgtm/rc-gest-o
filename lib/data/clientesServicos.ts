@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
-import { SERVICO_PT } from './servicos'
+import { SERVICO_PT, pagoPorConsulta } from './servicos'
 
 // Em que serviços está um cliente: o PT (clientes.cliente_pt) e as
 // inscrições nos outros (clientes_servicos), com o estado de cada um.
@@ -24,7 +24,8 @@ export function servicosLigados(clientePt: boolean, inscricoes: InscricaoServico
 // O que muda nas inscrições quando, no formulário, se escolhe a lista
 // de serviços: os novos entram como Pendentes (até pagarem), os que
 // saem ficam Inativos com a data de saída (o histórico fica), e um que
-// estava Inativo e volta a ser escolhido passa a Pendente.
+// estava Inativo e volta a ser escolhido passa a Pendente. A Nutrição,
+// paga por consulta depois de a fazer, entra logo Ativa.
 export function planoDeInscricoes(
   escolhidos: number[],
   atuais: InscricaoServico[],
@@ -34,8 +35,9 @@ export function planoDeInscricoes(
   const outros = escolhidos.filter((id) => id !== SERVICO_PT)
   for (const id of outros) {
     const atual = atuais.find((i) => i.servicoId === id)
-    if (!atual) mudancas.push({ servicoId: id, estado: 'Pendente', saiu_em: null, inicio: hoje })
-    else if (atual.estado === 'Inativo') mudancas.push({ servicoId: id, estado: 'Pendente', saiu_em: null })
+    const estado: EstadoCliente = pagoPorConsulta(id) ? 'Ativo' : 'Pendente'
+    if (!atual) mudancas.push({ servicoId: id, estado, saiu_em: null, inicio: hoje })
+    else if (atual.estado === 'Inativo') mudancas.push({ servicoId: id, estado, saiu_em: null })
   }
   for (const atual of atuais) {
     if (!outros.includes(atual.servicoId) && atual.estado !== 'Inativo') {

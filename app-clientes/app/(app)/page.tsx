@@ -47,10 +47,6 @@ export default async function HojePage() {
   // Outros serviços: só quando se sabe quais tem (as aulas em vídeo contam à parte).
   const tem = new Set([...(conta.servicos ?? []), ...(conta.aulas_virtuais ? ['Aulas Virtuais'] : [])])
   const outros = conta.servicos == null ? [] : servicos.filter((s) => !tem.has(s.nome))
-  const semanaPassada = agora.getTime() - 7 * 86400_000
-  const interesses = new Set(
-    pedidos.filter((p) => p.tipo === 'interesse_servico' && p.estado !== 'recusado' && new Date(p.criado_em).getTime() > semanaPassada).map((p) => p.nota ?? '')
-  )
   const proxima = marcacoes.find((m) => !m.cancelada)
   const recentes = pedidos
     .filter((p) => emCurso(p) || new Date(p.criado_em).getTime() > agora.getTime() - 86400_000)
@@ -136,7 +132,7 @@ export default async function HojePage() {
         </Seccao>
       )}
 
-      <OutrosServicos servicos={outros} contaId={conta.id} pedidos={interesses} />
+      <OutrosServicos servicos={outros} contaId={conta.id} />
     </div>
   )
 }

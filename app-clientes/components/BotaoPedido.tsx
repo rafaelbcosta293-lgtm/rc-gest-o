@@ -31,6 +31,7 @@ export default function BotaoPedido({
   notaFixa,
   depois,
   sobreEscuro = false,
+  voltarApos,
 }: {
   tipo: TipoPedido
   alvo: string
@@ -48,6 +49,9 @@ export default function BotaoPedido({
   depois?: React.ReactNode
   // Em cima de um fundo escuro (montra de serviços): textos de resposta em claro.
   sobreEscuro?: boolean
+  // Depois de uma resposta positiva, o botão volta ao início ao fim deste tempo (ms),
+  // para se poder pedir outra vez (ex.: "Quero saber mais").
+  voltarApos?: number
 }) {
   const router = useRouter()
   const [fase, setFase] = useState<Fase>({ tipo: 'parado' })
@@ -60,6 +64,12 @@ export default function BotaoPedido({
       vivo.current = false
     }
   }, [])
+
+  useEffect(() => {
+    if (!voltarApos || fase.tipo !== 'fim' || !fase.ok) return
+    const t = setTimeout(() => setFase({ tipo: 'parado' }), voltarApos)
+    return () => clearTimeout(t)
+  }, [fase, voltarApos])
 
   async function enviar() {
     setAberta(false)

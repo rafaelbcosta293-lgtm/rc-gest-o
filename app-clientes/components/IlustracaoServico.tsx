@@ -207,12 +207,47 @@ function Virtuais() {
   )
 }
 
+// Avaliação física extra: em cima da balança, ao lado da régua da altura,
+// com as barras da evolução a subir.
+function Avaliacao() {
+  const escuro = '#1a4d0f'
+  return (
+    <>
+      <Halo />
+      <Brilho x={32} y={30} s={0.7} />
+      <Brilho x={172} y={34} s={0.6} atraso={0.9} />
+      <Brilho x={30} y={112} s={0.5} atraso={1.7} />
+      <rect x="40" y="30" width="14" height="94" rx="4" fill={AMARELO} />
+      {[40, 52, 64, 76, 88, 100, 112].map((y) => (
+        <line key={y} x1="40" y1={y} x2={y % 24 === 16 ? 49 : 46} y2={y} stroke={escuro} strokeWidth={2} strokeLinecap="round" />
+      ))}
+      <Sombra x={100} y={128} rx={34} />
+      <rect x="72" y="112" width="56" height="13" rx="5" fill={AMARELO} />
+      <rect className="ilu-piscar" x="92" y="115" width="16" height="5" rx="1.5" fill={escuro} />
+      <Traco p="100,84 93,110" w={9} />
+      <Traco p="100,84 107,110" w={9} />
+      <Traco p="100,62 100,84" w={14} />
+      <Traco p="100,65 86,76 92,86" w={6} />
+      <Traco p="100,65 114,76 108,86" w={6} />
+      <circle cx="100" cy="47" r="10" fill={BRANCO} />
+      <g className="ilu-subir">
+        <rect x="140" y="96" width="9" height="16" rx="2.5" fill={BRANCO} opacity={0.75} />
+        <rect x="152" y="86" width="9" height="26" rx="2.5" fill={BRANCO} opacity={0.85} />
+        <rect x="164" y="72" width="9" height="40" rx="2.5" fill={BRANCO} />
+        <Traco p="140,80 154,70 168,56" w={3} c={AMARELO} />
+        <Traco p="162,55 168,56 167,62" w={3} c={AMARELO} />
+      </g>
+    </>
+  )
+}
+
 const DESENHOS: Record<string, () => React.JSX.Element> = {
   Pilates,
   'Treino Personalizado': Personalizado,
   'Treino Acompanhado': Acompanhado,
   'Nutrição': Nutricao,
   'Aulas Virtuais': Virtuais,
+  'Avaliação física extra': Avaliacao,
 }
 
 export function temIlustracao(servico: string) {

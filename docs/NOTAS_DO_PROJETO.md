@@ -176,7 +176,12 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   uma lead quente para contactar hoje (origem "App do cliente", serviço de
   interesse preenchido; pedido de 17 de dezembro de 2026: "entrar para o
   CRM"). Se o cliente já tiver uma lead em aberto, o pedido junta-se à
-  nota dela. Pode voltar a pedir no dia seguinte.
+  nota dela. Pode voltar a pedir no dia seguinte. No fim da montra há
+  sempre o cartão "Avaliação física extra" (pedido de 17 de dezembro de
+  2026: uma avaliação a mais, além das do plano). Não é um serviço da
+  gestão: está fixo na app (`AVALIACAO_EXTRA` em
+  `app-clientes/components/OutrosServicos.tsx`) e chega às Leads como os
+  outros pedidos.
 
 ## SMS
 

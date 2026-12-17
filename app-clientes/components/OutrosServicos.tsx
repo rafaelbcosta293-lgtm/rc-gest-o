@@ -16,6 +16,15 @@ const TEMAS: Record<string, Tema> = {
   Pilates: { frase: 'Mexa-se melhor no dia a dia', fundo: fundo('#8a1046', '#d0246e', '#ec4899', '#fda4af') },
   'Nutrição': { frase: 'Coma melhor, sem complicar', fundo: fundo('#043d33', '#0f766e', '#0d9488', '#5eead4') },
   'Aulas Virtuais': { frase: 'Treine onde estiver', fundo: fundo('#172f7a', '#1d4ed8', '#2563eb', '#67e8f9') },
+  'Avaliação física extra': { frase: 'Veja quanto já evoluiu', fundo: fundo('#1a4d0f', '#3f7d14', '#65a30d', '#d9f99d') },
+}
+
+// Não é um serviço da gestão: qualquer cliente pode pedir uma avaliação
+// a mais, além das do seu plano (pedido do Rafael, 17 de dezembro de 2026).
+// O pedido entra nas Leads como os outros.
+export const AVALIACAO_EXTRA: ServicoEstudio = {
+  nome: 'Avaliação física extra',
+  descricao: 'Peso, massa gorda, massa muscular e hidratação, quando quiser, além das avaliações do seu plano.',
 }
 const TEMA_BASE: Tema = { frase: 'Conheça este serviço', fundo: fundo('#17171a', '#2c2a26', '#5b4a22', '#d9b96a') }
 

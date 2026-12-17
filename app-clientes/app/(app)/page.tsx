@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, CalendarPlus, ClipboardList, Clock, UserRound } from 'lucide-react'
 import { Cartao, Etiqueta, Seccao, type Tom } from '@/components/ui'
 import CartaoAviso from '@/components/CartaoAviso'
-import OutrosServicos from '@/components/OutrosServicos'
+import OutrosServicos, { AVALIACAO_EXTRA } from '@/components/OutrosServicos'
 import { aulasParaReservar, avisosPorResponder, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, servicosDoEstudio } from '@/lib/dados'
 import { diaLongo, diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
 
@@ -46,7 +46,7 @@ export default async function HojePage() {
   const avisosRespondidos = new Set(pedidos.filter((p) => p.tipo === 'responder_aviso' && p.estado !== 'pendente' && p.estado !== 'recusado').map((p) => p.alvo))
   // Outros serviços: só quando se sabe quais tem (as aulas em vídeo contam à parte).
   const tem = new Set([...(conta.servicos ?? []), ...(conta.aulas_virtuais ? ['Aulas Virtuais'] : [])])
-  const outros = conta.servicos == null ? [] : servicos.filter((s) => !tem.has(s.nome))
+  const outros = conta.servicos == null ? [] : [...servicos.filter((s) => !tem.has(s.nome)), AVALIACAO_EXTRA]
   const proxima = marcacoes.find((m) => !m.cancelada)
   const recentes = pedidos
     .filter((p) => emCurso(p) || new Date(p.criado_em).getTime() > agora.getTime() - 86400_000)

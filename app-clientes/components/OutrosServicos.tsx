@@ -59,6 +59,7 @@ export default function OutrosServicos({ servicos, contaId }: { servicos: Servic
                     notaFixa={s.nome}
                     rotulo="Quero saber mais"
                     variante="claro"
+                    largo
                     sobreEscuro
                     voltarApos={6000}
                     confirmar={{

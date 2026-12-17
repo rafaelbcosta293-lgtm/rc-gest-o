@@ -281,8 +281,13 @@ equipa.
 
 ## Skills instaladas no projeto
 
-Em `.claude/skills/`: UI UX Pro Max (traz 7 skills de design) e Stop Slop
-(textos sem tiques de IA). A UI UX Pro Max dá sugestões genéricas: serve de
+Em `.claude/skills/`: UI UX Pro Max (traz 7 skills de design), Stop Slop
+(textos sem tiques de IA) e Apple Design (de Emil Kowalski, licença MIT,
+instalada a 17 de dezembro de 2026 a pedido do Rafael): o modo da Apple de
+fazer interfaces e movimento, passado para a web (resposta ao toque logo
+ao carregar, molas em vez de animações de duração fixa, arrastar 1:1,
+tipografia e materiais translúcidos). Encaixa na linha visual próxima do
+iOS: usar como referência para movimento e toque nas duas apps. A UI UX Pro Max dá sugestões genéricas: serve de
 lista de verificação, não substitui o estilo já definido. As listas da Stop
 Slop estão em inglês.
 

@@ -2,6 +2,8 @@
 
 import { SERVICO_PT } from '@/lib/data/servicos'
 import { lerQuemFez } from '@/lib/data/quemFez'
+import { getSessaoAtual } from '@/lib/data/sessao'
+import { respostaVoucherPronto } from '@/lib/appClientes/pedidos'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
@@ -492,6 +494,25 @@ export async function venderVoucher(formData: FormData) {
     p_quem_fez: quemFez,
   })
   if (error) voltarVouchers(slug, { erroVoucher: error.message })
+
+  // Voucher pedido na app do cliente: o pedido fecha-se e o cliente
+  // recebe o código na app na próxima sincronização (segundos).
+  const pedidoId = campoOuNull(formData, 'pedido_id')
+  if (pedidoId) {
+    const sessao = await getSessaoAtual()
+    const { error: erroPedido } = await supabase
+      .from('app_clientes_pedidos')
+      .update({
+        estado: 'aceite',
+        resposta: respostaVoucherPronto(String(codigo), campoOuNull(formData, 'beneficiario_nome')?.slice(0, 60) ?? null),
+        tratado_em: new Date().toISOString(),
+        tratado_por: sessao.perfil?.id ?? null,
+      })
+      .eq('id', pedidoId)
+      .eq('tipo', 'voucher')
+      .eq('estado', 'em_analise')
+    if (erroPedido) console.error(`Pedido de voucher da app não fechado: ${erroPedido.message}`)
+  }
 
   // Fatura a quem comprou: o pedido nasce da venda (a pessoa pode nem
   // ter ficha) — o nome é o de quem compra, o NIF é o que foi indicado.

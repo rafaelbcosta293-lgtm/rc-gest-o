@@ -241,6 +241,33 @@ function Avaliacao() {
   )
 }
 
+// Voucher de oferta: uma caixa de presente com laço e o cartão do voucher.
+function Voucher() {
+  const fita = '#b45309'
+  return (
+    <>
+      <Halo />
+      <Brilho x={40} y={34} s={0.8} />
+      <Brilho x={164} y={30} s={0.6} atraso={0.8} />
+      <Brilho x={172} y={96} s={0.5} atraso={1.6} />
+      <Sombra x={96} y={128} rx={46} />
+      <g className="ilu-balanco">
+        <rect x="58" y="70" width="76" height="56" rx="6" fill={BRANCO} />
+        <rect x="52" y="56" width="88" height="18" rx="5" fill={BRANCO} />
+        <rect x="89" y="56" width="14" height="70" fill={AMARELO} />
+        <path d="M96 56C84 38 64 40 70 52C74 58 88 57 96 56Z" fill="none" stroke={AMARELO} strokeWidth={6} strokeLinejoin="round" />
+        <path d="M96 56C108 38 128 40 122 52C118 58 104 57 96 56Z" fill="none" stroke={AMARELO} strokeWidth={6} strokeLinejoin="round" />
+        <circle cx="96" cy="56" r="5" fill={fita} />
+      </g>
+      <g transform="rotate(12 150 96)">
+        <rect x="126" y="80" width="48" height="30" rx="5" fill={AMARELO} />
+        <rect x="132" y="88" width="20" height="4" rx="2" fill={fita} />
+        <rect x="132" y="96" width="30" height="4" rx="2" fill={fita} opacity={0.6} />
+      </g>
+    </>
+  )
+}
+
 const DESENHOS: Record<string, () => React.JSX.Element> = {
   Pilates,
   'Treino Personalizado': Personalizado,
@@ -248,6 +275,7 @@ const DESENHOS: Record<string, () => React.JSX.Element> = {
   'Nutrição': Nutricao,
   'Aulas Virtuais': Virtuais,
   'Avaliação física extra': Avaliacao,
+  'Voucher de oferta': Voucher,
 }
 
 export function temIlustracao(servico: string) {

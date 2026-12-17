@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { ChevronRight, LogOut, MonitorPlay } from 'lucide-react'
 import BotaoConvite from '@/components/BotaoConvite'
+import OferecerVoucher from '@/components/OferecerVoucher'
 import Progresso from '@/components/Progresso'
 import { Cartao, Etiqueta, Seccao } from '@/components/ui'
-import { contaAtual, totalAulasVirtuais } from '@/lib/dados'
+import { contaAtual, servicosDoEstudio, totalAulasVirtuais } from '@/lib/dados'
 import { plural } from '@/lib/vistas'
 import { sair } from '../../entrar/actions'
 
@@ -12,7 +13,7 @@ export const metadata = { title: 'Eu' }
 // Eu: progresso (avaliações e presenças), aulas em vídeo e a conta.
 export default async function EuPage() {
   const conta = await contaAtual()
-  const totalVideos = await totalAulasVirtuais()
+  const [totalVideos, servicos] = await Promise.all([totalAulasVirtuais(), servicosDoEstudio()])
 
   return (
     <div>
@@ -53,6 +54,15 @@ export default async function EuPage() {
           <p className="text-[0.95rem] leading-snug">Conhece alguém que gostava de treinar connosco? Envie-lhe o seu convite.</p>
           <div className="mt-3">
             <BotaoConvite />
+          </div>
+        </Cartao>
+      </Seccao>
+
+      <Seccao titulo="Oferecer um voucher">
+        <Cartao className="p-4">
+          <p className="text-[0.95rem] leading-snug">Ofereça treino a alguém de quem gosta. A equipa combina consigo o valor.</p>
+          <div className="mt-3">
+            <OferecerVoucher servicos={servicos.map((s) => s.nome)} contaId={conta.id} />
           </div>
         </Cartao>
       </Seccao>

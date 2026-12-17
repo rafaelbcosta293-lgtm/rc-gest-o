@@ -26,6 +26,7 @@ import {
   avaliarDesmarcacao,
   erroDeRegra,
   fecharDesmarcacao,
+  lerPedidoVoucher,
   type EventoParaDesmarcar,
   type PedidoApp,
   type RespostaPedido,
@@ -120,11 +121,12 @@ export async function sincronizarAppClientes(
   //    respostas que ainda não chegaram à app.
   const { data: emCurso } = await admin
     .from('app_clientes_pedidos')
-    .select('id, cliente_id, alvo, estado, resposta')
+    .select('id, cliente_id, tipo, alvo, estado, resposta')
     .eq('respondido_app', false)
   const jaRegistados = new Set((emCurso ?? []).map((p) => p.id as string))
   if (emCurso && emCurso.length > 0) {
-    const abertos = emCurso.filter((p) => p.estado === 'em_analise')
+    // Os pedidos de voucher esperam pela equipa (venda ou recusa na gestão).
+    const abertos = emCurso.filter((p) => p.estado === 'em_analise' && p.tipo === 'desmarcar_treino')
     const eventos = abertos.length
       ? ((await admin.from('agenda_eventos').select('id, cliente_id, tipo, estado, data, hora_inicio').in('id', abertos.map((p) => p.alvo))).data ?? [])
       : []
@@ -134,6 +136,7 @@ export async function sincronizarAppClientes(
       let estado = p.estado as RespostaPedido['estado']
       let resposta = (p.resposta as string | null) ?? ''
       if (estado === 'em_analise') {
+        if (p.tipo !== 'desmarcar_treino') continue
         const fecho = fecharDesmarcacao(evPorId.get(p.alvo as string) ?? null, agora)
         if (!fecho) continue
         estado = fecho
@@ -496,6 +499,12 @@ async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, a
     const { error } = await admin.rpc('responder_aviso_app', { p_aviso: aviso.id, p_cliente: conta.cliente_id, p_resposta: final })
     if (error) return recusa(error)
     return decisao
+  }
+  if (p.tipo === 'voucher') {
+    // Fica "em análise" até a equipa registar a venda (Pagamentos →
+    // Vouchers) ou recusar na faixa violeta.
+    if (!lerPedidoVoucher(p.nota)) return { id: p.id, estado: 'recusado', resposta: RESPOSTAS.voucherInvalido }
+    return { id: p.id, estado: 'em_analise', resposta: RESPOSTAS.voucher }
   }
   if (p.tipo === 'interesse_servico') {
     const servico = (p.nota ?? '').trim().slice(0, 60)

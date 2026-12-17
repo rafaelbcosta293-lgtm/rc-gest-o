@@ -3,6 +3,7 @@ import { Smartphone } from 'lucide-react'
 import Link from '@/components/LinkRapido'
 import { nomeCurto } from '@/lib/data/clientes'
 import { marcarRegistosVistos, recusarPedidoApp } from '@/app/painel/pedidosAppActions'
+import { lerPedidoVoucher, resumoPedidoVoucher } from '@/lib/appClientes/pedidos'
 
 type ClienteNome = { nome: string; nome_preferido: string | null } | null
 
@@ -10,12 +11,15 @@ type ClienteNome = { nome: string; nome_preferido: string | null } | null
 // cliente e pede a atenção da equipa:
 // - pedidos de desmarcação de treinos (a equipa desmarca na Agenda — o
 //   pedido fecha-se sozinho — ou recusa aqui);
+// - vouchers de oferta pedidos na app (a equipa combina com o cliente e
+//   regista a venda em Pagamentos → Vouchers, já preenchida; o cliente
+//   recebe o código na app);
 // - treinos concluídos na app com notas para os PTs verem.
 export default async function AvisoPedidosApp({ supabase, estudioId, slug }: { supabase: SupabaseClient; estudioId: number; slug: string }) {
   const [{ data: pedidosData }, { data: registosData }] = await Promise.all([
     supabase
       .from('app_clientes_pedidos')
-      .select('id, alvo, nota, criado_em, cliente:clientes(nome, nome_preferido)')
+      .select('id, tipo, alvo, nota, criado_em, cliente:clientes(nome, nome_preferido)')
       .eq('estudio_id', estudioId)
       .eq('estado', 'em_analise')
       .order('criado_em')
@@ -29,9 +33,10 @@ export default async function AvisoPedidosApp({ supabase, estudioId, slug }: { s
       .order('recebido_em', { ascending: false })
       .limit(10),
   ])
-  const pedidos = pedidosData ?? []
+  const pedidos = (pedidosData ?? []).filter((p) => p.tipo !== 'voucher')
+  const vouchers = (pedidosData ?? []).filter((p) => p.tipo === 'voucher')
   const registos = registosData ?? []
-  if (pedidos.length === 0 && registos.length === 0) return null
+  if (pedidos.length === 0 && vouchers.length === 0 && registos.length === 0) return null
   const { data: eventos } = await supabase.from('agenda_eventos').select('id, data, hora_inicio').in('id', pedidos.map((p) => p.alvo))
   const ev = new Map((eventos ?? []).map((e) => [e.id as string, e]))
   const quando = (id: string) => {
@@ -71,7 +76,33 @@ export default async function AvisoPedidosApp({ supabase, estudioId, slug }: { s
               </div>
             )
           })}
-          {registos.length > 0 && <p className={`font-semibold ${pedidos.length ? 'pt-1' : ''}`}>Treinos registados na app</p>}
+          {vouchers.length > 0 && <p className={`font-semibold ${pedidos.length ? 'pt-1' : ''}`}>Vouchers de oferta pedidos na app</p>}
+          {vouchers.map((p) => {
+            const c = p.cliente as unknown as ClienteNome
+            const v = lerPedidoVoucher(p.nota as string | null)
+            return (
+              <div key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span>
+                  <strong>{c ? nomeCurto(c.nome, c.nome_preferido) : 'Cliente'}</strong> quer oferecer {v ? resumoPedidoVoucher(v) : 'um voucher'}
+                  {v?.mensagem && <span className="opacity-80"> — “{v.mensagem}”</span>}
+                </span>
+                <Link href={`/painel/${slug}/pagamentos?pedidoVoucher=${p.id}#vouchers`} className="font-medium underline underline-offset-2">
+                  Registar a venda
+                </Link>
+                <form action={recusarPedidoApp} className="flex items-center gap-1">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input
+                    name="resposta"
+                    placeholder="Motivo (opcional)"
+                    maxLength={200}
+                    className="h-7 w-44 rounded border border-violet-300 bg-white/70 px-2 text-xs text-violet-950 dark:bg-violet-900/50 dark:text-violet-100"
+                  />
+                  <button className="h-7 rounded border border-violet-400 px-2 text-xs font-semibold hover:bg-violet-200 dark:hover:bg-violet-900">Recusar</button>
+                </form>
+              </div>
+            )
+          })}
+          {registos.length > 0 && <p className={`font-semibold ${pedidos.length || vouchers.length ? 'pt-1' : ''}`}>Treinos registados na app</p>}
           {registos.map((r) => {
             const c = r.cliente as unknown as ClienteNome
             const n = Array.isArray(r.notas) ? r.notas.length : 0

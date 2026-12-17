@@ -7,6 +7,9 @@ import EscolhaFatura from '@/components/EscolhaFatura'
 import { agruparPorServico } from '@/lib/data/servicos'
 
 export type PlanoVoucher = { id: string; nome: string; valor: number; servico_id: number }
+// Voucher pedido na app do cliente: preenche o formulário e, ao vender,
+// o pedido fecha-se e o cliente recebe o código na app.
+export type PedidoVoucherForm = { id: string; comprador: string; telefone: string; para: string; nota: string; metodo: string; resumo: string }
 
 const METODOS = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
 const inputCls =
@@ -23,6 +26,7 @@ export default function VoucherForm({
   servicos,
   pessoas,
   euId,
+  pedido = null,
   action,
 }: {
   slug: string
@@ -31,6 +35,7 @@ export default function VoucherForm({
   servicos: { id: number; nome: string }[]
   pessoas: { id: string; nome: string }[]
   euId: string | null
+  pedido?: PedidoVoucherForm | null
   action: (formData: FormData) => void
 }) {
   const [planoId, setPlanoId] = useState('')
@@ -44,8 +49,16 @@ export default function VoucherForm({
   )
 
   return (
-    <form action={action} className="rounded-xl border border-violet-300 bg-surface p-4 dark:border-violet-800">
+    <form key={pedido?.id ?? 'novo'} action={action} className="rounded-xl border border-violet-300 bg-surface p-4 dark:border-violet-800">
       <input type="hidden" name="estudio_slug" value={slug} />
+      {pedido && (
+        <>
+          <input type="hidden" name="pedido_id" value={pedido.id} />
+          <p className="mb-3 rounded-lg bg-violet-100 px-3 py-2 text-sm text-violet-950 dark:bg-violet-950 dark:text-violet-100">
+            Pedido na app: <strong>{pedido.comprador}</strong> quer oferecer {pedido.resumo}. Ao vender, recebe o código na app.
+          </p>
+        </>
+      )}
       <input type="hidden" name="estudio_id" value={estudioId} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-0.5 lg:col-span-2">
@@ -92,7 +105,7 @@ export default function VoucherForm({
           <label htmlFor="voucher_metodo" className={labelCls}>
             Método
           </label>
-          <select id="voucher_metodo" name="metodo" required defaultValue="" className={inputCls}>
+          <select id="voucher_metodo" name="metodo" required defaultValue={pedido?.metodo ?? ''} className={inputCls}>
             <option value="">— escolhe —</option>
             {METODOS.map((m) => (
               <option key={m} value={m}>
@@ -106,19 +119,19 @@ export default function VoucherForm({
           <label htmlFor="voucher_comprador" className={labelCls}>
             Quem compra
           </label>
-          <input id="voucher_comprador" name="comprador_nome" required maxLength={120} placeholder="Nome de quem paga" className={inputCls} />
+          <input id="voucher_comprador" name="comprador_nome" required maxLength={120} defaultValue={pedido?.comprador} placeholder="Nome de quem paga" className={inputCls} />
         </div>
         <div className="flex flex-col gap-0.5">
           <label htmlFor="voucher_telefone" className={labelCls}>
             Telemóvel (opcional)
           </label>
-          <input id="voucher_telefone" name="comprador_telefone" inputMode="tel" maxLength={30} placeholder="De quem compra" className={inputCls} />
+          <input id="voucher_telefone" name="comprador_telefone" inputMode="tel" maxLength={30} defaultValue={pedido?.telefone} placeholder="De quem compra" className={inputCls} />
         </div>
         <div className="flex flex-col gap-0.5">
           <label htmlFor="voucher_beneficiario" className={labelCls}>
             Para quem é (opcional)
           </label>
-          <input id="voucher_beneficiario" name="beneficiario_nome" maxLength={120} placeholder="Nome de quem vai receber" className={inputCls} />
+          <input id="voucher_beneficiario" name="beneficiario_nome" maxLength={120} defaultValue={pedido?.para} placeholder="Nome de quem vai receber" className={inputCls} />
         </div>
         <div className="flex flex-col gap-0.5">
           <label htmlFor="voucher_usar_ate" className={labelCls}>
@@ -131,7 +144,7 @@ export default function VoucherForm({
           <label htmlFor="voucher_nota" className={labelCls}>
             Nota (opcional)
           </label>
-          <input id="voucher_nota" name="nota" maxLength={300} placeholder="Ex.: prenda de Natal" className={inputCls} />
+          <input id="voucher_nota" name="nota" maxLength={300} defaultValue={pedido?.nota} placeholder="Ex.: prenda de Natal" className={inputCls} />
         </div>
         <EscolhaFatura className="sm:col-span-2 lg:col-span-4" />
 

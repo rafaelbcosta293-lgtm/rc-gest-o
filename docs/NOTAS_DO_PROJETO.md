@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (67 ficheiros, 577 testes),
+`npx eslint app components lib`, `npx vitest run` (68 ficheiros, 581 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
@@ -182,6 +182,22 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   gestão: está fixo na app (`AVALIACAO_EXTRA` em
   `app-clientes/components/OutrosServicos.tsx`) e chega às Leads como os
   outros pedidos.
+
+## Voucher de oferta pela app (17 de dezembro de 2026)
+
+- Na app do cliente: cartão dourado no fim de "Descubra mais" e secção no
+  Eu ("Oferecer um voucher", `app-clientes/components/OferecerVoucher.tsx`).
+  O cliente escolhe o serviço (ou "a equipa sugere"), para quem é, uma
+  mensagem e como prefere pagar (no estúdio ou MB Way). Não há pagamento
+  dentro da app.
+- Vai como pedido do tipo `voucher` (nota em JSON curto, lida por
+  `lerPedidoVoucher` em `lib/appClientes/pedidos.ts`). Fica "em análise" na
+  faixa violeta da gestão até a equipa carregar em "Registar a venda" (abre
+  Pagamentos → Vouchers já preenchido; ao vender, o pedido fecha e o
+  cliente recebe o código na app) ou em "Recusar". Até 3 pedidos de voucher
+  em curso por cliente.
+- A loja de merchandising ficou para depois, de propósito: primeiro ver se
+  os vouchers são usados.
 
 ## SMS
 

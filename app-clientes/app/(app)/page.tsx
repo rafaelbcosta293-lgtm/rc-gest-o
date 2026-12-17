@@ -14,9 +14,10 @@ const PEDIDO: Record<string, string> = {
   sair_lista_espera: 'Saída da lista de espera',
   responder_aviso: 'Resposta a um aviso',
   interesse_servico: 'Pedido de informações',
+  voucher: 'Voucher de oferta',
 }
 // Nestes, a resposta do estúdio diz o que aconteceu (ex.: a posição na lista).
-const MOSTRA_RESPOSTA = new Set(['lista_espera', 'responder_aviso', 'interesse_servico'])
+const MOSTRA_RESPOSTA = new Set(['lista_espera', 'responder_aviso', 'interesse_servico', 'voucher'])
 const ESTADO_PEDIDO: Record<string, { texto: string; tom: Tom }> = {
   pendente: { texto: 'A confirmar', tom: 'espera' },
   em_analise: { texto: 'Com a equipa', tom: 'espera' },
@@ -132,7 +133,7 @@ export default async function HojePage() {
         </Seccao>
       )}
 
-      <OutrosServicos servicos={outros} contaId={conta.id} />
+      <OutrosServicos servicos={outros} contaId={conta.id} servicosVoucher={servicos.map((s) => s.nome)} />
     </div>
   )
 }

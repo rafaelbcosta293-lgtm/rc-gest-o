@@ -6,7 +6,7 @@ import { instanteLisboa } from './tempo'
 export type PedidoApp = {
   id: string
   conta_id: string
-  tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino' | 'lista_espera' | 'sair_lista_espera' | 'responder_aviso' | 'interesse_servico'
+  tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino' | 'lista_espera' | 'sair_lista_espera' | 'responder_aviso' | 'interesse_servico' | 'voucher'
   alvo: string
   nota: string | null
   criado_em: string
@@ -25,7 +25,43 @@ export const RESPOSTAS = {
   mantem: 'Obrigado! Fica com o novo horário.',
   cancelouAviso: 'A sua reserva foi cancelada.',
   interesse: 'Pedido enviado. A equipa vai contactá-lo.',
+  voucher: 'Pedido recebido. A equipa vai falar consigo para combinar o valor e o pagamento.',
+  voucherInvalido: 'Pedido de voucher incompleto. Tente de novo.',
 } as const
+
+// Pedido de voucher de oferta feito na app: o que o cliente quer oferecer,
+// a quem, a mensagem para o cartão e como prefere pagar. Vem na nota do
+// pedido, em JSON curto ({"s","p","m","pg"}), para caber nos 300 carateres.
+export type PedidoVoucher = { servico: string; para: string; mensagem: string | null; pagamento: 'No estúdio' | 'MB Way' }
+
+export function lerPedidoVoucher(nota: string | null): PedidoVoucher | null {
+  if (!nota) return null
+  let bruto: unknown
+  try {
+    bruto = JSON.parse(nota)
+  } catch {
+    return null
+  }
+  if (!bruto || typeof bruto !== 'object') return null
+  const o = bruto as Record<string, unknown>
+  const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
+  const servico = texto(o.s, 40)
+  const para = texto(o.p, 60)
+  const mensagem = texto(o.m, 150)
+  if (!servico || !para) return null
+  return { servico, para, mensagem: mensagem || null, pagamento: o.pg === 'MB Way' ? 'MB Way' : 'No estúdio' }
+}
+
+// "Pilates para Rui (paga por MB Way) — “Parabéns!”" — para a faixa da equipa.
+export function resumoPedidoVoucher(v: PedidoVoucher): string {
+  const servico = v.servico === 'Sugestão da equipa' ? 'um voucher (a equipa sugere o serviço)' : v.servico
+  return `${servico} a ${v.para} · paga ${v.pagamento === 'MB Way' ? 'por MB Way' : 'no estúdio'}`
+}
+
+// A resposta que chega à app quando a equipa regista a venda.
+export function respostaVoucherPronto(codigo: string, para: string | null): string {
+  return `O voucher ${codigo}${para ? ` para ${para}` : ''} está pronto. Pode levantá-lo no estúdio.`
+}
 
 export const naListaDeEspera = (posicao: number) =>
   `Está na lista de espera (n.º ${posicao}). Se vagar um lugar, fica com ele e recebe um aviso.`

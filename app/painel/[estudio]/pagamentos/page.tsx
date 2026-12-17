@@ -6,7 +6,8 @@ import { segurosPorPagar } from '@/lib/data/clientes'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import VendaProdutoForm, { type ProdutoVenda } from './VendaProdutoForm'
-import VoucherForm, { type PlanoVoucher } from './VoucherForm'
+import VoucherForm, { type PedidoVoucherForm, type PlanoVoucher } from './VoucherForm'
+import { lerPedidoVoucher, resumoPedidoVoucher } from '@/lib/appClientes/pedidos'
 import { anularVendaProduto, anularVoucher, pedirFaturaDaVenda, registarVendaProduto, venderVoucher } from './actions'
 import FaturaDaVenda from './FaturaDaVenda'
 import { estadosDasFaturas } from '@/lib/data/pedidosFatura'
@@ -37,10 +38,10 @@ export default async function PagamentosPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ venda?: string; erroVenda?: string; voucher?: string; erroVoucher?: string; fatura?: string }>
+  searchParams: Promise<{ venda?: string; erroVenda?: string; voucher?: string; erroVoucher?: string; fatura?: string; pedidoVoucher?: string }>
 }) {
   const { estudio: slug } = await params
-  const { venda, erroVenda, voucher: voucherFeito, erroVoucher, fatura: faturaPedida } = await searchParams
+  const { venda, erroVenda, voucher: voucherFeito, erroVoucher, fatura: faturaPedida, pedidoVoucher } = await searchParams
 
   const supabase = await createClient()
   const estudio = await getEstudioPorSlug(supabase, slug)
@@ -130,6 +131,32 @@ export default async function PagamentosPage({
     cliente: umDe(v.cliente as unknown as { nome: string } | { nome: string }[] | null)?.nome ?? null,
   }))
   const totalVendasHoje = vendasHoje.reduce((s, v) => s + v.valor, 0)
+  // Voucher pedido na app do cliente (faixa violeta → "Registar a venda"):
+  // o formulário vem preenchido com quem compra, para quem e a mensagem.
+  let pedidoDoVoucher: PedidoVoucherForm | null = null
+  if (pedidoVoucher && /^[0-9a-f-]{36}$/i.test(pedidoVoucher)) {
+    const { data: pv } = await supabase
+      .from('app_clientes_pedidos')
+      .select('id, nota, cliente:clientes(nome, telefone)')
+      .eq('id', pedidoVoucher)
+      .eq('tipo', 'voucher')
+      .eq('estado', 'em_analise')
+      .eq('estudio_id', estudio.id)
+      .maybeSingle()
+    const v = lerPedidoVoucher((pv?.nota as string | null) ?? null)
+    const cli = umDe(pv?.cliente as unknown as { nome: string; telefone: string | null } | { nome: string; telefone: string | null }[] | null)
+    if (pv && v) {
+      pedidoDoVoucher = {
+        id: pv.id as string,
+        comprador: cli?.nome ?? '',
+        telefone: cli?.telefone ?? '',
+        para: v.para,
+        nota: v.mensagem ? `Pedido na app. Mensagem: ${v.mensagem}` : 'Pedido na app.',
+        metodo: v.pagamento === 'MB Way' ? 'MB Way' : '',
+        resumo: resumoPedidoVoucher(v),
+      }
+    }
+  }
   const planosVoucher: PlanoVoucher[] = (planosData ?? []).map((p) => ({
     id: p.id as string,
     nome: p.nome as string,
@@ -302,6 +329,7 @@ export default async function PagamentosPage({
             servicos={servicos}
             pessoas={pessoas}
             euId={euId}
+            pedido={pedidoDoVoucher}
             action={venderVoucher}
           />
         </div>

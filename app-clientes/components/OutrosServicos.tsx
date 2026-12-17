@@ -1,5 +1,6 @@
 import { Sparkles } from 'lucide-react'
 import BotaoPedido from './BotaoPedido'
+import OferecerVoucher from './OferecerVoucher'
 import Carrossel from './Carrossel'
 import IlustracaoServico, { temIlustracao } from './IlustracaoServico'
 import { Seccao } from './ui'
@@ -17,6 +18,7 @@ const TEMAS: Record<string, Tema> = {
   'Nutrição': { frase: 'Coma melhor, sem complicar', fundo: fundo('#043d33', '#0f766e', '#0d9488', '#5eead4') },
   'Aulas Virtuais': { frase: 'Treine onde estiver', fundo: fundo('#172f7a', '#1d4ed8', '#2563eb', '#67e8f9') },
   'Avaliação física extra': { frase: 'Veja quanto já evoluiu', fundo: fundo('#1a4d0f', '#3f7d14', '#65a30d', '#d9f99d') },
+  'Voucher de oferta': { frase: 'Ofereça treino a quem gosta', fundo: fundo('#4a2c06', '#92600e', '#c08a1a', '#fde68a') },
 }
 
 // Não é um serviço da gestão: qualquer cliente pode pedir uma avaliação
@@ -32,8 +34,18 @@ const TEMA_BASE: Tema = { frase: 'Conheça este serviço', fundo: fundo('#17171a
 // passa sozinha. "Quero saber mais" cria uma lead na gestão, para a
 // equipa ligar ao cliente; o botão volta ao início, para se poder pedir
 // de novo noutro dia.
-export default function OutrosServicos({ servicos, contaId }: { servicos: ServicoEstudio[]; contaId: string }) {
+export default function OutrosServicos({
+  servicos,
+  contaId,
+  servicosVoucher,
+}: {
+  servicos: ServicoEstudio[]
+  contaId: string
+  // Os serviços do estúdio que se podem oferecer num voucher.
+  servicosVoucher: string[]
+}) {
   if (servicos.length === 0) return null
+  const voucher = TEMAS['Voucher de oferta']
   return (
     <Seccao titulo="Descubra mais no estúdio">
       <Carrossel rotulo="Outros serviços do estúdio">
@@ -77,6 +89,24 @@ export default function OutrosServicos({ servicos, contaId }: { servicos: Servic
             </article>
           )
         })}
+        {/* Por último, o voucher de oferta: o pedido segue para a equipa. */}
+        <article
+          className="vitrine-cartao relative isolate flex h-full flex-col overflow-hidden rounded-3xl text-white shadow-[0_14px_30px_-14px_rgba(23,23,26,0.55)]"
+          style={{ background: voucher.fundo }}
+        >
+          <span aria-hidden className="vitrine-reflexo pointer-events-none absolute inset-0 -z-10" />
+          <div className="relative h-40 shrink-0">
+            <IlustracaoServico servico="Voucher de oferta" className="absolute inset-0 h-full w-full" />
+          </div>
+          <div className="flex flex-1 flex-col px-5 pb-5">
+            <p className="text-[0.75rem] font-semibold tracking-[0.08em] text-white/85 uppercase">Voucher de oferta</p>
+            <p className="mt-0.5 text-[1.3rem] leading-tight font-bold tracking-tight">{voucher.frase}</p>
+            <p className="mt-1.5 flex-1 text-sm leading-snug text-white/90">Um presente para alguém treinar connosco. A equipa trata do resto.</p>
+            <div className="mt-4">
+              <OferecerVoucher servicos={servicosVoucher} contaId={contaId} variante="montra" />
+            </div>
+          </div>
+        </article>
       </Carrossel>
     </Seccao>
   )

@@ -12,6 +12,7 @@ const ESTILOS = {
   principal: 'bg-zinc-900 text-white active:bg-zinc-800',
   secundario: 'bg-surface text-foreground ring-1 ring-zinc-300 active:bg-soft',
   discreto: 'text-zinc-700 active:bg-soft',
+  claro: 'bg-white text-zinc-900 shadow-sm active:bg-zinc-100',
 } as const
 
 // Envia um pedido (reservar, cancelar, desmarcar) e espera pela resposta
@@ -29,6 +30,7 @@ export default function BotaoPedido({
   avisoAnterior,
   notaFixa,
   depois,
+  sobreEscuro = false,
 }: {
   tipo: TipoPedido
   alvo: string
@@ -44,6 +46,8 @@ export default function BotaoPedido({
   notaFixa?: string
   // O que mostrar por baixo da confirmação (ex.: "Escolher outra aula").
   depois?: React.ReactNode
+  // Em cima de um fundo escuro (montra de serviços): textos de resposta em claro.
+  sobreEscuro?: boolean
 }) {
   const router = useRouter()
   const [fase, setFase] = useState<Fase>({ tipo: 'parado' })
@@ -94,7 +98,7 @@ export default function BotaoPedido({
   if (fase.tipo === 'fim') {
     return (
       <div aria-live="polite">
-        <p className={`flex items-start gap-2 text-sm leading-snug font-medium ${fase.ok ? 'text-emerald-800' : 'text-red-800'}`}>
+        <p className={`flex items-start gap-2 text-sm leading-snug font-medium ${sobreEscuro ? 'text-white' : fase.ok ? 'text-emerald-800' : 'text-red-800'}`}>
           {fase.ok ? <CircleCheck className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" /> : <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />}
           <span>{fase.texto}</span>
         </p>
@@ -122,7 +126,7 @@ export default function BotaoPedido({
         {fase.tipo === 'a_enviar' ? 'A enviar…' : fase.tipo === 'a_confirmar' ? 'A confirmar…' : rotulo}
       </button>
       {fase.tipo === 'parado' && (fase.erro || avisoAnterior) && (
-        <p role={fase.erro ? 'alert' : undefined} className="mt-2.5 flex items-start gap-2 text-sm leading-snug text-red-800">
+        <p role={fase.erro ? 'alert' : undefined} className={`mt-2.5 flex items-start gap-2 text-sm leading-snug ${sobreEscuro ? 'rounded-lg bg-black/25 px-2.5 py-2 text-white' : 'text-red-800'}`}>
           <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />
           <span>{fase.erro ?? avisoAnterior}</span>
         </p>

@@ -80,6 +80,72 @@ button {
   display: none;
 }
 
+/* Montra de serviços (Hoje): só se mexe se o telemóvel não pedir menos movimento. */
+.vitrine-progresso {
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vitrine-progresso {
+    animation: vitrine-progresso linear forwards;
+  }
+  .vitrine-luz {
+    animation: vitrine-deriva 9s ease-in-out infinite alternate;
+  }
+  .vitrine-luz-2 {
+    animation: vitrine-deriva 11s ease-in-out -4s infinite alternate-reverse;
+  }
+  .vitrine-icone {
+    animation: vitrine-flutuar 6s ease-in-out infinite;
+  }
+  .vitrine-item .vitrine-cartao {
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s;
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  .vitrine-item[data-ativo] .vitrine-cartao {
+    transform: none;
+    opacity: 1;
+  }
+  .vitrine-item[data-ativo] .vitrine-reflexo {
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+    background-size: 250% 100%;
+    animation: vitrine-reflexo 1.6s ease-out 0.3s 1 both;
+  }
+}
+@keyframes vitrine-progresso {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes vitrine-deriva {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-18px, 14px) scale(1.15);
+  }
+}
+@keyframes vitrine-flutuar {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-3deg);
+  }
+}
+@keyframes vitrine-reflexo {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -30% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

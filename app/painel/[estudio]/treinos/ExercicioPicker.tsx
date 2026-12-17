@@ -5,6 +5,7 @@ import { X, Pencil, Trash2, Check } from 'lucide-react'
 import type { CatalogoExercicios, ItemCatalogo } from '@/lib/data/catalogo'
 import { criarExercicioRapido, editarExercicioRapido, eliminarExercicioRapido } from './actions'
 import { categoriasDoTipo, exerciciosDoTipo, primeiroOsDoTipo } from '@/lib/data/tiposTreino'
+import { confirmar } from '@/components/confirmar'
 
 export default function ExercicioPicker({
   aberto,
@@ -67,11 +68,11 @@ export default function ExercicioPicker({
     })
   }
 
-  const confirmarEliminacao = (item: ItemCatalogo) => {
+  const confirmarEliminacao = async (item: ItemCatalogo) => {
     if (
-      !window.confirm(
+      !(await confirmar(
         `Eliminar "${item.nome}" do catálogo de exercícios? Não apaga o histórico de treinos já registado.`
-      )
+      ))
     ) {
       return
     }

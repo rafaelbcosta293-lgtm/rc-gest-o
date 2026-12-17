@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import MemoriaDaNavegacao from "@/components/MemoriaDaNavegacao";
+import TemaDoSistema from "@/components/TemaDoSistema";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,12 +19,21 @@ export const metadata: Metadata = {
   description: "RC Gestão",
   appleWebApp: {
     title: "RC Gestão",
-    statusBarStyle: "black-translucent",
+    // "default": a hora e a bateria ficam numa faixa própria, legíveis em
+    // cima do topo claro (com "black-translucent" ficavam brancas por cima
+    // da barra do estúdio).
+    statusBarStyle: "default",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f3ef",
+  // Ocupa o ecrã todo nos iPhone com entalhe; as margens seguras estão em
+  // app/globals.css e nas barras de cima e de baixo.
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0e0c" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -34,7 +45,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // em nenhuma página.
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <MemoriaDaNavegacao />
+        <TemaDoSistema />
+        {children}
+      </body>
     </html>
   );
 }

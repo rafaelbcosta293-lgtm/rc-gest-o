@@ -1,12 +1,13 @@
 'use client'
 
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import Link from '@/components/LinkRapido'
 import { TriangleAlert, CalendarX, UsersRound, CalendarOff, Repeat, Ban, type LucideIcon } from 'lucide-react'
 import { normalizarTexto } from '@/lib/texto'
 import AnelProgresso from '@/components/AnelProgresso'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
 import CampoPesquisa from '@/components/CampoPesquisa'
+import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
 
 export type LinhaPresenca = {
   id: string
@@ -135,7 +136,7 @@ export default function ListaPresencas({
   ano: number
   mes: number
 }) {
-  const [filtro, setFiltro] = useState('')
+  const [filtro, setFiltro] = usePesquisaGuardada()
 
   const idsComDesmarcacao = useMemo(() => new Set(desmarcacoes.map((d) => d.clienteId)), [desmarcacoes])
 

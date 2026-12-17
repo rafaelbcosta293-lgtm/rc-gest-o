@@ -12,6 +12,7 @@ import type { EscopoApagar, EscopoEditar } from './actions'
 import type { EstadoModal, PtOpcao, EstudioOpcao } from './AgendaInterativa'
 import { estadoDoPlano, exigeInstrutor } from '@/lib/data/controloInstrutores'
 import { planearTreinoDoEvento } from '../treinos/[clienteId]/treino/actions'
+import { confirmar } from '@/components/confirmar'
 
 const inputCls =
   'w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
@@ -795,7 +796,7 @@ export default function EventoModalOverlay({
                   : modal.modo === 'editar' && modal.grupo.length > 1
                     ? 'Apagar este treino em simultâneo? Remove todas as pessoas. Não é possível desfazer.'
                     : 'Apagar este evento? Não é possível desfazer.'
-                if (window.confirm(aviso)) onApagar('um')
+                confirmar(aviso).then((ok) => ok && onApagar('um'))
               }}
               disabled={aPendente}
               className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-[15px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 pointer-coarse:py-2.5 dark:text-red-300 dark:hover:bg-red-950"
@@ -852,7 +853,7 @@ export default function EventoModalOverlay({
                     anteriores: 'Apagar este evento e todos os anteriores desta série? Não é possível desfazer.',
                     serie: 'Apagar TODOS os eventos desta série, passados e futuros? Não é possível desfazer.',
                   }
-                  if (window.confirm(avisos[escopoApagar])) onApagar(escopoApagar)
+                  confirmar(avisos[escopoApagar]).then((ok) => ok && onApagar(escopoApagar))
                 }}
                 className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm text-white hover:bg-red-700 disabled:opacity-50"
               >

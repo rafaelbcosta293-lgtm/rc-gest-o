@@ -8,6 +8,7 @@ import {
   pedirFaturaDaLinha,
   type Origem,
 } from '@/app/painel/coordenacao/faturacao/actions'
+import { confirmar } from '@/components/confirmar'
 
 // Caixa "Recebido" de uma linha: marca ou desmarca.
 export function CaixaRecebido({ linha, confirmado }: { linha: Origem; confirmado: boolean }) {
@@ -61,8 +62,8 @@ export function ChipMetodo({
       type="button"
       disabled={todasConfirmadas || aGravar}
       title={erro ?? (todasConfirmadas ? 'Tudo confirmado' : `Confirmar todos os pagamentos de ${metodo} deste dia`)}
-      onClick={() => {
-        if (!window.confirm(`Confirmar como recebidos todos os pagamentos de ${metodo} deste dia (${total})?`)) return
+      onClick={async () => {
+        if (!(await confirmar(`Confirmar como recebidos todos os pagamentos de ${metodo} deste dia (${total})?`))) return
         iniciar(async () => {
           const r = await confirmarRecebimentos(linhas, true)
           setErro('error' in r ? r.error : null)
@@ -108,9 +109,9 @@ export function EmitirFaturas({ ids, rotulo, discreto = false }: { ids: string[]
 
   async function emitir() {
     if (
-      !window.confirm(
+      !(await confirmar(
         `Emitir ${ids.length} ${ids.length === 1 ? 'fatura' : 'faturas'} no ZS Go?\n\nAs faturas seguem para as Finanças e não se podem desfazer aqui.`
-      )
+      ))
     )
       return
     setAEmitir(true)

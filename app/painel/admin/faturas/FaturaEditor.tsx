@@ -13,6 +13,7 @@ import {
   type TipoLinhaFatura,
 } from '@/lib/data/faturas'
 import type { ProdutoZsgo, MetodoPagamentoZsgo } from '@/lib/zsgo'
+import { confirmarClique } from '@/components/confirmar'
 
 const inputCls =
   'w-full rounded-lg border border-border-subtle bg-transparent px-2 py-1 text-sm outline-none focus:border-brand'
@@ -356,13 +357,10 @@ export default function FaturaEditor({
           disabled={nifInvalido || linhas.length === 0}
           onClick={(e) => {
             const tipo = tipoDoc === 'FR' ? 'Fatura-Recibo' : 'Fatura'
-            if (
-              !window.confirm(
-                `Emitir ${tipo} de ${fmtEuro(total)} no ZS Go?\n\nFica comunicada às Finanças e não pode ser apagada — só anulada com nota de crédito.`
-              )
-            ) {
-              e.preventDefault()
-            }
+            confirmarClique(
+              e,
+              `Emitir ${tipo} de ${fmtEuro(total)} no ZS Go?\n\nFica comunicada às Finanças e não pode ser apagada — só anulada com nota de crédito.`
+            )
           }}
           className="shrink-0 rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong"
         >

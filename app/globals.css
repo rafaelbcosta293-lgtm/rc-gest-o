@@ -635,8 +635,8 @@ body:has(.claro) {
   --shadow-deep: var(--shadow-deep-value);
 
   /* Folhas que sobem do fundo do ecrã no telemóvel (menus). */
-  --animate-subir: subir 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-aparecer: aparecer 0.18s ease-out;
+  --animate-subir: subir 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-aparecer: aparecer 0.3s ease-out;
 }
 
 @keyframes subir {
@@ -1261,7 +1261,7 @@ html {
      da Agenda ficam de fora — arrastam-se, não se "carregam".) */
   :where(.contraste, .claro)
     :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
-      :where(.absolute, [disabled], [aria-disabled='true'])
+      :where(.absolute, .item-separador, [disabled], [aria-disabled='true'])
     ) {
     transition-property: transform, background-color, color, border-color, box-shadow, opacity;
     transition-duration: 160ms;
@@ -1269,7 +1269,7 @@ html {
   }
   :where(.contraste, .claro)
     :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
-      :where(.absolute, [disabled], [aria-disabled='true'])
+      :where(.absolute, .item-separador, [disabled], [aria-disabled='true'])
     ):active {
     transform: scale(0.97);
   }
@@ -1292,9 +1292,9 @@ html {
      janelas — passava a ser desenhado em relação à página e não ao
      ecrã, ou seja, deslocado da altura da barra de cima (na Agenda, a
      cruz aparecia cerca de uma hora abaixo do rato). */
-  .pagina-entra {
-    animation: rc-pagina-entra 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
+  /* (Trocar de separador é instantâneo, como no iPhone: a página já não
+     entra com movimento. Entrar num detalhe e voltar atrás desliza de
+     lado — ver components/TransicaoDePagina.tsx.) */
 }
 
 /* Controlo segmentado dos formulários (tipo de evento, repetição, "só
@@ -1366,5 +1366,98 @@ html {
 @media (max-width: 39.99rem) {
   .pagina-entra > :where(.py-10, .py-8) {
     padding-top: 1.25rem;
+  }
+}
+
+/* ── Revisão ao estilo Apple (17 de dezembro de 2026) ───────────────── */
+
+/* Margens do iPhone: com o ecrã todo para a app (viewport-fit=cover), o
+   conteúdo não entra por baixo do entalhe quando o telemóvel está deitado. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Separadores da barra de baixo: ao toque esbatem (não encolhem). */
+.item-separador {
+  transition: opacity 150ms;
+}
+.item-separador:active {
+  opacity: 0.45;
+  transition-duration: 0s;
+}
+
+/* Janelas de editar (components/janela/MolduraJanela.tsx): no telemóvel
+   sobem do fundo como uma folha; ao fechar descem (no computador
+   esbatem). */
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 639.98px) {
+    .moldura-fundo > .moldura-caixa {
+      animation: subir 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+  }
+}
+.moldura-fundo[data-saindo] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+.moldura-fundo[data-saindo] > .moldura-caixa {
+  transform: scale(0.97);
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (max-width: 639.98px) {
+  .moldura-fundo[data-saindo] > .moldura-caixa {
+    transform: translateY(100%);
+  }
+}
+
+/* Confirmações da app (components/confirmar.tsx). */
+@keyframes rc-alerta-entra {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* "Reduzir transparência" (Acessibilidade do telemóvel): barras e fundos
+   das janelas sem vidro, opacos. */
+@media (prefers-reduced-transparency: reduce) {
+  [class*='backdrop-blur'],
+  :where(.fixed.inset-0)[class*='bg-black/'] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  [class*='backdrop-blur'][class*='bg-background/'] {
+    background-color: var(--background) !important;
+  }
+  [class*='backdrop-blur'][class*='bg-surface/'] {
+    background-color: var(--surface) !important;
+  }
+}
+
+/* "Mais contraste" (Acessibilidade do telemóvel): textos secundários e
+   linhas mais firmes, nos dois temas. */
+@media (prefers-contrast: more) {
+  :root,
+  .claro {
+    --muted: #3f3f46;
+    --border-subtle: rgba(24, 24, 27, 0.28);
+    --border-strong: rgba(24, 24, 27, 0.5);
+  }
+  .dark,
+  .contraste {
+    --muted: #d4d4d8;
+    --border-subtle: rgba(255, 255, 255, 0.32);
+    --border-strong: rgba(255, 255, 255, 0.55);
+  }
+  .contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {
+    --muted: #3f3f46;
+    --border-subtle: rgba(24, 24, 27, 0.3);
+    --border-strong: rgba(24, 24, 27, 0.5);
   }
 }

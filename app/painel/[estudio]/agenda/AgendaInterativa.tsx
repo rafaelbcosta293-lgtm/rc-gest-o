@@ -31,6 +31,7 @@ import {
 } from './actions'
 import type { EventoAgenda, TipoEventoAgenda as TipoEvento } from '@/lib/supabase/database.types'
 import { useEdicaoAulas } from '../aulas/useEdicaoAulas'
+import { confirmar } from '@/components/confirmar'
 
 // Carregado só quando se abre mesmo o modal (criar/editar) — nunca faz
 // parte do bundle inicial da Agenda, a página mais visitada da app.
@@ -474,12 +475,12 @@ export default function AgendaInterativa({
     })
   }
 
-  function pararSerie() {
+  async function pararSerie() {
     if (!(modal.aberto && modal.modo === 'editar' && modal.evento.serie_id)) return
     if (
-      !window.confirm(
+      !(await confirmar(
         'Parar esta série de vez? As próximas ocorrências já agendadas ficam desmarcadas (o histórico mantém-se); a série deixa de gerar mais.'
-      )
+      ))
     ) {
       return
     }

@@ -2,6 +2,7 @@
 
 import { Trash2 } from 'lucide-react'
 import SubmitButton from '@/components/SubmitButton'
+import { confirmarEnvio } from '@/components/confirmar'
 
 export default function ApagarSessaoForm({
   action,
@@ -17,13 +18,7 @@ export default function ApagarSessaoForm({
   return (
     <form
       action={action}
-      onSubmit={(e) => {
-        if (
-          !window.confirm('Eliminar este treino do histórico? Esta ação não pode ser desfeita.')
-        ) {
-          e.preventDefault()
-        }
-      }}
+      onSubmit={(e) => confirmarEnvio(e, 'Eliminar este treino do histórico? Esta ação não pode ser desfeita.')}
     >
       <input type="hidden" name="estudio_slug" value={estudioSlug} />
       <input type="hidden" name="cliente_id" value={clienteId} />

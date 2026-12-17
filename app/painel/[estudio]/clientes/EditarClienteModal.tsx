@@ -7,6 +7,7 @@ import { atualizarClienteRapido } from './actions'
 import type { EstadoCliente, GeneroCliente } from '@/lib/supabase/database.types'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 import { nifValido } from '@/lib/data/faturas'
+import { confirmar } from '@/components/confirmar'
 
 export type ClienteEdicao = {
   id: string
@@ -48,8 +49,8 @@ export default function EditarClienteModal({
   // que fecha sempre direto) pergunta primeiro se há alterações por
   // guardar — o mesmo cuidado do resto da app, aplicado aqui porque o
   // hook só interceta cliques em links, não o fundo/botão deste modal.
-  function fecharComAviso() {
-    if (sujo && !window.confirm('Tens alterações por guardar. Fechar sem guardar?')) return
+  async function fecharComAviso() {
+    if (sujo && !(await confirmar('Tens alterações por guardar. Fechar sem guardar?', { botao: 'Fechar sem guardar', perigo: true }))) return
     onFechar()
   }
 

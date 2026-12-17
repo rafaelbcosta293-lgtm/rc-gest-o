@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (67 ficheiros, 576 testes),
+`npx eslint app components lib`, `npx vitest run` (67 ficheiros, 577 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (2
@@ -253,6 +253,28 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   na cor da marca, sem comprimido. A folha (`components/Folha.tsx`) fecha a
   arrastar para baixo e sai pelo mesmo caminho. "Quero saber mais" envia logo,
   sem pergunta (só ações que não se desfazem pedem confirmação).
+- **Gestão, revisão ao estilo Apple (17 de dezembro de 2026)**, nas mesmas
+  linhas da app do cliente:
+  - **Confirmações: ficam todas.** Decisão do Rafael: servem para não haver
+    ações por engano (um treino desmarcado sem querer some da agenda). Não
+    tirar nenhuma, mesmo que pareça excesso. Só mudou o aspeto: em vez da
+    caixa do browser, uma folha da app (`components/confirmar.tsx`:
+    `confirmar`, `confirmarEnvio`, `confirmarClique`, `avisar`). Não voltar
+    a usar `window.confirm` nem `window.alert`.
+  - **Navegação**: voltar a uma lista deixa-a na mesma posição
+    (`components/MemoriaDaNavegacao.tsx`) e com a mesma pesquisa
+    (`lib/navegacao/usePesquisaGuardada.ts`); a pesquisa tem um botão para
+    limpar. Entrar numa ficha desliza para o lado, mudar de separador é
+    imediato (`components/TransicaoDePagina.tsx`).
+  - Janelas de editar (`components/janela/MolduraJanela.tsx`) e a folha
+    "Mais" (`components/FolhaInferior.tsx`) sobem do fundo no telemóvel e
+    fecham a arrastar para baixo.
+  - O tema segue o modo claro/escuro do aparelho
+    (`components/TemaDoSistema.tsx`) até alguém escolher no botão do
+    sol/lua. O tema escuro continua com caixas brancas: mudar isso só a
+    pedido dele.
+  - Barra do iPhone em "default" (hora legível) e ecrã inteiro com margens
+    seguras.
 - Linha visual próxima do iOS, já afinada em cinco levas. Mudanças de estilo
   seguem o que existe, não partem do zero.
 - Em ecrãs táteis, uma regra geral em `app/globals.css` dá 40px de altura

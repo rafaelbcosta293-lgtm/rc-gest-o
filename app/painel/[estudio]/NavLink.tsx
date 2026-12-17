@@ -361,7 +361,7 @@ export function NavLinkPhone({ href, id, aviso = 0 }: { href: string; id: string
       href={href}
       aria-label={nome}
       aria-current={ativo ? 'page' : undefined}
-      className="relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5"
+      className="item-separador relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5"
       // --accent: o dourado que se lê em cada tema (mais escuro no claro).
       style={{ color: ativo ? 'var(--accent)' : 'var(--muted)' }}
     >
@@ -420,7 +420,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
             onClick={() => setAberto(true)}
             aria-haspopup="dialog"
             aria-expanded={aberto}
-            className="relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 sm:py-2"
+            className="item-separador relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 sm:py-2"
           >
             {(
               [

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { useRouter } from 'next/navigation'
 import { X } from 'lucide-react'
 import type { ResultadoSemSair } from '@/lib/acoes/semSair'
+import MolduraJanela from './MolduraJanela'
 
 // Janela de edição no sítio, para qualquer formulário já existente.
 //
@@ -114,15 +115,7 @@ export function ProvedorJanela<D>({
     <Contexto.Provider value={valor}>
       {children}
       {aberta && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4" onClick={fechar}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={titulo(aberta.alvo)}
-            className={`w-full ${largura} rounded-2xl border border-border-subtle bg-surface p-4 shadow-pop sm:max-h-[92vh] sm:overflow-y-auto`}
-            onClick={(e) => e.stopPropagation()}
-            onSubmitCapture={aoSubmeter}
-          >
+        <MolduraJanela titulo={titulo(aberta.alvo)} largura={largura} aoFechar={fechar} onSubmitCapture={aoSubmeter}>
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-bold text-foreground">{titulo(aberta.alvo)}</h2>
               <button
@@ -142,8 +135,7 @@ export function ProvedorJanela<D>({
               </fieldset>
             )}
             {aGuardar && <p className="mt-2 text-xs text-muted">A guardar…</p>}
-          </div>
-        </div>
+        </MolduraJanela>
       )}
     </Contexto.Provider>
   )
@@ -254,15 +246,7 @@ export function JanelaServidor({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4" onClick={fechar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={titulo}
-        className={`w-full ${largura} rounded-2xl border border-border-subtle bg-surface p-4 shadow-pop sm:max-h-[92vh] sm:overflow-y-auto`}
-        onClick={(e) => e.stopPropagation()}
-        onSubmitCapture={aoSubmeter}
-      >
+    <MolduraJanela titulo={titulo} largura={largura} aoFechar={fechar} onSubmitCapture={aoSubmeter}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-bold text-foreground">{titulo}</h2>
           <button
@@ -279,8 +263,7 @@ export function JanelaServidor({
           {children}
         </fieldset>
         {aGuardar && <p className="mt-2 text-xs text-muted">A guardar…</p>}
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }
 

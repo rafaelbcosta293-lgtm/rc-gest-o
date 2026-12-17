@@ -1,5 +1,6 @@
 'use client'
 
+import MolduraJanela from '@/components/janela/MolduraJanela'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, Repeat, Sparkles, Trash2, UserMinus, UserPlus, X } from 'lucide-react'
@@ -17,6 +18,7 @@ import {
   type ResultadoAula,
 } from './actions'
 import type { EscopoAula, EstadoInscricao } from '@/lib/data/aulas'
+import { confirmar } from '@/components/confirmar'
 
 export type InscritoNaJanela = {
   id: string
@@ -169,14 +171,14 @@ export default function JanelaAula({
     })
   }
 
-  function apagarAula(alcance: EscopoAula) {
+  async function apagarAula(alcance: EscopoAula) {
     const aviso =
       alcance === 'serie'
         ? 'Apagar todas as aulas desta série? O horário semanal deixa de abrir aulas. As aulas com inscritos ou presenças ficam.'
         : alcance === 'seguintes'
           ? 'Apagar esta aula e as seguintes? O horário semanal acaba na véspera. As aulas com inscritos ficam.'
           : 'Apagar esta aula?'
-    if (!window.confirm(aviso)) return
+    if (!(await confirmar(aviso))) return
     setErro(null)
     iniciar(async () => {
       const r = await apagarAulaRapido({ estudioSlug, aulaId: aula.id, escopo: alcance })
@@ -190,14 +192,7 @@ export default function JanelaAula({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4" onClick={fechar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Aula"
-        className="w-full max-w-xl rounded-2xl border border-border-subtle bg-surface p-4 shadow-pop sm:max-h-[92vh] sm:overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <MolduraJanela titulo="Aula" largura="max-w-xl" aoFechar={fechar}>
         <div className="flex items-start justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-foreground">
@@ -323,9 +318,9 @@ export default function JanelaAula({
                       title="Remover — inscrito por engano (apaga a inscrição, sem ficar no histórico)"
                       aria-label={`Remover ${i.nome} desta aula`}
                       onClick={() => {
-                        if (window.confirm(`Remover ${i.nome} desta aula? A inscrição é apagada (para quando foi um engano).`)) {
-                          correr(() => removerInscricao({ estudioSlug, inscricaoId: i.id }))
-                        }
+                        confirmar(`Remover ${i.nome} desta aula? A inscrição é apagada (para quando foi um engano).`).then((ok) => {
+                          if (ok) correr(() => removerInscricao({ estudioSlug, inscricaoId: i.id }))
+                        })
                       }}
                       className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
                     >
@@ -587,7 +582,6 @@ export default function JanelaAula({
           )}
         </fieldset>
         {aGravar && <p className="mt-2 text-xs text-muted">A gravar…</p>}
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }

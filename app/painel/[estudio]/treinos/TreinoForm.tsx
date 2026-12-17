@@ -14,6 +14,7 @@ import { diaSemAno } from '@/lib/data/presencas'
 import SubmitButton from '@/components/SubmitButton'
 import FolhaInferior from '@/components/FolhaInferior'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
+import { confirmar } from '@/components/confirmar'
 
 export type LinhaExercicio = {
   key: string
@@ -214,8 +215,8 @@ export default function TreinoForm({
 
   // "Copiar plano anterior": os exercícios deste plano passam a ser os
   // do último plano do cliente (pergunta primeiro, se já houver algum).
-  const copiarAnterior = () => {
-    if (exercicios.some((l) => l.exercicio_nome.trim()) && !window.confirm('Substituir os exercícios deste plano pelos do plano anterior?')) return
+  const copiarAnterior = async () => {
+    if (exercicios.some((l) => l.exercicio_nome.trim()) && !(await confirmar('Substituir os exercícios deste plano pelos do plano anterior?'))) return
     setErroCopia(null)
     for (const t of Object.values(timers.current)) clearTimeout(t)
     iniciarCopia(async () => {

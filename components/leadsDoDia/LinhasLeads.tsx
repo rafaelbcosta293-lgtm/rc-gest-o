@@ -11,6 +11,7 @@ import {
   registarExperimental,
   type ComoFoi,
 } from '@/app/painel/coordenacao/leads-do-dia/actions'
+import { confirmar } from '@/components/confirmar'
 
 type Pessoa = { id: string; nome: string }
 
@@ -114,8 +115,9 @@ function LinhaLead({ item, equipa, tituloAcao, mensagemAberta }: { item: ItemLea
                 disabled={aGravar}
                 className={btn}
                 onClick={() => {
-                  if (window.confirm(`${item.nome} faltou à experimental? As sessões que ficaram marcadas são desmarcadas na Agenda.`))
-                    correr(() => registarExperimental({ leadId: item.leadId, estudioSlug: item.estudioSlug, veio: false }))
+                  confirmar(`${item.nome} faltou à experimental? As sessões que ficaram marcadas são desmarcadas na Agenda.`, { botao: 'Faltou' }).then(
+                    (ok) => ok && correr(() => registarExperimental({ leadId: item.leadId, estudioSlug: item.estudioSlug, veio: false }))
+                  )
                 }}
               >
                 Faltou
@@ -138,8 +140,9 @@ function LinhaLead({ item, equipa, tituloAcao, mensagemAberta }: { item: ItemLea
                   disabled={aGravar}
                   className={btn}
                   onClick={() => {
-                    if (window.confirm(`Dar ${item.nome} como perdida? Sai das listas de leads a tratar.`))
-                      correr(() => darLeadComoPerdida({ leadId: item.leadId, estudioSlug: item.estudioSlug }))
+                    confirmar(`Dar ${item.nome} como perdida? Sai das listas de leads a tratar.`, { botao: 'Dar como perdida', perigo: true }).then(
+                      (ok) => ok && correr(() => darLeadComoPerdida({ leadId: item.leadId, estudioSlug: item.estudioSlug }))
+                    )
                   }}
                 >
                   Dar como perdida
@@ -149,10 +152,10 @@ function LinhaLead({ item, equipa, tituloAcao, mensagemAberta }: { item: ItemLea
                   aria-label={`Passar ${item.nome} a um instrutor`}
                   disabled={aGravar || equipa.length === 0}
                   value=""
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const pessoa = equipa.find((p) => p.id === e.target.value)
                     if (!pessoa) return
-                    if (!window.confirm(`Passar ${item.nome} a ${pessoa.nome}? Fica como tarefa dele para hoje, com a mensagem pronta.`)) return
+                    if (!(await confirmar(`Passar ${item.nome} a ${pessoa.nome}? Fica como tarefa dele para hoje, com a mensagem pronta.`, { botao: 'Passar' }))) return
                     correr(() =>
                       passarAInstrutor({
                         leadId: item.leadId,

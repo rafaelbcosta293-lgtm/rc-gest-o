@@ -10,6 +10,7 @@ import { moverEstadoLeadRapido } from './actions'
 import type { Lead, TemperaturaLead } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { CANAL_WALK_IN, canalDaOrigem } from '@/lib/data/relatorioComercial'
+import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
 
 const ORDEM_FUNIL = Object.keys(ESTADOS_LEAD) as (keyof typeof ESTADOS_LEAD)[]
 const TEMPERATURAS: TemperaturaLead[] = ['Fria', 'Morna', 'Quente']
@@ -61,7 +62,7 @@ export default function LeadsKanban({
 }) {
   // Botão direito num cartão abre a janela de edição (quando a página a tem).
   const janela = useJanelaOpcional()
-  const [busca, setBusca] = useState('')
+  const [busca, setBusca] = usePesquisaGuardada()
   const [filtroResponsavel, setFiltroResponsavel] = useState('')
   const [filtroOrigem, setFiltroOrigem] = useState('')
   const [filtroTemperatura, setFiltroTemperatura] = useState('')

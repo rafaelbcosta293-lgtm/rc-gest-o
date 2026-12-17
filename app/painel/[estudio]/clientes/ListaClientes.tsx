@@ -6,6 +6,7 @@ import { ChevronRight, Search } from 'lucide-react'
 import { normalizarTexto } from '@/lib/texto'
 import EditarClienteModal, { type ClienteEdicao } from './EditarClienteModal'
 import type { EstadoCliente, GeneroCliente } from '@/lib/supabase/database.types'
+import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
 
 export type LinhaCliente = {
   id: string
@@ -50,7 +51,7 @@ export default function ListaClientes({
   // Com o filtro "Dados incompletos" ativo, cada linha diz o que falta.
   mostrarEmFalta?: boolean
 }) {
-  const [filtro, setFiltro] = useState('')
+  const [filtro, setFiltro] = usePesquisaGuardada()
   const [editando, setEditando] = useState<ClienteEdicao | null>(null)
 
   const linhasFiltradas = useMemo(() => {

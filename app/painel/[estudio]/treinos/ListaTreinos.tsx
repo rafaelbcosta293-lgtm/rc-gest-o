@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import Link from '@/components/LinkRapido'
 import { normalizarTexto } from '@/lib/texto'
 import CampoPesquisa from '@/components/CampoPesquisa'
 import { ChevronRight } from 'lucide-react'
+import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
 
 export type LinhaTreino = {
   id: string
@@ -18,7 +19,7 @@ export type LinhaTreino = {
 }
 
 export default function ListaTreinos({ linhas, slug }: { linhas: LinhaTreino[]; slug: string }) {
-  const [filtro, setFiltro] = useState('')
+  const [filtro, setFiltro] = usePesquisaGuardada()
 
   const linhasFiltradas = useMemo(() => {
     if (!filtro) return linhas

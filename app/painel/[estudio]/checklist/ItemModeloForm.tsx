@@ -1,6 +1,7 @@
 'use client'
 
 import SubmitButton from '@/components/SubmitButton'
+import { confirmarEnvio } from '@/components/confirmar'
 
 // O mesmo <form> tem dois botões (Guardar e Remover, via formAction) —
 // só o de remover precisa de confirmação, por isso o onSubmit olha para
@@ -22,9 +23,7 @@ export default function ItemModeloForm({
       onSubmit={(e) => {
         const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
         if (submitter?.dataset.remover !== undefined) {
-          if (!window.confirm('Tens a certeza que queres remover este item da checklist?')) {
-            e.preventDefault()
-          }
+          confirmarEnvio(e, 'Tens a certeza que queres remover este item da checklist?', { botao: 'Remover', perigo: true })
         }
       }}
       className="flex flex-wrap items-center gap-1.5"

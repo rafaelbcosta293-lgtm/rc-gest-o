@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 
 // Troca entre o tema claro e o escuro NESTE aparelho (a escolha fica num
-// cookie do browser — ver lib/tema.ts). Mostra o ícone do tema para onde
-// se vai: a lua quando está claro, o sol quando está escuro.
+// cookie do browser — ver lib/tema.ts). Escolher o mesmo que o sistema
+// apaga a escolha: a gestão volta a seguir o modo claro/escuro do aparelho.
+// Mostra o ícone do tema para onde se vai: a lua quando está claro, o sol quando está escuro.
 export default function BotaoTema({ tema, className = '' }: { tema: 'claro' | 'escuro'; className?: string }) {
   const router = useRouter()
   const [aTrocar, iniciar] = useTransition()
@@ -19,7 +20,12 @@ export default function BotaoTema({ tema, className = '' }: { tema: 'claro' | 'e
       aria-label={rotulo}
       disabled={aTrocar}
       onClick={() => {
-        document.cookie = `rc_tema=${proximo}; path=/; max-age=31536000; samesite=lax`
+        const sistema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'
+        document.cookie =
+          proximo === sistema
+            ? 'rc_tema=; path=/; max-age=0; samesite=lax'
+            : `rc_tema=${proximo}; path=/; max-age=31536000; samesite=lax`
+        document.cookie = `rc_sistema=${sistema}; path=/; max-age=31536000; samesite=lax`
         iniciar(() => router.refresh())
       }}
       className={className}

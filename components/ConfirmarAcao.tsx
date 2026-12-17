@@ -1,5 +1,7 @@
 'use client'
 
+import { confirmarEnvio } from '@/components/confirmar'
+
 // Mesmo mecanismo do ApagarComConfirmacao (confirmar antes de um clique
 // a mais apagar algo sem querer), mas sem forçar a forma de um
 // SubmitButton com texto — para botões de ícone ou outro conteúdo já
@@ -21,9 +23,7 @@ export default function ConfirmarAcao({
     <form
       action={action}
       className={className}
-      onSubmit={(e) => {
-        if (!window.confirm(confirmacao)) e.preventDefault()
-      }}
+      onSubmit={(e) => confirmarEnvio(e, confirmacao)}
     >
       {children}
     </form>

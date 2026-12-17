@@ -22,6 +22,8 @@ import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
 import { atualizarEstadoClienteRapido } from '../clientes/actions'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
 import CampoPesquisa from '@/components/CampoPesquisa'
+import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
+import { avisar } from '@/components/confirmar'
 
 export type LinhaPagamentoAtraso = {
   clienteId: string
@@ -367,7 +369,7 @@ export default function ListaPagamentos({
   inativos: LinhaInativo[]
 }) {
   const router = useRouter()
-  const [filtro, setFiltro] = useState('')
+  const [filtro, setFiltro] = usePesquisaGuardada()
   const ordemAtrasados = useOrdem(CAMPOS_ATRASADOS)
   const ordemEmDia = useOrdem(CAMPOS_EM_DIA)
   const [mostrarInativos, setMostrarInativos] = useState(false)
@@ -391,7 +393,7 @@ export default function ListaPagamentos({
     iniciarGuardarEstado(async () => {
       const resultado = await atualizarEstadoClienteRapido({ estudioSlug: slug, id: clienteId, estado })
       setMenu(null)
-      if ('error' in resultado) window.alert(resultado.error)
+      if ('error' in resultado) avisar(resultado.error)
       else router.refresh()
     })
   }

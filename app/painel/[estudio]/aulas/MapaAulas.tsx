@@ -1,5 +1,6 @@
 'use client'
 
+import MolduraJanela from '@/components/janela/MolduraJanela'
 import { useEffect, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, X } from 'lucide-react'
@@ -194,14 +195,7 @@ function NovaAula({
     }`
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4" onClick={onFechar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Nova aula"
-        className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-4 shadow-pop pointer-coarse:max-w-lg"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <MolduraJanela titulo="Nova aula" largura="max-w-md pointer-coarse:max-w-lg" aoFechar={onFechar}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-bold text-foreground">Nova aula</h2>
           <button
@@ -337,7 +331,6 @@ function NovaAula({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }

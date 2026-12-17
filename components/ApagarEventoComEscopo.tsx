@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import SubmitButton from './SubmitButton'
+import { confirmarEnvio } from '@/components/confirmar'
 
 // Âmbito ao apagar um evento de uma série repetida — ver EscopoApagar
 // em app/painel/[estudio]/agenda/actions.ts (tipo igual, só não é
@@ -51,7 +52,7 @@ export default function ApagarEventoComEscopo({
       onSubmit={(e) => {
         const escopo = new FormData(e.currentTarget).get('escopo') as string
         const aviso = OPCOES.find((o) => o.valor === escopo)?.aviso ?? OPCOES[0].aviso
-        if (!window.confirm(aviso)) e.preventDefault()
+        confirmarEnvio(e, aviso, { perigo: true })
       }}
       className="flex flex-1 flex-col gap-3 rounded-xl border border-red-300 bg-red-50 p-4 dark:border-red-900 dark:bg-red-950/40"
     >

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import { fmt } from '@/lib/data/presencas'
 import { corEstudio } from '@/lib/data/constantes'
 import { normalizarTexto } from '@/lib/texto'
+import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
 
 export type LinhaPagamentoMes = {
   id: string
@@ -45,7 +46,7 @@ export default function ListaPagamentosMes({
   periodo?: 'dia' | 'mês' | 'ano'
   mostrarEstudio: boolean
 }) {
-  const [filtro, setFiltro] = useState('')
+  const [filtro, setFiltro] = usePesquisaGuardada()
   const [campo, setCampo] = useState<Campo>('data')
   const [direcao, setDirecao] = useState<Direcao>('desc')
   // "Só vouchers": o resumo todo (total, métodos, planos) e a lista

@@ -1,5 +1,6 @@
 'use client'
 
+import MolduraJanela from '@/components/janela/MolduraJanela'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Check, Plus, Trash2, X } from 'lucide-react'
@@ -7,6 +8,7 @@ import { escolhaDeRepeticao, PRIORIDADES, type Tarefa } from '@/lib/data/tarefas
 import { detalheDaTarefa, eliminarTarefaNaJanela, guardarTarefaNaJanela, type DetalheNaJanela, type OperacaoNoDetalhe } from '@/app/painel/tarefasActions'
 import CamposEstado from './CamposEstado'
 import CamposRepeticao from './CamposRepeticao'
+import { confirmar } from '@/components/confirmar'
 
 // A janela das tarefas: criar ou editar uma tarefa numa caixa pequena
 // por cima da página, sem sair do sítio (como os eventos da Agenda).
@@ -160,8 +162,8 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
     })
   }
 
-  function eliminar() {
-    if (!tarefa || !window.confirm(`Eliminar "${tarefa.titulo}" de vez? Se já está feita, basta concluí-la.`)) return
+  async function eliminar() {
+    if (!tarefa || !(await confirmar(`Eliminar "${tarefa.titulo}" de vez? Se já está feita, basta concluí-la.`))) return
     setErro(null)
     iniciar(async () => {
       const r = await eliminarTarefaNaJanela(tarefa.id)
@@ -174,14 +176,7 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
   const contagem = tarefa ? dados.passos[tarefa.id] : undefined
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4" onClick={fechar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={tarefa ? 'Editar tarefa' : 'Nova tarefa'}
-        className="w-full max-w-lg rounded-2xl border border-border-subtle bg-surface p-4 shadow-pop sm:max-h-[92vh] sm:overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <MolduraJanela titulo={tarefa ? 'Editar tarefa' : 'Nova tarefa'} largura="max-w-lg" aoFechar={fechar}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-bold text-foreground">{tarefa ? 'Editar tarefa' : 'Nova tarefa'}</h2>
           <button type="button" onClick={fechar} aria-label="Fechar" className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-foreground/[.08] hover:text-foreground">
@@ -314,8 +309,7 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
         </form>
 
         {tarefa && <PassosEComentarios tarefa={tarefa} dados={dados} contagem={contagem} aoMudar={() => (mudou.current = true)} />}
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }
 

@@ -1,6 +1,7 @@
 'use client'
 
 import SubmitButton from './SubmitButton'
+import { confirmarEnvio } from '@/components/confirmar'
 
 // Form de apagar com confirmação — pede sempre antes, para um clique
 // a mais não apagar nada sem querer. `action` é uma Server Action
@@ -24,9 +25,7 @@ export default function ApagarComConfirmacao({
   return (
     <form
       action={action}
-      onSubmit={(e) => {
-        if (!window.confirm(confirmacao)) e.preventDefault()
-      }}
+      onSubmit={(e) => confirmarEnvio(e, confirmacao, { perigo: true })}
     >
       {Object.entries(campos).map(([nome, valor]) => (
         <input key={nome} type="hidden" name={nome} value={valor} />

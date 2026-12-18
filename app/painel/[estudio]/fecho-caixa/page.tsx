@@ -450,7 +450,7 @@ export default async function FechoCaixaPage({
         )}
       </div>
 
-      <EntradasPorMetodo grupos={gruposEntradas} />
+      <EntradasPorMetodo grupos={gruposEntradas} verTotais={ehGestao} />
 
       <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
         Movimentos de caixa

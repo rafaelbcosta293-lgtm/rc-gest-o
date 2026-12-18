@@ -256,6 +256,10 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   com o total de cada tipo e quem recebeu (`agruparPorMetodo` em
   `lib/data/fechoCaixa.ts`, `EntradasPorMetodo.tsx`). Não ordenar por
   ordem de registo.
+- Os instrutores (papel `pt`, incluindo as contas dos estúdios) só veem
+  os totais do numerário. Os totais de MB Way, TPA, do dia e das vendas
+  de hoje só aparecem à gestão (admin e Coordenação). O valor de cada
+  pagamento aparece a todos.
 
 ## SMS
 

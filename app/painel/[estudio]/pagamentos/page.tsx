@@ -18,6 +18,7 @@ import { dadosQuemFez } from '@/lib/data/quemFez'
 import ListaPagamentos, { type LinhaPagamentoAtraso, type LinhaSeguro, type LinhaInativo } from './ListaPagamentos'
 import type { EstadoCliente } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 
 type PagamentoDetalhe = {
   cliente_id: string
@@ -45,10 +46,12 @@ export default async function PagamentosPage({
   const { venda, erroVenda, voucher: voucherFeito, erroVoucher, fatura: faturaPedida, pedidoVoucher } = await searchParams
 
   const supabase = await createClient()
-  const estudio = await getEstudioPorSlug(supabase, slug)
+  const [estudio, sessao] = await Promise.all([getEstudioPorSlug(supabase, slug), getSessaoAtual()])
   if (!estudio) {
     notFound()
   }
+  // Os instrutores não veem totais (só os do numerário, no fecho de caixa).
+  const { ehGestao } = papeisDaSessao(sessao)
 
   // Tudo o que a página precisa sai de uma só volta à base de dados —
   // nenhuma destas consultas depende do resultado de outra:
@@ -470,13 +473,15 @@ export default async function PagamentosPage({
                     </td>
                   </tr>
                 ))}
-                <tr className="bg-foreground/[.03] font-bold">
-                  <td className="px-4 py-2" colSpan={4}>
-                    Total de hoje
-                  </td>
-                  <td className="px-4 py-2 text-right font-mono">{totalVendasHoje.toFixed(2).replace('.', ',')} €</td>
-                  <td colSpan={2} />
-                </tr>
+                {ehGestao && (
+                  <tr className="bg-foreground/[.03] font-bold">
+                    <td className="px-4 py-2" colSpan={4}>
+                      Total de hoje
+                    </td>
+                    <td className="px-4 py-2 text-right font-mono">{totalVendasHoje.toFixed(2).replace('.', ',')} €</td>
+                    <td colSpan={2} />
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

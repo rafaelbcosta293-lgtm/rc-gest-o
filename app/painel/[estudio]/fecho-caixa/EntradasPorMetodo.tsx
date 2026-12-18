@@ -18,7 +18,12 @@ const ICONE: Record<GrupoMetodo, typeof Banknote> = {
 // Os pagamentos do dia como no fecho em Excel: um bloco por método, e
 // em cada bloco os pagamentos juntos por tipo, com o total de cada um.
 // Serve para quem fecha a caixa conferir linha a linha.
-export default function EntradasPorMetodo({ grupos }: { grupos: GrupoEntradas[] }) {
+// Os instrutores só veem os totais do numerário (pedido do dono, 18 dez
+// 2026): é o que precisam para a gaveta. Os totais de MB Way, TPA e do
+// dia ficam para a gestão. As linhas, com o valor de cada uma, aparecem
+// a todos, para se poder conferir cada pagamento.
+export default function EntradasPorMetodo({ grupos, verTotais }: { grupos: GrupoEntradas[]; verTotais: boolean }) {
+  const mostraTotal = (g: GrupoEntradas) => verTotais || g.grupo === 'Numerário'
   const totalDia = grupos.reduce((s, g) => s + g.total, 0)
   const nLinhas = grupos.reduce((s, g) => s + g.linhas.length, 0)
 
@@ -28,7 +33,7 @@ export default function EntradasPorMetodo({ grupos }: { grupos: GrupoEntradas[] 
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
           Pagamentos de hoje ({nLinhas})
         </h2>
-        <span className="text-sm font-semibold text-foreground">{euros(totalDia)}</span>
+        {verTotais && <span className="text-sm font-semibold text-foreground">{euros(totalDia)}</span>}
       </div>
 
       {/* Os três totais lado a lado: a primeira coisa a conferir. */}
@@ -45,7 +50,9 @@ export default function EntradasPorMetodo({ grupos }: { grupos: GrupoEntradas[] 
                 <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="truncate">{g.grupo === 'TPA / Transferências' ? 'TPA' : g.grupo}</span>
               </span>
-              <span className="mt-0.5 block text-base font-bold tabular-nums text-foreground">{euros(g.total)}</span>
+              {mostraTotal(g) && (
+                <span className="mt-0.5 block text-base font-bold tabular-nums text-foreground">{euros(g.total)}</span>
+              )}
               <span className="block text-[12px] text-muted">
                 {g.linhas.length} {g.linhas.length === 1 ? 'pagamento' : 'pagamentos'}
               </span>
@@ -66,7 +73,7 @@ export default function EntradasPorMetodo({ grupos }: { grupos: GrupoEntradas[] 
                 <Icone className="h-4 w-4 text-muted" aria-hidden />
                 {g.grupo}
               </span>
-              <span className="text-sm font-bold tabular-nums text-foreground">{euros(g.total)}</span>
+              {mostraTotal(g) && <span className="text-sm font-bold tabular-nums text-foreground">{euros(g.total)}</span>}
             </div>
             {g.linhas.length === 0 ? (
               <p className="px-4 py-3 text-xs text-muted">Sem pagamentos.</p>
@@ -81,7 +88,7 @@ export default function EntradasPorMetodo({ grupos }: { grupos: GrupoEntradas[] 
                           className={`flex items-center justify-between px-4 pb-1 pt-2.5 text-[12px] font-semibold uppercase tracking-wide text-muted ${i === 0 ? '' : 'border-t border-border-subtle'}`}
                         >
                           <span>{l.tipo}</span>
-                          <span className="tabular-nums">{euros(porTipo.get(l.tipo) ?? 0)}</span>
+                          {mostraTotal(g) && <span className="tabular-nums">{euros(porTipo.get(l.tipo) ?? 0)}</span>}
                         </div>
                       )}
                       <div className="flex items-start justify-between gap-3 px-4 py-1.5">

@@ -256,10 +256,30 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   com o total de cada tipo e quem recebeu (`agruparPorMetodo` em
   `lib/data/fechoCaixa.ts`, `EntradasPorMetodo.tsx`). Não ordenar por
   ordem de registo.
-- Os instrutores (papel `pt`, incluindo as contas dos estúdios) só veem
-  os totais do numerário. Os totais de MB Way, TPA, do dia e das vendas
+- Os instrutores só veem o que a Administração lhes der: normalmente
+  horários e treinos, não o fecho de caixa. Quem abre o fecho com o papel
+  `pt` (por exemplo as contas dos estúdios) só vê os totais do numerário. Os totais de MB Way, TPA, do dia e das vendas
   de hoje só aparecem à gestão (admin e Coordenação). O valor de cada
   pagamento aparece a todos.
+
+## Nutrição: marcações pela app (decisões de 18 de dezembro de 2026, por fazer)
+
+- Nutricionista: Dra. Beatriz Ferreira. Terá conta pessoal na gestão, como
+  cada funcionário, e gere ela a agenda e as marcações da nutrição.
+- Na app do cliente, "Quero saber mais" de um serviço abre a página desse
+  serviço (pedir informações, marcar). A da Nutrição mostra o preço da
+  consulta e a disponibilidade deste mês e do seguinte.
+- Na gestão define-se a disponibilidade por estúdio com hora de início e de
+  fim. A app parte esse tempo em horários: 1 hora se o cliente disser que é
+  a primeira consulta, 45 minutos se não for. Aberta a todos os clientes,
+  dos dois estúdios; o cliente escolhe presencial (no estúdio do horário)
+  ou online.
+- A marcação feita na app fica logo confirmada. A nutricionista recebe o
+  aviso e pode aprovar ou ajustar o horário (por exemplo, encaixar uma
+  primeira consulta onde só cabiam 45 minutos).
+- Na véspera, o cliente confirma se vem, como nos treinos de PT e
+  Acompanhado. O texto de qualquer SMS precisa de aprovação do Rafael.
+- Pagamento no estúdio ou por MB Way; a app não recebe pagamentos.
 
 ## SMS
 

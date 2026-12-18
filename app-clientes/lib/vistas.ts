@@ -1,5 +1,6 @@
 import type { Aula, ExercicioPlano, Pedido, Treino } from './dados'
 import { jaPassou } from './datas'
+import { ondeConsulta, type Consulta } from './nutricao'
 
 // O que mostrar em cada aula (função pura, testada).
 export type EstadoAula =
@@ -75,7 +76,7 @@ export function aulaVisivel(aula: Pick<Aula, 'servico'>, inscrito: boolean, serv
 // estúdio fica (o cliente tem de saber), marcada como cancelada.
 export type Marcacao = {
   chave: string
-  tipo: 'treino' | 'aula'
+  tipo: 'treino' | 'aula' | 'consulta'
   id: string
   data: string
   hora: string
@@ -84,8 +85,11 @@ export type Marcacao = {
   instrutor: string | null
   cancelada: boolean
   aula?: Aula
+  consulta?: Consulta
+  // Onde é (consultas: "Online" ou "Presencial em Leiria").
+  onde?: string
 }
-export function juntarMarcacoes(treinos: Treino[], aulasReservadas: Aula[], agora: Date): Marcacao[] {
+export function juntarMarcacoes(treinos: Treino[], aulasReservadas: Aula[], agora: Date, consultas: Consulta[] = []): Marcacao[] {
   const lista: Marcacao[] = [
     ...treinos
       .filter((t) => t.estado !== 'Cancelado')
@@ -112,6 +116,21 @@ export function juntarMarcacoes(treinos: Treino[], aulasReservadas: Aula[], agor
       cancelada: a.estado !== 'Aberta',
       aula: a,
     })),
+    ...consultas
+      .filter((c) => c.estado === 'Marcada')
+      .map((c) => ({
+        chave: `consulta-${c.id}`,
+        tipo: 'consulta' as const,
+        id: c.id,
+        data: c.data,
+        hora: c.hora_inicio.slice(0, 5),
+        duracao: c.duracao_min,
+        titulo: 'Consulta de nutrição',
+        instrutor: null,
+        cancelada: false,
+        consulta: c,
+        onde: ondeConsulta(c),
+      })),
   ]
   return lista.filter((m) => !jaPassou(m.data, m.hora, agora)).sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
 }

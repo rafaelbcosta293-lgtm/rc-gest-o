@@ -1,11 +1,13 @@
 import Link from 'next/link'
-import { ArrowRight, CalendarPlus, ClipboardList, Clock, UserRound } from 'lucide-react'
+import { ArrowRight, CalendarPlus, ClipboardList, Clock, MapPin, UserRound } from 'lucide-react'
 import { Cartao, Etiqueta, Seccao, type Tom } from '@/components/ui'
 import CartaoAviso from '@/components/CartaoAviso'
+import ConfirmarConsulta from '@/components/ConfirmarConsulta'
 import OutrosServicos, { AVALIACAO_EXTRA } from '@/components/OutrosServicos'
 import RegistarPresenca from '@/components/RegistarPresenca'
-import { aulasParaReservar, avisosPorResponder, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, presencaDeAgora, servicosDoEstudio } from '@/lib/dados'
-import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual } from '@/lib/datas'
+import { aulasParaReservar, avisosPorResponder, consultasMarcadas, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, presencaDeAgora, servicosDoEstudio } from '@/lib/dados'
+import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual, somarDias } from '@/lib/datas'
+import { pedeConfirmacao } from '@/lib/nutricao'
 
 const PEDIDO: Record<string, string> = {
   inscrever_aula: 'Reserva de aula',
@@ -16,9 +18,12 @@ const PEDIDO: Record<string, string> = {
   responder_aviso: 'Resposta a um aviso',
   interesse_servico: 'Pedido de informações',
   voucher: 'Voucher de oferta',
+  marcar_nutricao: 'Consulta de nutrição',
+  desmarcar_nutricao: 'Desmarcação de consulta',
+  confirmar_nutricao: 'Confirmação de consulta',
 }
 // Nestes, a resposta do estúdio diz o que aconteceu (ex.: a posição na lista).
-const MOSTRA_RESPOSTA = new Set(['lista_espera', 'responder_aviso', 'interesse_servico', 'voucher'])
+const MOSTRA_RESPOSTA = new Set(['lista_espera', 'responder_aviso', 'interesse_servico', 'voucher', 'marcar_nutricao', 'confirmar_nutricao'])
 const ESTADO_PEDIDO: Record<string, { texto: string; tom: Tom }> = {
   pendente: { texto: 'A confirmar', tom: 'espera' },
   em_analise: { texto: 'Com a equipa', tom: 'espera' },
@@ -34,7 +39,7 @@ export default async function HojePage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, planos, { aulas }, avisos, servicos, presenca] = await Promise.all([
+  const [marcacoes, pedidos, planos, { aulas }, avisos, servicos, presenca, consultas] = await Promise.all([
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
     planosDeTreino(),
@@ -42,6 +47,7 @@ export default async function HojePage() {
     avisosPorResponder(),
     servicosDoEstudio(),
     presencaDeAgora(hoje, agora),
+    consultasMarcadas(hoje),
   ])
   const emCurso = (p: { estado: string }) => p.estado === 'pendente' || p.estado === 'em_analise'
   const avisosAResponder = new Set(pedidos.filter((p) => p.tipo === 'responder_aviso' && p.estado === 'pendente').map((p) => p.alvo))
@@ -51,6 +57,9 @@ export default async function HojePage() {
   const tem = new Set([...(conta.servicos ?? []), ...(conta.aulas_virtuais ? ['Aulas Virtuais'] : [])])
   const outros = conta.servicos == null ? [] : [...servicos.filter((s) => !tem.has(s.nome)), AVALIACAO_EXTRA]
   const proxima = marcacoes.find((m) => !m.cancelada)
+  // Consultas de nutrição de hoje ou amanhã por confirmar.
+  const confirmarEmCurso = new Set(pedidos.filter((p) => p.tipo === 'confirmar_nutricao' && emCurso(p)).map((p) => p.alvo))
+  const aConfirmar = consultas.filter((c) => pedeConfirmacao(c, hoje, somarDias(hoje, 1), agora))
   // Perto da hora de um treino ou aula (de 30 min antes a 30 min depois
   // do fim), o cartão mostra essa sessão e o botão para registar presença.
   const sessao = presenca?.sessao ?? proxima
@@ -72,6 +81,10 @@ export default async function HojePage() {
         .map((a) => (
           <CartaoAviso key={a.id} aviso={a} hoje={hoje} aResponder={avisosAResponder.has(a.id)} />
         ))}
+
+      {aConfirmar.map((c) => (
+        <ConfirmarConsulta key={c.id} consulta={c} hoje={hoje} aResponder={confirmarEmCurso.has(c.id)} />
+      ))}
 
       {sessao && presenca ? (
         <div className="mt-5 rounded-3xl bg-zinc-900 p-5 text-white shadow-lg shadow-zinc-900/10 dark:ring-1 dark:ring-border">
@@ -139,7 +152,7 @@ export default async function HojePage() {
   )
 }
 
-function DadosSessao({ sessao, hoje }: { sessao: { data: string; hora: string; titulo: string; duracao: number; instrutor: string | null }; hoje: string }) {
+function DadosSessao({ sessao, hoje }: { sessao: { data: string; hora: string; titulo: string; duracao: number; instrutor: string | null; onde?: string }; hoje: string }) {
   return (
     <>
       <p className="mt-3 text-[0.95rem] text-zinc-300 first-letter:uppercase">{diaPorExtenso(sessao.data, hoje)}</p>
@@ -152,6 +165,11 @@ function DadosSessao({ sessao, hoje }: { sessao: { data: string; hora: string; t
         {sessao.instrutor && (
           <span className="inline-flex items-center gap-1.5">
             <UserRound className="h-4 w-4 text-zinc-500" /> {sessao.instrutor}
+          </span>
+        )}
+        {sessao.onde && (
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="h-4 w-4 text-zinc-500" /> {sessao.onde}
           </span>
         )}
       </div>

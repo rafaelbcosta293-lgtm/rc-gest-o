@@ -23,7 +23,7 @@ import AvisoCheckinSemMensalidade from '@/components/AvisoCheckinSemMensalidade'
 import AvisoPedidosApp from '@/components/AvisoPedidosApp'
 import { contarTarefasUrgentes } from '@/lib/data/tarefas'
 import { contarAlertasAbertos } from '@/lib/data/alertasAbertos'
-import { contarLeadsParaHoje, contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
+import { contarConsultasPorRever, contarLeadsParaHoje, contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { NavLinkTopBar, NavLinkComSubpastas, NavLinkPastaHorarios, NavLinkBloqueado, NavLinkInicio, NavTelemovel } from './NavLink'
 
@@ -33,7 +33,7 @@ import { NavLinkTopBar, NavLinkComSubpastas, NavLinkPastaHorarios, NavLinkBloque
 const SUBPASTAS: Record<string, string[]> = {
   clientes: ['treinos', 'avaliacoes', 'presencas', 'pagamentos'],
   leads: ['objetivos'],
-  aulas: ['acompanhado', 'pilates'],
+  aulas: ['acompanhado', 'pilates', 'nutricao'],
 }
 const TODAS_AS_SUBPASTAS = new Set(Object.values(SUBPASTAS).flat())
 
@@ -76,7 +76,7 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
   const tema = await temaAtual()
 
   const supabase = await createClient()
-  const [sessao, estadosBanner, contactosAgendados, estudio, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso] = await Promise.all([
+  const [sessao, estadosBanner, contactosAgendados, estudio, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever] = await Promise.all([
     getSessaoAtual(),
     obterEstadosBanner(supabase),
     listarContactosAgendados(supabase),
@@ -92,6 +92,8 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
     // os números no menu.
     getEstudioPorSlug(supabase, slug).then((e) => (e ? contarLeadsParaHoje(supabase, e.id, hojeEmLisboa()) : 0)),
     getEstudioPorSlug(supabase, slug).then((e) => (e ? contarPagamentosEmAtraso(supabase, e.id) : 0)),
+    // Consultas de nutrição marcadas na app por rever.
+    getEstudioPorSlug(supabase, slug).then((e) => (e ? contarConsultasPorRever(supabase, e.id, hojeEmLisboa()) : 0)),
   ])
 
   // Entra-se num estúdio de duas formas: a conta partilhada fixa desse
@@ -128,7 +130,13 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
   // tem acesso ganha pílula própria — senão, sem acesso a Clientes, nem
   // via teria como chegar a Treinos no computador/tablet.
   const subpastasParaFiltrar = contaIndividual ? new Set<string>() : TODAS_AS_SUBPASTAS
-  const avisos: Record<string, number> = { tarefas: tarefasUrgentes, alertas: alertasAbertos, leads: leadsParaHoje, pagamentos: pagamentosEmAtraso }
+  const avisos: Record<string, number> = {
+    tarefas: tarefasUrgentes,
+    alertas: alertasAbertos,
+    leads: leadsParaHoje,
+    pagamentos: pagamentosEmAtraso,
+    nutricao: consultasPorRever,
+  }
   // Só há número nos módulos a que a conta tem acesso.
   const avisoDe = (id: string) => {
     const m = MODULOS.find((x) => x.id === id)

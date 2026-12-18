@@ -7,6 +7,7 @@ export type PedidoApp = {
   id: string
   conta_id: string
   tipo: 'inscrever_aula' | 'cancelar_aula' | 'desmarcar_treino' | 'lista_espera' | 'sair_lista_espera' | 'responder_aviso' | 'interesse_servico' | 'voucher' | 'checkin'
+    | 'marcar_nutricao' | 'desmarcar_nutricao' | 'confirmar_nutricao'
   alvo: string
   nota: string | null
   criado_em: string

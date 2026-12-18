@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Sparkles } from 'lucide-react'
 import BotaoPedido from './BotaoPedido'
 import OferecerVoucher from './OferecerVoucher'
@@ -11,7 +12,7 @@ import type { ServicoEstudio } from '@/lib/dados'
 type Tema = { frase: string; fundo: string }
 const fundo = (escura: string, meio: string, clara: string, mancha: string) =>
   `radial-gradient(110% 85% at 100% 0%, ${mancha} 0%, transparent 60%), linear-gradient(160deg, ${escura} 0%, ${meio} 55%, ${clara} 100%)`
-const TEMAS: Record<string, Tema> = {
+export const TEMAS: Record<string, Tema> = {
   'Treino Personalizado': { frase: 'Resultados ao seu ritmo', fundo: fundo('#a8160f', '#e4480c', '#f97316', '#ffb020') },
   'Treino Acompanhado': { frase: 'Motivação a dobrar', fundo: fundo('#3b0f8c', '#6d28d9', '#9333ea', '#f472b6') },
   Pilates: { frase: 'Mexa-se melhor no dia a dia', fundo: fundo('#8a1046', '#d0246e', '#ec4899', '#fda4af') },
@@ -28,12 +29,16 @@ export const AVALIACAO_EXTRA: ServicoEstudio = {
   nome: 'Avaliação física extra',
   descricao: 'Peso, massa gorda, massa muscular e hidratação, quando quiser, além das avaliações do seu plano.',
 }
+// Serviços com página própria: "Quero saber mais" abre-a (preço, horários,
+// marcar). Os outros criam logo o pedido de contacto.
+const PAGINAS: Record<string, string> = { 'Nutrição': '/servicos/nutricao' }
+
 const TEMA_BASE: Tema = { frase: 'Conheça este serviço', fundo: fundo('#17171a', '#2c2a26', '#5b4a22', '#d9b96a') }
 
 // Os serviços do estúdio que o cliente ainda não tem, numa montra que
 // passa sozinha. "Quero saber mais" cria uma lead na gestão, para a
-// equipa ligar ao cliente; o botão volta ao início, para se poder pedir
-// de novo noutro dia.
+// equipa ligar ao cliente (o botão volta ao início, para se poder pedir
+// de novo noutro dia), ou abre a página do serviço, se tiver uma.
 export default function OutrosServicos({
   servicos,
   contaId,
@@ -74,16 +79,25 @@ export default function OutrosServicos({
                 <p className="mt-0.5 text-[1.3rem] leading-tight font-bold tracking-tight">{t.frase}</p>
                 {s.descricao && <p className="mt-1.5 flex-1 text-sm leading-snug text-white/90">{s.descricao}</p>}
                 <div className="mt-4">
-                  <BotaoPedido
-                    tipo="interesse_servico"
-                    alvo={contaId}
-                    notaFixa={s.nome}
-                    rotulo="Quero saber mais"
-                    variante="claro"
-                    largo
-                    sobreEscuro
-                    voltarApos={6000}
-                  />
+                  {PAGINAS[s.nome] ? (
+                    <Link
+                      href={PAGINAS[s.nome]}
+                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-5 text-[0.95rem] font-semibold text-zinc-900 shadow-sm transition active:scale-[.985] active:bg-zinc-100"
+                    >
+                      Quero saber mais
+                    </Link>
+                  ) : (
+                    <BotaoPedido
+                      tipo="interesse_servico"
+                      alvo={contaId}
+                      notaFixa={s.nome}
+                      rotulo="Quero saber mais"
+                      variante="claro"
+                      largo
+                      sobreEscuro
+                      voltarApos={6000}
+                    />
+                  )}
                 </div>
               </div>
             </article>

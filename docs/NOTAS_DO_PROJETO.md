@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 17 de dezembro de 2026.
+Última atualização: 18 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -68,11 +68,11 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (70 ficheiros, 597 testes),
+`npx eslint app components lib`, `npx vitest run` (72 ficheiros, 608 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
-Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (3
-ficheiros, 26 testes) e o mesmo build.
+Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
+ficheiros, 33 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de
@@ -262,23 +262,37 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   de hoje só aparecem à gestão (admin e Coordenação). O valor de cada
   pagamento aparece a todos.
 
-## Nutrição: marcações pela app (decisões de 18 de dezembro de 2026, por fazer)
+## Nutrição: marcações pela app (18 de dezembro de 2026)
 
-- Nutricionista: Dra. Beatriz Ferreira. Terá conta pessoal na gestão, como
-  cada funcionário, e gere ela a agenda e as marcações da nutrição.
-- Na app do cliente, "Quero saber mais" de um serviço abre a página desse
-  serviço (pedir informações, marcar). A da Nutrição mostra o preço da
-  consulta e a disponibilidade deste mês e do seguinte.
-- Na gestão define-se a disponibilidade por estúdio com hora de início e de
-  fim. A app parte esse tempo em horários: 1 hora se o cliente disser que é
-  a primeira consulta, 45 minutos se não for. Aberta a todos os clientes,
-  dos dois estúdios; o cliente escolhe presencial (no estúdio do horário)
-  ou online.
-- A marcação feita na app fica logo confirmada. A nutricionista recebe o
-  aviso e pode aprovar ou ajustar o horário (por exemplo, encaixar uma
-  primeira consulta onde só cabiam 45 minutos).
-- Na véspera, o cliente confirma se vem, como nos treinos de PT e
-  Acompanhado. O texto de qualquer SMS precisa de aprovação do Rafael.
+- Nutricionista: Dra. Beatriz Ferreira. Terá conta pessoal na gestão com o
+  módulo "Nutrição" (Administração → Contas) e gere ela a agenda e as
+  marcações.
+- **Gestão** (`app/painel/[estudio]/nutricao`, regras em
+  `lib/data/nutricao.ts`): horas disponíveis por estúdio e dia (hora de
+  início e de fim; "Todas as semanas" repete até ao fim do mês seguinte),
+  "Por rever" (marcações da app e desmarcações do cliente), próximas
+  consultas, marcar à mão. Aprovar, ajustar horário ou cancelar. O menu
+  mostra quantas há por rever. Tabelas `nutricao_disponibilidade` e
+  `nutricao_consultas` (não usam `agenda_eventos`, para não mexer nas
+  contas dos treinos nem nos lembretes). A marcação passa sempre por
+  `marcar_consulta_nutricao`: sem sobreposições em nenhum estúdio (a
+  nutricionista é uma só); pela app, só a partir de amanhã, até ao fim do
+  mês seguinte, dentro das horas disponíveis e até 2 marcadas por cliente.
+- **App do cliente**: "Quero saber mais" da Nutrição abre
+  `/servicos/nutricao` (os outros serviços continuam a criar a lead). A
+  página mostra o preço (o plano de Nutrição mais barato, hoje 40 €),
+  pergunta se é a primeira consulta (horários de 1 hora; senão 45
+  minutos), presencial (escolhe o estúdio) ou online, e mostra os dias e
+  horas livres deste mês e do seguinte. A gestão calcula os horários e
+  copia-os (info `nutricao`); a app não tem lógica de horários. A
+  marcação fica logo confirmada. Marcações tem o botão "Marcar consulta de
+  nutrição" (para quem já é cliente da Nutrição).
+- Desmarcar pela app: até 24 horas antes. Na véspera (e no próprio dia até
+  à hora), o Hoje pergunta "Confirma que vem?"; "Não posso ir" desmarca.
+  Uma consulta desmarcada pelo cliente volta a "Por rever" para a
+  nutricionista ver. "Horário ajustado" aparece quando ela muda a hora.
+- As consultas não contam para a presença por QR.
+- Lembrete por SMS das consultas: por fazer, precisa do texto aprovado.
 - Pagamento no estúdio ou por MB Way; a app não recebe pagamentos.
 
 ## SMS

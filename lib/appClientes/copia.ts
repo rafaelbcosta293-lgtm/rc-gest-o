@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { primeiroNome } from '@/lib/data/clientes'
 import { instanteLisboa } from './tempo'
 import type { AvisoApp } from './avisos'
+import type { ConsultaApp } from './nutricao'
 
 // O que se copia para a base de dados da app do cliente. Funções puras:
 // recebem linhas da gestão e devolvem SÓ os campos que o cliente pode
@@ -171,6 +172,8 @@ export type DadosConta = {
   // Avisos por responder e lugar nas listas de espera.
   avisos: AvisoApp[]
   espera: { aula_id: string; posicao: number }[]
+  // Consultas de nutrição (marcadas e feitas).
+  consultas: ConsultaApp[]
 }
 
 const porDataHora = <T extends { data: string; hora_inicio?: string; id: string }>(a: T, b: T) =>
@@ -191,6 +194,7 @@ export function montarDadosConta(input: {
   servicosDoCliente?: number[]
   avisos?: AvisoApp[]
   espera?: { aula_id: string; posicao: number }[]
+  consultas?: ConsultaApp[]
 }): DadosConta {
   const nomeServico = (id: number | null) => (id != null ? input.servicos.get(id)?.nome ?? null : null)
   const treinos = input.eventos
@@ -233,6 +237,7 @@ export function montarDadosConta(input: {
       .sort(porDataHora),
     avisos: input.avisos ?? [],
     espera: (input.espera ?? []).filter((e) => input.aulasNaApp.has(e.aula_id)),
+    consultas: input.consultas ?? [],
   }
 }
 

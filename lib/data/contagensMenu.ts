@@ -22,3 +22,16 @@ export async function contarPagamentosEmAtraso(supabase: SupabaseClient, estudio
   const { data, error } = await supabase.rpc('contar_pagamentos_em_atraso', { p_estudio: estudioId })
   return error || typeof data !== 'number' ? 0 : data
 }
+
+// Consultas de nutrição marcadas ou desmarcadas na app que a
+// nutricionista ainda não reviu (de hoje em diante).
+export async function contarConsultasPorRever(supabase: SupabaseClient, estudioId: number, hoje: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('nutricao_consultas')
+    .select('id', { count: 'exact', head: true })
+    .eq('estudio_id', estudioId)
+    .or('origem.eq.app,estado.eq.Cancelada')
+    .is('revista_em', null)
+    .gte('data', hoje)
+  return error ? 0 : (count ?? 0)
+}

@@ -21,6 +21,23 @@ import { enviarSmsDosAvisos, montarAvisosApp, posicoesNaEspera, type AvisoGestao
 import { juntarALeadAberta, leadDoInteresse, receberConvites, receberRegistos } from './recebidos'
 import { criarLeadAutomatica } from '@/lib/data/leads'
 import {
+  DURACAO_PRIMEIRA,
+  DURACAO_SEGUINTE,
+  fimDoMesSeguinte,
+  lerPedidoMarcacao,
+  montarNutricaoInfo,
+  precoDaConsulta,
+  respostaMarcada,
+  type Disponibilidade,
+} from '@/lib/data/nutricao'
+import {
+  RESPOSTAS_NUTRICAO,
+  avaliarConfirmarConsulta,
+  avaliarDesmarcarConsulta,
+  montarConsultasApp,
+  type ConsultaGestaoApp,
+} from './nutricao'
+import {
   RESPOSTAS,
   naListaDeEspera,
   avaliarDesmarcacao,
@@ -44,6 +61,7 @@ const DIAS_AULAS_DEPOIS = 14
 const DIAS_TREINOS_ANTES = 60
 const DIAS_TREINOS_DEPOIS = 90
 const DIAS_PRESENCAS = 365
+const DIAS_CONSULTAS_ANTES = 30
 
 type Conta = {
   cliente_id: string
@@ -105,11 +123,13 @@ export async function sincronizarAppClientes(
   const porConta = new Map(ativas.map((c) => [c.conta_id, c]))
 
   const [{ data: estudiosData }, { data: servicosData }, { data: perfisData }] = await Promise.all([
-    admin.from('estudios').select('id, slug'),
+    admin.from('estudios').select('id, slug, nome'),
     admin.from('servicos').select('id, chave, nome, reserva_abre_horas, ativo, ordem').order('ordem'),
     admin.from('perfis').select('id, nome'),
   ])
   const slugs = new Map((estudiosData ?? []).map((e) => [e.id as number, e.slug as string]))
+  const estudiosInfo = new Map((estudiosData ?? []).map((e) => [e.id as number, { slug: e.slug as string, nome: (e.nome as string) ?? (e.slug as string) }]))
+  const nomesEstudios = new Map([...estudiosInfo].map(([id, e]) => [id, e.nome]))
   const servicos = new Map(
     (servicosData ?? []).map((s) => [s.id as number, { nome: s.nome as string, reserva_abre_horas: (s.reserva_abre_horas as number | null) ?? null }])
   )
@@ -171,7 +191,7 @@ export async function sincronizarAppClientes(
       respostas.push(anterior) // já decidido antes: só reenviar a resposta
       continue
     }
-    const r = await tratarPedido(admin, p, conta, agora, hoje)
+    const r = await tratarPedido(admin, p, conta, agora, hoje, estudiosInfo)
     if (!r) continue // erro passageiro: tenta na próxima volta
     const { error } = await admin.from('app_clientes_pedidos').upsert({
       id: p.id,
@@ -293,6 +313,30 @@ export async function sincronizarAppClientes(
     }
   }
 
+  // 4d) Nutrição: preço e horários livres de amanhã até ao fim do mês
+  //     seguinte (também na volta rápida: uma marcação ocupa logo o horário).
+  {
+    const ate = fimDoMesSeguinte(hoje)
+    const [dispR, consR, planosR] = await Promise.all([
+      admin.from('nutricao_disponibilidade').select('id, estudio_id, data, hora_inicio, hora_fim').gt('data', hoje).lte('data', ate).limit(3000),
+      admin.from('nutricao_consultas').select('data, hora_inicio, duracao_min, estado').eq('estado', 'Marcada').gt('data', hoje).lte('data', ate).limit(3000),
+      admin.from('planos').select('valor, ativo, servico:servicos!inner(chave)').eq('servico.chave', 'nutricao'),
+    ])
+    const erro = dispR.error ?? consR.error ?? planosR.error
+    if (erro) rel.erros.push(`nutrição: ${erro.message}`)
+    else {
+      const info = montarNutricaoInfo(
+        (dispR.data ?? []) as Disponibilidade[],
+        (consR.data ?? []) as { data: string; hora_inicio: string; duracao_min: number; estado: string }[],
+        estudiosInfo,
+        hoje,
+        precoDaConsulta((planosR.data ?? []) as { valor: number | string; ativo: boolean }[])
+      )
+      const { error } = await app.rpc('sync_guardar_info', { p_token: token, p_chave: 'nutricao', p_valor: JSON.stringify(info) })
+      if (error) rel.erros.push(`nutrição: ${error.message}`)
+    }
+  }
+
   // 5) Cópia dos dados de cada conta (as afetadas já, as outras de 5 em 5 min).
   const limite = agora.getTime() - MINUTOS_ENTRE_COPIAS * 60_000
   const devidas = ativas
@@ -302,7 +346,7 @@ export async function sincronizarAppClientes(
   if (devidas.length === 0) return rel
 
   const ids = devidas.map((c) => c.cliente_id)
-  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR] = await Promise.all([
+  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR] = await Promise.all([
     admin.from('clientes').select('id, nome, nome_preferido').in('id', ids),
     admin
       .from('agenda_eventos')
@@ -351,8 +395,15 @@ export async function sincronizarAppClientes(
       .limit(2000),
     // Listas de espera em que estão (a posição conta com toda a lista).
     admin.from('aulas_lista_espera').select('aula_id, cliente_id').in('cliente_id', ids).eq('estado', 'em_espera').limit(2000),
+    // Consultas de nutrição (a partir de 30 dias atrás).
+    admin
+      .from('nutricao_consultas')
+      .select('id, cliente_id, estudio_id, data, hora_inicio, duracao_min, modo, primeira, estado, confirmacao, ajustada_em')
+      .in('cliente_id', ids)
+      .gte('data', somarDiasIso(hoje, -DIAS_CONSULTAS_ANTES))
+      .limit(2000),
   ])
-  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR]) if (r.error) throw new Error(r.error.message)
+  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR]) if (r.error) throw new Error(r.error.message)
   const aulasEmEspera = [...new Set((esperaR.data ?? []).map((e) => e.aula_id as string))].filter((id) => aulasNaApp.has(id))
   const listas = aulasEmEspera.length
     ? (await admin.from('aulas_lista_espera').select('aula_id, cliente_id, criado_em').in('aula_id', aulasEmEspera).eq('estado', 'em_espera').limit(5000)).data ?? []
@@ -375,6 +426,7 @@ export async function sincronizarAppClientes(
   const planos = agrupar((planosR.data ?? []) as unknown as PlanoGestao[])
   const servicosDe = agrupar((servicosR.data ?? []) as { cliente_id: string; servico_id: number }[])
   const avisosDe = agrupar((avisosR.data ?? []) as AvisoGestao[])
+  const consultasDe = agrupar((consultasR.data ?? []) as ConsultaGestaoApp[])
 
   const mudaram: { conta: Conta; dados: DadosConta; hash: string }[] = []
   const iguais: Conta[] = []
@@ -394,6 +446,7 @@ export async function sincronizarAppClientes(
       nomes,
       avisos: montarAvisosApp(avisosDe.get(conta.cliente_id) ?? [], agora),
       espera: posicoesNaEspera(listas as EntradaEspera[], conta.cliente_id),
+      consultas: montarConsultasApp(consultasDe.get(conta.cliente_id) ?? [], nomesEstudios),
     })
     // As inscrições dependem das aulas que estão na app: entram na impressão.
     const hash = impressao(dados)
@@ -435,7 +488,14 @@ export async function sincronizarAppClientes(
 
 type Decisao = RespostaPedido & { guardarComo?: { tipo: 'desmarcar_treino'; alvo: string } }
 
-async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, agora: Date, hoje: string): Promise<Decisao | null> {
+async function tratarPedido(
+  admin: SupabaseClient,
+  p: PedidoApp,
+  conta: Conta,
+  agora: Date,
+  hoje: string,
+  estudios: Map<number, { slug: string; nome: string }>
+): Promise<Decisao | null> {
   const recusa = (error: { code?: string; message: string }) => {
     const msg = erroDeRegra(error)
     return msg ? { id: p.id, estado: 'recusado' as const, resposta: msg } : null
@@ -536,6 +596,59 @@ async function tratarPedido(admin: SupabaseClient, p: PedidoApp, conta: Conta, a
       if (r.duplicado && !(await juntarALeadAberta(admin, r.id, dados.nota, hoje))) return null
     }
     return { id: p.id, estado: 'aceite', resposta: RESPOSTAS.interesse }
+  }
+  if (p.tipo === 'marcar_nutricao') {
+    // A marcação fica logo confirmada; a nutricionista vê-a em "Por rever"
+    // e pode aprovar ou ajustar o horário. As regras (horário livre,
+    // dentro da disponibilidade, até 2 marcadas) estão na base.
+    const m = lerPedidoMarcacao(p.nota)
+    const estudio = m ? [...estudios].find(([, e]) => e.slug === m.estudio) : undefined
+    if (!m || !estudio) return { id: p.id, estado: 'recusado', resposta: RESPOSTAS_NUTRICAO.invalido }
+    const { error } = await admin.rpc('marcar_consulta_nutricao', {
+      p_cliente: conta.cliente_id,
+      p_estudio: estudio[0],
+      p_data: m.data,
+      p_hora: m.hora,
+      p_duracao: m.primeira ? DURACAO_PRIMEIRA : DURACAO_SEGUINTE,
+      p_primeira: m.primeira,
+      p_modo: m.modo,
+      p_origem: 'app',
+      p_pedido: p.id,
+    })
+    return error ? recusa(error) : { id: p.id, estado: 'aceite', resposta: respostaMarcada(m, estudio[1].nome) }
+  }
+  if (p.tipo === 'desmarcar_nutricao' || p.tipo === 'confirmar_nutricao') {
+    const { data: c, error } = await admin
+      .from('nutricao_consultas')
+      .select('id, cliente_id, estado, data, hora_inicio')
+      .eq('id', p.alvo)
+      .maybeSingle()
+    if (error) return null
+    const consulta = (c as { id: string; cliente_id: string; estado: string; data: string; hora_inicio: string } | null) ?? null
+    const vem = p.tipo === 'confirmar_nutricao' && p.nota === 'vem'
+    if (p.tipo === 'confirmar_nutricao' && !vem && p.nota !== 'nao_vem') return { id: p.id, estado: 'recusado', resposta: 'Resposta inválida.' }
+    const r = p.tipo === 'desmarcar_nutricao' ? avaliarDesmarcarConsulta(consulta, conta.cliente_id, agora) : avaliarConfirmarConsulta(consulta, conta.cliente_id, agora)
+    if (r) return { id: p.id, estado: 'recusado', resposta: r }
+    const agoraIso = agora.toISOString()
+    // Desmarcar volta a pôr a consulta em "Por rever", para a
+    // nutricionista saber que o horário ficou livre.
+    const mudanca = vem
+      ? { confirmacao: 'vem', confirmacao_em: agoraIso }
+      : {
+          estado: 'Cancelada',
+          cancelada_em: agoraIso,
+          motivo_cancelamento: p.tipo === 'desmarcar_nutricao' ? 'Desmarcada pelo cliente na app' : 'O cliente disse na véspera que não pode ir',
+          revista_em: null,
+          revista_por: null,
+          ...(p.tipo === 'confirmar_nutricao' ? { confirmacao: 'nao_vem', confirmacao_em: agoraIso } : {}),
+        }
+    const { error: erroUpd } = await admin.from('nutricao_consultas').update(mudanca).eq('id', p.alvo).eq('estado', 'Marcada')
+    if (erroUpd) return null
+    return {
+      id: p.id,
+      estado: 'aceite',
+      resposta: vem ? RESPOSTAS_NUTRICAO.vem : p.tipo === 'desmarcar_nutricao' ? RESPOSTAS_NUTRICAO.desmarcada : RESPOSTAS_NUTRICAO.naoVem,
+    }
   }
   return { id: p.id, estado: 'recusado', resposta: 'Pedido inválido.' }
 }

@@ -3,6 +3,7 @@ import { cache } from 'react'
 import { criarSupabase } from './supabase'
 import { aulaVisivel, juntarMarcacoes, type Marcacao } from './vistas'
 import { sessaoParaPresenca, type SessaoHoje } from './presenca'
+import { lerNutricaoInfo, type Consulta, type NutricaoInfo } from './nutricao'
 
 export type Conta = {
   id: string
@@ -115,18 +116,40 @@ export const planosDeTreino = cache(async (): Promise<Plano[]> => {
 
 const COLUNAS_AULA = 'id, servico, data, hora_inicio, duracao_min, instrutor, lotacao, ocupadas, estado, reserva_abre_em, cancelar_ate'
 
-// Treinos marcados e aulas reservadas, de hoje em diante, numa só lista.
+// Treinos marcados, aulas reservadas e consultas de nutrição, de hoje em
+// diante, numa só lista.
 export async function marcacoesFuturas(hoje: string, agora: Date): Promise<Marcacao[]> {
   const supabase = await criarSupabase()
-  const [{ data: treinos }, { data: inscricoes }] = await Promise.all([
+  const [{ data: treinos }, { data: inscricoes }, consultas] = await Promise.all([
     supabase.from('treinos').select('id, data, hora_inicio, duracao_min, servico, instrutor, estado').gte('data', hoje).order('data').order('hora_inicio'),
     supabase.from('inscricoes').select(`estado, aula:aulas(${COLUNAS_AULA})`).neq('estado', 'Cancelada'),
+    consultasMarcadas(hoje),
   ])
   const aulas = (inscricoes ?? []).flatMap((i) => {
     const a = i.aula as unknown as Aula | null
     return a && a.data >= hoje ? [a] : []
   })
-  return juntarMarcacoes((treinos ?? []) as Treino[], aulas, agora)
+  return juntarMarcacoes((treinos ?? []) as Treino[], aulas, agora, consultas)
+}
+
+// Consultas de nutrição marcadas, de hoje em diante.
+export const consultasMarcadas = cache(async (hoje: string): Promise<Consulta[]> => {
+  const supabase = await criarSupabase()
+  const { data } = await supabase
+    .from('consultas')
+    .select('id, data, hora_inicio, duracao_min, modo, estudio_nome, primeira, estado, confirmacao, ajustada')
+    .eq('estado', 'Marcada')
+    .gte('data', hoje)
+    .order('data')
+    .order('hora_inicio')
+  return ((data ?? []) as Consulta[]).map((c) => ({ ...c, hora_inicio: c.hora_inicio.slice(0, 5) }))
+})
+
+// Preço e horários livres da nutricionista (copiados pela gestão).
+export async function nutricaoInfo(): Promise<NutricaoInfo> {
+  const supabase = await criarSupabase()
+  const { data } = await supabase.from('info').select('valor').eq('chave', 'nutricao').maybeSingle()
+  return lerNutricaoInfo(data?.valor as string | undefined)
 }
 
 // As aulas que o cliente pode ver para reservar: de hoje em diante, só

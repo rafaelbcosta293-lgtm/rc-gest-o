@@ -1,24 +1,27 @@
 import Link from 'next/link'
-import { CalendarClock, CalendarPlus, CalendarX2 } from 'lucide-react'
+import { CalendarClock, CalendarPlus, CalendarX2, Salad } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
-import { aulasParaReservar, aulasPorId, contaAtual, listaDeEspera, marcacoesFuturas, pedidosEmCurso } from '@/lib/dados'
-import { diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
+import { aulasParaReservar, aulasPorId, contaAtual, listaDeEspera, marcacoesFuturas, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
+import { diaPorExtenso, hojeLisboa, instanteAtual, somarDias } from '@/lib/datas'
+import { HORAS_DESMARCAR_CONSULTA, pedeConfirmacao, podeDesmarcar } from '@/lib/nutricao'
 import { estadoAula, ultimoPedidoPorAlvo, type Marcacao } from '@/lib/vistas'
 
 export const metadata = { title: 'Marcações' }
 
-// Treinos marcados e aulas reservadas, numa só lista. Daqui pede-se para
-// desmarcar um treino, cancela-se uma aula, ou vai-se reservar outra.
+// Treinos marcados, aulas reservadas e consultas de nutrição, numa só
+// lista. Daqui pede-se para desmarcar um treino, cancela-se uma aula ou
+// uma consulta, ou vai-se reservar outra.
 export default async function MarcacoesPage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, { aulas }, espera] = await Promise.all([
+  const [marcacoes, pedidos, { aulas }, espera, nutricao] = await Promise.all([
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
     aulasParaReservar(conta, hoje),
     listaDeEspera(),
+    nutricaoInfo(),
   ])
   const emEspera = (await aulasPorId([...espera.keys()])).filter((a) => a.estado === 'Aberta' && a.data >= hoje)
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
@@ -32,6 +35,39 @@ export default async function MarcacoesPage() {
     const emCurso = pedido && (pedido.estado === 'pendente' || pedido.estado === 'em_analise')
     if (m.cancelada) return <p className="text-sm text-muted">Aula cancelada pelo estúdio.</p>
     if (emCurso) return <p className="text-sm font-medium text-muted">A confirmar com o estúdio…</p>
+    if (m.tipo === 'consulta' && m.consulta) {
+      const c = m.consulta
+      const texto = `Consulta de nutrição, ${diaPorExtenso(m.data, hoje).toLowerCase()} às ${m.hora}.`
+      if (pedeConfirmacao(c, hoje, somarDias(hoje, 1), agora)) {
+        return (
+          <div className="flex flex-wrap items-center gap-x-4 py-1">
+            <BotaoPedido tipo="confirmar_nutricao" alvo={m.id} notaFixa="vem" rotulo="Confirmo, vou" variante="discreto" avisoAnterior={recusaRecente(m.id)} />
+            <BotaoPedido
+              tipo="confirmar_nutricao"
+              alvo={m.id}
+              notaFixa="nao_vem"
+              rotulo="Não posso ir"
+              variante="discreto"
+              confirmar={{ titulo: 'Desmarcar a consulta?', texto: `${texto} Pode marcar outra na página da Nutrição.`, botao: 'Sim, desmarcar' }}
+            />
+          </div>
+        )
+      }
+      if (podeDesmarcar(c, agora)) {
+        return (
+          <BotaoPedido
+            tipo="desmarcar_nutricao"
+            alvo={m.id}
+            rotulo="Desmarcar consulta"
+            icone={<CalendarX2 className="h-4 w-4" />}
+            variante="discreto"
+            avisoAnterior={recusaRecente(m.id)}
+            confirmar={{ titulo: 'Desmarcar a consulta?', texto: `${texto} O horário fica livre para outra pessoa.`, botao: 'Sim, desmarcar' }}
+          />
+        )
+      }
+      return <p className="text-sm text-muted">A menos de {HORAS_DESMARCAR_CONSULTA} horas: se não puder vir, avise o estúdio.</p>
+    }
     if (m.tipo === 'treino') {
       return (
         <BotaoPedido
@@ -95,9 +131,20 @@ export default async function MarcacoesPage() {
                     <p className={`mt-0.5 leading-tight font-semibold ${m.cancelada ? 'text-muted line-through decoration-1' : ''}`}>{m.titulo}</p>
                     <p className="mt-1 text-sm text-muted">
                       {m.duracao} min{m.instrutor ? ` · com ${m.instrutor}` : ''}
+                      {m.onde ? ` · ${m.onde}` : ''}
                     </p>
                   </div>
-                  {m.cancelada ? <Etiqueta tom="neutro">Cancelada</Etiqueta> : m.tipo === 'aula' ? <Etiqueta tom="ok">Reservada</Etiqueta> : null}
+                  {m.cancelada ? (
+                    <Etiqueta tom="neutro">Cancelada</Etiqueta>
+                  ) : m.tipo === 'aula' ? (
+                    <Etiqueta tom="ok">Reservada</Etiqueta>
+                  ) : m.consulta?.ajustada ? (
+                    <Etiqueta tom="aviso">Horário ajustado</Etiqueta>
+                  ) : m.consulta?.confirmacao === 'vem' ? (
+                    <Etiqueta tom="ok">Confirmada</Etiqueta>
+                  ) : m.tipo === 'consulta' ? (
+                    <Etiqueta tom="ok">Marcada</Etiqueta>
+                  ) : null}
                 </div>
                 <div className="mt-3 border-t border-border pt-1.5 [&>p]:py-2">{acao(m)}</div>
               </Cartao>
@@ -154,6 +201,14 @@ export default async function MarcacoesPage() {
           className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.95rem] font-bold text-zinc-900 active:bg-brand-strong"
         >
           <CalendarPlus className="h-[1.1rem] w-[1.1rem]" /> Reservar uma aula
+        </Link>
+      )}
+      {nutricao.dias.length > 0 && (
+        <Link
+          href="/servicos/nutricao"
+          className="mt-2.5 flex h-12 items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-foreground ring-1 ring-zinc-300 active:bg-soft dark:ring-zinc-600"
+        >
+          <Salad className="h-[1.1rem] w-[1.1rem]" /> Marcar consulta de nutrição
         </Link>
       )}
     </div>

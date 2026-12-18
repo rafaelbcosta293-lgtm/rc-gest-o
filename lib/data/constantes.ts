@@ -15,6 +15,7 @@ import {
   Palmtree,
   ListTodo,
   Users,
+  Salad,
 } from 'lucide-react'
 import { IconeGrupo, IconePilates } from '@/components/icones'
 import { CANAIS_LEAD, CANAL_WALK_IN } from './relatorioComercial'
@@ -264,6 +265,7 @@ export const MODULOS: Modulo[] = [
   { id: 'aulas', nome: 'Aulas de grupo', curto: 'Aulas', icone: Users, cor: 'teal', desc: 'Resumo do Treino Acompanhado e do Pilates — horário, lotação e inscrições', pronto: true },
   { id: 'acompanhado', nome: 'Treino Acompanhado', curto: 'Acompanh.', icone: IconeGrupo, cor: 'azul', desc: 'Clientes, pagamentos em atraso, aulas e horário do Treino Acompanhado', pronto: true },
   { id: 'pilates', nome: 'Pilates', icone: IconePilates, cor: 'roxo', desc: 'Clientes, pagamentos em atraso, aulas e horário do Pilates', pronto: true },
+  { id: 'nutricao', nome: 'Nutrição', icone: Salad, cor: 'verde', desc: 'Horas disponíveis da nutricionista e consultas marcadas', pronto: true },
   { id: 'tarefas', nome: 'Tarefas', icone: ListTodo, cor: 'azul', desc: 'O que há para fazer na empresa, quem trata e até quando', pronto: true },
   { id: 'alertas', nome: 'Alertas', icone: BellRing, cor: 'vermelho', desc: 'Leads, clientes e pagamentos que precisam de atenção agora', pronto: true },
   { id: 'checklist', nome: 'Abertura / Fecho', curto: 'Checklist', icone: KeyRound, cor: 'neutro', desc: 'Checklist diária do estúdio', pronto: true },

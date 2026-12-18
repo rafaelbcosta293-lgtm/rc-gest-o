@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (70 ficheiros, 595 testes),
+`npx eslint app components lib`, `npx vitest run` (70 ficheiros, 597 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (3
@@ -242,6 +242,20 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Pagamentos antigos (antes de 17 de dezembro de 2026) têm as colunas
   das taxas vazias: neles o `valor` era só a mensalidade e as taxas não
   entraram na caixa.
+
+## Fecho de caixa e receita (18 de dezembro de 2026)
+
+- Pedido do Rafael: "não pode haver um único cêntimo que não esteja nos
+  fechos de caixa" nem nos relatórios. A receita do mês (relatório, Este
+  mês, gráfico da Administração, Financeiro) soma todos os pagamentos de
+  todos os clientes e todas as `receitas_outras` não anuladas
+  (`lib/data/receita.ts`). Só o MRR usa a mensalidade sem taxas.
+- O fecho de caixa mostra os pagamentos do dia como no Excel da equipa:
+  um bloco por método (Numerário, MB Way, TPA / Transferências), em cada
+  um juntos por tipo (serviço, Taxas, categoria do produto) e por nome,
+  com o total de cada tipo e quem recebeu (`agruparPorMetodo` em
+  `lib/data/fechoCaixa.ts`, `EntradasPorMetodo.tsx`). Não ordenar por
+  ordem de registo.
 
 ## SMS
 

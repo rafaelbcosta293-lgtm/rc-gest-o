@@ -166,3 +166,40 @@ describe('calcularFechoCaixa', () => {
     expect(diferenca).toBe(-10)
   })
 })
+
+describe('agruparPorMetodo', () => {
+  const e = (cliente: string, tipo: string, ordemTipo: number, metodo: string | null, valor: number) => ({
+    cliente,
+    tipo,
+    ordemTipo,
+    descricao: '',
+    metodo,
+    valor,
+    quem: null,
+  })
+
+  it('separa por método, junta por tipo e ordena por nome', async () => {
+    const { agruparPorMetodo } = await import('./fechoCaixa')
+    const grupos = agruparPorMetodo([
+      e('Zé', 'Treino Personalizado', 1, 'Numerário', 100),
+      e('Ana', 'Bar', 60, 'Numerário', 2.5),
+      e('Bia', 'Treino Personalizado', 1, 'Numerário', 80),
+      e('Rui', 'Pilates', 3, 'MB Way', 60),
+      e('Eva', 'Pilates', 3, 'Multibanco', 60),
+      e('Ivo', 'Taxas', 50, 'Transferência', 18.5),
+    ])
+    expect(grupos.map((g) => g.grupo)).toEqual(['Numerário', 'MB Way', 'TPA / Transferências'])
+    expect(grupos[0].linhas.map((l) => l.cliente)).toEqual(['Bia', 'Zé', 'Ana'])
+    expect(grupos[0].total).toBe(182.5)
+    expect(grupos[1].total).toBe(60)
+    expect(grupos[2].linhas.map((l) => l.cliente)).toEqual(['Eva', 'Ivo'])
+    expect(grupos[2].total).toBe(78.5)
+  })
+
+  it('mostra sempre os três métodos, mesmo sem pagamentos', async () => {
+    const { agruparPorMetodo } = await import('./fechoCaixa')
+    const grupos = agruparPorMetodo([])
+    expect(grupos).toHaveLength(3)
+    expect(grupos.every((g) => g.linhas.length === 0 && g.total === 0)).toBe(true)
+  })
+})

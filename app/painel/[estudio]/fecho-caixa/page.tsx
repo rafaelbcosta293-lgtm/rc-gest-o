@@ -8,11 +8,14 @@ import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { fmt } from '@/lib/data/presencas'
 import {
+  agruparPorMetodo,
   calcularFechoCaixa,
   descricaoPagamento,
   somarNumerario,
   somarSaidas,
+  type EntradaCaixa,
 } from '@/lib/data/fechoCaixa'
+import EntradasPorMetodo from './EntradasPorMetodo'
 import {
   registarFechoCaixa,
   registarSaidaCaixa,
@@ -40,12 +43,6 @@ type FechoResumo = {
   outros_entrada_dia: number
   outros_saida_dia: number
   valor_contado: number
-}
-
-type LinhaEntrada = {
-  nome: string
-  metodo: string
-  descricao: string
 }
 
 type MovimentoBase = {
@@ -169,7 +166,9 @@ export default async function FechoCaixaPage({
   const { data: pagamentosHojeData, error: erroPagamentos } = idsClientes.length
     ? await supabase
         .from('pagamentos_ativos')
-        .select('valor, metodo, mensalidade, inclui_inscricao, inclui_seguro, inclui_reativacao, cliente:clientes(nome), plano:planos(nome)')
+        .select(
+          'valor, metodo, mensalidade, inclui_inscricao, inclui_seguro, inclui_reativacao, quem_fez, registado_por, cliente:clientes(nome), plano:planos(nome, servico:servicos(id, nome))'
+        )
         .in('cliente_id', idsClientes)
         .eq('data_pagamento', hoje)
     : { data: [], error: null }
@@ -185,21 +184,33 @@ export default async function FechoCaixaPage({
     inclui_inscricao: boolean
     inclui_seguro: boolean
     inclui_reativacao: boolean
+    quem_fez: string | null
+    registado_por: string | null
     cliente: { nome: string } | { nome: string }[] | null
-    plano: { nome: string } | { nome: string }[] | null
+    plano: PlanoHoje | PlanoHoje[] | null
   }
-  const pagamentosHoje = ((pagamentosHojeData ?? []) as unknown as PagamentoHoje[]).map((p) => ({
-    ...p,
-    valor: Number(p.valor),
-    cliente: Array.isArray(p.cliente) ? (p.cliente[0] ?? null) : p.cliente,
-    plano: Array.isArray(p.plano) ? (p.plano[0] ?? null) : p.plano,
-  }))
+  type ServicoHoje = { id: number; nome: string }
+  type PlanoHoje = { nome: string; servico: ServicoHoje | ServicoHoje[] | null }
+  const pagamentosHoje = ((pagamentosHojeData ?? []) as unknown as PagamentoHoje[]).map((p) => {
+    const plano = Array.isArray(p.plano) ? (p.plano[0] ?? null) : p.plano
+    return {
+      ...p,
+      valor: Number(p.valor),
+      cliente: Array.isArray(p.cliente) ? (p.cliente[0] ?? null) : p.cliente,
+      plano,
+      servico: plano ? (Array.isArray(plano.servico) ? (plano.servico[0] ?? null) : plano.servico) : null,
+    }
+  })
+  // Quem recebeu: o nome escolhido no formulário ou, sem ele, a conta.
+  const nomePessoa = new Map(pessoas.map((x) => [x.id, x.nome.trim()]))
+  const quemRecebeu = (pessoa: string | null, conta: string | null) =>
+    nomePessoa.get(pessoa ?? '') ?? nomePessoa.get(conta ?? '') ?? null
 
   // Vendas de produtos do dia (bar, merchandising…) — entram na caixa
   // como os pagamentos.
   const { data: vendasHojeData, error: erroVendas } = await supabase
     .from('receitas_outras')
-    .select('valor, metodo, descricao, categoria, cliente:clientes(nome)')
+    .select('valor, metodo, descricao, categoria, registado_por, cliente:clientes(nome)')
     .eq('estudio_id', estudio.id)
     .eq('origem', 'venda')
     .eq('data', hoje)
@@ -212,8 +223,10 @@ export default async function FechoCaixaPage({
     return {
       valor: Number(v.valor),
       metodo: (v.metodo as string | null) ?? 'Numerário',
-      descricao: `${v.categoria}: ${v.descricao ?? ''}`.trim(),
-      nome: (Array.isArray(cliente) ? cliente[0]?.nome : cliente?.nome) ?? 'Venda de produto',
+      categoria: v.categoria as string,
+      descricao: (v.descricao as string | null) ?? '',
+      nome: (Array.isArray(cliente) ? cliente[0]?.nome : cliente?.nome) ?? 'Venda ao balcão',
+      quem: quemRecebeu(null, v.registado_por as string | null),
     }
   })
 
@@ -221,16 +234,32 @@ export default async function FechoCaixaPage({
     [...pagamentosHoje, ...vendasHoje].map((p) => ({ valor: p.valor, metodo: p.metodo }))
   )
 
-  // Uma única tabela de entradas, ordenada por método — em vez de 3
-  // tabelas separadas, cada linha já diz o método, por isso chega.
-  const linhasEntradas: LinhaEntrada[] = [
-    ...pagamentosHoje.map((p) => ({
-      nome: p.cliente?.nome ?? '—',
-      metodo: p.metodo ?? 'Numerário',
-      descricao: descricaoPagamento(p),
+  // Cada pagamento e venda do dia com o seu tipo (serviço, taxas ou
+  // categoria do produto), para os mostrar por método e por tipo.
+  const entradasHoje: EntradaCaixa[] = [
+    ...pagamentosHoje.map((p) => {
+      const soTaxas = p.mensalidade === false || !p.servico
+      return {
+        cliente: p.cliente?.nome ?? '—',
+        tipo: soTaxas ? 'Taxas' : p.servico!.nome,
+        ordemTipo: soTaxas ? 50 : p.servico!.id,
+        descricao: descricaoPagamento(p),
+        metodo: p.metodo ?? 'Numerário',
+        valor: p.valor,
+        quem: quemRecebeu(p.quem_fez, p.registado_por),
+      }
+    }),
+    ...vendasHoje.map((v) => ({
+      cliente: v.nome,
+      tipo: v.categoria,
+      ordemTipo: 60,
+      descricao: v.descricao,
+      metodo: v.metodo,
+      valor: v.valor,
+      quem: v.quem,
     })),
-    ...vendasHoje.map((v) => ({ nome: v.nome, metodo: v.metodo, descricao: v.descricao })),
   ]
+  const gruposEntradas = agruparPorMetodo(entradasHoje)
 
   const saidasHoje: SaidaLista[] = ((saidasHojeData ?? []) as unknown as SaidaLista[]).map((s) => ({
     ...s,
@@ -309,7 +338,6 @@ export default async function FechoCaixaPage({
     outrosSaidaDia,
     valorContado: 0,
   })
-  const saidasTotal = saidasCaixaDia + outrosSaidaDia
   const diferencaHoje = fechoHoje ? fechoHoje.valor_contado - valorEsperado : null
 
   return (
@@ -336,12 +364,14 @@ export default async function FechoCaixaPage({
           principal da página, por isso fica tudo à vista sem caixas à parte. */}
       <div className="mt-6 rounded-xl border border-border-subtle bg-surface py-3">
         <LinhaResumo label="Saldo anterior" valor={`${saldoAnterior.toFixed(2).replace('.', ',')} €`} />
-        <LinhaResumo label="Entradas" valor={`${valorNumerarioDia.toFixed(2).replace('.', ',')} €`} />
-        <LinhaResumo label="Saídas" valor={`-${saidasTotal.toFixed(2).replace('.', ',')} €`} />
-        <LinhaResumo
-          label="Outros (entrada / saída)"
-          valor={`+${outrosEntradaDia.toFixed(2).replace('.', ',')} € / -${outrosSaidaDia.toFixed(2).replace('.', ',')} €`}
-        />
+        <LinhaResumo label="+ Pagamentos em numerário" valor={`${valorNumerarioDia.toFixed(2).replace('.', ',')} €`} />
+        <LinhaResumo label="− Sangrias e compras" valor={`${saidasCaixaDia.toFixed(2).replace('.', ',')} €`} />
+        {(outrosEntradaDia > 0 || outrosSaidaDia > 0) && (
+          <LinhaResumo
+            label="Outras entradas / saídas"
+            valor={`+${outrosEntradaDia.toFixed(2).replace('.', ',')} € / −${outrosSaidaDia.toFixed(2).replace('.', ',')} €`}
+          />
+        )}
         <LinhaResumo label="Valor esperado em caixa" valor={`${valorEsperado.toFixed(2).replace('.', ',')} €`} destaque />
 
         {fechoHoje && diferencaHoje !== null ? (
@@ -420,33 +450,7 @@ export default async function FechoCaixaPage({
         )}
       </div>
 
-      <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
-        Entradas de hoje ({linhasEntradas.length})
-      </h2>
-      {linhasEntradas.length === 0 ? (
-        <p className="mt-2 text-xs text-muted">Sem entradas hoje.</p>
-      ) : (
-        <div className="mt-2 overflow-x-auto rounded-lg border border-border-subtle">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b border-border-subtle bg-border-subtle/40 text-left uppercase tracking-wide text-muted">
-                <th className="px-3 py-1.5">Sócio</th>
-                <th className="px-3 py-1.5">Descrição</th>
-                <th className="px-3 py-1.5">Método</th>
-              </tr>
-            </thead>
-            <tbody>
-              {linhasEntradas.map((l, i) => (
-                <tr key={i} className={`bg-surface ${i === 0 ? '' : 'border-t border-border-subtle'}`}>
-                  <td className="px-3 py-1.5 font-medium text-foreground">{l.nome}</td>
-                  <td className="px-3 py-1.5 text-muted">{l.descricao}</td>
-                  <td className="px-3 py-1.5 text-muted">{l.metodo}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <EntradasPorMetodo grupos={gruposEntradas} />
 
       <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
         Movimentos de caixa

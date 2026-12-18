@@ -59,6 +59,41 @@ export function descricaoPagamento(p: {
   return partes.join(' + ')
 }
 
+// Uma linha do fecho: um pagamento de cliente ou uma venda.
+export type EntradaCaixa = {
+  cliente: string
+  // Serviço (Treino Personalizado, Pilates…), "Taxas" ou a categoria
+  // do produto (Bar, Merchandising, Voucher).
+  tipo: string
+  ordemTipo: number
+  descricao: string
+  metodo: string | null
+  valor: number
+  quem: string | null
+}
+
+export type GrupoEntradas = { grupo: GrupoMetodo; linhas: EntradaCaixa[]; total: number }
+
+export const GRUPOS_METODO: GrupoMetodo[] = ['Numerário', 'MB Way', 'TPA / Transferências']
+
+// Como no fecho em Excel: primeiro o método (Numerário, MB Way, TPA),
+// dentro de cada um os pagamentos juntos por tipo e, em cada tipo, por
+// nome do cliente. Os três métodos aparecem sempre, mesmo vazios.
+export function agruparPorMetodo(entradas: EntradaCaixa[]): GrupoEntradas[] {
+  return GRUPOS_METODO.map((grupo) => {
+    const linhas = entradas
+      .filter((e) => grupoMetodo(e.metodo) === grupo)
+      .sort(
+        (a, b) =>
+          a.ordemTipo - b.ordemTipo ||
+          a.tipo.localeCompare(b.tipo, 'pt') ||
+          a.cliente.localeCompare(b.cliente, 'pt') ||
+          a.valor - b.valor
+      )
+    return { grupo, linhas, total: arredondar(linhas.reduce((s, l) => s + l.valor, 0)) }
+  })
+}
+
 // Sangrias e compras pagas com o dinheiro da gaveta — tudo o que sai
 // da caixa física sem ser pagamento a um cliente.
 export function somarSaidas(saidas: { valor: number }[]): number {

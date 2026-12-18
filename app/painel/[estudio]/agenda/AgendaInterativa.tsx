@@ -5,7 +5,7 @@ import { useVerificacaoPeriodica } from '@/components/useVerificacaoPeriodica'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { createPortal } from 'react-dom'
-import { ClipboardX, Minus, Plus, HelpCircle, StickyNote, TriangleAlert, UserX } from 'lucide-react'
+import { ClipboardX, Euro, Minus, Plus, HelpCircle, StickyNote, TriangleAlert, UserX } from 'lucide-react'
 import FolhaInferior from '@/components/FolhaInferior'
 import type { ClienteOpcao } from '@/components/ClienteCombobox'
 import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
@@ -66,6 +66,9 @@ export type EventoComNomes = EventoAgenda & {
     numero_socio: string | null
     estado: string
     alerta: string
+    inicio_contrato?: string | null
+    // Renovação anual do seguro por pagar (ver segurosPorPagar).
+    seguro_em_divida?: boolean
   } | null
   pt: { id: string; nome: string } | null
   // Hora em que o cliente fez check-in no tablet (se fez).
@@ -126,11 +129,11 @@ const MOTIVO_ESTADO: Record<string, string> = {
   Inativo: 'mensalidade inativa',
 }
 
-// Texto do aviso (triângulo vermelho) — uma linha por cliente deste
-// evento com algo a verificar, já com o motivo específico (mensalidade
-// e/ou o alerta da ficha), para se perceber sem sair da agenda. null
-// quando não há nada a assinalar.
-function avisosEvento(grupo: EventoComNomes[]): string | null {
+// Pagamentos em falta (sinal do euro, pedido do Rafael de 18 de dezembro
+// de 2026): mensalidade em atraso e/ou seguro por renovar — uma linha
+// por cliente deste evento, para se perceber sem sair da agenda. null
+// quando não falta nada.
+function pagamentosEmFaltaEvento(grupo: EventoComNomes[]): string | null {
   const linhas = grupo
     .map((e) => {
       if (!e.cliente) return null
@@ -138,10 +141,22 @@ function avisosEvento(grupo: EventoComNomes[]): string | null {
       if (e.cliente.estado !== 'Ativo') {
         motivos.push(MOTIVO_ESTADO[e.cliente.estado] ?? e.cliente.estado)
       }
-      const alertaInfo = ALERTAS[e.cliente.alerta as keyof typeof ALERTAS]
-      if (e.cliente.alerta !== 'Nenhum' && alertaInfo) motivos.push(alertaInfo.label)
+      if (e.cliente.seguro_em_divida) motivos.push('seguro por pagar')
       if (motivos.length === 0) return null
       return `${nomeCurto(e.cliente.nome, e.cliente.nome_preferido)}: ${motivos.join(', ')}`
+    })
+    .filter((l): l is string => !!l)
+  return linhas.length > 0 ? `Pagamentos em falta\n${linhas.join('\n')}` : null
+}
+
+// Alertas da ficha (triângulo vermelho): lesão, doença, limitação, prova.
+function alertasEvento(grupo: EventoComNomes[]): string | null {
+  const linhas = grupo
+    .map((e) => {
+      if (!e.cliente || e.cliente.alerta === 'Nenhum') return null
+      const alertaInfo = ALERTAS[e.cliente.alerta as keyof typeof ALERTAS]
+      if (!alertaInfo) return null
+      return `${nomeCurto(e.cliente.nome, e.cliente.nome_preferido)}: ${alertaInfo.label}`
     })
     .filter((l): l is string => !!l)
   return linhas.length > 0 ? linhas.join('\n') : null
@@ -1682,7 +1697,8 @@ function ColunaDia({
         const emArrasto = arrastandoId === evento.id
         const emSelecionado = selecionadoId === evento.id
         const numerosSocio = numerosSocioEvento(grupo)
-        const avisos = avisosEvento(grupo)
+        const pagamentos = pagamentosEmFaltaEvento(grupo)
+        const avisos = alertasEvento(grupo)
         const nota = notaDoEvento(grupo)
         const faltas = faltasDeControlo(grupo, amanhaLocal)
         // Os sinais do controlo só aparecem onde ainda se pode agir — de
@@ -1845,17 +1861,23 @@ function ColunaDia({
               )}
             </span>
             {/* Sinais no canto superior direito, numa só fila (da direita
-                para a esquerda): aviso do cliente, nota, e os dois do
+                para a esquerda): pagamentos em falta (euro), alerta da ficha
+                (triângulo), nota, e os dois do
                 controlo dos instrutores — treino sem instrutor e sem plano de
                 treino, ambos a vermelho (são alertas; distinguem-se pelo
                 ícone, ou pela bolinha cheia/vazia). Num bloco estreito
                 (vários treinos à mesma hora) os do controlo passam a
                 bolinhas, para não taparem o nome. */}
-            {(avisos || nota || sinalInstrutor || sinalPlano) && (
+            {(pagamentos || avisos || nota || sinalInstrutor || sinalPlano) && (
               <span className="@container pointer-events-none absolute inset-0">
                 <span className="pointer-events-auto absolute top-[3px] right-[3px] flex flex-row-reverse items-center gap-[3px]">
+                  {pagamentos && (
+                    <span title={pagamentos} aria-label={pagamentos} data-sinal="pagamento" className="rounded-full bg-white p-[2px]">
+                      <Euro className="h-3 w-3 text-red-600" strokeWidth={2.75} />
+                    </span>
+                  )}
                   {avisos && (
-                    <span title={avisos} className="rounded-full bg-white p-[2px]">
+                    <span title={avisos} aria-label={avisos} className="rounded-full bg-white p-[2px]">
                       <TriangleAlert className="h-3 w-3 text-red-600" strokeWidth={2.5} />
                     </span>
                   )}

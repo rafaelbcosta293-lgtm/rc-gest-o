@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (74 ficheiros, 635 testes),
+`npx eslint app components lib`, `npx vitest run` (74 ficheiros, 636 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
@@ -327,7 +327,11 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   treinos a mais, somando as mensalidades do mesmo ciclo) × dias do mês / 7,
   arredondado. Sem plano na mensalidade usa a frequência da ficha. Um mês
   sem mensalidade nem treinos fica com "—" (o mês logo a seguir ao fim de
-  um ciclo ainda conta, à espera do pagamento).
+  um ciclo ainda conta, à espera do pagamento). Os registos na gestão só
+  começaram em outubro de 2026 (presenças a 9 de outubro, treinos da
+  Agenda em novembro): a tabela não mostra meses antes de outubro e só há
+  previstos e saldo a partir de novembro (`PRIMEIRO_MES_COM_REGISTOS`,
+  `PRIMEIRO_MES_COM_SALDO`).
 - Por repor hoje = o que falta deste mês (previstos − feitos − desmarcados
   que contam − ainda marcados) mais o que ficou do mês anterior. Não se usa
   o "foi remarcado" da Agenda: quase nunca é atualizado.
@@ -337,6 +341,23 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Avaliação física: idade do cliente no cabeçalho e no formulário (na data
   da avaliação) e "Evolução" com um gráfico por medida
   (`components/GraficoAvaliacao.tsx`), a partir de 2 avaliações.
+
+## Agenda, aulas e nutrição na app (18 de dezembro de 2026)
+
+- **Sinal de pagamentos na Agenda**: um euro vermelho no treino quando o
+  cliente tem a mensalidade em falta (estado não Ativo) ou o seguro por
+  pagar (`segurosPorPagar`, a mesma regra da lista de seguros). O
+  triângulo fica só para os alertas da ficha (saúde). Pedido do Rafael:
+  "um símbolo de dinheiro para percebermos que é pagamentos".
+- **Reservar aulas até 1 mês antes**: em Aulas, "abre … antes" vai até
+  "1 mês" (744 horas = 31 dias). O Pilates usa 1 mês. A sincronização
+  copia para a app as aulas dos próximos 31 dias (`DIAS_AULAS_DEPOIS`).
+  Cada aula abre 31 dias antes, à hora da aula.
+- **Nutrição na app**: quem tem a Nutrição vê sempre "Marcar consulta de
+  nutrição" em Marcações, mesmo sem horas livres (a página explica e
+  deixa pedir contacto). Para haver horários, a nutricionista (ou a
+  Administração) tem de pôr as horas disponíveis na página Nutrição da
+  gestão.
 
 ## SMS
 

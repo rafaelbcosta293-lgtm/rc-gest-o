@@ -444,7 +444,7 @@ export async function guardarJanelaReserva(formData: FormData) {
     if (!chave.startsWith('abre_')) continue
     const servicoId = Number(chave.slice(5))
     const horas = Number(valor)
-    if (!servicoId || !Number.isInteger(horas) || horas < 1 || horas > 336) continue
+    if (!servicoId || !Number.isInteger(horas) || horas < 1 || horas > 744) continue
     const { error } = await supabase.from('servicos').update({ reserva_abre_horas: horas }).eq('id', servicoId)
     if (error) voltar(formData, { error: error.message })
   }

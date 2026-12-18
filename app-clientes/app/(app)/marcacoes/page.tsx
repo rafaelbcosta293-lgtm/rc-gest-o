@@ -203,7 +203,10 @@ export default async function MarcacoesPage() {
           <CalendarPlus className="h-[1.1rem] w-[1.1rem]" /> Reservar uma aula
         </Link>
       )}
-      {nutricao.dias.length > 0 && (
+      {/* Quem tem a Nutrição vê sempre o botão, mesmo sem horas livres
+          (a página diz que ainda não há horários e deixa pedir contacto);
+          os outros só quando há horas para marcar. */}
+      {(nutricao.dias.length > 0 || (conta.servicos ?? []).includes('Nutrição')) && (
         <Link
           href="/servicos/nutricao"
           className="mt-2.5 flex h-12 items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-foreground ring-1 ring-zinc-300 active:bg-soft dark:ring-zinc-600"

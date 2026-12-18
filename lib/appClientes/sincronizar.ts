@@ -57,7 +57,8 @@ import {
 const MINUTOS_ENTRE_COPIAS = 5
 const CONTAS_POR_VOLTA = 60
 const DIAS_AULAS_ANTES = 7
-const DIAS_AULAS_DEPOIS = 14
+// Um mês para a frente: as reservas podem abrir até 1 mês antes (744 horas).
+const DIAS_AULAS_DEPOIS = 31
 const DIAS_TREINOS_ANTES = 60
 const DIAS_TREINOS_DEPOIS = 90
 const DIAS_PRESENCAS = 365

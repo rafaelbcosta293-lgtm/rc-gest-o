@@ -19,6 +19,13 @@ export const MOTIVO_SERIE_INTERROMPIDA = 'Série interrompida'
 // Serviços com treinos na Agenda: Treino Personalizado e Acompanhado.
 export const SERVICOS_COM_TREINOS = [1, 2]
 
+// Os registos na gestão começaram em outubro de 2026 (presenças a partir de
+// 9 de outubro; treinos da Agenda, onde ficam as faltas, só em novembro).
+// Antes disso não há como saber o que o cliente fez: a tabela não mostra
+// esses meses e outubro aparece sem previstos nem saldo.
+export const PRIMEIRO_MES_COM_REGISTOS = '2026-10'
+export const PRIMEIRO_MES_COM_SALDO = '2026-11'
+
 export type PresencaResumo = { id: string; data: string; estado: string; agenda_evento_id: string | null }
 export type TreinoResumo = {
   id: string
@@ -155,8 +162,10 @@ export function resumoDoMes(
   const marcados = treinosMes.filter((t) => t.estado === 'Agendado' && t.data >= dados.hoje).length
 
   const comAtividade = realizados > 0 || faltas.length > 0 || marcados > 0
-  const porSemana =
-    porSemanaNoMes(dados.pagamentos, ano, mes) ??
+  const antesDosRegistos = chave < PRIMEIRO_MES_COM_SALDO
+  const porSemana = antesDosRegistos
+    ? null
+    : porSemanaNoMes(dados.pagamentos, ano, mes) ??
     (comAtividade || mesPago(dados.pagamentos, ano, mes) ? dados.frequenciaSemanal || null : null)
   const previstos = porSemana ? Math.round((porSemana * diasNoMes(ano, mes)) / 7) : null
   const saldo = previstos == null ? null : previstos - realizados - faltasQueContam - marcados

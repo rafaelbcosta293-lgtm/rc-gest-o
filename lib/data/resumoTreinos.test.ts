@@ -85,8 +85,15 @@ describe('resumoDoMes', () => {
     expect(resumoDoMes(2026, 12, { ...base, frequenciaSemanal: null }).saldo).toBeNull()
   })
 
+  it('antes de novembro de 2026 (início dos registos) não há previstos', () => {
+    const presencas: PresencaResumo[] = [{ id: 'p', data: '2026-10-12', estado: 'Presente', agenda_evento_id: null }]
+    const r = resumoDoMes(2026, 10, { presencas, treinos: [], pagamentos: [pag('2026-10-01', '2026-10-31', 2)], frequenciaSemanal: 2, hoje: '2026-12-18' })
+    expect(r.realizados).toBe(1)
+    expect(r.previstos).toBeNull()
+  })
+
   it('um mês sem mensalidade nem treinos não tem previstos', () => {
-    const r = resumoDoMes(2026, 7, { presencas: [], treinos: [], pagamentos: [], frequenciaSemanal: 2, hoje: '2026-12-18' })
+    const r = resumoDoMes(2027, 3, { presencas: [], treinos: [], pagamentos: [], frequenciaSemanal: 2, hoje: '2026-12-18' })
     expect(r.previstos).toBeNull()
     expect(r.saldo).toBeNull()
   })

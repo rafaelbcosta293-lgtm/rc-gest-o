@@ -23,6 +23,7 @@ import { carregarTreinosAMais, mesesDoPeriodo } from '@/lib/data/treinosAMais'
 import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import type { EventoAgenda, Estudio } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { segurosPorPagar } from '@/lib/data/clientes'
 import { estadoDoPlano, faltaInstrutor, precisaDePlano } from '@/lib/data/controloInstrutores'
 
 const VISTAS = ['dia', 'semana', 'mes'] as const
@@ -55,6 +56,9 @@ type EventoComNomes = EventoAgenda & {
     numero_socio: string | null
     estado: string
     alerta: string
+    inicio_contrato?: string | null
+    // Renovação anual do seguro por pagar (ver segurosPorPagar).
+    seguro_em_divida?: boolean
   } | null
   pt: { id: string; nome: string } | null
   checkin_em?: string | null
@@ -73,7 +77,7 @@ async function buscarEventos(
   let query = supabase
     .from('agenda_eventos')
     .select(
-      '*, cliente:clientes(id, nome, nome_preferido, estudio_id, numero_socio, estado, alerta), pt:perfis!pt_id(id, nome)'
+      '*, cliente:clientes(id, nome, nome_preferido, estudio_id, numero_socio, estado, alerta, inicio_contrato), pt:perfis!pt_id(id, nome)'
     )
     .eq('estudio_id', estudioId)
     .gte('data', inicio)
@@ -115,11 +119,35 @@ async function buscarEventos(
       { id: p.id, exercicios: p.sessao_exercicios?.[0]?.count ?? 0 },
     ])
   )
-  return ((data ?? []) as unknown as EventoComNomes[]).map((e) => ({
+  const eventos = (data ?? []) as unknown as EventoComNomes[]
+  const comSeguroEmDivida = await clientesComSeguroEmDivida(supabase, eventos)
+  return eventos.map((e) => ({
     ...e,
+    ...(e.cliente ? { cliente: { ...e.cliente, seguro_em_divida: comSeguroEmDivida.has(e.cliente.id) } } : {}),
     ...(horaCheckin.has(e.id) ? { checkin_em: horaCheckin.get(e.id) ?? null } : {}),
     plano: planoDoEvento.get(e.id) ?? null,
   }))
+}
+
+// Clientes destes eventos com a renovação anual do seguro por pagar — a
+// mesma conta da página de Pagamentos (segurosPorPagar). Os Inativos não
+// entram, como lá. Se a consulta falhar, a Agenda abre na mesma, só sem
+// este sinal.
+async function clientesComSeguroEmDivida(supabase: SupabaseClient, eventos: EventoComNomes[]): Promise<Set<string>> {
+  const clientes = new Map<string, { id: string; inicio_contrato: string | null }>()
+  for (const e of eventos) {
+    if (e.cliente && e.cliente.estado !== 'Inativo' && e.cliente.inicio_contrato) {
+      clientes.set(e.cliente.id, { id: e.cliente.id, inicio_contrato: e.cliente.inicio_contrato })
+    }
+  }
+  if (clientes.size === 0) return new Set()
+  const ids = [...clientes.keys()]
+  const [{ data: seguros, error: e1 }, { data: reativacoes, error: e2 }] = await Promise.all([
+    supabase.from('pagamentos_ativos').select('cliente_id, data_pagamento').in('cliente_id', ids).eq('inclui_seguro', true),
+    supabase.from('pagamentos_ativos').select('cliente_id, data_pagamento').in('cliente_id', ids).eq('inclui_reativacao', true),
+  ])
+  if (e1 || e2) return new Set()
+  return new Set(segurosPorPagar([...clientes.values()], new Date(), seguros ?? [], reativacoes ?? []).map((c) => c.id))
 }
 
 function PontosDia({ eventos }: { eventos: EventoComNomes[] }) {

@@ -7,6 +7,7 @@ import { PRESENCAS } from '@/lib/data/constantes'
 import { intervaloMes, MESES, fmt, diasDoMes, offsetPrimeiroDia, DIAS_SEMANA } from '@/lib/data/presencas'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import {
+  PRIMEIRO_MES_COM_REGISTOS,
   SERVICOS_COM_TREINOS,
   mesAnterior,
   porReporHoje,
@@ -51,8 +52,12 @@ export default async function PresencasClientePage({
   const anoHoje = Number(hoje.slice(0, 4))
   const mesHoje = Number(hoje.slice(5, 7))
   const { ano: anoParam, mes: mesParam, error } = await searchParams
-  const ano = anoParam ? Number(anoParam) : anoHoje
-  const mes = mesParam ? Number(mesParam) : mesHoje
+  // Um endereço mal escrito (ex.: mes=2026-11) volta ao mês de hoje.
+  const anoLido = Number(anoParam)
+  const mesLido = Number(mesParam)
+  const valido = Number.isInteger(anoLido) && anoLido >= 2000 && anoLido <= 2100 && Number.isInteger(mesLido) && mesLido >= 1 && mesLido <= 12
+  const ano = anoParam && mesParam && valido ? anoLido : anoHoje
+  const mes = anoParam && mesParam && valido ? mesLido : mesHoje
 
   // Meses da tabela: do atual para trás.
   const mesesTabela: { ano: number; mes: number }[] = []
@@ -60,6 +65,7 @@ export default async function PresencasClientePage({
   for (let i = 0; i < MESES_NA_TABELA; i++) {
     mesesTabela.push(m)
     m = mesAnterior(m.ano, m.mes)
+    if (`${m.ano}-${String(m.mes).padStart(2, '0')}` < PRIMEIRO_MES_COM_REGISTOS) break
   }
   const maisAntigo = mesesTabela[mesesTabela.length - 1]
   const selecionado = intervaloMes(ano, mes)

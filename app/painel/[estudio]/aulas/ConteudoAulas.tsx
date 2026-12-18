@@ -427,9 +427,9 @@ export default async function ConteudoAulas({
           <label key={s.id} className={rotuloCls}>
             {s.nome} — abre
             <select name={`abre_${s.id}`} defaultValue={s.reserva_abre_horas ?? 48} disabled={!ehAdmin} className={campoCls}>
-              {[12, 24, 48, 72, 168].map((h) => (
+              {[12, 24, 48, 72, 168, 336, 744].map((h) => (
                 <option key={h} value={h}>
-                  {h === 168 ? '1 semana' : `${h} horas`} antes
+                  {h === 744 ? '1 mês' : h === 336 ? '2 semanas' : h === 168 ? '1 semana' : `${h} horas`} antes
                 </option>
               ))}
             </select>

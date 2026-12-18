@@ -143,6 +143,53 @@ export async function registarFechoCaixa(formData: FormData) {
   redirect(`/painel/${estudioSlug}/fecho-caixa`)
 }
 
+// Reabrir o fecho de hoje (pedido do Rafael, 18 de dezembro de 2026: um
+// fecho feito sem querer a meio da tarde). Apaga o fecho para se poder
+// registar o que falta e fechar outra vez. Só o de hoje: à meia-noite
+// (hora de Lisboa) o dia muda e o fecho de ontem já não se reabre. Fica
+// sempre um aviso à gestão com quem reabriu (e o registo de auditoria).
+export async function reabrirFechoCaixa(formData: FormData) {
+  const estudioSlug = formData.get('estudio_slug') as string
+  const estudioId = Number(formData.get('estudio_id'))
+  const data = String(formData.get('data') ?? '')
+  const hoje = hojeEmLisboa()
+  const voltarCom = (erro: string): never =>
+    redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent(erro)}`)
+
+  if (data !== hoje) voltarCom('Só se pode reabrir o fecho de hoje, até à meia-noite.')
+
+  const supabase = await createClient()
+  const quemFez = await lerQuemFez(formData)
+  const [{ data: estudio }, { data: pessoa }, { data: apagados, error }] = await Promise.all([
+    supabase.from('estudios').select('nome').eq('id', estudioId).maybeSingle(),
+    quemFez ? supabase.from('perfis').select('nome').eq('id', quemFez).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from('fechos_caixa').delete().eq('estudio_id', estudioId).eq('data', hoje).select('id'),
+  ])
+  if (error) voltarCom(error.message)
+  if (!apagados?.length) voltarCom('O fecho de hoje já não existe — atualiza a página.')
+
+  const estudioNome = estudio?.nome ?? estudioSlug
+  // O alerta de diferença deste dia deixa de fazer sentido até ao novo fecho.
+  await supabase
+    .from('alerts')
+    .update({ estado: 'Resolvido', resolvido_em: new Date().toISOString() })
+    .eq('estudio_id', estudioId)
+    .eq('regra_chave', REGRA_DIFERENCA_FECHO)
+    .eq('titulo', `Fecho de caixa (${estudioNome}) de ${fmt(hoje)} com diferença`)
+    .neq('estado', 'Resolvido')
+  await supabase.from('alerts').insert({
+    estudio_id: estudioId,
+    regra_chave: 'fecho_caixa_reaberto',
+    severidade: 'Info' as const,
+    titulo: `Fecho de caixa (${estudioNome}) de ${fmt(hoje)} reaberto`,
+    descricao: `Reaberto${pessoa?.nome ? ` por ${pessoa.nome.trim()}` : ''} para corrigir o dia. Falta voltar a fazer o fecho.`,
+  })
+
+  revalidatePath(`/painel/${estudioSlug}/fecho-caixa`)
+  revalidatePath(`/painel/${estudioSlug}/checklist`)
+  redirect(`/painel/${estudioSlug}/fecho-caixa?reaberto=1`)
+}
+
 // Nunca diz o valor da diferença (regra geral dos alertas: nunca
 // valores em € na descrição) — só que há uma, para a gestão ir ver o
 // fecho. Sem papel_destinatario definido, fica só visível à gestão

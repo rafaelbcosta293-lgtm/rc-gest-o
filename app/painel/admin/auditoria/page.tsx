@@ -7,7 +7,8 @@ import { diferencasAuditoria } from '@/lib/data/auditoria'
 import PortaSenha from '@/components/PortaSenha'
 import type { RegistoAuditoria } from '@/lib/supabase/database.types'
 
-const TABELAS = ['pagamentos', 'planos', 'config'] as const
+const TABELAS = ['pagamentos', 'planos', 'config', 'fechos_caixa'] as const
+const NOME_TABELA: Record<string, string> = { fechos_caixa: 'fechos de caixa' }
 const COR_ACAO: Record<string, string> = {
   INSERT: 'text-emerald-600 dark:text-emerald-400',
   UPDATE: 'text-amber-700 dark:text-amber-400',
@@ -65,7 +66,7 @@ export default async function AuditoriaPage({
         </Link>
         {TABELAS.map((t) => (
           <Link key={t} href={`/painel/admin/auditoria?tabela=${t}`} aria-current={tabela === t ? 'page' : undefined} className="barra-item capitalize">
-            {t}
+            {NOME_TABELA[t] ?? t}
           </Link>
         ))}
       </nav>
@@ -79,7 +80,7 @@ export default async function AuditoriaPage({
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <span>{new Date(r.criado_em).toLocaleString('pt-PT')}</span>
                 <span className={`font-semibold ${COR_ACAO[r.acao] ?? ''}`}>{r.acao}</span>
-                <span>· {r.tabela}</span>
+                <span>· {NOME_TABELA[r.tabela] ?? r.tabela}</span>
                 <span>· {r.perfil?.nome ?? 'sistema'}</span>
               </div>
               {diferencas.length > 0 ? (

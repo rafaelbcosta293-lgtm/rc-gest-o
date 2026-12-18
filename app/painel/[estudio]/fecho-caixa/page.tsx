@@ -18,6 +18,7 @@ import {
 import EntradasPorMetodo from './EntradasPorMetodo'
 import {
   registarFechoCaixa,
+  reabrirFechoCaixa,
   registarSaidaCaixa,
   anularSaidaCaixa,
   registarOutroCaixa,
@@ -100,10 +101,10 @@ export default async function FechoCaixaPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; reaberto?: string }>
 }) {
   const { estudio: slug } = await params
-  const { error } = await searchParams
+  const { error, reaberto } = await searchParams
   const hoje = hojeEmLisboa()
   const diaSemana = DIAS_SEMANA[new Date(`${hoje}T00:00:00`).getDay()]
 
@@ -359,6 +360,11 @@ export default async function FechoCaixaPage({
           {error}
         </p>
       )}
+      {reaberto && !error && (
+        <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          Fecho reaberto. Regista o que falta e volta a fazer o fecho antes da meia-noite.
+        </p>
+      )}
 
       {/* Resumo + registo do fecho juntos num único cartão — é a tarefa
           principal da página, por isso fica tudo à vista sem caixas à parte. */}
@@ -417,6 +423,25 @@ export default async function FechoCaixaPage({
                   Guardar
                 </SubmitButton>
               </form>
+            </details>
+            <details className="px-4 pt-1">
+              <summary className="cursor-pointer text-xs text-muted hover:text-foreground">Reabrir o fecho de hoje</summary>
+              <ConfirmarAcao
+                action={reabrirFechoCaixa}
+                confirmacao="Reabrir o fecho de hoje? O fecho é apagado para poderes registar o que falta e fechar outra vez. A gestão recebe um aviso. Só é possível até à meia-noite."
+                className="mt-2 flex flex-wrap items-end gap-2 pb-1"
+              >
+                <input type="hidden" name="estudio_slug" value={slug} />
+                <input type="hidden" name="estudio_id" value={estudio.id} />
+                <input type="hidden" name="data" value={hoje} />
+                <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem reabre" className="flex flex-col gap-1 text-xs text-muted" campoCls={inputCls} />
+                <SubmitButton
+                  pendingText="…"
+                  className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                >
+                  Reabrir fecho
+                </SubmitButton>
+              </ConfirmarAcao>
             </details>
           </>
         ) : (

@@ -295,6 +295,12 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   com o total de cada tipo e quem recebeu (`agruparPorMetodo` em
   `lib/data/fechoCaixa.ts`, `EntradasPorMetodo.tsx`). Não ordenar por
   ordem de registo.
+- **Reabrir o fecho** (pedido de 18 de dezembro de 2026, depois de um
+  fecho feito sem querer a meio da tarde): no fecho de hoje, "Reabrir o
+  fecho de hoje" apaga-o para se registar o que falta e fechar outra vez.
+  Qualquer pessoa que faz o fecho pode reabrir, só o do próprio dia (até
+  à meia-noite de Lisboa). A gestão recebe um alerta "reaberto" com quem
+  foi, e o fecho apagado fica na Auditoria (`reabrirFechoCaixa`).
 - Os instrutores só veem o que a Administração lhes der: normalmente
   horários e treinos, não o fecho de caixa. Quem abre o fecho com o papel
   `pt` (por exemplo as contas dos estúdios) só vê os totais do numerário. Os totais de MB Way, TPA, do dia e das vendas

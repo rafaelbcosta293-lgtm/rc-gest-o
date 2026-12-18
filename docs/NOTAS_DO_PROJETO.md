@@ -350,7 +350,8 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   triângulo fica só para os alertas da ficha (saúde). Pedido do Rafael:
   "um símbolo de dinheiro para percebermos que é pagamentos".
 - **Reservar aulas até 1 mês antes**: em Aulas, "abre … antes" vai até
-  "1 mês" (744 horas = 31 dias). O Pilates usa 1 mês. A sincronização
+  "1 mês" (744 horas = 31 dias). O Pilates e o Treino Acompanhado usam
+  1 mês. A sincronização
   copia para a app as aulas dos próximos 31 dias (`DIAS_AULAS_DEPOIS`).
   Cada aula abre 31 dias antes, à hora da aula.
 - **Nutrição na app**: quem tem a Nutrição vê sempre "Marcar consulta de

@@ -19,7 +19,7 @@ export default async function EditarAvaliacaoPage({
   const supabase = await createClient()
   const [estudio, { data: cliente }, { data: avaliacao }] = await Promise.all([
     getEstudioPorSlug(supabase, slug),
-    supabase.from('clientes').select('id, nome, estudio_id').eq('id', clienteId).maybeSingle(),
+    supabase.from('clientes').select('id, nome, estudio_id, nascimento').eq('id', clienteId).maybeSingle(),
     supabase
       .from('avaliacoes')
       .select('*')
@@ -52,6 +52,7 @@ export default async function EditarAvaliacaoPage({
         estudioSlug={slug}
         clienteId={clienteId}
         pts={pts}
+        nascimento={cliente.nascimento ?? null}
         avaliacao={avaliacao}
         action={atualizarAvaliacao}
         error={error}

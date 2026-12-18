@@ -5,6 +5,7 @@ import SubmitButton from '@/components/SubmitButton'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { calcularDerivados } from '@/lib/data/avaliacoes'
+import { idadeEm } from '@/lib/data/aniversarios'
 import { useState } from 'react'
 
 // Caixas brancas (também no modo escuro), compactas, para preencher
@@ -85,6 +86,7 @@ export default function AvaliacaoForm({
   pts,
   avaliacao,
   alturaSugerida,
+  nascimento,
   dataSugerida,
   ptSugerido,
   action,
@@ -95,6 +97,8 @@ export default function AvaliacaoForm({
   pts: Pick<Perfil, 'id' | 'nome'>[]
   avaliacao?: Avaliacao
   alturaSugerida?: number | null
+  // Data de nascimento do cliente: a idade no dia da avaliação.
+  nascimento?: string | null
   // Vindo de um evento "Avaliação" da Agenda: o dia e o instrutor desse
   // evento já vêm preenchidos (numa conta pessoal, o próprio).
   dataSugerida?: string | null
@@ -109,6 +113,7 @@ export default function AvaliacaoForm({
   const { massaGordaKg, imc } = calcularDerivados(peso, gorduraPct, altura)
   const [data, setData] = useState(avaliacao?.data ?? dataSugerida ?? hojeEmLisboa())
   const [proxima, setProxima] = useState(avaliacao?.proxima_reavaliacao ?? '')
+  const idade = nascimento && /^\d{4}-\d{2}-\d{2}$/.test(data) ? idadeEm(nascimento, new Date(`${data}T12:00:00`)) : null
 
   return (
     <form action={action} onChange={marcarSujo} className="mt-2 flex flex-col gap-3">
@@ -122,7 +127,7 @@ export default function AvaliacaoForm({
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         <div className="flex flex-col gap-1">
           <label htmlFor="data" className={labelCls}>
             Data
@@ -148,6 +153,11 @@ export default function AvaliacaoForm({
           </select>
         </div>
         <Campo id="altura_cm" label="Altura (cm)" defaultValue={avaliacao?.altura_cm ?? alturaSugerida} aoMudar={setAltura} />
+        <Calculado
+          label="Idade"
+          valor={idade != null ? `${idade} anos` : '—'}
+          titulo={nascimento ? 'Idade no dia da avaliação' : 'Sem data de nascimento na ficha do cliente'}
+        />
         <div className="flex flex-col gap-1">
           <label htmlFor="proxima_reavaliacao" className={labelCls}>
             Próxima reavaliação

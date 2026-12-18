@@ -137,11 +137,14 @@ export const CORREU = {
   Interrompido: PALETA.vermelho,
 } as const
 
+// Exceção à paleta reduzida (pedido do Rafael, 18 de dezembro de 2026):
+// nas presenças, presente é verde e qualquer falta, avisada ou não, é
+// vermelha, para se perceber logo pelas cores.
 export const PRESENCAS = {
-  Presente: PALETA.verde,
+  Presente: CORES_PESSOAS.verde,
   Faltou: PALETA.vermelho,
-  'Faltou (avisou)': PALETA.ambar,
-  Remarcado: PALETA.azul,
+  'Faltou (avisou)': PALETA.vermelho,
+  Remarcado: PALETA.neutro,
 } as const
 
 // Ativo só vale com o pagamento em dia — qualquer atraso passa logo a

@@ -120,6 +120,8 @@ export type DadosJanelaAvaliacao = {
   avaliacao: Avaliacao | null
   // A altura da última avaliação (raramente muda): já vem preenchida numa nova.
   alturaSugerida: number | null
+  // Para mostrar a idade no dia da avaliação.
+  nascimento: string | null
 }
 
 // O que o formulário de uma avaliação precisa (avaliacaoId null = nova).
@@ -131,7 +133,7 @@ export async function dadosDaJanelaAvaliacao(
   const supabase = await createClient()
   const [estudio, { data: cliente }, { data: avaliacao }, { data: ultima }] = await Promise.all([
     getEstudioPorSlug(supabase, estudioSlug),
-    supabase.from('clientes').select('id, estudio_id').eq('id', clienteId).maybeSingle(),
+    supabase.from('clientes').select('id, estudio_id, nascimento').eq('id', clienteId).maybeSingle(),
     avaliacaoId
       ? supabase.from('avaliacoes').select('*').eq('id', avaliacaoId).eq('cliente_id', clienteId).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -140,5 +142,7 @@ export async function dadosDaJanelaAvaliacao(
   if (!estudio || !cliente || cliente.estudio_id !== estudio.id) return { erro: 'Cliente não encontrado.' }
   if (avaliacaoId && !avaliacao) return { erro: 'Avaliação não encontrada.' }
   const pts = await getEquipaDoEstudio(supabase, estudio.id, (avaliacao as Avaliacao | null)?.pt_id ?? undefined)
-  return { pts, avaliacao: (avaliacao as Avaliacao | null) ?? null, alturaSugerida: ultima?.altura_cm ?? null }
+  return { pts, avaliacao: (avaliacao as Avaliacao | null) ?? null, alturaSugerida: ultima?.altura_cm ?? null,
+    nascimento: (cliente as { nascimento?: string | null }).nascimento ?? null,
+  }
 }

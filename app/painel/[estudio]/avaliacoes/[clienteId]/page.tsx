@@ -10,6 +10,9 @@ import { apagarAvaliacao } from '../actions'
 import ApagarComConfirmacao from '@/components/ApagarComConfirmacao'
 import type { Avaliacao } from '@/lib/supabase/database.types'
 import { ArrowLeft } from 'lucide-react'
+import GraficoAvaliacao from '@/components/GraficoAvaliacao'
+import { idadeEm } from '@/lib/data/aniversarios'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 
 type AvaliacaoComPt = Avaliacao & { pt: { nome: string } | null }
 
@@ -33,7 +36,7 @@ export default async function AvaliacoesClientePage({
   const [estudio, { data: cliente }, { data: avaliacoesData, error: erroAvaliacoes }] =
     await Promise.all([
       getEstudioPorSlug(supabase, slug),
-      supabase.from('clientes').select('id, nome, estudio_id').eq('id', clienteId).maybeSingle(),
+      supabase.from('clientes').select('id, nome, estudio_id, nascimento').eq('id', clienteId).maybeSingle(),
       supabase
         .from('avaliacoes')
         .select('*, pt:perfis!pt_id(nome)')
@@ -51,6 +54,24 @@ export default async function AvaliacoesClientePage({
 
   const lista = (avaliacoesData ?? []) as unknown as AvaliacaoComPt[]
   const [atual, anterior] = lista
+  const idade = cliente.nascimento ? idadeEm(cliente.nascimento, new Date(`${hojeEmLisboa()}T12:00:00`)) : null
+
+  // Gráficos da evolução: só as medidas com pelo menos 2 avaliações.
+  const serie = (campo: keyof Avaliacao) =>
+    lista
+      .filter((a) => a[campo] != null && Number.isFinite(Number(a[campo])))
+      .map((a) => ({ data: a.data, valor: Number(a[campo]) }))
+  const graficos = (
+    [
+      { titulo: 'Peso', unidade: 'kg', pontos: serie('peso_kg'), melhor: undefined },
+      { titulo: 'Massa gorda', unidade: '%', pontos: serie('massa_gorda_pct'), melhor: 'baixar' },
+      { titulo: 'Massa muscular', unidade: 'kg', pontos: serie('massa_muscular_kg'), melhor: 'subir' },
+      { titulo: 'Gordura visceral', unidade: '', pontos: serie('gordura_visceral'), melhor: 'baixar' },
+      { titulo: 'IMC', unidade: '', pontos: serie('imc'), melhor: undefined },
+      { titulo: 'Hidratação', unidade: '%', pontos: serie('hidratacao_pct'), melhor: 'subir' },
+      { titulo: 'Idade metabólica', unidade: 'anos', pontos: serie('idade_metabolica'), melhor: 'baixar', casas: 0 },
+    ] as { titulo: string; unidade: string; pontos: { data: string; valor: number }[]; melhor?: 'baixar' | 'subir'; casas?: number }[]
+  ).filter((g) => g.pontos.length >= 2)
 
   return (
     <JanelaAvaliacoes slug={slug} clienteId={clienteId}>
@@ -64,9 +85,14 @@ export default async function AvaliacoesClientePage({
       <AtalhosDoCliente slug={slug} clienteId={clienteId} atual="avaliacoes" />
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          {cliente.nome}
-        </h1>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            {cliente.nome}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {idade != null ? `${idade} anos` : 'Sem data de nascimento'} · {lista.length === 1 ? '1 avaliação' : `${lista.length} avaliações`}
+          </p>
+        </div>
         <BotaoAbrirJanela className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover">
           + Avaliação
         </BotaoAbrirJanela>
@@ -124,6 +150,17 @@ export default async function AvaliacoesClientePage({
             {fmt(atual.proxima_reavaliacao)}
           </p>
         </div>
+      )}
+
+      {graficos.length > 0 && (
+        <>
+          <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Evolução</h2>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {graficos.map((g) => (
+              <GraficoAvaliacao key={g.titulo} titulo={g.titulo} unidade={g.unidade} pontos={g.pontos} melhor={g.melhor} casas={g.casas} />
+            ))}
+          </div>
+        </>
       )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">

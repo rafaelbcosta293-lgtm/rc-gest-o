@@ -18,6 +18,8 @@ import BotaoAulasAgenda from './BotaoAulasAgenda'
 import { COOKIE_AULAS_AGENDA, carregarAulasNaAgenda } from '@/lib/data/aulasNaAgenda'
 import { cookies } from 'next/headers'
 import FiltroInstrutor from './FiltroInstrutor'
+import TreinosAMais from './TreinosAMais'
+import { carregarTreinosAMais, mesesDoPeriodo } from '@/lib/data/treinosAMais'
 import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import type { EventoAgenda, Estudio } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -287,6 +289,7 @@ export default async function AgendaConteudo({
     sessao,
     diasFechados,
     aulasNaAgenda,
+    treinosAMais,
   ] = await Promise.all([
     getEquipaDoEstudio(supabase, estudio.id),
     supabase
@@ -308,6 +311,8 @@ export default async function AgendaConteudo({
     verAulas && vista !== 'mes'
       ? carregarAulasNaAgenda(supabase, estudio.id, slug, inicio, fimExclusivo, ptFiltro)
       : Promise.resolve([]),
+    // Clientes com mais treinos marcados no mês do que o pack pago.
+    carregarTreinosAMais(supabase, estudio.id, mesesDoPeriodo(inicio, fimExclusivo)),
   ])
   // Conta pessoal (fora das 4 contas fixas do negócio — ver ehContaFixa)
   // só pode VER a Agenda: sem botão de criar, sem arrastar para criar/
@@ -479,6 +484,8 @@ export default async function AgendaConteudo({
           )}
         </p>
       )}
+
+      <TreinosAMais grupos={treinosAMais} slug={slug} />
 
       {error && (
         <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">

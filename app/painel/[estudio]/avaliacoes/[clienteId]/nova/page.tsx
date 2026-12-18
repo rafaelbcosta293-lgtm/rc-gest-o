@@ -20,7 +20,7 @@ export default async function NovaAvaliacaoPage({
   const supabase = await createClient()
   const [estudio, { data: cliente }, { data: ultima }] = await Promise.all([
     getEstudioPorSlug(supabase, slug),
-    supabase.from('clientes').select('id, nome, estudio_id').eq('id', clienteId).maybeSingle(),
+    supabase.from('clientes').select('id, nome, estudio_id, nascimento').eq('id', clienteId).maybeSingle(),
     // A altura raramente muda — poupa-se sempre a reescrever a cada
     // avaliação nova, ao contrário do peso/composição corporal.
     supabase
@@ -56,6 +56,7 @@ export default async function NovaAvaliacaoPage({
         estudioSlug={slug}
         clienteId={clienteId}
         pts={pts}
+        nascimento={cliente.nascimento ?? null}
         alturaSugerida={ultima?.altura_cm ?? null}
         dataSugerida={dataDoEvento && /^\d{4}-\d{2}-\d{2}$/.test(dataDoEvento) ? dataDoEvento : null}
         ptSugerido={ptDoEvento ?? euId}

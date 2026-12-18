@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (72 ficheiros, 608 testes),
+`npx eslint app components lib`, `npx vitest run` (74 ficheiros, 635 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
@@ -294,6 +294,49 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - As consultas não contam para a presença por QR.
 - Lembrete por SMS das consultas: por fazer, precisa do texto aprovado.
 - Pagamento no estúdio ou por MB Way; a app não recebe pagamentos.
+
+## Treinos a mais do que o pack (18 de dezembro de 2026)
+
+- Pedido do Rafael: avisar os instrutores quando um cliente tem mais treinos
+  marcados no mês do que a mensalidade permite. Conta-se por mês, não por
+  semana (o cliente pode repor numa semana um treino de outra).
+- Máximo do mês = sessões por semana pagas nesse serviço × dias do mês / 7,
+  arredondado para cima (2× num mês de 31 dias = 9). Quem tem duas
+  mensalidades no mesmo serviço soma os planos (ex.: Express 8 - Dual +
+  Express 4 = 3× por semana): contam as mensalidades do último ciclo pago,
+  as que acabam até 10 dias antes da validade mais recente. Há aviso quando passa do máximo, salvo se estiver a repor o mês
+  anterior: os dois meses juntos cabem na média dos dois e a reposição não
+  passa de 2 treinos (`MAX_REPOSICAO`). Regras em `lib/data/treinosAMais.ts`;
+  números da função `treinos_por_mes_e_pack` (corre com as permissões de
+  quem a chama). Clientes de teste e clientes sem plano pago não contam.
+- Na Agenda (dia, semana e mês) aparece uma faixa âmbar fechada, "N clientes
+  com mais treinos marcados do que o pack em <mês>"; aberta, mostra cada
+  cliente com o plano, os marcados e o mês anterior. Uma semana que passa de
+  mês mostra os dois meses.
+
+## Ficha de presenças e avaliação física (18 de dezembro de 2026)
+
+- Pedido do Rafael: as faltas têm de aparecer na ficha de presenças, com a
+  contagem por mês de treinos feitos e faltas, e quantos treinos tem por
+  repor no dia de hoje. Regras em `lib/data/resumoTreinos.ts`.
+- Faltas = treinos desmarcados na Agenda (menos "Série interrompida") mais
+  os registos antigos "Faltou" da ficha. "Não avisou…" aparece como Faltou;
+  os outros motivos como Faltou (avisou); "foi remarcado" como Remarcado.
+  Um desmarcado que "conta como realizado" fica na lista, mas desconta.
+- Previstos no mês = sessões por semana pagas (mesma regra do aviso de
+  treinos a mais, somando as mensalidades do mesmo ciclo) × dias do mês / 7,
+  arredondado. Sem plano na mensalidade usa a frequência da ficha. Um mês
+  sem mensalidade nem treinos fica com "—" (o mês logo a seguir ao fim de
+  um ciclo ainda conta, à espera do pagamento).
+- Por repor hoje = o que falta deste mês (previstos − feitos − desmarcados
+  que contam − ainda marcados) mais o que ficou do mês anterior. Não se usa
+  o "foi remarcado" da Agenda: quase nunca é atualizado.
+- Cores (pedido do Rafael, exceção à paleta reduzida): presente a verde,
+  qualquer falta (avisada ou não) a vermelho, no calendário, nos quadrados
+  de cima e na tabela (`PRESENCAS` em `lib/data/constantes.ts`).
+- Avaliação física: idade do cliente no cabeçalho e no formulário (na data
+  da avaliação) e "Evolução" com um gráfico por medida
+  (`components/GraficoAvaliacao.tsx`), a partir de 2 avaliações.
 
 ## SMS
 

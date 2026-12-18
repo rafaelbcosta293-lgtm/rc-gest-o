@@ -24,6 +24,7 @@ export default function JanelaAvaliacoes({ slug, clienteId, children }: { slug: 
           pts={d.pts}
           avaliacao={d.avaliacao ?? undefined}
           alturaSugerida={d.avaliacao ? undefined : d.alturaSugerida}
+          nascimento={d.nascimento}
           action={d.avaliacao ? atualizarAvaliacao : criarAvaliacao}
         />
       )}

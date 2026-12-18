@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Estudio } from '@/lib/supabase/database.types'
 import { intervaloMes } from '@/lib/data/presencas'
+import { carregarReceitas, somarReceita } from '@/lib/data/receita'
 
 export type PontoMensal = { mes: number; valor: number }
 export type SerieEstudio = { estudioId: number; slug: string; nome: string; pontos: PontoMensal[] }
@@ -43,7 +44,7 @@ export async function getEvolucaoMensal(
 
   const [
     { data: clientesData, error: erroClientes },
-    { data: pagamentosData, error: erroPagamentos },
+    receitas,
     { data: presencasData, error: erroPresencas },
   ] = await Promise.all([
     supabase
@@ -52,15 +53,9 @@ export async function getEvolucaoMensal(
       .in('estudio_id', idsEstudios)
       .eq('cliente_pt', true)
       .eq('teste', false),
-    // O filtro por estúdio é feito em JS, a partir do join (estudioIdDoJoin)
-    // — mais seguro do que confiar em ".in()" sobre uma coluna de um
-    // recurso embutido, que não é um caminho tão bem testado nesta app
-    // como ".eq()" (já usado assim na página "Este mês").
-    supabase
-      .from('pagamentos_ativos')
-      .select('valor, data_pagamento, clientes!inner(estudio_id)')
-      .gte('data_pagamento', inicioAno)
-      .lt('data_pagamento', fimAnoExclusivo),
+    // Todo o dinheiro do ano (pagamentos de todos os clientes e vendas),
+    // lido em páginas: passa das 1000 linhas que a API devolve de uma vez.
+    carregarReceitas(supabase, { de: inicioAno, ateExclusivo: fimAnoExclusivo, estudioIds: idsEstudios }),
     supabase
       .from('presencas')
       .select('data, clientes!inner(estudio_id)')
@@ -68,16 +63,14 @@ export async function getEvolucaoMensal(
       .gte('data', inicioAno)
       .lt('data', fimAnoExclusivo),
   ])
-  if (erroClientes || erroPagamentos || erroPresencas) {
-    throw new Error((erroClientes ?? erroPagamentos ?? erroPresencas)!.message)
+  if (erroClientes || erroPresencas) {
+    throw new Error((erroClientes ?? erroPresencas)!.message)
   }
 
   type ClienteLinha = { estudio_id: number; inicio_contrato: string | null; estado: string }
-  type PagamentoLinha = { valor: number; data_pagamento: string; clientes: { estudio_id: number } | { estudio_id: number }[] }
   type PresencaLinha = { data: string; clientes: { estudio_id: number } | { estudio_id: number }[] }
 
   const clientes = (clientesData ?? []) as unknown as ClienteLinha[]
-  const pagamentos = (pagamentosData ?? []) as unknown as PagamentoLinha[]
   const presencas = (presencasData ?? []) as unknown as PresencaLinha[]
 
   // O join embutido do Supabase devolve um objeto normalmente, mas o
@@ -110,14 +103,7 @@ export async function getEvolucaoMensal(
     nome: estudio.nome,
     pontos: meses.map((mes) => {
       const { inicio, fimExclusivo } = intervaloMes(ano, mes)
-      const total = pagamentos
-        .filter(
-          (p) =>
-            estudioIdDoJoin(p.clientes) === estudio.id &&
-            p.data_pagamento >= inicio &&
-            p.data_pagamento < fimExclusivo
-        )
-        .reduce((soma, p) => soma + Number(p.valor), 0)
+      const total = somarReceita(receitas, (r) => r.estudioId === estudio.id && r.data >= inicio && r.data < fimExclusivo)
       return { mes, valor: total }
     }),
   }))

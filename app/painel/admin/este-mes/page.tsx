@@ -10,6 +10,7 @@ import { desbloquearAdmin } from '../actions'
 import { corEstudio, PALETA } from '@/lib/data/constantes'
 import PortaSenha from '@/components/PortaSenha'
 import StatCard from '@/components/StatCard'
+import { carregarReceitas, somarReceita } from '@/lib/data/receita'
 import type { Cliente, Estudio, Lead } from '@/lib/supabase/database.types'
 
 type ClienteResumo = Pick<Cliente, 'id' | 'estado' | 'inicio_contrato'>
@@ -127,17 +128,10 @@ async function EsteMesEstudio({ estudio, sp }: { estudio: Pick<Estudio, 'id' | '
     (l) => l.estado === 'Ganha' && l.fecho_em && l.fecho_em >= inicioMes && l.fecho_em < fimMesExclusivo
   ).length
 
-  const idsClientes = clientes.map((c) => c.id)
-  const [{ data: pagamentosMesData, error: erroPagamentosMes }, { data: presencasMesData, error: erroPresencasMes }] =
+  const [receitasMes, { data: presencasMesData, error: erroPresencasMes }] =
     await Promise.all([
-      idsClientes.length
-        ? supabase
-            .from('pagamentos_ativos')
-            .select('valor')
-            .in('cliente_id', idsClientes)
-            .gte('data_pagamento', inicioMes)
-            .lt('data_pagamento', fimMesExclusivo)
-        : Promise.resolve({ data: [], error: null }),
+      // Todo o dinheiro do mês: pagamentos de todos os clientes e vendas.
+      carregarReceitas(supabase, { de: inicioMes, ateExclusivo: fimMesExclusivo, estudioIds: [estudio.id] }),
       supabase
         .from('presencas')
         .select('cliente_id, clientes!inner(estudio_id)')
@@ -146,10 +140,8 @@ async function EsteMesEstudio({ estudio, sp }: { estudio: Pick<Estudio, 'id' | '
         .gte('data', inicioMes)
         .lt('data', fimMesExclusivo),
     ])
-  if (erroPagamentosMes || erroPresencasMes) {
-    throw new Error((erroPagamentosMes ?? erroPresencasMes)!.message)
-  }
-  const receitaMes = (pagamentosMesData ?? []).reduce((soma, p) => soma + Number(p.valor), 0)
+  if (erroPresencasMes) throw new Error(erroPresencasMes.message)
+  const receitaMes = somarReceita(receitasMes)
   const treinosRealizados = (presencasMesData ?? []).length
 
   return (

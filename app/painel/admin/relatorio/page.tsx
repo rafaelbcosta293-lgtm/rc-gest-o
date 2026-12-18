@@ -7,7 +7,8 @@ import { desbloquearAdmin } from '../actions'
 import { MESES, intervaloMes, fmt } from '@/lib/data/presencas'
 import { PALETA, corEstudio } from '@/lib/data/constantes'
 import { resumoMensalClientes, churnMensal } from '@/lib/data/retencao'
-import { mrrAtual, receitaPorMes } from '@/lib/data/financeiro'
+import { mrrAtual } from '@/lib/data/financeiro'
+import { carregarReceitas, somarReceita } from '@/lib/data/receita'
 import StatCard from '@/components/StatCard'
 import BarMeter from '@/components/BarMeter'
 import ImprimirButton from '@/components/ImprimirButton'
@@ -76,7 +77,8 @@ export default async function RelatorioConsolidadoPage({
     }
   }
   const mrr = mrrAtual(Array.from(maisRecentePorCliente.values()), hoje)
-  const receitaDoMes = receitaPorMes(pagamentosFiltrados, [`${ano}-${String(mes).padStart(2, '0')}`])[0] ?? 0
+  // Todo o dinheiro do mês: pagamentos de todos os clientes e vendas.
+  const receitaDoMes = somarReceita(await carregarReceitas(supabase, { de: inicio, ateExclusivo: fimExclusivo, estudioIds: [...idsEstudios] }))
 
   const alertasAbertos = (alertasData ?? []).filter((a) => idsEstudios.has(a.estudio_id))
   const criticos = alertasAbertos.filter((a) => a.severidade === 'Crítico').length

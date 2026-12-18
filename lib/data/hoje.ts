@@ -7,3 +7,14 @@
 export function hojeEmLisboa(agora: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Lisbon' }).format(agora)
 }
+
+// Hora (em Lisboa) a que um pagamento foi registado, ex. "14:32" — só se
+// foi registado no próprio dia do pagamento. Os pagamentos importados ou
+// lançados mais tarde têm a hora do lançamento, que não diz quem estava
+// no estúdio quando o cliente pagou: nesses não se mostra hora.
+export function horaDoRegisto(criadoEm: string | null | undefined, dataPagamento: string): string | null {
+  if (!criadoEm) return null
+  const d = new Date(criadoEm)
+  if (Number.isNaN(d.getTime()) || hojeEmLisboa(d) !== dataPagamento) return null
+  return new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d)
+}

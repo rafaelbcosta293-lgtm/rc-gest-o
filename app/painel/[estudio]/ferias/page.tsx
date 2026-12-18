@@ -9,7 +9,6 @@ import { hojeLisboa, intervaloDias, type BloqueioFerias } from '@/lib/data/assid
 import {
   configDoPerfil,
   equipaAssiduidade,
-  limiteFeriasSimultaneo,
   podeUsarComoInstrutor,
 } from '@/lib/data/equipaAssiduidade'
 import SubmitButton from '@/components/SubmitButton'
@@ -18,7 +17,6 @@ import {
   apagarBloqueioFerias,
   cancelarPedidoFerias,
   criarBloqueioFerias,
-  guardarLimiteFerias,
   reverPedidoFerias,
 } from './actions'
 
@@ -72,14 +70,13 @@ export default async function FeriasPage({
   const { ehGestao } = papeisDaSessao(sessao)
   const instrutor = podeUsarComoInstrutor(sessao)
 
-  const [{ data: pedidosData, error: erroPedidos }, { data: bloqueiosData }, limite, equipa, config] = await Promise.all([
+  const [{ data: pedidosData, error: erroPedidos }, { data: bloqueiosData }, equipa, config] = await Promise.all([
     supabase
       .from('pedidos_ferias')
       .select('id, perfil_id, estudio_id, ano, dias, dias_uteis, estado, motivo_recusa, criado_em, revisto_em, perfil:perfis!perfil_id(nome)')
       .eq('ano', ano)
       .order('criado_em', { ascending: false }),
     supabase.from('ferias_bloqueios').select('id, inicio, fim, estudio_id, motivo').order('inicio'),
-    limiteFeriasSimultaneo(supabase),
     ehGestao ? equipaAssiduidade(supabase, estudio.id) : Promise.resolve([]),
     instrutor && sessao.userId ? configDoPerfil(supabase, sessao.userId, estudio.id) : Promise.resolve(null),
   ])
@@ -174,7 +171,7 @@ export default async function FeriasPage({
             estudioId={config.estudio_id}
             bloqueios={bloqueios.map(({ inicio, fim, estudio_id, motivo }) => ({ inicio, fim, estudio_id, motivo }))}
             outrosDeFerias={outrosDeFerias}
-            limiteSimultaneo={limite}
+            limiteSimultaneo={null}
             meusDias={meusDias}
           />
 
@@ -345,7 +342,7 @@ export default async function FeriasPage({
             </div>
           </section>
 
-          <section className="mt-8 grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <section className="mt-8">
             <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-card">
               <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                 <Lock className="h-4 w-4" /> Regras &amp; Períodos Interditos
@@ -411,26 +408,6 @@ export default async function FeriasPage({
               </form>
             </div>
 
-            <form action={guardarLimiteFerias} className="rounded-xl border border-border-subtle bg-surface p-4 shadow-card">
-              <input type="hidden" name="estudio_slug" value={slug} />
-              <input type="hidden" name="ano" value={ano} />
-              <h2 className="text-base font-semibold text-foreground">Limite em simultâneo</h2>
-              <p className="mt-1 text-xs text-muted">Vazio = sem limite.</p>
-              <div className="mt-3 flex items-center gap-2">
-                <input
-                  type="number"
-                  name="limite"
-                  min={1}
-                  step={1}
-                  defaultValue={limite ?? ''}
-                  placeholder="Sem limite"
-                  className="w-28 rounded-lg border border-border-subtle bg-background px-2 py-1.5 text-sm text-foreground"
-                />
-                <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-black">
-                  Guardar
-                </SubmitButton>
-              </div>
-            </form>
           </section>
 
           {decididos.length > 0 && (

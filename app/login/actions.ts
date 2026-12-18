@@ -35,7 +35,7 @@ export async function login(formData: FormData) {
     await supabase.auth.signOut()
     redirect(
       `/login?error=${encodeURIComponent(
-        'Este computador não está autorizado para a conta deste estúdio. Pede ao dono para o autorizar em Administração → Serviços/Produtos.'
+        'Este computador não está autorizado para a conta deste estúdio. Pede ao dono para o autorizar em Administração → Acessos e faturação.'
       )}`
     )
   }

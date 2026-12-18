@@ -7,6 +7,7 @@ import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import { atualizarPlano, apagarPlano, reordenarPlanos } from './actions'
 import type { Plano, Servico } from '@/lib/supabase/database.types'
+import { TAXAS } from '@/lib/data/taxas'
 
 const inputCls =
   'rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
@@ -63,6 +64,14 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
           </span>
           <form action={atualizarPlano} className="flex flex-1 flex-wrap items-center gap-2">
             <input type="hidden" name="id" value={p.id} />
+            <select name="taxa" defaultValue={p.taxa ?? ''} title="Tipo" className={`${inputCls} w-36 max-sm:w-full`}>
+              <option value="">Mensalidade</option>
+              {TAXAS.map((t) => (
+                <option key={t.chave} value={t.chave}>
+                  {t.nome}
+                </option>
+              ))}
+            </select>
             <select name="servico_id" defaultValue={p.servico_id} title="Serviço do plano" className={`${inputCls} w-44 max-sm:w-full`}>
               {servicos.map((s) => (
                 <option key={s.id} value={s.id}>

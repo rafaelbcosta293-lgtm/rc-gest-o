@@ -131,7 +131,7 @@ export async function updateSession(request: NextRequest) {
         url.pathname = '/login'
         url.searchParams.set(
           'error',
-          'Este computador não está autorizado para a conta deste estúdio. Pede ao dono para o autorizar em Administração → Serviços/Produtos.'
+          'Este computador não está autorizado para a conta deste estúdio. Pede ao dono para o autorizar em Administração → Acessos e faturação.'
         )
         // signOut() só limpa as cookies de sessão em supabaseResponse (via
         // o setAll acima) — como aqui se devolve um redirect novo, é

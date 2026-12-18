@@ -25,12 +25,16 @@ const precoCurto = (n: number) => (Number.isInteger(n) ? `${n} €` : eur(n))
 
 type Outro = 'voucher' | `produtos:${string}`
 type Linha = { valor: string; desconto: string }
+// Taxa escolhida: o plano (Administração → Serviços) dá o nome e o preço de tabela.
+type LinhaTaxa = Linha & { plano: Plano }
 
 // Registo de um pagamento na ficha do cliente. Primeiro escolhe-se o que
 // está a pagar (um serviço, as taxas, um voucher ou um produto) e só
 // depois aparece o formulário disso. Um serviço junta-se com as taxas
 // (ex.: cliente novo: Treino Personalizado + Inscrição + Seguro), tudo
-// num só pagamento — o total é o que entra na caixa.
+// num só pagamento — o total é o que entra na caixa. As taxas são planos
+// com "taxa" (ex.: "Seguro · Treino Personalizado"); só uma de cada tipo
+// por pagamento (o pagamento guarda um valor por tipo).
 export default function RegistarPagamento({
   estudioSlug,
   estudioId,
@@ -38,7 +42,7 @@ export default function RegistarPagamento({
   clienteNome,
   planos,
   servicos,
-  precosTaxas,
+  planosTaxa,
   vouchers,
   produtos,
   clienteNif = null,
@@ -55,7 +59,7 @@ export default function RegistarPagamento({
   clienteNome: string
   planos: Plano[]
   servicos: { id: number; nome: string }[]
-  precosTaxas: Record<ChaveTaxa, number>
+  planosTaxa: Plano[]
   vouchers: { id: string; rotulo: string; prazoPassou: boolean }[]
   produtos: ProdutoVenda[]
   clienteNif?: string | null
@@ -70,7 +74,7 @@ export default function RegistarPagamento({
   const { marcarSujo } = useAvisoSairSemGuardar()
 
   const [servicoId, setServicoId] = useState<number | null>(null)
-  const [taxas, setTaxas] = useState<Partial<Record<ChaveTaxa, Linha>>>({})
+  const [taxas, setTaxas] = useState<Partial<Record<ChaveTaxa, LinhaTaxa>>>({})
   const [outro, setOutro] = useState<Outro | null>(null)
 
   const [planoId, setPlanoId] = useState('')
@@ -111,12 +115,15 @@ export default function RegistarPagamento({
     }
   }
 
-  const alternarTaxa = (chave: ChaveTaxa) => {
+  const alternarTaxa = (plano: Plano) => {
+    const chave = plano.taxa
+    if (!chave) return
     setOutro(null)
     setTaxas((atual) => {
       const novo = { ...atual }
-      if (novo[chave]) delete novo[chave]
-      else novo[chave] = { valor: precosTaxas[chave].toFixed(2), desconto: '' }
+      // Outra taxa do mesmo tipo é substituída por esta.
+      if (novo[chave]?.plano.id === plano.id) delete novo[chave]
+      else novo[chave] = { plano, valor: Number(plano.valor).toFixed(2), desconto: '' }
       return novo
     })
   }
@@ -134,13 +141,13 @@ export default function RegistarPagamento({
     setTaxas((atual) => {
       const linha = atual[chave]
       if (!linha) return atual
-      const tabela = precosTaxas[chave]
+      const tabela = Number(linha.plano.valor)
       return {
         ...atual,
         [chave]:
           campo === 'desconto'
-            ? { desconto: texto, valor: arred(tabela - num(texto)).toFixed(2) }
-            : { valor: texto, desconto: String(Math.max(0, arred(tabela - num(texto)))) },
+            ? { plano: linha.plano, desconto: texto, valor: arred(tabela - num(texto)).toFixed(2) }
+            : { plano: linha.plano, valor: texto, desconto: String(Math.max(0, arred(tabela - num(texto)))) },
       }
     })
   }
@@ -151,6 +158,11 @@ export default function RegistarPagamento({
     (servicoId !== null ? num(valor) : 0) + taxasEscolhidas.reduce((s, t) => s + num(taxas[t.chave]!.valor), 0)
   )
   const plano = planos.find((p) => p.id === planoId)
+  // Dois planos de taxa com o mesmo nome distinguem-se pelo serviço.
+  const nomeTaxa = (p: Plano) =>
+    planosTaxa.some((o) => o.id !== p.id && o.nome === p.nome)
+      ? `${p.nome} · ${servicos.find((s) => s.id === p.servico_id)?.nome ?? ''}`
+      : p.nome
 
   return (
     <div className="mt-3 flex flex-col gap-3">
@@ -165,13 +177,20 @@ export default function RegistarPagamento({
           ))}
         </Grupo>
 
-        <Grupo titulo="Taxas">
-          {TAXAS.map((t) => (
-            <Opcao key={t.chave} ativa={!!taxas[t.chave]} onClick={() => alternarTaxa(t.chave)} detalhe={precoCurto(precosTaxas[t.chave])}>
-              {t.nome}
-            </Opcao>
-          ))}
-        </Grupo>
+        {planosTaxa.length > 0 && (
+          <Grupo titulo="Taxas">
+            {planosTaxa.map((p) => (
+              <Opcao
+                key={p.id}
+                ativa={!!p.taxa && taxas[p.taxa]?.plano.id === p.id}
+                onClick={() => alternarTaxa(p)}
+                detalhe={precoCurto(Number(p.valor))}
+              >
+                {nomeTaxa(p)}
+              </Opcao>
+            ))}
+          </Grupo>
+        )}
 
         {(vouchers.length > 0 || categorias.length > 0) && (
           <Grupo titulo="Outros">
@@ -307,7 +326,8 @@ export default function RegistarPagamento({
               className={`flex flex-col gap-2 ${servicoId !== null || i > 0 ? 'border-t border-border-subtle pt-3' : ''}`}
             >
               <p className="text-sm font-semibold text-foreground">
-                {t.nome} <span className="font-normal text-muted">· tabela {eur(precosTaxas[t.chave])}</span>
+                {nomeTaxa(taxas[t.chave]!.plano)}{' '}
+                <span className="font-normal text-muted">· tabela {eur(Number(taxas[t.chave]!.plano.valor))}</span>
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="flex flex-col gap-0.5">
@@ -383,7 +403,7 @@ export default function RegistarPagamento({
             </SubmitButton>
             {servicoId !== null && taxasEscolhidas.length > 0 && (
               <span className="text-xs text-muted">
-                {[servicos.find((s) => s.id === servicoId)?.nome, ...taxasEscolhidas.map((t) => t.nome)].join(' + ')}
+                {[servicos.find((s) => s.id === servicoId)?.nome, ...taxasEscolhidas.map((t) => nomeTaxa(taxas[t.chave]!.plano))].join(' + ')}
               </span>
             )}
           </div>

@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (74 ficheiros, 636 testes),
+`npx eslint app components lib`, `npx vitest run` (75 ficheiros, 639 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
@@ -246,8 +246,14 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   "Pagamento de um cliente", "Voucher de oferta" ou uma categoria
   (`EscolherRegisto.tsx`).
 - Inscrição, seguro e reativação já não são quadradinhos: escolhem-se
-  como um serviço, com valor e desconto próprios (preço de tabela em
-  config). Um serviço junta-se com as taxas num só pagamento. O `valor`
+  como um serviço, com valor e desconto próprios. Desde 18 de dezembro de
+  2026 são planos de um serviço com "Tipo" de taxa (`planos.taxa`), criados
+  em Administração → Serviços / Produtos (ex.: "Seguro · Treino
+  Personalizado"); o preço do plano é o de tabela. Só uma taxa de cada tipo
+  por pagamento. Os valores antigos em config (`taxa_inscricao`,
+  `seguro_anual`, `taxa_reativacao`) já não se editam e só servem às
+  faturas de pagamentos antigos. As listas de mensalidades (pagamento,
+  voucher, preço da Nutrição na app) ignoram os planos de taxa. Um serviço junta-se com as taxas num só pagamento. O `valor`
   do pagamento é o total (entra na caixa); cada taxa fica em
   `valor_inscricao`/`valor_seguro`/`valor_reativacao` e a base calcula
   `valor_mensalidade` (total sem taxas), que é o que contam o MRR e o
@@ -257,6 +263,24 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Pagamentos antigos (antes de 17 de dezembro de 2026) têm as colunas
   das taxas vazias: neles o `valor` era só a mensalidade e as taxas não
   entraram na caixa.
+
+- **Hora do pagamento** (pedido de 18 de dezembro de 2026, para saber
+  quem estava no estúdio): o histórico do cliente mostra "pago <dia> às
+  <hora>", com a hora do registo (`criado_em`, em Lisboa). Só aparece se
+  foi registado no próprio dia do pagamento; os importados ou lançados
+  mais tarde não têm hora (`horaDoRegisto` em `lib/data/hoje.ts`).
+
+## Acessos e faturação (18 de dezembro de 2026)
+
+- Pedido do Rafael: as definições delicadas numa página à parte dos
+  Serviços / Produtos (que ficam só com o que se vende: planos, taxas e
+  produtos). Administração → Definições → Acessos e faturação
+  (`app/painel/admin/acessos`): passwords de Administração e Coordenação,
+  computadores autorizados das contas dos estúdios e o ZS Go (métodos de
+  pagamento e artigos, lista em `lib/data/configZsgo.ts`). Ao contrário
+  da página antiga, grava também as chaves que ainda não existiam.
+- Sem limite de instrutores de férias ao mesmo tempo: é o Rafael que
+  aprova cada pedido. O campo saiu da Administração e da página Férias.
 
 ## Fecho de caixa e receita (18 de dezembro de 2026)
 
@@ -553,6 +577,7 @@ para uma funcionalidade grande).
 - Rever o consumo da Vercel: lembrete marcado para 14 de dezembro de 2026.
 - Dois registos por acertar na gestão: Luis Pereira e Tiago Henning continuam
   como "experimental agendada" com a data já passada.
-- Faturação: escolher uma vez, em Administração → Faturas, o método do ZS Go
-  para "Numerário" e os artigos de inscrição, seguro e reativação. Até lá,
-  essas faturas aparecem com "Rever" e não saem em lote.
+- Faturação: preencher uma vez, em Administração → Acessos e faturação, o
+  método do ZS Go para "Numerário" e os artigos que faltam (inscrição,
+  seguro, reativação e as mensalidades além do Treino Personalizado). Até
+  lá, essas faturas aparecem com "Rever" e não saem em lote.

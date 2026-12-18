@@ -7,9 +7,7 @@ import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { diasUteisEm, motivoBloqueioFerias, type BloqueioFerias } from '@/lib/data/assiduidade'
 import {
-  CHAVE_LIMITE_FERIAS,
   configDoPerfil,
-  limiteFeriasSimultaneo,
   podeUsarComoInstrutor,
 } from '@/lib/data/equipaAssiduidade'
 
@@ -51,10 +49,11 @@ export async function pedirFerias(formData: FormData) {
   const { data: estudioConfig } = await supabase.from('estudios').select('slug').eq('id', config.estudio_id).maybeSingle()
   const slugConfig = estudioConfig?.slug ?? slug
 
-  const [{ data: bloqueios }, { data: pedidos }, limite] = await Promise.all([
+  // Sem limite de instrutores de férias ao mesmo tempo (decisão do Rafael,
+  // 18 de dezembro de 2026): é ele que aprova cada pedido.
+  const [{ data: bloqueios }, { data: pedidos }] = await Promise.all([
     supabase.from('ferias_bloqueios').select('inicio, fim, estudio_id, motivo'),
     supabase.from('pedidos_ferias').select('perfil_id, estudio_id, dias, estado').eq('ano', ano).neq('estado', 'Recusado'),
-    limiteFeriasSimultaneo(supabase),
   ])
   const outrosDeFerias = new Map<string, number>()
   const jaMeus = new Set<string>()
@@ -71,7 +70,7 @@ export async function pedirFerias(formData: FormData) {
       estudioId: config.estudio_id,
       bloqueios: (bloqueios ?? []) as BloqueioFerias[],
       outrosDeFerias,
-      limiteSimultaneo: limite,
+      limiteSimultaneo: null,
     })
     if (motivo) voltar(slug, ano, { error: `${d.split('-').reverse().join('/')}: ${motivo}` })
   }
@@ -162,23 +161,5 @@ export async function apagarBloqueioFerias(formData: FormData) {
   const supabase = await createClient()
   const { error } = await supabase.from('ferias_bloqueios').delete().eq('id', String(formData.get('bloqueio_id') ?? ''))
   if (error) voltar(slug, ano, { error: error.message })
-  voltar(slug, ano)
-}
-
-export async function guardarLimiteFerias(formData: FormData) {
-  const slug = String(formData.get('estudio_slug') ?? '')
-  const ano = String(formData.get('ano') ?? '')
-  await exigirGestao()
-  const bruto = String(formData.get('limite') ?? '').trim()
-  const n = Number(bruto)
-  const supabase = await createClient()
-  if (!bruto || n <= 0) {
-    await supabase.from('config').delete().eq('chave', CHAVE_LIMITE_FERIAS)
-  } else if (!Number.isInteger(n)) {
-    voltar(slug, ano, { error: 'O limite tem de ser um número inteiro.' })
-  } else {
-    const { error } = await supabase.from('config').upsert({ chave: CHAVE_LIMITE_FERIAS, valor: String(n) })
-    if (error) voltar(slug, ano, { error: error.message })
-  }
   voltar(slug, ano)
 }

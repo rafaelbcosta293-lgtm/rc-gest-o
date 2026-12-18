@@ -27,6 +27,7 @@ import {
   Target,
   ClipboardCheck,
   Gift,
+  ShieldCheck,
 } from 'lucide-react'
 import PillNavLink, { estaAtivoPill } from '@/components/PillNavLink'
 import BarraAjustavel, { formaPilula, useModoBarra } from '@/components/BarraAjustavel'
@@ -79,7 +80,8 @@ const GRUPOS: Grupo[] = [
     label: 'Definições',
     icone: Settings,
     pastas: [
-      { href: '/painel/admin/servicos', label: 'Serviços', icone: Package, filtravel: false },
+      { href: '/painel/admin/servicos', label: 'Serviços / Produtos', icone: Package, filtravel: false },
+      { href: '/painel/admin/acessos', label: 'Acessos e faturação', icone: ShieldCheck, filtravel: false },
       { href: '/painel/admin/lembretes-sms', label: 'Lembretes SMS', icone: MessageSquare, filtravel: false },
       { href: '/painel/admin/contas', label: 'Contas', icone: KeyRound, filtravel: true },
       { href: '/painel/admin/auditoria', label: 'Auditoria', icone: History, filtravel: false },

@@ -321,7 +321,7 @@ export async function sincronizarAppClientes(
     const [dispR, consR, planosR] = await Promise.all([
       admin.from('nutricao_disponibilidade').select('id, estudio_id, data, hora_inicio, hora_fim').gt('data', hoje).lte('data', ate).limit(3000),
       admin.from('nutricao_consultas').select('data, hora_inicio, duracao_min, estado').eq('estado', 'Marcada').gt('data', hoje).lte('data', ate).limit(3000),
-      admin.from('planos').select('valor, ativo, servico:servicos!inner(chave)').eq('servico.chave', 'nutricao'),
+      admin.from('planos').select('valor, ativo, servico:servicos!inner(chave)').eq('servico.chave', 'nutricao').is('taxa', null),
     ])
     const erro = dispR.error ?? consR.error ?? planosR.error
     if (erro) rel.erros.push(`nutrição: ${erro.message}`)

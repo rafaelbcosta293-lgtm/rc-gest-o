@@ -468,6 +468,8 @@ export type Plano = {
   sessoes_por_semana: number | null
   ativo: boolean
   ordem: number
+  // Vazio = mensalidade; senão é uma taxa vendida com este preço.
+  taxa: 'inscricao' | 'seguro' | 'reativacao' | null
 }
 
 export type Pagamento = {

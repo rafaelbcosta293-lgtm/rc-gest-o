@@ -100,7 +100,7 @@ export default async function PagamentosPage({
       .select('cliente_id, data_pagamento, clientes!inner(estudio_id)')
       .eq('clientes.estudio_id', estudio.id)
       .eq('inclui_reativacao', true),
-    supabase.from('planos').select('id, nome, valor, servico_id').eq('ativo', true).order('valor'),
+    supabase.from('planos').select('id, nome, valor, servico_id').eq('ativo', true).is('taxa', null).order('valor'),
     supabase
       .from('vouchers')
       .select('id, codigo, valor, data_venda, comprador_nome, comprador_telefone, beneficiario_nome, usar_ate, nota, usado_em, anulado_em, receita_id, plano:planos(nome)')

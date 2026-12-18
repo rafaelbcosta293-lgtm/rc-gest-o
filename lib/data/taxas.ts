@@ -1,7 +1,10 @@
 // Inscrição, seguro e reativação: no registo do pagamento escolhem-se
 // como qualquer serviço, cada um com o seu valor (pode ter desconto).
-// O preço de tabela vem da Administração (config: taxa_inscricao,
-// seguro_anual, taxa_reativacao). No pagamento guarda-se o valor pago de
+// Desde 18 de dezembro de 2026 são planos de um serviço (planos.taxa,
+// Administração → Serviços / Produtos), com nome e preço próprios — ex.:
+// "Seguro · Treino Personalizado". Os valores antigos de config
+// (taxa_inscricao, seguro_anual, taxa_reativacao) já não se editam: só
+// servem às faturas de pagamentos antigos. No pagamento guarda-se o valor pago de
 // cada uma (valor_inscricao, valor_seguro, valor_reativacao) e o "valor"
 // do pagamento é o total — é esse que entra na caixa.
 

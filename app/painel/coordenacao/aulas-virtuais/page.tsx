@@ -61,7 +61,7 @@ export default async function AulasVirtuaisPage({
   const [{ data: inscritos }, { count: planos }] = servico
     ? await Promise.all([
         supabase.from('clientes_servicos').select('cliente_id, estado').eq('servico_id', servico.id).neq('estado', 'Inativo'),
-        supabase.from('planos').select('id', { count: 'exact', head: true }).eq('servico_id', servico.id).eq('ativo', true),
+        supabase.from('planos').select('id', { count: 'exact', head: true }).eq('servico_id', servico.id).eq('ativo', true).is('taxa', null),
       ])
     : [{ data: [] }, { count: 0 }]
   const ativos = (inscritos ?? []).filter((i) => i.estado === 'Ativo').map((i) => i.cliente_id as string)

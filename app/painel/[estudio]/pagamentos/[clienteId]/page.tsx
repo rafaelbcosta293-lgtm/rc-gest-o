@@ -16,8 +16,8 @@ import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import type { Pagamento, Plano } from '@/lib/supabase/database.types'
 import { ArrowLeft } from 'lucide-react'
-import { hojeEmLisboa } from '@/lib/data/hoje'
-import { nomeDasTaxas, precosDasTaxas } from '@/lib/data/taxas'
+import { hojeEmLisboa, horaDoRegisto } from '@/lib/data/hoje'
+import { nomeDasTaxas } from '@/lib/data/taxas'
 
 type PagamentoComExtras = Pagamento & {
   plano: { nome: string } | null
@@ -47,7 +47,6 @@ export default async function PagamentosClientePage({
     { data: planosData },
     { data: vouchersData },
     { data: produtosData },
-    { data: configData },
   ] = await Promise.all([
     getEstudioPorSlug(supabase, slug),
     supabase.from('clientes').select('id, nome, estudio_id, nif').eq('id', clienteId).maybeSingle(),
@@ -66,7 +65,6 @@ export default async function PagamentosClientePage({
       .is('anulado_em', null)
       .order('data_venda', { ascending: false }),
     supabase.from('produtos').select('id, nome, valor, categoria:produto_categorias(nome, ordem)').eq('ativo', true).order('nome'),
-    supabase.from('config').select('chave, valor').in('chave', ['taxa_inscricao', 'seguro_anual', 'taxa_reativacao']),
   ])
   const { pessoas, euId } = await quemFezAVir
   const servicos = await carregarServicos(supabase)
@@ -81,7 +79,11 @@ export default async function PagamentosClientePage({
 
   const pagamentos = (pagamentosData ?? []) as unknown as PagamentoComExtras[]
   const faturas = await estadosDasFaturas(supabase, 'pagamento_id', pagamentos.map((p) => p.id))
-  const planos = (planosData ?? []) as Plano[]
+  const planosTodos = (planosData ?? []) as Plano[]
+  // Mensalidades de um lado; inscrição, seguro e reativação (planos com
+  // "taxa") do outro — aparecem no grupo "Taxas" do formulário.
+  const planos = planosTodos.filter((p) => !p.taxa)
+  const planosTaxa = planosTodos.filter((p) => p.taxa).sort((a, b) => a.ordem - b.ordem)
   // Um pagamento anulado não conta para a validade — é como se nunca
   // tivesse existido para efeitos de "em dia/atrasado".
   const validoAte = pagamentos.reduce<string | null>(
@@ -100,7 +102,6 @@ export default async function PagamentosClientePage({
       }
     })
 
-  const precosTaxas = precosDasTaxas(Object.fromEntries((configData ?? []).map((c) => [c.chave as string, c.valor as string | null])))
   const produtos: ProdutoVenda[] = (produtosData ?? [])
     .map((p) => {
       const cat = p.categoria as unknown as { nome: string; ordem: number } | { nome: string; ordem: number }[] | null
@@ -161,7 +162,7 @@ export default async function PagamentosClientePage({
         clienteNome={cliente.nome}
         planos={planos}
         servicos={servicos}
-        precosTaxas={precosTaxas}
+        planosTaxa={planosTaxa}
         vouchers={vouchers}
         produtos={produtos}
         clienteNif={cliente.nif}
@@ -199,6 +200,7 @@ export default async function PagamentosClientePage({
             <span className="text-xs text-muted">{p.metodo}</span>
             <span className="text-xs text-muted">
               pago {fmt(p.data_pagamento)}
+              {horaDoRegisto(p.criado_em, p.data_pagamento) && ` às ${horaDoRegisto(p.criado_em, p.data_pagamento)}`}
               {!soTaxas(p) && ` · válido até ${fmt(p.valido_ate)}`}
             </span>
             {!soTaxas(p) && (p.inclui_inscricao || p.inclui_seguro || p.inclui_reativacao) && (

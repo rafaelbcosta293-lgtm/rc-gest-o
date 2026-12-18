@@ -43,18 +43,19 @@ export default function OutrosServicos({
   servicos,
   contaId,
   servicosVoucher,
+  emLista = false,
 }: {
   servicos: ServicoEstudio[]
   contaId: string
   // Os serviços do estúdio que se podem oferecer num voucher.
   servicosVoucher: string[]
+  // Na página Descobrir os cartões ficam uns por baixo dos outros.
+  emLista?: boolean
 }) {
   if (servicos.length === 0) return null
   const voucher = TEMAS['Voucher de oferta']
-  return (
-    <Seccao titulo="Descubra mais no estúdio">
-      <Carrossel rotulo="Outros serviços do estúdio">
-        {servicos.map((s) => {
+  const cartoes = [
+        ...servicos.map((s) => {
           const t = TEMAS[s.nome] ?? TEMA_BASE
           return (
             <article
@@ -102,9 +103,10 @@ export default function OutrosServicos({
               </div>
             </article>
           )
-        })}
-        {/* Por último, o voucher de oferta: o pedido segue para a equipa. */}
+        }),
+        // Por último, o voucher de oferta: o pedido segue para a equipa.
         <article
+          key="voucher"
           className="vitrine-cartao relative isolate flex h-full flex-col overflow-hidden rounded-3xl text-white shadow-[0_14px_30px_-14px_rgba(23,23,26,0.55)]"
           style={{ background: voucher.fundo }}
         >
@@ -120,8 +122,12 @@ export default function OutrosServicos({
               <OferecerVoucher servicos={servicosVoucher} contaId={contaId} variante="montra" />
             </div>
           </div>
-        </article>
-      </Carrossel>
+        </article>,
+  ]
+  if (emLista) return <div className="mt-4 grid gap-4">{cartoes}</div>
+  return (
+    <Seccao titulo="Descubra mais no estúdio">
+      <Carrossel rotulo="Outros serviços do estúdio">{cartoes}</Carrossel>
     </Seccao>
   )
 }

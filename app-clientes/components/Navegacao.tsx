@@ -2,25 +2,28 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CalendarDays, ClipboardList, House, UserRound } from 'lucide-react'
+import { CalendarDays, ClipboardList, House, Sparkles, UserRound } from 'lucide-react'
 
 // Cada separador fica aceso também nas páginas que se abrem a partir dele.
 const ITENS = [
   { href: '/', rotulo: 'Hoje', Icone: House, tambem: [] as string[] },
   { href: '/marcacoes', rotulo: 'Marcações', Icone: CalendarDays, tambem: ['/aulas', '/treinos'] },
-  { href: '/plano', rotulo: 'Plano', Icone: ClipboardList, tambem: [], soComPlano: true },
-  { href: '/eu', rotulo: 'Eu', Icone: UserRound, tambem: ['/progresso', '/conta', '/videos'] },
+  { href: '/plano', rotulo: 'Planos', Icone: ClipboardList, tambem: ['/videos'], soComPlano: true },
+  { href: '/descobrir', rotulo: 'Descobrir', Icone: Sparkles, tambem: ['/servicos'] },
+  { href: '/eu', rotulo: 'Eu', Icone: UserRound, tambem: ['/progresso', '/conta'] },
 ]
+const COLUNAS: Record<number, string> = { 4: 'grid-cols-4', 5: 'grid-cols-5' }
 
 // Barra de separadores ao fundo, como no iOS: vidro translúcido, o separador
 // ativo na cor da marca (ícone e nome), sem "comprimido" por trás, e cada
-// toque esbate logo o separador. "Plano" só aparece a quem tem plano na app.
+// toque esbate logo o separador. "Planos" só aparece a quem tem plano de
+// treino ou aulas em vídeo na app.
 export default function Navegacao({ comPlano = false }: { comPlano?: boolean }) {
   const caminho = usePathname()
   const itens = ITENS.filter((i) => !i.soComPlano || comPlano)
   return (
     <nav aria-label="Navegação principal" className="vidro-barra fixed inset-x-0 bottom-0 z-30 border-t-[0.5px] border-border pb-[env(safe-area-inset-bottom)]">
-      <ul className={`mx-auto grid max-w-lg px-2 ${itens.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
+      <ul className={`mx-auto grid max-w-lg px-1 ${COLUNAS[itens.length] ?? 'grid-cols-4'}`}>
         {itens.map(({ href, rotulo, Icone, tambem }) => {
           const ativo = href === '/' ? caminho === '/' : [href, ...tambem].some((h) => caminho === h || caminho.startsWith(`${h}/`))
           return (

@@ -34,19 +34,21 @@ export default function GraficoLinha({ titulo, pontos, unidade, hoje, casas = 1 
   const caminho = ps.map((p, i) => `${i ? 'L' : 'M'}${x(p.data).toFixed(1)},${y(p.valor).toFixed(1)}`).join(' ')
   const primeiro = ps[0]
   const ultimo = ps[ps.length - 1]
-  const descricao = `${titulo}: de ${fmt(primeiro.valor, casas)} ${unidade} em ${dataCurta(primeiro.data, hoje)} para ${fmt(ultimo.valor, casas)} ${unidade} em ${dataCurta(ultimo.data, hoje)}.`
+  const u = unidade ? ` ${unidade}` : ''
+  const descricao = `${titulo}: de ${fmt(primeiro.valor, casas)}${u} em ${dataCurta(primeiro.data, hoje)} para ${fmt(ultimo.valor, casas)}${u} em ${dataCurta(ultimo.data, hoje)}.`
 
   return (
     <figure className="rounded-xl bg-soft p-3.5">
       <figcaption className="text-xs font-medium text-muted">
-        {titulo} <span className="font-normal">({unidade})</span>
+        {titulo}
+        {unidade && <span className="font-normal"> ({unidade})</span>}
       </figcaption>
       <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="mt-1 block h-auto w-full overflow-visible" role="img" aria-label={descricao}>
         <line x1={M.esq} x2={LARGURA - M.dir} y1={ALTURA - M.baixo} y2={ALTURA - M.baixo} className="stroke-track" strokeWidth={1} />
         <path d={caminho} fill="none" className="stroke-ink" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {ps.map((p) => (
           <circle key={p.data} cx={x(p.data)} cy={y(p.valor)} r={4.5} className="fill-ink stroke-surface" strokeWidth={2}>
-            <title>{`${dataCurta(p.data, hoje)}: ${fmt(p.valor, casas)} ${unidade}`}</title>
+            <title>{`${dataCurta(p.data, hoje)}: ${fmt(p.valor, casas)}${u}`}</title>
           </circle>
         ))}
         <text x={x(primeiro.data)} y={y(primeiro.valor) - 10} textAnchor="start" className="fill-label text-[12px] font-semibold tabular-nums">

@@ -92,7 +92,11 @@ A base de dados é a real. Por ordem de preferência:
    cliente é a palavra `TESTE`. Tem de propósito um plano de treino de teste.
    É permanente (pedido de 17 de dezembro de 2026): serve para testar sempre
    que a app evolui. Nunca o apagar nem desativar. Depois de um teste, só se
-   repõe a palavra-passe dele se tiver sido trocada.
+   repõe a palavra-passe dele se tiver sido trocada. Para entrar sem saber a
+   palavra-passe (o Rafael usa-a): na base da app, copiar
+   `auth.users.encrypted_password` para uma tabela num esquema à parte (não
+   exposto), pôr uma temporária, testar e repor o valor copiado; no fim
+   apagar esse esquema.
 
 **Ver a gestão por dentro num browser.** Existe uma conta "Revisão técnica
 (temporária)", id `82754c47-818c-46f8-acaf-8cde16cce32b`, que está sempre
@@ -115,19 +119,30 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Um pedido feito na app (reservar aula, por exemplo) avisa logo a gestão:
   gatilho `avisar_gestao` na base da app chama `/api/app-clientes/aviso`. A
   resposta chega à app em cerca de 2 segundos.
-- A app do cliente tem 4 separadores (decisão de 16 de dezembro de 2026,
-  pedido "muito simples, sem informação repetida"): Hoje (próxima sessão,
-  plano e pedidos), Marcações (treinos e aulas reservadas; "Reservar uma
-  aula" abre `/aulas`), Plano (só para quem tem plano na app) e Eu
-  (progresso, aulas em vídeo e conta). `/treinos`, `/progresso` e `/conta`
-  redirecionam. Cada coisa aparece num só sítio.
+- A app do cliente tem 5 separadores (arrumação de 18 de dezembro de 2026,
+  pedido "informação limpa e clara"; cada coisa aparece num só sítio):
+  - **Hoje**: avisos por responder, próxima sessão, "Reservar próximo
+    treino" (abre `/marcacoes#reservar`), "Abrir o meu plano de treino" e
+    "Convide um amigo". Sem pedidos nem montra de serviços.
+  - **Marcações**: as marcações, a lista de espera, a Nutrição, os pedidos
+    em curso e, por baixo, todas as aulas para reservar
+    (`components/ListaAulas.tsx`). `/aulas` redireciona para aqui.
+  - **Planos** (quem tem plano ou aulas em vídeo): lista de todos os
+    planos, o mais recente "Atual"; tocar abre o plano (`/plano?p=<id>`).
+    Por baixo, as aulas em vídeo. A gestão já não tira da app os planos
+    dos meses anteriores.
+  - **Descobrir**: serviços que o cliente não tem, avaliação física extra
+    e voucher de oferta, em lista, e as respostas a esses pedidos.
+  - **Eu**: avaliação física (gráficos de todas as medidas a partir de 2
+    avaliações), assiduidade e conta.
+  `/treinos`, `/progresso` e `/conta` redirecionam.
 - A app só mostra as aulas dos serviços em que o cliente está inscrito (e as
   que ele já tem reservadas). As outras não aparecem.
 - Os planos de treino marcados "na app" (`sessoes.na_app`) aparecem ao cliente
   de Treino Acompanhado. Na gestão, em Treino Acompanhado, cada cliente tem o
   "plano do mês" (`lib/data/planoDoMes.ts`): "Criar plano de <mês>" copia o
   último plano e põe-no na app; "Pôr na app" usa um plano do mês que já
-  existia. Os planos sem treino da Agenda de meses anteriores saem da app.
+  existia. Os planos dos meses anteriores ficam na app (lista "Planos").
 - As funções `sync_…` da base da app estão abertas ao papel `anon` de
   propósito. Retirar essa permissão parte a sincronização.
 
@@ -169,7 +184,7 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   "Member-get-member" com quem convidou na nota. Se o amigo já tiver uma
   lead em aberto, o convite junta-se à nota dela. Os dados do amigo saem
   da base da app 30 dias depois.
-- **Outros serviços**: no Hoje, uma montra que passa sozinha com os
+- **Outros serviços**: no separador Descobrir (antes no Hoje), com os
   serviços que o cliente não tem, cada um com cor e ilustração próprias
   (`app-clientes/components/IlustracaoServico.tsx`, desenhos em SVG feitos
   à mão no estilo dos pictogramas desportivos). "Quero saber mais" cria
@@ -185,8 +200,8 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 
 ## Voucher de oferta pela app (17 de dezembro de 2026)
 
-- Na app do cliente: cartão dourado no fim de "Descubra mais" e secção no
-  Eu ("Oferecer um voucher", `app-clientes/components/OferecerVoucher.tsx`).
+- Na app do cliente: cartão dourado no fim da lista em Descobrir
+  (`app-clientes/components/OferecerVoucher.tsx`).
   O cliente escolhe o serviço (ou "a equipa sugere"), para quem é, uma
   mensagem e como prefere pagar (no estúdio ou MB Way). Não há pagamento
   dentro da app.

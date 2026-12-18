@@ -148,8 +148,8 @@ export async function iniciarTreino(formData: FormData) {
 // cliente segue na app. Com plano_id, põe esse plano (já existente) na
 // app; sem ele, cria o plano deste mês, já na app, com os exercícios do
 // último plano do cliente (para não começar do zero). Os planos de meses
-// anteriores saem da app, para o cliente ver só o deste mês. Abre o plano
-// para se acertarem os exercícios.
+// anteriores continuam na app (lista "Planos"). Abre o plano para se
+// acertarem os exercícios.
 export async function planoDoMes(formData: FormData) {
   const estudioSlug = String(formData.get('estudio_slug') ?? '')
   const clienteId = String(formData.get('cliente_id') ?? '')
@@ -229,15 +229,8 @@ export async function planoDoMes(formData: FormData) {
     }
   }
 
-  // Na app fica só o plano deste mês.
-  await supabase
-    .from('sessoes')
-    .update({ na_app: false })
-    .eq('cliente_id', clienteId)
-    .eq('na_app', true)
-    .is('agenda_evento_id', null)
-    .lt('data', inicioDoMes(hoje))
-    .neq('id', id)
+  // Os planos dos meses anteriores ficam na app: o cliente vê a lista de
+  // todos em "Planos" (pedido do Rafael, 18 de dezembro de 2026).
 
   revalidatePath(voltar)
   revalidatePath(`/painel/${estudioSlug}/treinos/${clienteId}`)

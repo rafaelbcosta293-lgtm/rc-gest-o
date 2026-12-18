@@ -40,10 +40,22 @@ export default async function Progresso() {
   const meses = todosMeses.slice(0, 6)
   const mesAtual = hoje.slice(0, 7)
   const { feitas, objetivo } = objetivoDoMes(todosMeses, mesAtual)
-  const evolucao = (campo: 'peso_kg' | 'massa_gorda_pct') =>
-    avaliacoes.filter((a) => a[campo] != null).map((a) => ({ data: a.data, valor: Number(a[campo]) }))
-  const pesos = evolucao('peso_kg')
-  const gorduras = evolucao('massa_gorda_pct')
+  type Campo = 'peso_kg' | 'massa_gorda_pct' | 'massa_muscular_kg' | 'gordura_visceral' | 'hidratacao_pct' | 'idade_metabolica'
+  const evolucao = (campo: Campo) => avaliacoes.filter((a) => a[campo] != null).map((a) => ({ data: a.data, valor: Number(a[campo]) }))
+  // Um gráfico por medida com pelo menos 2 avaliações (pedido do Rafael,
+  // 18 de dezembro de 2026: também visceral, hidratação e idade metabólica).
+  const graficos = (
+    [
+      { titulo: 'Peso', campo: 'peso_kg', unidade: 'kg' },
+      { titulo: 'Massa gorda', campo: 'massa_gorda_pct', unidade: '%' },
+      { titulo: 'Massa muscular', campo: 'massa_muscular_kg', unidade: 'kg' },
+      { titulo: 'Gordura visceral', campo: 'gordura_visceral', unidade: '' },
+      { titulo: 'Hidratação', campo: 'hidratacao_pct', unidade: '%' },
+      { titulo: 'Idade metabólica', campo: 'idade_metabolica', unidade: 'anos' },
+    ] as { titulo: string; campo: Campo; unidade: string }[]
+  )
+    .map((g) => ({ ...g, pontos: evolucao(g.campo) }))
+    .filter((g) => g.pontos.length > 1)
   const maximo = Math.max(1, ...meses.map((m) => m.presentes))
   const ultima = avaliacoes[0]
   const primeira = avaliacoes[avaliacoes.length - 1]
@@ -113,12 +125,13 @@ export default async function Progresso() {
               </p>
             )}
 
-            {(pesos.length > 1 || gorduras.length > 1) && (
+            {graficos.length > 0 && (
               <Cartao className="mt-3 p-4">
                 <p className="font-semibold">Evolução</p>
                 <div className="mt-3 grid gap-2.5">
-                  <GraficoLinha titulo="Peso" pontos={pesos} unidade="kg" hoje={hoje} />
-                  <GraficoLinha titulo="Massa gorda" pontos={gorduras} unidade="%" hoje={hoje} />
+                  {graficos.map((g) => (
+                    <GraficoLinha key={g.campo} titulo={g.titulo} pontos={g.pontos} unidade={g.unidade} hoje={hoje} />
+                  ))}
                 </div>
               </Cartao>
             )}

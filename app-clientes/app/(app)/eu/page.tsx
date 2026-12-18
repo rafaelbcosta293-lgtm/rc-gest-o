@@ -1,19 +1,15 @@
-import Link from 'next/link'
-import { ChevronRight, LogOut, MonitorPlay } from 'lucide-react'
-import BotaoConvite from '@/components/BotaoConvite'
-import OferecerVoucher from '@/components/OferecerVoucher'
+import { LogOut } from 'lucide-react'
 import Progresso from '@/components/Progresso'
-import { Cartao, Etiqueta, Seccao } from '@/components/ui'
-import { contaAtual, servicosDoEstudio, totalAulasVirtuais } from '@/lib/dados'
-import { plural } from '@/lib/vistas'
+import { Cartao, Seccao } from '@/components/ui'
+import { contaAtual } from '@/lib/dados'
 import { sair } from '../../entrar/actions'
 
 export const metadata = { title: 'Eu' }
 
-// Eu: progresso (avaliações e presenças), aulas em vídeo e a conta.
+// Eu: progresso (avaliações e presenças) e a conta. As aulas em vídeo
+// estão em Planos; convidar um amigo no Hoje; o voucher em Descobrir.
 export default async function EuPage() {
   const conta = await contaAtual()
-  const [totalVideos, servicos] = await Promise.all([totalAulasVirtuais(), servicosDoEstudio()])
 
   return (
     <div>
@@ -29,43 +25,7 @@ export default async function EuPage() {
         </div>
       </header>
 
-      {(conta.aulas_virtuais || totalVideos > 0) && (
-        <Link href="/videos" className="mt-5 flex items-center gap-3.5 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border active:bg-soft">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-brand dark:bg-soft">
-            <MonitorPlay className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 font-semibold">
-              Aulas em vídeo
-              {!conta.aulas_virtuais && <Etiqueta tom="info">Novo</Etiqueta>}
-            </span>
-            {conta.aulas_virtuais && totalVideos > 0 && (
-              <span className="mt-0.5 block text-sm leading-snug text-muted">{plural(totalVideos, 'aula', 'aulas')}</span>
-            )}
-          </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-faint" />
-        </Link>
-      )}
-
       <Progresso />
-
-      <Seccao titulo="Convidar um amigo">
-        <Cartao className="p-4">
-          <p className="text-[0.95rem] leading-snug">Conhece alguém que gostava de treinar connosco? Envie-lhe o seu convite.</p>
-          <div className="mt-3">
-            <BotaoConvite />
-          </div>
-        </Cartao>
-      </Seccao>
-
-      <Seccao titulo="Oferecer um voucher">
-        <Cartao className="p-4">
-          <p className="text-[0.95rem] leading-snug">Ofereça treino a alguém de quem gosta. A equipa combina consigo o valor.</p>
-          <div className="mt-3">
-            <OferecerVoucher servicos={servicos.map((s) => s.nome)} contaId={conta.id} />
-          </div>
-        </Cartao>
-      </Seccao>
 
       <Seccao titulo="Conta">
         <Cartao className="divide-y divide-border text-sm">

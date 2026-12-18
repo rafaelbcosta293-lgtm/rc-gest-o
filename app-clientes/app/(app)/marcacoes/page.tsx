@@ -1,6 +1,8 @@
 import Link from 'next/link'
-import { CalendarClock, CalendarPlus, CalendarX2, Salad } from 'lucide-react'
+import { CalendarClock, CalendarX2, Salad } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
+import ListaAulas from '@/components/ListaAulas'
+import ListaPedidos, { PEDIDOS_DAS_MARCACOES } from '@/components/ListaPedidos'
 import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
 import { aulasParaReservar, aulasPorId, contaAtual, listaDeEspera, marcacoesFuturas, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
 import { diaPorExtenso, hojeLisboa, instanteAtual, somarDias } from '@/lib/datas'
@@ -9,14 +11,19 @@ import { estadoAula, ultimoPedidoPorAlvo, type Marcacao } from '@/lib/vistas'
 
 export const metadata = { title: 'Marcações' }
 
+// Serviços com aulas de grupo: quem os tem vê a secção "Reservar aula",
+// mesmo que ainda não haja aulas abertas.
+const SERVICOS_COM_AULAS = new Set(['Treino Acompanhado', 'Pilates'])
+
 // Treinos marcados, aulas reservadas e consultas de nutrição, numa só
-// lista. Daqui pede-se para desmarcar um treino, cancela-se uma aula ou
-// uma consulta, ou vai-se reservar outra.
+// lista; por baixo, os pedidos em curso e todas as aulas para reservar.
+// Daqui pede-se para desmarcar um treino, cancela-se uma aula ou uma
+// consulta, ou reserva-se outra.
 export default async function MarcacoesPage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, { aulas }, espera, nutricao] = await Promise.all([
+  const [marcacoes, pedidos, { aulas, inscrito }, espera, nutricao] = await Promise.all([
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
     aulasParaReservar(conta, hoje),
@@ -25,6 +32,8 @@ export default async function MarcacoesPage() {
   ])
   const emEspera = (await aulasPorId([...espera.keys()])).filter((a) => a.estado === 'Aberta' && a.data >= hoje)
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
+  // Aulas que já terminaram hoje saem da lista para reservar.
+  const aulasVisiveis = aulas.filter((a) => estadoAula(a, inscrito.has(a.id), undefined, agora).tipo !== 'terminada')
   const recusaRecente = (alvo: string) => {
     const p = pedidoDe.get(alvo)
     return p?.estado === 'recusado' && new Date(p.criado_em).getTime() > agora.getTime() - 86400_000 ? p.resposta : null
@@ -195,24 +204,26 @@ export default async function MarcacoesPage() {
         </Seccao>
       )}
 
-      {aulas.length > 0 && (
-        <Link
-          href="/aulas"
-          className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.95rem] font-bold text-zinc-900 active:bg-brand-strong"
-        >
-          <CalendarPlus className="h-[1.1rem] w-[1.1rem]" /> Reservar uma aula
-        </Link>
-      )}
       {/* Quem tem a Nutrição vê sempre o botão, mesmo sem horas livres
           (a página diz que ainda não há horários e deixa pedir contacto);
           os outros só quando há horas para marcar. */}
       {(nutricao.dias.length > 0 || (conta.servicos ?? []).includes('Nutrição')) && (
         <Link
           href="/servicos/nutricao"
-          className="mt-2.5 flex h-12 items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-foreground ring-1 ring-zinc-300 active:bg-soft dark:ring-zinc-600"
+          className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-foreground ring-1 ring-zinc-300 active:bg-soft dark:ring-zinc-600"
         >
           <Salad className="h-[1.1rem] w-[1.1rem]" /> Marcar consulta de nutrição
         </Link>
+      )}
+
+      <ListaPedidos pedidos={pedidos} tipos={PEDIDOS_DAS_MARCACOES} agora={agora} />
+
+      {/* As aulas para reservar, logo aqui (sem página à parte). */}
+      {(aulasVisiveis.length > 0 || conta.servicos?.some((s) => SERVICOS_COM_AULAS.has(s))) && (
+        <section id="reservar" className="mt-7 scroll-mt-16">
+          <h2 className="px-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase">Reservar aula</h2>
+          <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />
+        </section>
       )}
     </div>
   )

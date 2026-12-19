@@ -28,6 +28,7 @@ import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import SubmitButton from '@/components/SubmitButton'
 import Ajuda from '@/components/Ajuda'
 import JanelaRota from './JanelaRota'
+import ConfirmarAcao from '@/components/ConfirmarAcao'
 
 const campoCls = 'rounded-lg border border-border-subtle bg-surface px-2.5 py-2 text-sm text-foreground outline-none focus:border-brand'
 const rotuloCls = 'flex flex-col gap-1 text-xs font-medium text-muted'
@@ -476,7 +477,10 @@ export default async function ConteudoAulas({
                       </td>
                       {podeEscrever && (
                         <td className="px-3 py-1.5 text-right">
-                          <form action={terminarHorarioAula}>
+                          <ConfirmarAcao
+                            action={terminarHorarioAula}
+                            confirmacao={`Terminar o horário de ${DIAS_SEMANA_LONGOS[h.dia_semana - 1]} às ${hhmm(h.hora_inicio)} (${servico?.nome ?? 'aula'})? Deixa de abrir aulas e as aulas futuras sem inscritos são apagadas.`}
+                          >
                             <input type="hidden" name="estudio_slug" value={slug} />
                             <input type="hidden" name="id" value={h.id} />
                             <input type="hidden" name="voltar" value={aqui} />
@@ -486,7 +490,7 @@ export default async function ConteudoAulas({
                             >
                               Terminar
                             </SubmitButton>
-                          </form>
+                          </ConfirmarAcao>
                         </td>
                       )}
                     </tr>

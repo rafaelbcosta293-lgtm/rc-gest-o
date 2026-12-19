@@ -110,6 +110,9 @@ export default function JanelaAula({
   const [editar, setEditar] = useState(false)
   const [escopo, setEscopo] = useState<EscopoAula>('um')
   const [apagar, setApagar] = useState(false)
+  // "Cancelar a aula": o motivo escreve-se aqui (antes era uma caixa do browser).
+  const [cancelar, setCancelar] = useState(false)
+  const [motivo, setMotivo] = useState('')
   // Formulário "sessão experimental" (pessoa que ainda não é cliente).
   const [experimental, setExperimental] = useState(false)
   const repete = !!aula.horarioId
@@ -445,6 +448,7 @@ export default function JanelaAula({
                 onClick={() => {
                   setEditar((v) => !v)
                   setApagar(false)
+                  setCancelar(false)
                 }}
                 aria-expanded={editar}
                 className={botaoCls}
@@ -455,13 +459,11 @@ export default function JanelaAula({
                 <button
                   type="button"
                   onClick={() => {
-                    const motivo = window.prompt(
-                      ativos.length > 0
-                        ? `Cancelar a aula? Há ${ativos.length} inscrito(s) — avisa-os. Motivo (opcional):`
-                        : 'Cancelar a aula? Motivo (opcional):'
-                    )
-                    if (motivo !== null) correr(() => cancelarAula({ estudioSlug, aulaId: aula.id, motivo }))
+                    setCancelar((v) => !v)
+                    setApagar(false)
+                    setEditar(false)
                   }}
+                  aria-expanded={cancelar}
                   className={`${botaoCls} border-red-600/40 text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950`}
                 >
                   Cancelar a aula
@@ -476,11 +478,38 @@ export default function JanelaAula({
                 onClick={() => {
                   setApagar((v) => !v)
                   setEditar(false)
+                  setCancelar(false)
                 }}
                 aria-expanded={apagar}
                 className={`${botaoCls} ml-auto inline-flex items-center gap-1 text-muted hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950`}
               >
                 <Trash2 className="h-3.5 w-3.5" /> Apagar
+              </button>
+            </div>
+          )}
+
+          {podeEscrever && cancelar && aula.estado === 'Aberta' && (
+            <div className="mt-2 rounded-xl border border-red-600/30 bg-red-50/60 p-3 dark:bg-red-950/30">
+              <p className="text-xs text-muted">
+                {ativos.length > 0
+                  ? `A aula fica no mapa como cancelada. Há ${ativos.length} inscrito(s): avisa-os.`
+                  : 'A aula fica no mapa como cancelada.'}
+              </p>
+              <label className="mt-2 flex flex-col gap-1 text-xs font-medium text-muted">
+                Motivo (opcional)
+                <input value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={200} className={campoCls} />
+              </label>
+              <button
+                type="button"
+                disabled={aGravar}
+                onClick={async () => {
+                  if (!(await confirmar(ativos.length > 0 ? `Cancelar a aula? Há ${ativos.length} inscrito(s).` : 'Cancelar a aula?', { botao: 'Sim, cancelar a aula', perigo: true }))) return
+                  correr(() => cancelarAula({ estudioSlug, aulaId: aula.id, motivo: motivo.trim() || null }))
+                  setCancelar(false)
+                }}
+                className={`${botaoCls} mt-2 border-red-600/40 text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-950`}
+              >
+                Cancelar a aula
               </button>
             </div>
           )}

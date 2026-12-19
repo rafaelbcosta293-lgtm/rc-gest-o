@@ -4,9 +4,9 @@ import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { diasDaSemana, inicioDaSemana } from '@/lib/data/horarios'
 import { carregarServicos } from '@/lib/data/servicos'
-import { carregarClientesDoServico, carregarOcupacaoSemana, resumir } from '@/lib/data/gestaoServicoGrupo'
+import { carregarClientesDoServico, carregarOcupacaoSemana, emAtraso, resumir, semAulaMarcada } from '@/lib/data/gestaoServicoGrupo'
 import ConteudoAulas, { type ParamsAulas } from './ConteudoAulas'
-import GestaoServico from './GestaoServico'
+import GestaoServico, { ResumoFaixa } from './GestaoServico'
 import { estadoPlanoDoMes, inicioDoMes, type EstadoPlanoMes, type PlanoResumo } from '@/lib/data/planoDoMes'
 
 // A página de um serviço de grupo (Treino Acompanhado ou Pilates), tudo
@@ -50,6 +50,7 @@ export default async function PaginaServicoGrupo({
   const mostrarInativos = sp.inativos === '1'
   const qs = new URLSearchParams()
   if (sp.data) qs.set('data', sp.data)
+  qs.set('vista', 'clientes')
   if (!mostrarInativos) qs.set('inativos', '1')
   const hrefInativos = `${basePath}${qs.toString() ? `?${qs}` : ''}`
 
@@ -60,12 +61,13 @@ export default async function PaginaServicoGrupo({
       basePath={basePath}
       titulo={servico.nome}
       servicoFixo={servico.id}
-      antes={
+      resumo={<ResumoFaixa resumo={resumir(clientes, hoje, ocupacao)} hrefClientes={`${basePath}?vista=clientes`} />}
+      alertasClientes={clientes.filter((c) => emAtraso(c) || semAulaMarcada(c, hoje)).length}
+      clientes={
         <GestaoServico
           slug={slug}
           servicoNome={servico.nome}
           clientes={clientes}
-          resumo={resumir(clientes, hoje, ocupacao)}
           hoje={hoje}
           mostrarInativos={mostrarInativos}
           hrefInativos={hrefInativos}

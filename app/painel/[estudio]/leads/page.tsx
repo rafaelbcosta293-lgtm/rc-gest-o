@@ -1,6 +1,6 @@
 import { carregarCustoPorLead, custoPorLeadDoMes, explicarCustoPorLead } from '@/lib/data/custoPorLead'
 import Link from '@/components/LinkRapido'
-import { TrendingUp, Clock3, UserCheck, BarChart3, Upload, Plus } from 'lucide-react'
+import { BarChart3, Upload, Plus, Table2 } from 'lucide-react'
 import { Barra } from '@/components/Barra'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -9,8 +9,7 @@ import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { somarDias } from '@/lib/data/horarios'
 import { ESTADOS_LEAD } from '@/lib/data/constantes'
 import { calcularMetricasFunil, type HistoricoEtapaLinha } from '@/lib/data/funil'
-import StatCard from '@/components/StatCard'
-import BarMeter from '@/components/BarMeter'
+import { FaixaNumeros, FunilVisual } from './ResumoLeads'
 import LeadsKanban, { type LeadResumo } from './LeadsKanban'
 import JanelaLeads from './JanelaLeads'
 import { AbrirComBotaoDireito, BotaoAbrirJanela } from '@/components/janela/Janela'
@@ -81,6 +80,9 @@ export default async function LeadsPage({
   const leadsNoFunil = leads.filter((l) => l.entrada >= limiteFunil).map((l) => l.id)
   const funil = calcularMetricasFunil(leadsNoFunil, historico, ORDEM_FUNIL)
 
+  const agora: Record<string, number> = {}
+  for (const l of leads) agora[l.estado] = (agora[l.estado] ?? 0) + 1
+
   const emAberto = (l: LeadResumo) => l.estado !== 'Ganha' && l.estado !== 'Perdida'
   const visitasHoje = leads.filter((l) => emAberto(l) && l.visita_data === hoje)
   const contactosHoje = leads.filter(
@@ -101,9 +103,9 @@ export default async function LeadsPage({
 
   return (
     <JanelaLeads slug={slug}>
-    <div className="mx-auto max-w-[1600px] px-4 py-10">
+    <div className="mx-auto max-w-[1600px] px-4 py-8">
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Leads</h1>
           <p className="mt-1 text-sm text-muted">
@@ -127,6 +129,9 @@ export default async function LeadsPage({
             linhas={leadsParaCsv}
             nomeFicheiro={`leads-${slug}`}
           />
+          <Link href={`/painel/${slug}/leads/lista`} className="barra-item">
+            <Table2 className="h-4 w-4" /> Lista
+          </Link>
           <Link href={`/painel/${slug}/leads/comercial`} className="barra-item">
             <BarChart3 className="h-4 w-4" /> Painel comercial
           </Link>
@@ -140,106 +145,61 @@ export default async function LeadsPage({
       </div>
 
       {quadro && (
-        <div className="mt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Quadro do dia</h2>
-          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <StatCard label="Leads novas" valor={quadro.leads_novas} aoVivo />
-            <StatCard label="Contactos" valor={quadro.contactos} />
-            <StatCard label="Com sucesso" valor={quadro.contactos_sucesso} />
-            <StatCard label="Experimentais agendadas" valor={quadro.sessoes_agendadas} />
-            <StatCard label="Experimentais hoje" valor={quadro.sessoes_para_hoje} />
-            <StatCard
-              label="Vendas hoje"
-              valor={quadro.vendas}
-              sufixo={ehAdmin && quadro.vendas > 0 ? `· €${quadro.valor_vendas}` : undefined}
-            />
-          </div>
-        </div>
+        <FaixaNumeros
+          titulo="Hoje"
+          itens={[
+            { label: 'Leads novas', valor: quadro.leads_novas },
+            { label: 'Contactos', valor: quadro.contactos },
+            { label: 'Com sucesso', valor: quadro.contactos_sucesso },
+            { label: 'Exp. agendadas', valor: quadro.sessoes_agendadas, detalhe: 'Sessões experimentais agendadas hoje' },
+            { label: 'Exp. para hoje', valor: quadro.sessoes_para_hoje, detalhe: 'Sessões experimentais marcadas para hoje' },
+            {
+              label: ehAdmin && quadro.vendas > 0 ? `Vendas · €${quadro.valor_vendas}` : 'Vendas',
+              valor: quadro.vendas,
+            },
+          ]}
+        />
       )}
 
       {custoPorLead && (
-        <div className="mt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Custo por lead · anúncios ÷ leads</h2>
-          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard
-              label="Este mês"
-              valor={custoDesteMes && custoDesteMes.anuncios > 0 && custoDesteMes.leads > 0 ? custoPorLeadDoMes(custoDesteMes)!.toLocaleString('pt-PT', { minimumFractionDigits: 2 }) : '—'}
-              sufixo={custoDesteMes && custoDesteMes.anuncios > 0 && custoDesteMes.leads > 0 ? '€' : undefined}
-              formula={
+        <FaixaNumeros
+          titulo="Custo por lead · anúncios ÷ leads"
+          itens={[
+            {
+              label: 'Este mês',
+              valor:
+                custoDesteMes && custoDesteMes.anuncios > 0 && custoDesteMes.leads > 0
+                  ? `${custoPorLeadDoMes(custoDesteMes)!.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €`
+                  : '—',
+              detalhe:
                 custoDesteMes && custoDesteMes.anuncios > 0
-                  ? `${custoDesteMes.anuncios.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} € de anúncios (Despesas → MKT - Anúncios) ÷ ${custoDesteMes.leads} leads este mês. Muda quando alteras a despesa.`
-                  : 'Ainda não há despesa de "MKT - Anúncios" lançada neste estúdio este mês.'
-              }
-            />
-            <StatCard
-              label="Média (até 6 meses)"
-              valor={custoPorLead.valor != null ? custoPorLead.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 }) : '—'}
-              sufixo={custoPorLead.valor != null ? '€' : undefined}
-              formula={explicarCustoPorLead(custoPorLead)}
-            />
-            <StatCard label="Leads este mês" valor={custoDesteMes?.leads ?? 0} formula="Leads que entraram neste estúdio no mês em curso." />
-          </div>
-        </div>
+                  ? `${custoDesteMes.anuncios.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} € de anúncios (Despesas → MKT - Anúncios) ÷ ${custoDesteMes.leads} leads este mês.`
+                  : 'Ainda não há despesa de "MKT - Anúncios" lançada neste estúdio este mês.',
+            },
+            {
+              label: 'Média (até 6 meses)',
+              valor: custoPorLead.valor != null ? `${custoPorLead.valor.toLocaleString('pt-PT', { minimumFractionDigits: 2 })} €` : '—',
+              detalhe: explicarCustoPorLead(custoPorLead),
+            },
+            { label: 'Leads este mês', valor: custoDesteMes?.leads ?? 0 },
+          ]}
+        />
       )}
 
-      {funil.total > 0 && (
-        <div className="mt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Funil · últimos {JANELA_FUNIL_DIAS} dias
-          </h2>
-          <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard
-              icone={TrendingUp}
-              label="Taxa de conversão"
-              valor={Math.round(funil.taxaConversao * 100)}
-              sufixo="%"
-              formula={`Leads que chegaram a "Ganha" ÷ total de leads no período.`}
-            />
-            <StatCard
-              icone={UserCheck}
-              label="Comparecimento à experimental"
-              valor={funil.taxaComparecimento != null ? Math.round(funil.taxaComparecimento * 100) : '—'}
-              sufixo={funil.taxaComparecimento != null ? '%' : undefined}
-              formula={`"Experimental realizada" ÷ (agendadas + falhadas + realizadas).`}
-            />
-            <StatCard
-              icone={Clock3}
-              label="Até ao 1º contacto"
-              valor={
-                funil.horasMediasPrimeiroContacto != null
-                  ? Math.round(funil.horasMediasPrimeiroContacto)
-                  : '—'
-              }
-              sufixo={funil.horasMediasPrimeiroContacto != null ? 'h' : undefined}
-              formula={`Horas entre a criação da lead e a 1ª transição a partir de "Nova".`}
-            />
-          </div>
-          <div className="mt-3 flex flex-col gap-2.5 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-            {ORDEM_FUNIL.map((etapa) => (
-              <BarMeter
-                key={etapa}
-                label={etapa}
-                valor={funil.porEtapa[etapa] ?? 0}
-                total={funil.total}
-                cor={ESTADOS_LEAD[etapa].tx}
-              />
-            ))}
-          </div>
-        </div>
-      )}
+      {funil.total > 0 && <FunilVisual funil={funil} dias={JANELA_FUNIL_DIAS} agora={agora} />}
 
       {(visitasHoje.length > 0 || contactosHoje.length > 0) && (
-        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950">
+        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
           <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-200">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
             Para hoje
           </h2>
-          <div className="mt-2 flex flex-col gap-1.5">
+          <div className="mt-2 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
             {visitasHoje.map((l) => (
               <AbrirComBotaoDireito key={`visita-${l.id}`} alvo={l.id}>
               <Link
                 href={`/painel/${slug}/leads/${l.id}`}
-                className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-sm hover:bg-brand/[.06]"
+                className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-1.5 text-sm hover:bg-brand/[.06]"
               >
                 <span className="text-foreground">{l.nome}</span>
                 <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
@@ -254,7 +214,7 @@ export default async function LeadsPage({
                 <AbrirComBotaoDireito key={`contacto-${l.id}`} alvo={l.id}>
                 <Link
                   href={`/painel/${slug}/leads/${l.id}`}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-2 text-sm hover:bg-brand/[.06]"
+                  className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-1.5 text-sm hover:bg-brand/[.06]"
                 >
                   <span className="text-foreground">{l.nome}</span>
                   <span className={`text-xs font-medium ${atrasado ? 'text-red-600' : 'text-amber-700 dark:text-amber-400'}`}>

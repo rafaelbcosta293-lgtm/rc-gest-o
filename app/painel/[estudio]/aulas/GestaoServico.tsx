@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { AlertTriangle, CalendarX2, ClipboardList, CreditCard, Users } from 'lucide-react'
+import { AlertTriangle, CalendarX2, ChevronRight, ClipboardList, CreditCard, Users } from 'lucide-react'
 import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
 import { fmt } from '@/lib/data/presencas'
 import { emAtraso, semAulaMarcada, DIAS_SEM_AULA, type ClienteDoServico, type ResumoServico } from '@/lib/data/gestaoServicoGrupo'
@@ -7,18 +7,6 @@ import Ajuda from '@/components/Ajuda'
 import SubmitButton from '@/components/SubmitButton'
 import { nomeDoMes, type EstadoPlanoMes } from '@/lib/data/planoDoMes'
 import { planoDoMes } from '../treinos/[clienteId]/treino/actions'
-
-function Cartao({ valor, rotulo, destaque }: { valor: string | number; rotulo: string; destaque?: boolean }) {
-  return (
-    // Todos os cartões são brancos; o que pede atenção distingue-se pelo
-    // número a vermelho e por um ponto no canto (como no Início).
-    <div className="relative rounded-2xl border border-border-subtle bg-surface p-3">
-      {destaque && <span aria-hidden className="absolute top-2 right-2 h-2 w-2 rounded-full bg-red-600" />}
-      <p className={`text-xl font-bold ${destaque ? 'text-red-600' : 'text-foreground'}`}>{valor}</p>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{rotulo}</p>
-    </div>
-  )
-}
 
 function Etiqueta({ estado }: { estado: string }) {
   const cor = ESTADOS_CLIENTE[estado as keyof typeof ESTADOS_CLIENTE] ?? ESTADOS_CLIENTE.Ativo
@@ -29,16 +17,88 @@ function Etiqueta({ estado }: { estado: string }) {
   )
 }
 
-// Os números do serviço e as listas para tratar (no topo da página).
-export function ResumoCartoes({ resumo }: { resumo: ResumoServico }) {
+// Os números de um serviço numa faixa compacta. Os que pedem atenção
+// (pagamentos em atraso, sem aulas) ficam a vermelho e levam à lista.
+export function ResumoFaixa({ resumo, hrefClientes }: { resumo: ResumoServico; hrefClientes: string }) {
+  const itens: { valor: string | number; rotulo: string; alerta?: boolean }[] = [
+    { valor: resumo.ativos, rotulo: 'Ativos' },
+    { valor: resumo.pendentes, rotulo: 'Pendentes' },
+    { valor: resumo.emAtraso, rotulo: 'Pagamentos em atraso', alerta: resumo.emAtraso > 0 },
+    { valor: resumo.semAulasMarcadas, rotulo: `Sem aulas (${DIAS_SEM_AULA} dias)`, alerta: resumo.semAulasMarcadas > 0 },
+    { valor: resumo.tambemPt, rotulo: 'Também PT' },
+    { valor: resumo.ocupacaoSemana == null ? '—' : `${resumo.ocupacaoSemana}%`, rotulo: `Ocupação · ${resumo.aulasSemana} aulas` },
+  ]
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-      <Cartao valor={resumo.ativos} rotulo="Clientes ativos" />
-      <Cartao valor={resumo.pendentes} rotulo="Pendentes" />
-      <Cartao valor={resumo.emAtraso} rotulo="Pagamentos em atraso" destaque={resumo.emAtraso > 0} />
-      <Cartao valor={resumo.semAulasMarcadas} rotulo={`Sem aulas (${DIAS_SEM_AULA} dias)`} destaque={resumo.semAulasMarcadas > 0} />
-      <Cartao valor={resumo.tambemPt} rotulo="Também fazem PT" />
-      <Cartao valor={resumo.ocupacaoSemana == null ? '—' : `${resumo.ocupacaoSemana}%`} rotulo={`Ocupação (${resumo.aulasSemana} aulas)`} />
+    <div className="mt-3 grid grid-cols-3 overflow-hidden rounded-xl border border-border-subtle bg-surface sm:flex sm:divide-x sm:divide-border-subtle">
+      {itens.map((i) => {
+        const conteudo = (
+          <>
+            <p className={`font-mono text-lg font-semibold leading-tight tabular-nums ${i.alerta ? 'text-red-600' : 'text-foreground'}`}>{i.valor}</p>
+            <p className="truncate text-[11px] text-muted">{i.rotulo}</p>
+          </>
+        )
+        const cls = 'block min-w-0 flex-1 px-3 py-2 max-sm:border-b max-sm:border-border-subtle'
+        return i.alerta ? (
+          <Link key={i.rotulo} href={hrefClientes} scroll={false} className={`${cls} hover:bg-red-50/60 dark:hover:bg-red-950/30`}>
+            {conteudo}
+          </Link>
+        ) : (
+          <div key={i.rotulo} className={cls}>
+            {conteudo}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+// Na pasta "Aulas de grupo": uma linha por serviço com os mesmos números
+// e o atalho para a página dele.
+export function ResumoServicos({ slug, linhas }: { slug: string; linhas: { chave: string; nome: string; resumo: ResumoServico }[] }) {
+  return (
+    <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+      <table className="w-full min-w-[560px] text-sm">
+        <thead>
+          <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-wide text-muted">
+            <th className="px-3 py-2 font-semibold">Serviço</th>
+            <th className="px-3 py-2 text-right font-semibold">Ativos</th>
+            <th className="px-3 py-2 text-right font-semibold">Pendentes</th>
+            <th className="px-3 py-2 text-right font-semibold">Em atraso</th>
+            <th className="px-3 py-2 text-right font-semibold">Sem aulas</th>
+            <th className="px-3 py-2 text-right font-semibold">Ocupação</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border-subtle">
+          {linhas.map(({ chave, nome, resumo }) => (
+            <tr key={chave}>
+              <td className="px-3 py-1.5">
+                <Link href={`/painel/${slug}/${chave}`} className="inline-flex items-center gap-1 font-semibold text-foreground hover:underline">
+                  {nome} <ChevronRight className="h-3.5 w-3.5 text-muted" />
+                </Link>
+              </td>
+              <td className="px-3 py-1.5 text-right font-mono tabular-nums">{resumo.ativos}</td>
+              <td className="px-3 py-1.5 text-right font-mono tabular-nums text-muted">{resumo.pendentes}</td>
+              <td className="px-3 py-1.5 text-right font-mono tabular-nums">
+                <Link href={`/painel/${slug}/${chave}?vista=clientes`} className={resumo.emAtraso > 0 ? 'font-semibold text-red-600 hover:underline' : 'text-muted'}>
+                  {resumo.emAtraso}
+                </Link>
+              </td>
+              <td className="px-3 py-1.5 text-right font-mono tabular-nums">
+                <Link
+                  href={`/painel/${slug}/${chave}?vista=clientes`}
+                  className={resumo.semAulasMarcadas > 0 ? 'font-semibold text-red-600 hover:underline' : 'text-muted'}
+                >
+                  {resumo.semAulasMarcadas}
+                </Link>
+              </td>
+              <td className="px-3 py-1.5 text-right font-mono tabular-nums text-muted">
+                {resumo.ocupacaoSemana == null ? '—' : `${resumo.ocupacaoSemana}%`}
+                <span className="text-[11px]"> · {resumo.aulasSemana} aulas</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   )
 }
@@ -50,7 +110,6 @@ export default function GestaoServico({
   slug,
   servicoNome,
   clientes,
-  resumo,
   hoje,
   mostrarInativos,
   hrefInativos,
@@ -60,7 +119,6 @@ export default function GestaoServico({
   slug: string
   servicoNome: string
   clientes: ClienteDoServico[]
-  resumo: ResumoServico
   hoje: string
   mostrarInativos: boolean
   hrefInativos: string
@@ -77,7 +135,6 @@ export default function GestaoServico({
 
   return (
     <div className="mt-4 flex flex-col gap-4">
-      <ResumoCartoes resumo={resumo} />
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <section className="rounded-xl border border-border-subtle bg-surface p-3">

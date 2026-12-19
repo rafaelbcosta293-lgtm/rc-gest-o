@@ -1,6 +1,4 @@
-import Link from '@/components/LinkRapido'
 import { notFound } from 'next/navigation'
-import { ChevronRight } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -8,7 +6,7 @@ import { diasDaSemana, inicioDaSemana } from '@/lib/data/horarios'
 import { carregarServicos } from '@/lib/data/servicos'
 import { carregarClientesDoServico, carregarOcupacaoSemana, resumir } from '@/lib/data/gestaoServicoGrupo'
 import ConteudoAulas, { type ParamsAulas } from './ConteudoAulas'
-import { ResumoCartoes } from './GestaoServico'
+import { ResumoServicos } from './GestaoServico'
 
 // A pasta "Aulas de grupo": o resumo de cada serviço (com o atalho para a
 // página dele) e a semana com as aulas de todos.
@@ -44,21 +42,7 @@ export default async function AulasPage({
       sp={sp}
       basePath={`/painel/${slug}/aulas`}
       titulo="Aulas de grupo"
-      antes={
-        <div className="mt-4 flex flex-col gap-3">
-          {resumos.map(({ servico, resumo }) => (
-            <section key={servico.id} className="rounded-xl border border-border-subtle p-3">
-              <Link
-                href={`/painel/${slug}/${servico.chave}`}
-                className="mb-2 inline-flex items-center gap-1 text-sm font-bold text-foreground hover:underline"
-              >
-                {servico.nome} <ChevronRight className="h-4 w-4" />
-              </Link>
-              <ResumoCartoes resumo={resumo} />
-            </section>
-          ))}
-        </div>
-      }
+      resumo={<ResumoServicos slug={slug} linhas={resumos.map(({ servico, resumo }) => ({ chave: servico.chave, nome: servico.nome, resumo }))} />}
     />
   )
 }

@@ -1,7 +1,7 @@
 import Link from '@/components/LinkRapido'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, CalendarOff } from 'lucide-react'
-import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
+import { ArrowLeft, CalendarOff, Plus } from 'lucide-react'
+import { Barra, BarraEspaco, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug, getEquipaDoEstudio } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
@@ -27,14 +27,15 @@ import JanelaAula, { type ClienteOpcaoAula, type InscritoNaJanela } from './Jane
 import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import SubmitButton from '@/components/SubmitButton'
 import Ajuda from '@/components/Ajuda'
+import JanelaRota from './JanelaRota'
 
-const campoCls = 'rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-brand'
+const campoCls = 'rounded-lg border border-border-subtle bg-surface px-2.5 py-2 text-sm text-foreground outline-none focus:border-brand'
 const rotuloCls = 'flex flex-col gap-1 text-xs font-medium text-muted'
 
 // Cor de cada serviço de grupo nos cartões das aulas.
 const COR_SERVICO: Record<string, string> = {
-  acompanhado: 'border-l-sky-500',
-  pilates: 'border-l-fuchsia-500',
+  acompanhado: 'bg-sky-500',
+  pilates: 'bg-fuchsia-500',
 }
 
 const hhmm = (t: string) => t.slice(0, 5)
@@ -49,27 +50,45 @@ function query(base: Record<string, string | undefined>, extra: Record<string, s
 // Aulas de grupo (Treino Acompanhado, Pilates): a semana com as aulas
 // abertas e a lotação de cada uma; clicar numa aula abre os inscritos.
 // Por baixo, o horário semanal que gera as aulas.
-export type ParamsAulas = { data?: string; servico?: string; aula?: string; error?: string; ok?: string; ficaram?: string }
+export type ParamsAulas = {
+  data?: string
+  servico?: string
+  aula?: string
+  error?: string
+  ok?: string
+  ficaram?: string
+  // Separador: semana (por omissão), clientes ou horario.
+  vista?: string
+  // Janela de criar: aula (avulsa) ou horario.
+  nova?: string
+}
 
 // Usado pela pasta "Aulas de grupo" (todos os serviços) e pela página de
 // cada serviço (servicoFixo): a semana, a janela de cada aula, a aula
-// avulsa, o horário semanal e as reservas pela app. "antes" entra entre
-// o título e a semana (resumo / gestão de clientes do serviço).
+// avulsa, o horário semanal e as reservas pela app. Três separadores:
+// Semana (o trabalho do dia a dia), Clientes (só na página de um
+// serviço) e Horário (o que gera as aulas e as reservas pela app).
+// "resumo" são os números, por cima dos separadores.
 export default async function ConteudoAulas({
   slug,
   sp,
   basePath,
   titulo,
   servicoFixo,
-  antes,
+  resumo,
+  clientes: separadorClientes,
+  alertasClientes = 0,
 }: {
   slug: string
   sp: ParamsAulas
   basePath: string
   titulo: string
   servicoFixo?: number
-  antes?: React.ReactNode
+  resumo?: React.ReactNode
+  clientes?: React.ReactNode
+  alertasClientes?: number
 }) {
+  const vista = sp.vista === 'clientes' && separadorClientes ? 'clientes' : sp.vista === 'horario' ? 'horario' : 'semana'
   const supabase = await createClient()
   const estudio = await getEstudioPorSlug(supabase, slug)
   if (!estudio) notFound()
@@ -114,6 +133,7 @@ export default async function ConteudoAulas({
   const horarios = horariosTodos.filter((h) => !servicoFiltro || h.servico_id === servicoFiltro)
 
   const base = { data: sp.data, servico: sp.servico }
+  const baseVista = { ...base, vista: vista === 'semana' ? undefined : vista }
   // As aulas da semana, prontas para o mapa (a mesma grelha da Agenda).
   const aulasMapa: AulaNaAgenda[] = aulas.map((a) => {
     const servico = servicoPorId.get(a.servico_id)
@@ -218,7 +238,7 @@ export default async function ConteudoAulas({
     )
   }
 
-  const aqui = `${basePath}${query(base, {})}`
+  const aqui = `${basePath}${query(baseVista, {})}`
   const mensagemOk: Record<string, string> = {
     'aula-criada': 'Aula criada.',
     'aulas-apagadas': sp.ficaram
@@ -231,9 +251,30 @@ export default async function ConteudoAulas({
       : 'Horário terminado (as aulas futuras sem inscritos foram retiradas).',
   }
 
+  const separadores = [
+    { id: 'semana', rotulo: 'Semana' },
+    ...(separadorClientes
+      ? [
+          {
+            id: 'clientes',
+            rotulo: (
+              <span className="inline-flex items-center gap-1.5">
+                Clientes
+                {alertasClientes > 0 && (
+                  <span className="rounded-full bg-red-600 px-1.5 font-mono text-[10px] leading-4 text-white">{alertasClientes}</span>
+                )}
+              </span>
+            ),
+          },
+        ]
+      : []),
+    { id: 'horario', rotulo: 'Horário' },
+  ]
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
-      {/* Tudo numa barra, como na Agenda: voltar, título, semana e serviços. */}
+      {/* Tudo numa barra, como na Agenda: voltar, título, separadores,
+          semana, serviços e, à direita, a ação principal. */}
       <Barra rotulo="Comandos das aulas">
         <Link href={`/painel/${slug}`} aria-label="Voltar" title="Voltar" className="barra-item barra-icone">
           <ArrowLeft className="h-4 w-4" />
@@ -242,27 +283,53 @@ export default async function ConteudoAulas({
           {titulo} <span className="font-normal text-muted max-sm:hidden">· {estudio.nome}</span>
         </h1>
         <BarraSeparador />
-        <BarraPeriodo
-          className="max-sm:w-full"
-          anterior={`${basePath}${query(base, { data: somarDias(inicio, -7) })}`}
-          seguinte={`${basePath}${query(base, { data: somarDias(inicio, 7) })}`}
-          titulo={intervaloCurto(dias[0], dias[6])}
-          largura="17ch"
-          hoje={`${basePath}${query({ servico: sp.servico }, {})}`}
-          noPeriodoDeHoje={hoje >= dias[0] && hoje <= dias[6]}
+        <BarraOpcoes
+          segmentado
+          opcoes={separadores.map((t) => ({
+            href: `${basePath}${query(base, { vista: t.id === 'semana' ? undefined : t.id })}`,
+            rotulo: t.rotulo,
+            ativo: vista === t.id,
+          }))}
         />
-        {!servicoFixo && (
+        {vista === 'semana' && (
+          <>
+            <BarraSeparador />
+            <BarraPeriodo
+              className="max-sm:w-full"
+              anterior={`${basePath}${query(base, { data: somarDias(inicio, -7) })}`}
+              seguinte={`${basePath}${query(base, { data: somarDias(inicio, 7) })}`}
+              titulo={intervaloCurto(dias[0], dias[6])}
+              largura="17ch"
+              hoje={`${basePath}${query({ servico: sp.servico }, {})}`}
+              noPeriodoDeHoje={hoje >= dias[0] && hoje <= dias[6]}
+            />
+          </>
+        )}
+        {!servicoFixo && vista !== 'clientes' && (
           <>
             <BarraSeparador />
             <BarraOpcoes
               className="flex-wrap"
+              segmentado={false}
               opcoes={[{ id: 0, nome: 'Todas' }, ...servicosGrupo].map((s) => ({
-                href: `${basePath}${query({ data: sp.data }, { servico: s.id ? String(s.id) : undefined })}`,
+                href: `${basePath}${query({ data: sp.data, vista: baseVista.vista }, { servico: s.id ? String(s.id) : undefined })}`,
                 rotulo: s.nome,
                 ativo: (servicoFiltro ?? 0) === s.id,
               }))}
             />
           </>
+        )}
+        <BarraEspaco />
+        {/* No computador o "+ Aula" está por cima do mapa (cria-se lá, com um clique na grelha). */}
+        {podeEscrever && vista === 'semana' && (
+          <Link href={`${basePath}${query(base, { nova: 'aula' })}`} scroll={false} className="barra-item barra-primario sm:hidden">
+            <Plus className="h-4 w-4" /> Aula
+          </Link>
+        )}
+        {podeEscrever && vista === 'horario' && (
+          <Link href={`${basePath}${query(baseVista, { nova: 'horario' })}`} scroll={false} className="barra-item barra-primario">
+            <Plus className="h-4 w-4" /> Ao horário
+          </Link>
         )}
       </Barra>
 
@@ -273,174 +340,220 @@ export default async function ConteudoAulas({
         <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">{mensagemOk[sp.ok]}</p>
       )}
 
-      {antes}
+      {resumo}
 
-      <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Mapa de aulas</h2>
-      {/* Tablet e computador: a semana numa grelha de horas, como a
-          Agenda — arrasta-se, estica-se e cria-se com um clique. */}
-      <div className="mt-2 hidden sm:block">
-        <MapaAulas
-          slug={slug}
-          estudioId={estudio.id}
-          dias={dias}
-          hoje={hoje}
-          aulas={aulasMapa}
-          diasFechados={Object.fromEntries(fechados)}
-          servicos={servicosMapa}
-          equipa={equipa}
-          podeEscrever={podeEscrever}
-        />
-      </div>
-      {/* Telemóvel: a semana em lista; tocar numa aula abre-a (é lá que
-          se muda de dia/hora e se apaga). */}
-      <div className="mt-2 grid grid-cols-1 gap-2 sm:hidden">
-        {dias.map((d, i) => {
-          const doDia = aulas.filter((a) => a.data === d)
-          return (
-            <div
-              key={d}
-              className={`min-h-28 rounded-xl border p-2 ${
-                d === hoje ? 'border-brand' : 'border-border-subtle'
-              } ${fechados.has(d) ? 'bg-[#fffbeb]/60 dark:bg-[#461901]/30' : 'bg-surface'}`}
-            >
-              <div className="flex items-baseline justify-between text-xs">
-                <span className="font-semibold text-foreground">{DIAS_SEMANA[i]}</span>
-                <span className="text-muted">{fmt(d).slice(0, 5)}</span>
-              </div>
-              {fechados.has(d) && (
-                <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#973c00] dark:text-[#ffd230]">
-                  <CalendarOff className="h-3 w-3" /> Fechado
-                </p>
-              )}
-              <div className="mt-1.5 flex flex-col gap-1.5">
-                {doDia.map((a) => {
-                  const lista = porAula.get(a.id) ?? []
-                  const n = ocupadas(lista)
-                  const cheia = n >= a.lotacao
-                  const servico = servicoPorId.get(a.servico_id)
+      {vista === 'clientes' && separadorClientes}
+
+      {vista === 'semana' && (
+        <>
+          {/* Tablet e computador: a semana numa grelha de horas, como a
+              Agenda — arrasta-se, estica-se e cria-se com um clique. */}
+          <div className="mt-4 hidden sm:block">
+            <MapaAulas
+              slug={slug}
+              estudioId={estudio.id}
+              dias={dias}
+              hoje={hoje}
+              aulas={aulasMapa}
+              diasFechados={Object.fromEntries(fechados)}
+              servicos={servicosMapa}
+              equipa={equipa}
+              podeEscrever={podeEscrever}
+            />
+          </div>
+          {/* Telemóvel: a semana em lista; tocar numa aula abre-a (é lá que
+              se muda de dia/hora e se apaga). Os dias sem aulas ficam
+              numa linha só. */}
+          <div className="mt-4 flex flex-col gap-1.5 sm:hidden">
+            {dias.map((d, i) => {
+              const doDia = aulas.filter((a) => a.data === d)
+              return (
+                <div
+                  key={d}
+                  className={`rounded-xl border px-2.5 py-2 ${d === hoje ? 'border-brand' : 'border-border-subtle'} ${
+                    fechados.has(d) ? 'bg-[#fffbeb]/60 dark:bg-[#461901]/30' : 'bg-surface'
+                  }`}
+                >
+                  <div className="flex items-baseline gap-2 text-xs">
+                    <span className="font-semibold text-foreground">{DIAS_SEMANA[i]}</span>
+                    <span className="text-muted">{fmt(d).slice(0, 5)}</span>
+                    {fechados.has(d) && (
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-[#973c00] dark:text-[#ffd230]">
+                        <CalendarOff className="h-3 w-3" /> Fechado
+                      </span>
+                    )}
+                    {doDia.length === 0 && !fechados.has(d) && <span className="text-[11px] text-muted">sem aulas</span>}
+                  </div>
+                  {doDia.length > 0 && (
+                    <div className="mt-1.5 flex flex-col divide-y divide-border-subtle">
+                      {doDia.map((a) => {
+                        const n = ocupadas(porAula.get(a.id) ?? [])
+                        const cheia = n >= a.lotacao
+                        const servico = servicoPorId.get(a.servico_id)
+                        return (
+                          <Link
+                            key={a.id}
+                            href={`${basePath}${query(base, { aula: a.id })}`}
+                            scroll={false}
+                            className={`flex items-center gap-2 py-1.5 text-sm ${a.estado === 'Cancelada' ? 'opacity-50' : ''}`}
+                          >
+                            <span className={`h-6 w-1 shrink-0 rounded-full ${COR_SERVICO[servico?.chave ?? ''] ?? 'bg-zinc-400'}`} />
+                            <span className={`w-11 font-mono font-semibold text-foreground ${a.estado === 'Cancelada' ? 'line-through' : ''}`}>
+                              {hhmm(a.hora_inicio)}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-foreground">
+                              {servico?.nome ?? 'Aula'}
+                              {a.instrutor_id && <span className="text-muted"> · {nomeEquipa.get(a.instrutor_id) ?? ''}</span>}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 text-xs font-bold tabular-nums ${
+                                a.estado === 'Cancelada'
+                                  ? 'text-muted'
+                                  : cheia
+                                    ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+                                    : 'bg-foreground/[0.06] text-foreground'
+                              }`}
+                            >
+                              {a.estado === 'Cancelada' ? 'cancelada' : `${n}/${a.lotacao}`}
+                            </span>
+                          </Link>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        </>
+      )}
+
+      {vista === 'horario' && (
+        <>
+          <div className="mt-4 flex items-baseline justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Horário semanal</h2>
+            <span className="text-xs text-muted">{horarios.length} aulas por semana</span>
+          </div>
+          <Ajuda className="mt-1">
+            Cada linha repete-se todas as semanas (menos nos dias em que o estúdio está fechado): as aulas ficam criadas para as
+            próximas {SEMANAS_ABERTAS} semanas. Para mudar a hora de uma série, arrasta uma das aulas na Semana e escolhe «Esta e as
+            seguintes» ou «Todas as da série».
+          </Ajuda>
+          <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-wide text-muted">
+                  <th className="px-3 py-2 font-semibold">Dia</th>
+                  <th className="px-3 py-2 font-semibold">Hora</th>
+                  <th className="px-3 py-2 font-semibold">Aula</th>
+                  <th className="px-3 py-2 font-semibold">Duração</th>
+                  <th className="px-3 py-2 font-semibold">Lugares</th>
+                  <th className="px-3 py-2 font-semibold">Instrutor</th>
+                  <th className="px-3 py-2 font-semibold">Período</th>
+                  {podeEscrever && <th className="px-3 py-2" />}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {horarios.map((h, i) => {
+                  const novoDia = i === 0 || horarios[i - 1].dia_semana !== h.dia_semana
+                  const servico = servicoPorId.get(h.servico_id)
                   return (
-                    <Link
-                      key={a.id}
-                      href={`${basePath}${query(base, { aula: a.id })}`}
-                      scroll={false}
-                      className={`block rounded-lg border border-l-4 border-border-subtle px-2 py-1.5 text-xs transition-colors hover:bg-brand/[.06] ${
-                        COR_SERVICO[servico?.chave ?? ''] ?? 'border-l-zinc-400'
-                      } ${a.estado === 'Cancelada' ? 'opacity-50' : ''}`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className={`font-bold text-foreground ${a.estado === 'Cancelada' ? 'line-through' : ''}`}>{hhmm(a.hora_inicio)}</span>
-                        <span
-                          className={`rounded-full px-1.5 text-[11px] font-bold ${
-                            a.estado === 'Cancelada'
-                              ? 'text-muted'
-                              : cheia
-                                ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-                                : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
-                          }`}
-                        >
-                          {a.estado === 'Cancelada' ? 'cancelada' : `${n}/${a.lotacao}`}
+                    <tr key={h.id} className={novoDia && i > 0 ? 'border-t-2 border-t-border-subtle' : ''}>
+                      <td className="px-3 py-1.5 font-semibold text-foreground">{novoDia ? DIAS_SEMANA_LONGOS[h.dia_semana - 1] : ''}</td>
+                      <td className="px-3 py-1.5 font-mono">{hhmm(h.hora_inicio)}</td>
+                      <td className="px-3 py-1.5">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${COR_SERVICO[servico?.chave ?? ''] ?? 'bg-zinc-400'}`} />
+                          {servico?.nome ?? '—'}
                         </span>
-                      </div>
-                      <div className="truncate text-foreground">{servico?.nome ?? 'Aula'}</div>
-                      {a.instrutor_id && <div className="truncate text-muted">{nomeEquipa.get(a.instrutor_id) ?? ''}</div>}
-                    </Link>
+                      </td>
+                      <td className="px-3 py-1.5 text-muted">{h.duracao_min} min</td>
+                      <td className="px-3 py-1.5 text-muted">{h.lotacao}</td>
+                      <td className="px-3 py-1.5 text-muted">{h.instrutor_id ? (nomeEquipa.get(h.instrutor_id) ?? '—') : '—'}</td>
+                      <td className="px-3 py-1.5 text-xs text-muted">
+                        {h.desde > hoje ? `a partir de ${fmt(h.desde).slice(0, 5)}` : 'em vigor'}
+                        {h.ate ? ` · até ${fmt(h.ate).slice(0, 5)}` : ''}
+                      </td>
+                      {podeEscrever && (
+                        <td className="px-3 py-1.5 text-right">
+                          <form action={terminarHorarioAula}>
+                            <input type="hidden" name="estudio_slug" value={slug} />
+                            <input type="hidden" name="id" value={h.id} />
+                            <input type="hidden" name="voltar" value={aqui} />
+                            <SubmitButton
+                              pendingText="…"
+                              className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-700"
+                            >
+                              Terminar
+                            </SubmitButton>
+                          </form>
+                        </td>
+                      )}
+                    </tr>
                   )
                 })}
-                {doDia.length === 0 && !fechados.has(d) && <p className="text-[11px] text-muted">—</p>}
-              </div>
-            </div>
-          )
-        })}
-      </div>
+                {horarios.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="px-3 py-4 text-sm text-muted">
+                      Ainda não há aulas no horário semanal.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
 
-      {podeEscrever && (
-        <details className="mt-4 rounded-xl border border-border-subtle bg-surface p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-foreground">+ Aula avulsa (fora do horário semanal)</summary>
-          <form action={criarAulaAvulsa} className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-6">
+          <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Reservas pela app</h2>
+          <form action={guardarJanelaReserva} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-surface p-3">
+            <input type="hidden" name="estudio_slug" value={slug} />
+            <input type="hidden" name="voltar" value={aqui} />
+            {servicosGrupo.map((s) => (
+              <label key={s.id} className={rotuloCls}>
+                {s.nome}: abre
+                <select name={`abre_${s.id}`} defaultValue={s.reserva_abre_horas ?? 48} disabled={!ehAdmin} className={campoCls}>
+                  {[12, 24, 48, 72, 168, 336, 744].map((h) => (
+                    <option key={h} value={h}>
+                      {h === 744 ? '1 mês' : h === 336 ? '2 semanas' : h === 168 ? '1 semana' : `${h} horas`} antes
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+            {ehAdmin && (
+              <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong">
+                Guardar
+              </SubmitButton>
+            )}
+          </form>
+        </>
+      )}
+
+      {podeEscrever && sp.nova === 'aula' && (
+        <JanelaRota titulo="Nova aula (fora do horário semanal)" fecharHref={aqui}>
+          <form action={criarAulaAvulsa} className="grid grid-cols-2 gap-3">
             <input type="hidden" name="estudio_slug" value={slug} />
             <input type="hidden" name="estudio_id" value={estudio.id} />
             <input type="hidden" name="voltar" value={aqui} />
             <CamposAula servicos={servicosGrupo} equipa={equipa} comData dataOmissao={hoje > fim ? fim : hoje < inicio ? inicio : hoje} />
-            <SubmitButton pendingText="A criar…" className="col-span-2 self-end rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong sm:col-span-1">
+            <SubmitButton pendingText="A criar…" className="col-span-2 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
               Criar aula
             </SubmitButton>
           </form>
-        </details>
+        </JanelaRota>
       )}
-
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Horário semanal das aulas</h2>
-      <Ajuda className="mt-1">
-        Cada linha repete-se todas as semanas, sem fim (menos nos dias em que o estúdio está fechado): as aulas ficam já criadas para as
-        próximas {SEMANAS_ABERTAS} semanas e vão sendo acrescentadas todos os dias. As pessoas inscrevem-se aula a aula. Para mudar um horário, arrasta uma das aulas dele no mapa e escolhe «Esta e as seguintes» ou
-        «Todas as da série».
-      </Ajuda>
-      <ul className="mt-2 flex flex-col divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface">
-        {horarios.map((h) => (
-          <li key={h.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-sm">
-            <span className="w-24 font-semibold text-foreground">{DIAS_SEMANA_LONGOS[h.dia_semana - 1]}</span>
-            <span className="w-14 font-mono">{hhmm(h.hora_inicio)}</span>
-            <span className="flex-1">
-              {servicoPorId.get(h.servico_id)?.nome ?? '—'}
-              <span className="text-muted">
-                {' '}
-                · {h.duracao_min} min · {h.lotacao} lugares{h.instrutor_id ? ` · ${nomeEquipa.get(h.instrutor_id) ?? ''}` : ''}
-                {h.desde > hoje ? ` · a partir de ${fmt(h.desde).slice(0, 5)}` : ''}
-                {h.ate ? ` · até ${fmt(h.ate).slice(0, 5)}` : ''}
-              </span>
-            </span>
-            {podeEscrever && (
-              <form action={terminarHorarioAula}>
-                <input type="hidden" name="estudio_slug" value={slug} />
-                <input type="hidden" name="id" value={h.id} />
-                <input type="hidden" name="voltar" value={aqui} />
-                <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-semibold hover:bg-red-50 hover:text-red-700">
-                  Terminar
-                </SubmitButton>
-              </form>
-            )}
-          </li>
-        ))}
-        {horarios.length === 0 && <li className="px-3 py-3 text-sm text-muted">Ainda não há aulas no horário semanal.</li>}
-      </ul>
-
-      {podeEscrever && (
-        <form action={guardarHorarioAula} className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-dashed border-border-strong p-3 sm:grid-cols-6">
-          <input type="hidden" name="estudio_slug" value={slug} />
-          <input type="hidden" name="estudio_id" value={estudio.id} />
-          <input type="hidden" name="voltar" value={aqui} />
-          <CamposAula servicos={servicosGrupo} equipa={equipa} />
-          <SubmitButton pendingText="A guardar…" className="col-span-2 self-end rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong sm:col-span-1">
-            + Ao horário
-          </SubmitButton>
-        </form>
+      {podeEscrever && sp.nova === 'horario' && (
+        <JanelaRota titulo="Nova aula no horário semanal" fecharHref={aqui}>
+          <form action={guardarHorarioAula} className="grid grid-cols-2 gap-3">
+            <input type="hidden" name="estudio_slug" value={slug} />
+            <input type="hidden" name="estudio_id" value={estudio.id} />
+            <input type="hidden" name="voltar" value={aqui} />
+            <CamposAula servicos={servicosGrupo} equipa={equipa} />
+            <SubmitButton pendingText="A guardar…" className="col-span-2 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
+              Guardar no horário
+            </SubmitButton>
+          </form>
+        </JanelaRota>
       )}
-
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Reservas pela app</h2>
-      <Ajuda className="mt-1">
-        Como nos ginásios: cada pessoa só consegue reservar uma aula a partir de X horas antes do início (e até a aula
-        começar), sempre até à lotação. A equipa pode inscrever pessoas a qualquer momento.
-      </Ajuda>
-      <form action={guardarJanelaReserva} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-surface p-3">
-        <input type="hidden" name="estudio_slug" value={slug} />
-        <input type="hidden" name="voltar" value={aqui} />
-        {servicosGrupo.map((s) => (
-          <label key={s.id} className={rotuloCls}>
-            {s.nome} — abre
-            <select name={`abre_${s.id}`} defaultValue={s.reserva_abre_horas ?? 48} disabled={!ehAdmin} className={campoCls}>
-              {[12, 24, 48, 72, 168, 336, 744].map((h) => (
-                <option key={h} value={h}>
-                  {h === 744 ? '1 mês' : h === 336 ? '2 semanas' : h === 168 ? '1 semana' : `${h} horas`} antes
-                </option>
-              ))}
-            </select>
-          </label>
-        ))}
-        {ehAdmin && (
-          <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong">
-            Guardar
-          </SubmitButton>
-        )}
-      </form>
 
       {janela}
     </div>

@@ -4,7 +4,8 @@ import { useJanelaOpcional } from '@/components/janela/Janela'
 import { useMemo, useState, useTransition } from 'react'
 import Link from '@/components/LinkRapido'
 import { ESTADOS_LEAD, PALETA } from '@/lib/data/constantes'
-import { fmt } from '@/lib/data/presencas'
+import { Phone, CalendarCheck } from 'lucide-react'
+import { nomeCurtoEstado } from './ResumoLeads'
 import { diasDesde } from '@/lib/data/leads'
 import { moverEstadoLeadRapido } from './actions'
 import type { Lead, TemperaturaLead } from '@/lib/supabase/database.types'
@@ -13,6 +14,9 @@ import { CANAL_WALK_IN, canalDaOrigem } from '@/lib/data/relatorioComercial'
 import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
 
 const ORDEM_FUNIL = Object.keys(ESTADOS_LEAD) as (keyof typeof ESTADOS_LEAD)[]
+const MAX_FECHADAS = 8
+// "18/12": dia e mês, sem o ano.
+const fmtCurto = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`
 const TEMPERATURAS: TemperaturaLead[] = ['Fria', 'Morna', 'Quente']
 const CORES_TEMPERATURA: Record<TemperaturaLead, { bg: string; tx: string }> = {
   Fria: PALETA.azul,
@@ -111,7 +115,7 @@ export default function LeadsKanban({
   }
 
   return (
-    <div className="mt-6">
+    <div className="mt-5">
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="search"
@@ -164,9 +168,13 @@ export default function LeadsKanban({
         </p>
       )}
 
-      <div className="mt-4 flex gap-3 overflow-x-auto pb-4">
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-4">
         {ORDEM_FUNIL.map((estado) => {
-          const lista = porEstado.get(estado) ?? []
+          const todas = porEstado.get(estado) ?? []
+          // Ganhas e perdidas acumulam-se: mostram-se só as mais
+          // recentes; as restantes estão na Lista.
+          const fechada = estado === 'Ganha' || estado === 'Perdida'
+          const lista = fechada ? [...todas].sort((x, y) => y.entrada.localeCompare(x.entrada)).slice(0, MAX_FECHADAS) : todas
           const cor = ESTADOS_LEAD[estado]
           const podeReceberDrop = estado !== 'Ganha'
           return (
@@ -184,43 +192,35 @@ export default function LeadsKanban({
                 const id = e.dataTransfer.getData('text/plain')
                 if (id) largar(id, estado)
               }}
-              className={`flex w-64 shrink-0 flex-col gap-2 rounded-xl border p-2 transition-colors ${
-                dragOverEstado === estado
-                  ? 'border-accent bg-accent-soft'
-                  : 'border-border-subtle bg-foreground/[0.02]'
+              className={`flex w-52 shrink-0 flex-col rounded-xl border transition-colors ${
+                dragOverEstado === estado ? 'border-accent bg-accent-soft' : 'border-border-subtle bg-foreground/[0.02]'
               }`}
             >
-              <h2 className="flex items-center justify-between gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-muted">
-                <span className="rounded-full px-2 py-0.5" style={{ background: cor.bg, color: cor.tx }}>
-                  {estado}
-                </span>
-                <span>{lista.length}</span>
+              <h2
+                className="flex items-center gap-1.5 rounded-t-xl border-t-[3px] px-2.5 pb-1.5 pt-2 text-xs font-semibold text-foreground"
+                style={{ borderTopColor: cor.tx }}
+              >
+                <span className="min-w-0 flex-1 truncate">{nomeCurtoEstado(estado)}</span>
+                <span className="rounded-full bg-foreground/[0.06] px-1.5 font-mono text-[11px] tabular-nums text-muted">{todas.length}</span>
               </h2>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1 px-1.5 pb-1.5">
                 {lista.map((l) => {
-                  const urgencia = !l.proximo_contacto
+                  const corContacto = !l.proximo_contacto
                     ? null
                     : l.proximo_contacto < hoje
-                      ? 'vermelho'
+                      ? 'text-red-600 dark:text-red-400'
                       : l.proximo_contacto === hoje
-                        ? 'ambar'
-                        : 'verde'
-                  const corUrgencia =
-                    urgencia === 'vermelho'
-                      ? PALETA.vermelho
-                      : urgencia === 'ambar'
-                        ? PALETA.vermelho
-                        : urgencia === 'verde'
-                          ? PALETA.verde
-                          : null
+                        ? 'text-amber-700 dark:text-amber-400'
+                        : 'text-emerald-700 dark:text-emerald-400'
                   const temp = l.temperatura ?? 'Morna'
+                  const canal = canalDaLead(l)
                   return (
                     <Link
                       key={l.id}
                       href={`/painel/${estudioSlug}/leads/${l.id}`}
                       draggable={estado !== 'Ganha'}
-                      title="Botão direito do rato: editar aqui"
+                      title={[l.nome, l.telefone, canal, l.responsavel?.nome, 'Botão direito do rato: editar aqui'].filter(Boolean).join(' · ')}
                       onContextMenu={
                         janela
                           ? (e) => {
@@ -233,51 +233,48 @@ export default function LeadsKanban({
                         e.dataTransfer.setData('text/plain', l.id)
                         e.dataTransfer.effectAllowed = 'move'
                       }}
-                      className="flex flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface p-3 text-left transition-colors hover:border-brand/50 active:cursor-grabbing"
+                      className="flex flex-col gap-0.5 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-left transition-colors hover:border-brand/50 active:cursor-grabbing"
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <strong className="text-sm text-foreground">{l.nome}</strong>
+                      <span className="flex items-center gap-1.5">
                         <span
-                          className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-medium"
-                          style={{ background: CORES_TEMPERATURA[temp].bg, color: CORES_TEMPERATURA[temp].tx }}
-                        >
-                          {temp}
-                        </span>
-                      </div>
-                      {l.telefone && <p className="text-xs text-muted">{l.telefone}</p>}
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
-                        <span>há {diasDesde(l.entrada)}d</span>
-                        {l.responsavel && <span>· {l.responsavel.nome}</span>}
-                        {l.valor_potencial != null && <span>· €{l.valor_potencial}</span>}
-                      </div>
-                      {canalDaLead(l) && (
-                        <span
-                          className="self-start rounded-full px-2 py-0.5 text-[11px] font-medium"
-                          style={{ background: corOrigem(canalDaLead(l)!).bg, color: corOrigem(canalDaLead(l)!).tx }}
-                        >
-                          {canalDaLead(l)}
-                        </span>
-                      )}
-                      {l.proximo_contacto && corUrgencia && (
-                        <span
-                          className="self-start rounded-full px-2 py-0.5 text-[11px] font-medium"
-                          style={{ background: corUrgencia.bg, color: corUrgencia.tx }}
-                        >
-                          contacto {fmt(l.proximo_contacto)}
-                        </span>
-                      )}
-                      {l.visita_data && (
-                        <span className="self-start rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
-                          Visita {fmt(l.visita_data)}
-                          {l.visita_hora ? ` ${l.visita_hora.slice(0, 5)}` : ''}
-                        </span>
-                      )}
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ background: CORES_TEMPERATURA[temp].tx }}
+                          aria-label={temp}
+                          title={temp}
+                        />
+                        <strong className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">{l.nome}</strong>
+                        <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">{diasDesde(l.entrada)}d</span>
+                      </span>
+                      <span className="flex items-center gap-1.5 text-[11px] text-muted">
+                        {canal && (
+                          <span className="truncate rounded px-1 font-medium" style={{ background: corOrigem(canal).bg, color: corOrigem(canal).tx }}>
+                            {canal}
+                          </span>
+                        )}
+                        {l.proximo_contacto && corContacto && (
+                          <span className={`inline-flex shrink-0 items-center gap-0.5 font-medium ${corContacto}`}>
+                            <Phone className="h-3 w-3" aria-hidden /> {fmtCurto(l.proximo_contacto)}
+                          </span>
+                        )}
+                        {l.visita_data && (
+                          <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-foreground/80">
+                            <CalendarCheck className="h-3 w-3" aria-hidden /> {fmtCurto(l.visita_data)}
+                            {l.visita_hora ? ` ${l.visita_hora.slice(0, 5)}` : ''}
+                          </span>
+                        )}
+                      </span>
                     </Link>
                   )
                 })}
-                {lista.length === 0 && (
-                  <p className="px-1 py-3 text-center text-xs text-zinc-400">—</p>
+                {fechada && todas.length > lista.length && (
+                  <Link
+                    href={`/painel/${estudioSlug}/leads/lista?estado=${encodeURIComponent(estado)}`}
+                    className="rounded-lg px-2 py-1 text-center text-[11px] font-medium text-muted hover:text-foreground"
+                  >
+                    + {todas.length - lista.length} na Lista
+                  </Link>
                 )}
+                {todas.length === 0 && <p className="px-1 py-2 text-center text-xs text-zinc-400">—</p>}
               </div>
             </div>
           )

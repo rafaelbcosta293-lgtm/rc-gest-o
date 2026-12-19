@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 18 de dezembro de 2026.
+Última atualização: 19 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -404,6 +404,27 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   deixa pedir contacto). Para haver horários, a nutricionista (ou a
   Administração) tem de pôr as horas disponíveis na página Nutrição da
   gestão.
+
+## Leads e Aulas de grupo mais compactas (19 de dezembro de 2026)
+
+- Pedido do Rafael: a página das Leads "mais compacta e mais visual". Os
+  números do dia e o custo por lead ficam numa faixa fina
+  (`FaixaNumeros` em `app/painel/[estudio]/leads/ResumoLeads.tsx`); o
+  funil dos últimos 90 dias é um funil de barras ao centro, e ao lado
+  "Agora" mostra quantas leads há em cada estado. No quadro (colunas) os
+  cartões são pequenos: ponto da temperatura, origem e as datas do
+  próximo contacto e da experimental com ícone. Ganhas e Perdidas mostram
+  só as 8 mais recentes, o resto está na Lista.
+- **Lista de leads** (`/leads/lista`, botão "Lista"): todas as leads numa
+  tabela tipo Excel, com pesquisa, filtros, ordenar por coluna, número de
+  contactos, último contacto e resultado, e exportar CSV.
+- Pedido do Rafael: as Aulas de grupo "mais resumidas, com os botões
+  certos". A página de cada serviço e a pasta Aulas de grupo têm
+  separadores: Semana (o mapa), Clientes (só na página de um serviço, com
+  os em atraso e sem aulas) e Horário (horário semanal e reservas pela
+  app). Os números ficam numa faixa fina; os que pedem atenção levam aos
+  Clientes. "+ Aula" (avulsa, no telemóvel) e "+ Ao horário" abrem uma
+  janela (`?nova=aula` / `?nova=horario`, `JanelaRota.tsx`).
 
 ## SMS
 

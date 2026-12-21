@@ -509,7 +509,7 @@ export default function JanelaAula({
                 }}
                 className={`${botaoCls} mt-2 border-red-600/40 text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-950`}
               >
-                Cancelar a aula
+                Confirmar cancelamento
               </button>
             </div>
           )}

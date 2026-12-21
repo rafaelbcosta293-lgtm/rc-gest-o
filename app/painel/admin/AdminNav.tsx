@@ -29,6 +29,7 @@ import {
   Gift,
   ShieldCheck,
   TreePalm,
+  Users,
 } from 'lucide-react'
 import PillNavLink, { estaAtivoPill } from '@/components/PillNavLink'
 import BarraAjustavel, { formaPilula, useModoBarra } from '@/components/BarraAjustavel'
@@ -59,6 +60,7 @@ const GRUPOS: Grupo[] = [
       { href: '/painel/admin/relatorio', label: 'Relatório', icone: FileText, filtravel: true },
       { href: '/painel/admin/comercial', label: 'Relatório comercial', icone: Target, filtravel: true },
       { href: '/painel/admin/instrutores', label: 'Avaliação de instrutores', icone: ClipboardCheck, filtravel: true },
+      { href: '/painel/admin/equipa', label: 'Equipa', icone: Users, filtravel: false },
       { href: '/painel/admin/horas', label: 'Horas da equipa', icone: Clock, filtravel: false },
       { href: '/painel/admin/ferias', label: 'Férias e fecho', icone: TreePalm, filtravel: false },
     ],

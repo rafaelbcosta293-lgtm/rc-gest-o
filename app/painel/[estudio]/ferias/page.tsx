@@ -13,6 +13,7 @@ import {
 } from '@/lib/data/equipaAssiduidade'
 import SubmitButton from '@/components/SubmitButton'
 import CalendarioFerias, { type EstadoDiaProprio } from './CalendarioFerias'
+import { DIAS_FERIAS_ANO } from '@/lib/data/equipaRH'
 import {
   apagarBloqueioFerias,
   cancelarPedidoFerias,
@@ -154,7 +155,12 @@ export default async function FeriasPage({
         <section className="mt-6">
           <div className="flex flex-wrap gap-3 text-sm">
             <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-              {diasAprovados} dias úteis aprovados
+              {diasAprovados} de {DIAS_FERIAS_ANO} dias úteis aprovados
+            </span>
+            <span className="rounded-full bg-zinc-900/[.06] px-3 py-1 font-semibold text-foreground">
+              {diasAprovados + diasPendentes > DIAS_FERIAS_ANO
+                ? `${diasAprovados + diasPendentes - DIAS_FERIAS_ANO} acima dos ${DIAS_FERIAS_ANO}`
+                : `Faltam marcar ${DIAS_FERIAS_ANO - diasAprovados - diasPendentes}`}
             </span>
             {diasPendentes > 0 && (
               <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
@@ -249,6 +255,19 @@ export default async function FeriasPage({
                       </span>
                       <span className="text-xs text-muted">pedido a {dataCurta(p.criado_em.slice(0, 10))}</span>
                     </div>
+                    {(() => {
+                      // Quantos dias a pessoa fica a ter no ano se este pedido for aprovado.
+                      const jaAprovados = pedidos
+                        .filter((x) => x.perfil_id === p.perfil_id && x.estado === 'Aprovado')
+                        .reduce((s, x) => s + x.dias_uteis, 0)
+                      const comEste = jaAprovados + p.dias_uteis
+                      return (
+                        <p className={`mt-1 text-xs ${comEste > DIAS_FERIAS_ANO ? 'font-semibold text-red-600' : 'text-muted'}`}>
+                          Com este pedido fica com {comEste} de {DIAS_FERIAS_ANO} dias úteis em {ano}
+                          {comEste > DIAS_FERIAS_ANO ? ` (${comEste - DIAS_FERIAS_ANO} a mais)` : ''}.
+                        </p>
+                      )
+                    })()}
                     <p className="mt-1 text-xs text-muted">{p.dias.map((d) => dataCurta(d).slice(0, 5)).join(' · ')}</p>
                     <div className="mt-3 flex flex-wrap items-start gap-2">
                       <form action={reverPedidoFerias}>

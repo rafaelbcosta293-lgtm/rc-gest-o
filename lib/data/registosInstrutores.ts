@@ -190,7 +190,7 @@ export async function carregarRegistosDoMes(admin: SupabaseClient, ano: number, 
   const dias = diasDoMesISO(ano, mes)
   const primeiro = dias[0]
   const ultimo = dias[dias.length - 1]
-  const [estudios, perfis, contas, ligacoes, configs, registos, pedidosFerias, fechos, ausencias, escalas] = await Promise.all([
+  const [estudios, perfis, contas, ligacoes, configs, registos, pedidosFerias, fechos, ausencias, escalas, faltas] = await Promise.all([
     admin.from('estudios').select('id, nome, slug').order('id'),
     admin.from('perfis').select('id, nome, ativo, eliminado_em'),
     admin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
@@ -211,9 +211,11 @@ export async function carregarRegistosDoMes(admin: SupabaseClient, ano: number, 
     todasAsLinhas<LinhaEscala>((de, ate) =>
       admin.from('escalas').select('pt_id, data, estudio_id').gte('data', primeiro).lte('data', ultimo).order('id').range(de, ate)
     ),
+    // Faltas registadas na página Equipa (justificadas ou não).
+    admin.from('equipa_faltas').select('perfil_id, inicio, fim, justificada, motivo, nota').lte('inicio', ultimo).gte('fim', primeiro),
   ])
   const erro =
-    estudios.error ?? perfis.error ?? contas.error ?? ligacoes.error ?? configs.error ?? registos.error ?? pedidosFerias.error ?? fechos.error ?? ausencias.error ?? escalas.error
+    estudios.error ?? perfis.error ?? contas.error ?? ligacoes.error ?? configs.error ?? registos.error ?? pedidosFerias.error ?? fechos.error ?? ausencias.error ?? escalas.error ?? faltas.error
   if (erro) throw new Error(erro.message)
 
   return montarRegistosDoMes({
@@ -228,7 +230,18 @@ export async function carregarRegistosDoMes(admin: SupabaseClient, ano: number, 
     registos: registos.data,
     pedidosFerias: (pedidosFerias.data ?? []) as { perfil_id: string; dias: unknown }[],
     fechos: (fechos.data ?? []) as DadosDoMes['fechos'],
-    ausencias: (ausencias.data ?? []) as LinhaAusencia[],
+    ausencias: [
+      ...((ausencias.data ?? []) as LinhaAusencia[]),
+      ...((faltas.data ?? []) as { perfil_id: string; inicio: string; fim: string; justificada: boolean; motivo: string | null; nota: string | null }[]).map(
+        (f): LinhaAusencia => ({
+          pt_id: f.perfil_id,
+          inicio: f.inicio,
+          fim: f.fim,
+          tipo: f.justificada ? `Falta justificada${f.motivo ? `: ${f.motivo}` : ''}` : 'Falta injustificada',
+          nota: f.nota,
+        })
+      ),
+    ],
     escalas: escalas.data,
   })
 }

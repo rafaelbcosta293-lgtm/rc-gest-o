@@ -97,7 +97,7 @@ function paginaDoInstrutor(f: Folha, i: RegistosInstrutor, dados: RegistosDoMes)
     const notas = [
       reg?.ferias || feriasSet.has(data) ? 'Férias' : null,
       feriado ? `Feriado: ${feriado.nome}` : null,
-      ausente ? `Ausência (${ausente.tipo})` : null,
+      ausente ? (ausente.tipo.startsWith('Falta') ? ausente.tipo : `Ausência (${ausente.tipo})`) : null,
       reg?.nota ?? null,
     ].filter(Boolean)
     f.linhaTabela(

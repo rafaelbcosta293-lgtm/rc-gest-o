@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (78 ficheiros, 656 testes),
+`npx eslint app components lib`, `npx vitest run` (79 ficheiros, 663 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
@@ -452,9 +452,9 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   ("RC Gestão — Guia visual e prompt para Claude Code"). Decisões dele:
   ficam as cores e a letra atuais (dourado da marca, letra do sistema);
   sem barra lateral; sem previsões nem coortes ("é a condição que temos").
-  Avançam por fases: 1 (movimento) e 2 (Visão geral) feitas; 3 (barra
-  de baixo em vidro no telemóvel, saudação, ficha lateral) e 4 (Equipa)
-  ficam para depois.
+  Avançam por fases: 1 (movimento), 2 (Visão geral) e 4 (Equipa)
+  feitas; 3 (barra de baixo em vidro no telemóvel, saudação, ficha
+  lateral) fica para depois.
 - **Movimento** (fim de `app/globals.css`, "Movimento dos dados"): curva
   `--curva-suave`, nada passa de 1 s, tudo dentro de
   `prefers-reduced-motion: no-preference`. Gráficos de linha revelam-se
@@ -492,11 +492,25 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   saída. Pôr-lhes uma data estimada (por exemplo, o fim do último
   pagamento) só com o OK dele.
 
-## Equipa: o que ele já decidiu para a fase 4 (21 de dezembro de 2026)
+## Equipa (fase 4, 21 de dezembro de 2026)
 
-- 22 dias de férias por ano, por pessoa.
-- Faltas da equipa justificadas e injustificadas, em separado.
-- Fotos e documentos de cada pessoa.
+- Pedido do Rafael: 22 dias úteis de férias por ano, por pessoa; faltas
+  justificadas e injustificadas em separado; fotos e documentos de cada
+  pessoa. Administração → Atividade → "Equipa"
+  (`app/painel/admin/equipa`, regras em `lib/data/equipaRH.ts`, dados em
+  `lib/data/equipaDados.ts`). Só abre com o email do dono.
+- Lista: um cartão por pessoa (sem o admin nem as contas partilhadas dos
+  estúdios) com as férias do ano "X de 22" e as faltas. Ficha: foto,
+  férias (aprovadas, por aprovar, por marcar), faltas e documentos.
+- Faltas em `equipa_faltas` (justificada com motivo, ou injustificada;
+  dias úteis contados com os feriados do estúdio principal da pessoa). A
+  justificação anexada fica também nos documentos. Entram no PDF mensal
+  dos registos dos instrutores.
+- Documentos e fotos no balde privado `equipa` (10 MB, imagens, PDF e
+  Word), só para o admin; abrem com links que duram 1 hora. Tabela
+  `equipa_documentos`; foto em `perfis.foto_caminho` (quadrado de 512 px).
+- A página Férias de cada estúdio mostra "X de 22 dias úteis aprovados" e,
+  num pedido por aprovar, com quantos dias a pessoa fica.
 
 ## SMS
 
@@ -659,8 +673,8 @@ para uma funcionalidade grande).
 
 ## Por decidir (à espera do Rafael)
 
-- Renovação visual: fases 3 (telemóvel) e 4 (Equipa) depois de ver as
-  fases 1 e 2 publicadas.
+- Renovação visual: fase 3 (barra de baixo em vidro no telemóvel,
+  saudação, ficha lateral).
 - Data de saída estimada para os 273 clientes já Inativos.
 
 - Aprovar o texto do SMS de recurso dos avisos de horário e ligar o envio

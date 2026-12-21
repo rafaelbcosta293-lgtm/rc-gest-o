@@ -27,6 +27,14 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   que já estava marcado fica; a página diz quantas marcações e aulas
   havia. Os pedidos de férias continuam a aprovar-se na página Férias
   de cada estúdio.
+- Eventos do estúdio (pedido de 21 dez 2026: jantar de Natal,
+  aniversário do estúdio, …): tabela `eventos_estudio` (estúdio, dia,
+  nome; só a gestão grava, RLS como `dias_fechados`). Escolhem-se os dias,
+  escreve-se o nome e "Marcar evento" (pode ir também para o outro
+  estúdio). Só ficam no mapa do ano, todos na mesma cor lilás (#8e7cc3,
+  ponto no canto do dia) e numa lista por baixo; não fecham o estúdio
+  nem mexem na Agenda. "Apagar evento" apaga os eventos dos dias
+  escolhidos, com confirmação.
 
 ## Equipa (fase 4, 21 de dezembro de 2026)
 

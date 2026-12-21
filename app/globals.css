@@ -1631,3 +1631,60 @@ body {
     transform: translateX(100%);
   }
 }
+
+/* Mais vidro em toda a gestão (pedido do dono, 21 dez 2026).
+   - Barras fixas (topo e fundo): mais translúcidas, com o desfoque que já
+     tinham, para se ver a página a passar por baixo. A barra escura do
+     topo tem "tema-proprio", que lhe punha um fundo opaco; aqui volta a
+     ser vidro.
+   - Cartões e barras de comandos: fundo translúcido sobre o brilho
+     dourado do fundo, com um fio de luz na aresta de cima. Sem desfoque
+     de propósito: atrás deles só há o fundo liso (o desfoque não mudaria
+     nada) e o desfoque faria as janelas abertas de dentro de um cartão
+     ficarem presas ao cartão.
+   - Listas que abrem por cima da página (avisos da Agenda): vidro com
+     desfoque, porque aí há conteúdo por trás. */
+.tema-proprio[class*='backdrop-blur'] {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+}
+.bg-surface.shadow-card:not([class*='hover:bg-']),
+.barra {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    var(--shadow-card-value);
+}
+.barra {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(24, 24, 27, 0.05);
+}
+.dark .bg-surface.shadow-card:not([class*='hover:bg-']),
+.dark .barra {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    var(--shadow-card-value);
+}
+.dark .barra {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.vidro-popover {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 12px 32px -8px rgba(24, 24, 27, 0.22);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tema-proprio[class*='backdrop-blur'],
+  .bg-surface.shadow-card,
+  .barra,
+  .vidro-popover {
+    background-color: var(--surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

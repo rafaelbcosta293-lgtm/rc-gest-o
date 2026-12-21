@@ -125,3 +125,19 @@ instrutor, treinos sem plano e clientes com mais treinos do que o pack
 (`TreinosAMais`). Cada aviso abre a sua lista por cima da página, sem a
 empurrar. Nas outras páginas (e na Administração e Coordenação) as leads por
 contactar ficam numa única faixa fina, que abre a lista ao tocar.
+
+## Cores da Agenda mais suaves e mais vidro (21 de dezembro de 2026)
+
+- Pedido do Rafael: o grafite cheio dos treinos era escuro demais. Só
+  dois tons por tipo, como antes: os agendados com a cor cheia e letra
+  branca, os já passados tingidos (24% da cor, barra à esquerda). As
+  cores de `COR_BLOCO` (`AgendaInterativa.tsx`) ficaram um pouco mais
+  claras: Treino #6E6E75, Avaliação #3F7FC2, Reunião #1F7A52, Outro
+  #C4962A.
+- "Mais vidro em toda a aplicação": regras no fim de `app/globals.css`.
+  Barras fixas do topo e do fundo mais translúcidas (a barra escura com
+  `tema-proprio` deixou de ser opaca); cartões (`bg-surface` +
+  `shadow-card`) e `.barra` com fundo translúcido e um fio de luz em cima,
+  sem desfoque (o desfoque prenderia ao cartão as janelas abertas lá
+  dentro); listas que abrem por cima (`.vidro-popover`) com desfoque.
+  "Reduzir transparência" no telemóvel volta tudo a opaco.

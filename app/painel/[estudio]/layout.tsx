@@ -178,7 +178,7 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
             estúdio — os módulos ficam na barra de separadores do fundo,
             sempre ao alcance do polegar, ao estilo iOS. */}
         <div
-          className="shadow-deep flex items-center justify-end gap-1 border-b-[3px] bg-background/90 px-4 py-2 backdrop-blur-xl lg:hidden"
+          className="shadow-deep flex items-center justify-end gap-1 border-b-[3px] bg-background/70 px-4 py-2 backdrop-blur-xl backdrop-saturate-150 lg:hidden"
           style={{ borderBottomColor: corEstudio.fio }}
         >
           {/* Sempre à vista: volta ao menu inicial deste estúdio, e o

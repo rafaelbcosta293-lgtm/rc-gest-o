@@ -151,7 +151,7 @@ export default function AlertaContactosAgendados({
           {resumo}
           <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="absolute top-full left-0 z-40 mt-1.5 w-[min(92vw,40rem)] overflow-hidden rounded-xl bg-[#1b1110] font-normal shadow-xl ring-1 ring-white/10">
+        <div className="absolute top-full left-0 z-40 mt-1.5 w-[min(92vw,40rem)] overflow-hidden rounded-xl bg-[#1b1110]/85 font-normal shadow-xl backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/10">
           {lista}
         </div>
       </details>
@@ -161,7 +161,7 @@ export default function AlertaContactosAgendados({
   return (
     // Faixa escura com texto a vermelho: avisa sem gritar (a faixa
     // vermelha cheia fica para o check-in recusado). Uma só linha.
-    <details className="group relative border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]">
+    <details className="group relative border-b border-white/10 bg-[#1b1110]/85 text-[#ffa3a5] backdrop-blur-xl">
       <summary className="flex cursor-pointer list-none items-center justify-center gap-2 px-4 py-1.5 text-xs font-semibold select-none sm:text-sm [&::-webkit-details-marker]:hidden">
         {ponto}
         <PhoneCall className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />

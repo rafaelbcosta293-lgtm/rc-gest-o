@@ -17,6 +17,9 @@ export type DiaAnual = {
   // Motivo do fecho (null = aberto).
   fechado: string | null
   ferias: PessoaDeFerias[]
+  // Eventos do estúdio nesse dia (jantar de Natal, aniversário, …): só
+  // aparecem no mapa do ano, não fecham o estúdio.
+  eventos: string[]
 }
 
 export type MesAnual = { mes: number; nome: string; dias: DiaAnual[] }
@@ -39,6 +42,7 @@ export function calendarioAnual(input: {
   slug: string
   fechados: Record<string, string>
   pedidos: PedidoDoAno[]
+  eventos?: Record<string, string[]>
 }): MesAnual[] {
   const feriados = new Map(feriadosDoEstudio(input.slug, input.ano).map((f) => [f.data, f.nome]))
   const ferias = new Map<string, PessoaDeFerias[]>()
@@ -67,6 +71,7 @@ export function calendarioAnual(input: {
         feriado: feriados.get(data) ?? null,
         fechado: input.fechados[data] ?? null,
         ferias: (ferias.get(data) ?? []).sort((a, b) => a.nome.localeCompare(b.nome, 'pt')),
+        eventos: input.eventos?.[data] ?? [],
       }
     }),
   }))

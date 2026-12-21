@@ -20,7 +20,7 @@ export default function ClientesSemTreinos({
         {clientes.length === 1 ? '1 cliente sem treinos marcados' : `${clientes.length} clientes sem treinos marcados`}
         <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" />
       </summary>
-      <div className="absolute top-full left-0 z-40 mt-1.5 flex w-[min(92vw,34rem)] flex-wrap items-center gap-1.5 rounded-xl bg-surface p-2.5 shadow-xl ring-1 ring-border-subtle">
+      <div className="vidro-popover absolute top-full left-0 z-40 mt-1.5 flex w-[min(92vw,34rem)] flex-wrap items-center gap-1.5 rounded-xl p-2.5 ring-1 ring-border-subtle">
         {clientes.map((c) => (
           <Link
             key={c.id}

@@ -224,12 +224,13 @@ export const ZOOM_INICIAL = 3
 // hexadecimal — não passam pelas famílias de cor redefinidas no tema.
 const COR_BLOCO: Record<string, string> = {
   // Grafite neutro (era um castanho-acinzentado, que deixava a grelha
-  // baça): a letra branca fica mais nítida e as outras cores sobressaem.
-  Treino: '#55555B',
-  'Sessão experimental': '#55555B',
-  Avaliação: '#2F6FB5',
-  Reunião: '#0B6B43',
-  Outro: '#B8860B',
+  // baça). Todas um pouco mais claras a pedido do dono (21 dez 2026),
+  // sem perder a leitura da letra branca.
+  Treino: '#6E6E75',
+  'Sessão experimental': '#6E6E75',
+  Avaliação: '#3F7FC2',
+  Reunião: '#1F7A52',
+  Outro: '#C4962A',
 }
 // Cor da letra sobre a cor cheia: branca, menos no dourado de "Outro",
 // onde o branco se lia mal.

@@ -23,7 +23,7 @@ export default function TreinosAMais({
             {avisos.length === 1 ? '1 cliente' : `${avisos.length} clientes`} com mais treinos do que o pack em {avisos[0].mes}
             <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" />
           </summary>
-          <ul className="absolute top-full left-0 z-40 mt-1.5 w-[min(92vw,34rem)] divide-y divide-[#fee685] rounded-xl border border-[#fee685] bg-[#fffbeb] px-3 font-normal text-[#7b3306] shadow-xl dark:divide-[#7b3306] dark:border-[#7b3306] dark:bg-[#461901] dark:text-[#fee685]">
+          <ul className="absolute top-full left-0 z-40 mt-1.5 w-[min(92vw,34rem)] divide-y divide-[#fee685] rounded-xl border border-[#fee685] bg-[#fffbeb]/80 px-3 font-normal text-[#7b3306] shadow-xl backdrop-blur-xl backdrop-saturate-150 dark:divide-[#7b3306] dark:border-[#7b3306] dark:bg-[#461901]/80 dark:text-[#fee685]">
             {avisos.map((a) => (
               <li key={a.clienteId} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1.5">
                 <Link href={`/painel/${slug}/clientes/${a.clienteId}`} className="font-semibold underline-offset-2 hover:underline">

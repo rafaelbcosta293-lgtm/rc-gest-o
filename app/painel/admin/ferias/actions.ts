@@ -55,3 +55,32 @@ export async function reabrirDiasDoAno(input: { estudioIds: number[]; datas: str
   revalidatePath('/painel', 'layout')
   return { ok: true, marcacoes: 0, aulas: 0 }
 }
+
+// Eventos do estúdio (jantar de Natal, aniversário, …): ficam só no mapa
+// do ano. O mesmo nome no mesmo dia não se repete.
+export async function marcarEventoDoAno(input: { estudioIds: number[]; datas: string[]; titulo: string }): Promise<Resultado> {
+  const sessao = await getSessaoAtual()
+  if (!podeAcederAdmin(sessao.email)) return { error: 'Só a Administração pode marcar eventos.' }
+  const erro = validar(input)
+  if (erro) return { error: erro }
+  const titulo = input.titulo.trim().slice(0, 120)
+  if (!titulo) return { error: 'Escreve o nome do evento.' }
+  const supabase = await createClient()
+  const linhas = input.estudioIds.flatMap((estudio_id) => input.datas.map((data) => ({ estudio_id, data, titulo })))
+  const { error } = await supabase.from('eventos_estudio').upsert(linhas, { onConflict: 'estudio_id,data,titulo', ignoreDuplicates: true })
+  if (error) return { error: error.message }
+  revalidatePath('/painel/admin/ferias')
+  return { ok: true, marcacoes: 0, aulas: 0 }
+}
+
+export async function apagarEventosDoAno(input: { estudioIds: number[]; datas: string[] }): Promise<Resultado> {
+  const sessao = await getSessaoAtual()
+  if (!podeAcederAdmin(sessao.email)) return { error: 'Só a Administração pode apagar eventos.' }
+  const erro = validar(input)
+  if (erro) return { error: erro }
+  const supabase = await createClient()
+  const { error } = await supabase.from('eventos_estudio').delete().in('estudio_id', input.estudioIds).in('data', input.datas)
+  if (error) return { error: error.message }
+  revalidatePath('/painel/admin/ferias')
+  return { ok: true, marcacoes: 0, aulas: 0 }
+}

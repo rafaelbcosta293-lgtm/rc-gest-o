@@ -29,7 +29,11 @@ export default async function FeriasEFechoPage({
   const estudio = estudios.find((e) => e.slug === sp.estudio) ?? estudios[0]
   const outro = estudios.find((e) => e.id !== estudio.id) ?? null
 
-  const [{ data: pedidosData, error: erroPedidos }, { data: fechadosData, error: erroFechados }] = await Promise.all([
+  const [
+    { data: pedidosData, error: erroPedidos },
+    { data: fechadosData, error: erroFechados },
+    { data: eventosData, error: erroEventos },
+  ] = await Promise.all([
     supabase
       .from('pedidos_ferias')
       .select('perfil_id, estado, dias, perfil:perfis!perfil_id(nome)')
@@ -37,9 +41,19 @@ export default async function FeriasEFechoPage({
       .in('estado', ['Aprovado', 'Pendente'])
       .in('ano', [ano - 1, ano, ano + 1]),
     supabase.from('dias_fechados').select('estudio_id, data, motivo').gte('data', `${ano}-01-01`).lte('data', `${ano}-12-31`),
+    supabase
+      .from('eventos_estudio')
+      .select('data, titulo')
+      .eq('estudio_id', estudio.id)
+      .gte('data', `${ano}-01-01`)
+      .lte('data', `${ano}-12-31`)
+      .order('titulo'),
   ])
   if (erroPedidos) throw new Error(erroPedidos.message)
   if (erroFechados) throw new Error(erroFechados.message)
+  if (erroEventos) throw new Error(erroEventos.message)
+  const eventos: Record<string, string[]> = {}
+  for (const e of eventosData ?? []) (eventos[e.data as string] ??= []).push(e.titulo as string)
 
   const pedidos: PedidoDoAno[] = ((pedidosData ?? []) as unknown as LinhaPedido[]).map((p) => ({
     perfil_id: p.perfil_id,
@@ -55,7 +69,7 @@ export default async function FeriasEFechoPage({
     else if (outro && f.estudio_id === outro.id) fechadosOutro[f.data as string] = motivo
   }
 
-  const meses = calendarioAnual({ ano, slug: estudio.slug, fechados, pedidos })
+  const meses = calendarioAnual({ ano, slug: estudio.slug, fechados, pedidos, eventos })
   const resumo = resumoFeriasDoAno(pedidos, ano, estudio.slug)
 
   return (

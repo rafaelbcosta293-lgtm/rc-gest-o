@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { LETRA_DIA, type DiaAnual, type MesAnual } from '@/lib/data/calendarioAnual'
 import { confirmar } from '@/components/confirmar'
-import { fecharDiasDoAno, reabrirDiasDoAno } from './actions'
+import { apagarEventosDoAno, fecharDiasDoAno, marcarEventoDoAno, reabrirDiasDoAno } from './actions'
 
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
@@ -44,6 +44,7 @@ function tituloDia(d: DiaAnual): string {
   const partes = [`${DIAS_SEMANA[d.semana].slice(0, 3)} ${diaCurto(d.data)}`]
   if (d.feriado) partes.push(d.feriado)
   if (d.fechado) partes.push(`Fechado: ${d.fechado}`)
+  if (d.eventos.length > 0) partes.push(`Evento: ${d.eventos.join(', ')}`)
   if (d.ferias.length > 0) partes.push(`Férias: ${nomesFerias(d)}`)
   return partes.join(' · ')
 }
@@ -109,6 +110,8 @@ export default function CalendarioAnual({
   const nomesAlvo = alvos.map((e) => e.nome).join(' e ')
   const algumFechado = diasEscolhidos.some((d) => d.fechado || (nosDois && fechadosOutro[d.data]))
   const algumAberto = diasEscolhidos.some((d) => !d.fechado || (nosDois && !fechadosOutro[d.data]))
+  const algumEvento = diasEscolhidos.some((d) => d.eventos.length > 0)
+  const eventosDoAno = todos.filter((d) => d.eventos.length > 0)
   const n = diasEscolhidos.length
   const nDias = `${n} ${n === 1 ? 'dia' : 'dias'}`
 
@@ -144,12 +147,38 @@ export default function CalendarioAnual({
     })
   }
 
+  // Evento do estúdio: só fica no mapa do ano (não fecha o estúdio).
+  async function marcarEvento() {
+    const titulo = motivo.trim()
+    if (!titulo) return setMensagem({ tipo: 'erro', texto: 'Escreve o nome do evento (ex.: Jantar de Natal).' })
+    iniciar(async () => {
+      const r = await marcarEventoDoAno({ estudioIds: alvos.map((e) => e.id), datas: escolhidos, titulo })
+      if ('error' in r) return setMensagem({ tipo: 'erro', texto: r.error })
+      setMensagem({ tipo: 'ok', texto: `${titulo}: marcado ${n === 1 ? `a ${diaCurto(escolhidos[0])}` : `em ${nDias}`} (${nomesAlvo}).` })
+      limpar()
+      router.refresh()
+    })
+  }
+
+  async function apagarEvento() {
+    const nomes = [...new Set(diasEscolhidos.flatMap((d) => d.eventos))].join(', ')
+    if (!(await confirmar(`Apagar ${nomes ? `"${nomes}"` : 'os eventos'} ${n === 1 ? `de ${diaCurto(diasEscolhidos[0].data)}` : `destes ${nDias}`} (${nomesAlvo})?`, { botao: 'Apagar' }))) return
+    iniciar(async () => {
+      const r = await apagarEventosDoAno({ estudioIds: alvos.map((e) => e.id), datas: escolhidos })
+      if ('error' in r) return setMensagem({ tipo: 'erro', texto: r.error })
+      setMensagem({ tipo: 'ok', texto: 'Evento apagado.' })
+      limpar()
+      router.refresh()
+    })
+  }
+
   function resumoEscolha(): string {
     if (n === 1) {
       const d = diasEscolhidos[0]
       const partes = [diaLongo(d)]
       if (d.feriado) partes.push(d.feriado)
       partes.push(d.fechado ? `fechado (${d.fechado})` : 'aberto')
+      if (d.eventos.length > 0) partes.push(d.eventos.join(', '))
       if (d.ferias.length > 0) partes.push(`de férias: ${nomesFerias(d)}`)
       return partes.join(' · ')
     }
@@ -253,6 +282,8 @@ export default function CalendarioAnual({
                         ? 'bg-brand/30 text-foreground'
                         : deFerias && aprovados > 0
                           ? 'bg-slate-500/25 text-foreground'
+                          : d.eventos.length > 0
+                            ? 'bg-[#8e7cc3]/30 text-foreground'
                           : d.fimDeSemana
                             ? 'bg-foreground/[.06] text-muted'
                             : 'text-foreground/80 hover:bg-foreground/[.04]'
@@ -270,6 +301,9 @@ export default function CalendarioAnual({
                             sel ? 'outline outline-2 -outline-offset-2 outline-brand' : ''
                           } ${ferias.length > 0 && aprovados === 0 ? 'outline-1 -outline-offset-4 outline-dashed outline-slate-500' : ''}`}
                         >
+                          {d.eventos.length > 0 && (
+                            <span className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[#8e7cc3] ring-1 ring-surface" />
+                          )}
                           <span
                             className={`text-[11px] font-semibold tabular-nums ${
                               d.data === hoje ? 'rounded-full bg-brand px-1 text-black' : ''
@@ -299,26 +333,48 @@ export default function CalendarioAnual({
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground/[.08]" /> Fim de semana</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-brand/40" /> Feriado</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground" /> Estúdio fechado</span>
+        <span className="inline-flex items-center gap-1.5"><span className="relative h-3 w-3 rounded-sm bg-[#8e7cc3]/25"><span className="absolute top-0 right-0 h-1.5 w-1.5 rounded-full bg-[#8e7cc3]" /></span> Evento do estúdio</span>
         <span className="inline-flex items-center gap-1.5"><span className="rounded-sm bg-slate-500/25 px-1 text-[9px] font-bold text-foreground">RC</span> De férias (iniciais)</span>
         <span className="inline-flex items-center gap-1.5"><span className="rounded-full bg-foreground/80 px-1 text-[9px] font-bold text-background">2</span> Várias pessoas</span>
         <span className="inline-flex items-center gap-1.5"><span className="rounded-sm border border-dashed border-slate-500 px-1 text-[9px] font-bold">RC</span> Por aprovar</span>
         <span>Toca nos dias para os escolher; com Shift escolhes um intervalo.</span>
       </div>
 
+      {eventosDoAno.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {eventosDoAno.flatMap((d) =>
+            d.eventos.map((t) => (
+              <li key={`${d.data}-${t}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMensagem(null)
+                    setEscolhidos([d.data])
+                    ultimo.current = d.data
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#8e7cc3]/15 px-2.5 py-1 text-xs text-foreground hover:bg-[#8e7cc3]/25"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#8e7cc3]" />
+                  <span className="font-semibold tabular-nums">{diaCurto(d.data)}</span> {t}
+                </button>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+
       {n > 0 && (
         <div className="sticky bottom-3 z-20 mt-3 rounded-2xl border border-border-subtle bg-surface/95 p-3 shadow-lg backdrop-blur">
           <p className="text-sm font-medium text-foreground">{resumoEscolha()}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {algumAberto && (
-              <input
+            <input
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 maxLength={120}
-                placeholder="Motivo (ex.: Férias do estúdio)"
-                aria-label="Motivo do fecho"
+                placeholder="Nome (ex.: Jantar de Natal) ou motivo do fecho"
+                aria-label="Nome do evento ou motivo do fecho"
                 className="min-w-0 flex-1 rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm text-foreground sm:max-w-xs"
               />
-            )}
             {outro && (
               <label className="inline-flex items-center gap-1.5 text-sm text-foreground">
                 <input type="checkbox" checked={nosDois} onChange={(e) => setNosDois(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
@@ -326,6 +382,24 @@ export default function CalendarioAnual({
               </label>
             )}
             <div className="ml-auto flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={marcarEvento}
+                disabled={aGravar}
+                className="rounded-full bg-[#8e7cc3] px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+              >
+                Marcar evento
+              </button>
+              {algumEvento && (
+                <button
+                  type="button"
+                  onClick={apagarEvento}
+                  disabled={aGravar}
+                  className="rounded-full border border-border-strong px-4 py-1.5 text-sm font-semibold text-foreground disabled:opacity-50"
+                >
+                  Apagar evento
+                </button>
+              )}
               {algumAberto && (
                 <button
                   type="button"

@@ -14,6 +14,12 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   a dourado, dia fechado a preto, e em cada dia quantas pessoas da
   equipa estão de férias (tracejado = por aprovar). Por baixo, as férias
   de cada pessoa no ano, em dias úteis.
+- Disposição (pedido de 21 dez 2026, a partir do Excel dele): os dias da
+  semana em cima (a semana começa à segunda, 37 colunas), os meses à
+  esquerda e o número do dia em cada quadrado. Férias em cinzento-azulado
+  sóbrio com as iniciais da pessoa (uma pessoa) ou o número de pessoas
+  (várias); por aprovar com contorno tracejado. Os botões "Férias de"
+  mostram toda a equipa ou uma pessoa, com as iniciais ao lado do nome.
 - Fechar: tocar nos dias (Shift escolhe um intervalo), escrever o motivo
   e "Fechar o estúdio" (pode fechar também o outro estúdio). Usa a
   mesma tabela `dias_fechados` da Agenda: a Agenda e as Aulas deixam de

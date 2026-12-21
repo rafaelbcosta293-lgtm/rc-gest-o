@@ -8,7 +8,30 @@ import { fecharDiasDoAno, reabrirDiasDoAno } from './actions'
 
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
-const COLUNAS = Array.from({ length: 31 }, (_, i) => i + 1)
+// Como no calendário em Excel do Rafael (21 dez 2026): os dias da semana
+// em cima (a semana começa à segunda), os meses à esquerda e o número do
+// dia em cada quadrado. 37 colunas chegam para qualquer mês.
+const COLUNAS = Array.from({ length: 37 }, (_, i) => i)
+const LETRA_COLUNA = (c: number) => LETRA_DIA[(c + 1) % 7]
+
+// Iniciais de cada pessoa ("Rafael Costa" → "RC"); se duas pessoas derem
+// as mesmas, junta-se mais uma letra do último nome.
+function iniciaisDe(pessoas: [string, string][]): Map<string, string> {
+  const base = (nome: string, extra: number) => {
+    const partes = nome.trim().split(/\s+/)
+    const primeiro = partes[0] ?? ''
+    const ultimo = partes.length > 1 ? partes[partes.length - 1] : ''
+    return (primeiro.slice(0, 1) + ultimo.slice(0, 1 + extra) || primeiro.slice(0, 2 + extra)).toUpperCase()
+  }
+  const saida = new Map<string, string>()
+  for (const [id, nome] of pessoas) {
+    let extra = 0
+    let ini = base(nome, extra)
+    while ([...saida.values()].includes(ini) && extra < 3) ini = base(nome, ++extra)
+    saida.set(id, ini)
+  }
+  return saida
+}
 
 const diaLongo = (d: DiaAnual) => `${DIAS_SEMANA[d.semana]}, ${Number(d.data.slice(8, 10))} de ${NOMES_MES[Number(d.data.slice(5, 7)) - 1]}`
 const diaCurto = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
@@ -54,6 +77,7 @@ export default function CalendarioAnual({
     for (const d of todos) for (const p of d.ferias) m.set(p.perfilId, p.nome)
     return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt'))
   }, [todos])
+  const iniciais = useMemo(() => iniciaisDe(pessoas), [pessoas])
   const escolhidosSet = new Set(escolhidos)
   const diasEscolhidos = escolhidos.map((d) => porData.get(d)).filter((d): d is DiaAnual => !!d)
   const feriadosPorFechar = todos.filter((d) => d.feriado && !d.fechado).map((d) => d.data)
@@ -153,6 +177,9 @@ export default function CalendarioAnual({
                   pessoa === p.id ? 'bg-foreground text-background' : 'border border-border-subtle bg-surface text-foreground hover:bg-foreground/[.05]'
                 }`}
               >
+                {p.id && (
+                  <span className={`mr-1.5 text-[10px] font-bold ${pessoa === p.id ? 'opacity-70' : 'text-muted'}`}>{iniciais.get(p.id)}</span>
+                )}
                 {p.nome}
               </button>
             ))}
@@ -184,9 +211,9 @@ export default function CalendarioAnual({
       )}
 
       <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-card">
-        <table className="w-full min-w-[920px] table-fixed border-collapse select-none text-center">
+        <table className="w-full min-w-[1040px] table-fixed border-collapse select-none text-center">
           <colgroup>
-            <col className="w-14" />
+            <col className="w-12" />
             {COLUNAS.map((c) => (
               <col key={c} />
             ))}
@@ -195,65 +222,75 @@ export default function CalendarioAnual({
             <tr className="border-b border-border-subtle">
               <th className="sticky left-0 z-10 bg-surface" />
               {COLUNAS.map((c) => (
-                <th key={c} scope="col" className="py-1.5 text-[11px] font-semibold tabular-nums text-muted">
-                  {c}
+                <th
+                  key={c}
+                  scope="col"
+                  className={`py-1.5 text-[11px] font-semibold ${c % 7 >= 5 ? 'bg-foreground/[.06] text-foreground' : 'text-muted'}`}
+                >
+                  {LETRA_COLUNA(c)}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {meses.map((m) => (
-              <tr key={m.mes} className="border-b border-border-subtle/70 last:border-0">
-                <th scope="row" className="sticky left-0 z-10 bg-surface px-2 text-left text-xs font-semibold text-foreground">
-                  {m.nome.slice(0, 3)}
-                </th>
-                {COLUNAS.map((c) => {
-                  const d = m.dias[c - 1]
-                  if (!d) return <td key={c} className="bg-foreground/[.03]" />
-                  const sel = escolhidosSet.has(d.data)
-                  const ferias = pessoa ? d.ferias.filter((p) => p.perfilId === pessoa) : d.ferias
-                  const aprovados = ferias.filter((p) => p.estado === 'Aprovado').length
-                  const fundo = d.fechado
-                    ? 'bg-foreground text-background'
-                    : d.feriado
-                      ? 'bg-brand/30 text-foreground'
-                      : d.fimDeSemana
-                        ? 'bg-foreground/[.06] text-muted'
-                        : 'text-muted hover:bg-foreground/[.04]'
-                  return (
-                    <td key={c} className="border-l border-border-subtle/50 p-0">
-                      <button
-                        type="button"
-                        title={tituloDia(d)}
-                        aria-label={tituloDia(d)}
-                        aria-pressed={sel}
-                        onClick={(e) => escolher(d, e.shiftKey)}
-                        className={`relative flex h-10 w-full flex-col items-center justify-center gap-0.5 text-[10px] leading-none ${fundo} ${
-                          sel ? 'outline outline-2 -outline-offset-2 outline-brand' : ''
-                        }`}
-                      >
-                        <span className={`font-semibold ${d.data === hoje ? 'rounded-full bg-brand px-1 text-black' : ''}`}>{LETRA_DIA[d.semana]}</span>
-                        {ferias.length > 0 ? (
+            {meses.map((m) => {
+              const inicio = (m.dias[0].semana + 6) % 7
+              return (
+                <tr key={m.mes} className="border-b border-border-subtle/70 last:border-0">
+                  <th scope="row" className="sticky left-0 z-10 bg-surface px-2 text-left text-xs font-semibold text-foreground">
+                    {m.nome.slice(0, 3)}
+                  </th>
+                  {COLUNAS.map((c) => {
+                    const d = m.dias[c - inicio]
+                    if (!d) return <td key={c} className="border-l border-border-subtle/30 bg-foreground/[.045]" />
+                    const sel = escolhidosSet.has(d.data)
+                    const ferias = pessoa ? d.ferias.filter((p) => p.perfilId === pessoa) : d.ferias
+                    const aprovados = ferias.filter((p) => p.estado === 'Aprovado').length
+                    const deFerias = ferias.length > 0 && !d.fechado
+                    const fundo = d.fechado
+                      ? 'bg-foreground text-background'
+                      : d.feriado
+                        ? 'bg-brand/30 text-foreground'
+                        : deFerias && aprovados > 0
+                          ? 'bg-slate-500/25 text-foreground'
+                          : d.fimDeSemana
+                            ? 'bg-foreground/[.06] text-muted'
+                            : 'text-foreground/80 hover:bg-foreground/[.04]'
+                    const marca =
+                      ferias.length === 0 ? null : ferias.length === 1 ? iniciais.get(ferias[0].perfilId) : String(ferias.length)
+                    return (
+                      <td key={c} className="border-l border-border-subtle/50 p-0">
+                        <button
+                          type="button"
+                          title={tituloDia(d)}
+                          aria-label={tituloDia(d)}
+                          aria-pressed={sel}
+                          onClick={(e) => escolher(d, e.shiftKey)}
+                          className={`relative flex h-10 w-full flex-col items-center justify-center gap-0.5 leading-none ${fundo} ${
+                            sel ? 'outline outline-2 -outline-offset-2 outline-brand' : ''
+                          } ${ferias.length > 0 && aprovados === 0 ? 'outline-1 -outline-offset-4 outline-dashed outline-slate-500' : ''}`}
+                        >
                           <span
-                            className={`min-w-3.5 rounded-full px-1 text-[9px] font-bold tabular-nums ${
-                              aprovados > 0
-                                ? d.fechado
-                                  ? 'bg-background text-foreground'
-                                  : 'bg-foreground/80 text-background'
-                                : 'border border-dashed border-current'
+                            className={`text-[11px] font-semibold tabular-nums ${
+                              d.data === hoje ? 'rounded-full bg-brand px-1 text-black' : ''
                             }`}
                           >
-                            {pessoa ? '•' : ferias.length}
+                            {Number(d.data.slice(8, 10))}
                           </span>
-                        ) : (
-                          <span className="h-3" />
-                        )}
-                      </button>
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
+                          {marca ? (
+                            <span className={`text-[8px] font-bold tracking-tight ${ferias.length > 1 ? 'rounded-full bg-foreground/80 px-1 text-background' : ''}`}>
+                              {marca}
+                            </span>
+                          ) : (
+                            <span className="h-2" />
+                          )}
+                        </button>
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
@@ -262,8 +299,9 @@ export default function CalendarioAnual({
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground/[.08]" /> Fim de semana</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-brand/40" /> Feriado</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground" /> Estúdio fechado</span>
-        <span className="inline-flex items-center gap-1.5"><span className="rounded-full bg-foreground/80 px-1 text-[9px] font-bold text-background">2</span> Pessoas de férias</span>
-        <span className="inline-flex items-center gap-1.5"><span className="rounded-full border border-dashed border-current px-1 text-[9px] font-bold">1</span> Por aprovar</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-sm bg-slate-500/25 px-1 text-[9px] font-bold text-foreground">RC</span> De férias (iniciais)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-full bg-foreground/80 px-1 text-[9px] font-bold text-background">2</span> Várias pessoas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-sm border border-dashed border-slate-500 px-1 text-[9px] font-bold">RC</span> Por aprovar</span>
         <span>Toca nos dias para os escolher; com Shift escolhes um intervalo.</span>
       </div>
 

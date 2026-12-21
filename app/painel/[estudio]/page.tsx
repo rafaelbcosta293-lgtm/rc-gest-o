@@ -2,7 +2,10 @@ import NumeroQueConta from '@/components/NumeroQueConta'
 import Link from '@/components/LinkRapido'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { notFound } from 'next/navigation'
-import { UsersRound, CalendarX, ChevronDown, FileText } from 'lucide-react'
+import { UsersRound, FileText, Users, Wallet, AlertCircle, Bell, Cake, Target, type LucideIcon } from 'lucide-react'
+import ClientesSemTreinos from './ClientesSemTreinos'
+import CabecalhoDoDia from '@/components/CabecalhoDoDia'
+import { ehContaPartilhada } from '@/lib/data/acessos'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
@@ -11,35 +14,42 @@ import { proximoAniversario, idadeEm } from '@/lib/data/aniversarios'
 import AgendaConteudo from './agenda/AgendaConteudo'
 import type { AlertaRegistado } from '@/lib/supabase/database.types'
 
-// Cartão compacto e clicável para a linha de resumo do início do
-// estúdio — tudo numa só linha (ícone + valor + legenda), para a
-// agenda por baixo começar o mais cedo possível no ecrã; "extra" (ex.:
-// "de 60", nomes dos aniversariantes) não desaparece, só passa a dica
-// ao passar o rato em vez de ocupar uma linha própria.
-// Um número do resumo do estúdio: valor e legenda, numa célula da faixa
-// fina por cima da Agenda (toca-se para abrir o módulo). O que pede
-// atenção fica com o valor a vermelho.
+// Um número do resumo do estúdio, com o aspeto dos cartões da Visão
+// geral da Administração (pedido do dono, 21 dez 2026: o mesmo design em
+// todas as áreas): título pequeno com ícone e número grande e fino. Baixo
+// de propósito, para a Agenda continuar a começar cedo no ecrã. Toca-se
+// para abrir o módulo; o que pede atenção fica com o número a vermelho.
 function NumeroResumo({
   href,
   label,
   valor,
+  icone: Icone,
   extra,
   aviso = false,
+  destaque = false,
 }: {
   href: string
   label: string
   valor: string | number
+  icone: LucideIcon
   extra?: string
   aviso?: boolean
+  destaque?: boolean
 }) {
   return (
     <Link
       href={href}
       title={extra}
-      className="flex flex-col items-center justify-center gap-0.5 bg-surface px-2 py-2 text-center sm:flex-row sm:items-baseline sm:gap-1.5 sm:py-2.5"
+      className={`cartao-ligacao flex min-w-0 flex-col justify-between rounded-2xl px-3 py-2.5 shadow-card sm:px-4 sm:py-3 ${destaque ? 'text-zinc-900' : 'border border-border-subtle bg-surface'}`}
+      style={destaque ? { background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' } : undefined}
     >
-      <span className={`text-[17px] leading-none font-semibold tabular-nums ${aviso ? 'text-red-600' : 'text-foreground'}`}><NumeroQueConta valor={valor} /></span>
-      <span className="max-w-full text-[10px] leading-tight font-medium tracking-wide text-balance text-muted uppercase sm:truncate sm:text-[11px]">{label}</span>
+      <span className={`flex min-w-0 items-center gap-1 text-[10px] leading-tight font-semibold tracking-wider uppercase sm:text-[11px] ${destaque ? 'text-zinc-900/70' : 'text-muted'}`}>
+        <Icone className="h-3.5 w-3.5 shrink-0 max-sm:hidden" strokeWidth={2.25} />
+        <span className="line-clamp-2 sm:truncate">{label}</span>
+      </span>
+      <span className={`mt-1.5 block text-2xl leading-none font-light tracking-tight tabular-nums sm:text-[28px] ${aviso ? 'text-red-600' : destaque ? 'text-zinc-900' : 'text-foreground'}`}>
+        <NumeroQueConta valor={valor} />
+      </span>
     </Link>
   )
 }
@@ -64,8 +74,13 @@ export default async function EstudioPage({
   // pedir os seus próprios dados agora — em paralelo com os pedidos do
   // resumo abaixo — em vez de só começar depois de todos eles
   // terminarem (o que a tornaria uma 2ª leva sequencial).
+  // O aviso "clientes sem treinos marcados" só se sabe mais abaixo; vai
+  // para a linha dos avisos da Agenda por esta promessa, sem atrasar o
+  // arranque da Agenda.
+  const { promise: avisosPromise, resolve: entregarAvisos } = Promise.withResolvers<React.ReactNode>()
   const agendaPromise = AgendaConteudo({
     estudio,
+    avisos: avisosPromise,
     searchParams: sp,
     basePath: `/painel/${slug}`,
     mostrarVoltar: false,
@@ -105,6 +120,9 @@ export default async function EstudioPage({
   const leadsNovas = leadsNovasCount ?? 0
 
   const { ehGestao } = papeisDaSessao(sessao)
+  // Saudação com o primeiro nome, menos nas contas partilhadas dos
+  // estúdios ("Boa tarde, RC" não diz nada).
+  const primeiroNome = ehContaPartilhada(sessao.email ?? null) ? null : sessao.perfil?.nome?.trim().split(/\s+/)[0]
 
   // Todos os clientes (para os aniversários); as métricas de PT só
   // contam os clientes de PT.
@@ -134,6 +152,7 @@ export default async function EstudioPage({
     .filter((a) => a.regra_chave === 'cliente_sem_treino_agendado' && a.estado !== 'Adiado' && a.cliente_id)
     .map((a) => ({ id: a.cliente_id as string, nome: nomeCurtoDe(nomePorCliente.get(a.cliente_id as string) ?? a.titulo.split(':')[0]) }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
+  entregarAvisos(<ClientesSemTreinos clientes={semTreinos} slug={slug} />)
 
   // Aniversários: toda a gente, com ou sem mensalidade ativa (como na
   // página de Aniversários e no SMS automático), e o dia de hoje visto
@@ -174,52 +193,23 @@ export default async function EstudioPage({
 
   return (
     <div className="px-4 py-4 sm:px-6">
-      {/* Resumo do dia inteiro numa só linha (computador) — cada caixa é
-          só o essencial para uma leitura rápida; para mais pormenor
-          abre-se a pasta correspondente. Compacto de propósito, para a
-          agenda por baixo começar o mais cedo possível no ecrã. */}
-      {/* Os números do estúdio numa faixa fina (era uma fila de seis
-          cartões): a Agenda começa mais acima. */}
-      <div className="grid grid-cols-3 gap-px overflow-hidden rounded-2xl border border-border-subtle bg-border-subtle shadow-card lg:grid-cols-6">
-        <NumeroResumo href={`/painel/${slug}/clientes`} label="Clientes ativos" valor={ativos} />
-        <NumeroResumo href={`/painel/${slug}/pagamentos`} label="Pagamentos em dia" valor={emDiaCount} extra={`de ${totalPagamentos}`} />
-        <NumeroResumo href={`/painel/${slug}/pagamentos`} label="Pendências" valor={pendenciasTotais} aviso={pendenciasTotais > 0} />
-        <NumeroResumo href={`/painel/${slug}/alertas`} label="Alertas" valor={alertasVisiveis.length} aviso={alertasVisiveis.length > 0} />
+      <CabecalhoDoDia hoje={hojeEmLisboa()} nome={primeiroNome} contexto={estudio.nome} compacto />
+
+      {/* Os números do estúdio em cartões baixos, como na Visão geral. */}
+      <div className="rc-cascata mt-3 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+        <NumeroResumo href={`/painel/${slug}/clientes`} icone={Users} label="Clientes ativos" valor={ativos} destaque />
+        <NumeroResumo href={`/painel/${slug}/pagamentos`} icone={Wallet} label="Pagamentos em dia" valor={emDiaCount} extra={`de ${totalPagamentos}`} />
+        <NumeroResumo href={`/painel/${slug}/pagamentos`} icone={AlertCircle} label="Pendências" valor={pendenciasTotais} aviso={pendenciasTotais > 0} />
+        <NumeroResumo href={`/painel/${slug}/alertas`} icone={Bell} label="Alertas" valor={alertasVisiveis.length} aviso={alertasVisiveis.length > 0} />
         <NumeroResumo
           href={`/painel/${slug}/clientes/aniversarios`}
+          icone={Cake}
           label="Aniversários hoje"
           valor={aniversariantesHoje.length}
           extra={aniversariantesHoje.length > 0 ? aniversariantesHoje.map((c) => `${c.nome} (${c.idade})`).join(', ') : undefined}
         />
-        <NumeroResumo href={`/painel/${slug}/leads`} label="Leads novas" valor={leadsNovas} />
+        <NumeroResumo href={`/painel/${slug}/leads`} icone={Target} label="Leads novas" valor={leadsNovas} />
       </div>
-
-      {/* Clientes sem treinos marcados: um contador por cima da Agenda;
-          toca-se para ver os nomes (cada um abre a ficha do cliente). Some
-          sozinho quando o treino fica marcado. */}
-      {semTreinos.length > 0 && (
-        <details className="group mt-2">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full px-2 py-1 text-sm font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-300 [&::-webkit-details-marker]:hidden">
-            <CalendarX className="h-4 w-4 shrink-0" />
-            {semTreinos.length === 1 ? '1 cliente sem treinos marcados' : `${semTreinos.length} clientes sem treinos marcados`}
-            <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-          </summary>
-          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-1">
-            {semTreinos.map((c) => (
-              <Link
-                key={c.id}
-                href={`/painel/${slug}/clientes/${c.id}`}
-                className="ilha rounded-full border border-border-subtle bg-white px-2.5 py-1 text-xs font-semibold text-zinc-900"
-              >
-                {c.nome}
-              </Link>
-            ))}
-            <Link href={`/painel/${slug}/alertas?tipo=cliente_sem_treino_agendado`} className="px-1.5 text-xs font-medium text-muted underline underline-offset-2 hover:text-foreground">
-              Ver nos alertas
-            </Link>
-          </div>
-        </details>
-      )}
 
       <div className="mt-3">{await agendaPromise}</div>
     </div>

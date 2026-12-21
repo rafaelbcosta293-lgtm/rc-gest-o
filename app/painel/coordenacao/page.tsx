@@ -4,7 +4,9 @@ import { createClient } from '@/lib/supabase/server'
 import { getEstudios } from '@/lib/data/estudios'
 import { desbloquearCoordenacao } from './actions'
 import { areaBloqueada } from '@/lib/data/gate'
-import { PALETA } from '@/lib/data/constantes'
+import CabecalhoDoDia from '@/components/CabecalhoDoDia'
+import { getSessaoAtual } from '@/lib/data/sessao'
+import { ehContaPartilhada } from '@/lib/data/acessos'
 import PortaSenha from '@/components/PortaSenha'
 import StatCard from '@/components/StatCard'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -46,6 +48,8 @@ export default async function CoordenacaoPage({
   const concluidos = (checklistData ?? []).reduce((soma, c) => soma + c.concluidos, 0)
   const total = (checklistData ?? []).reduce((soma, c) => soma + c.total, 0)
   const sessoesHoje = (leadsHojeData ?? []).length
+  const sessao = await getSessaoAtual()
+  const primeiroNome = ehContaPartilhada(sessao.email) ? null : sessao.perfil?.nome?.trim().split(/\s+/)[0]
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
@@ -56,11 +60,18 @@ export default async function CoordenacaoPage({
         <ArrowLeft className="h-4 w-4" /> Trocar de conta
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Coordenação</h1>
-      <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
-        <span className="live-dot" aria-hidden />
-        {estudios.map((e) => e.nome).join(' e ')} · ao vivo
-      </p>
+      <div className="mt-3">
+        <CabecalhoDoDia
+          hoje={hoje}
+          nome={primeiroNome}
+          contexto={
+            <span className="inline-flex items-center gap-1.5">
+              <span className="live-dot" aria-hidden />
+              Coordenação · {estudios.map((e) => e.nome).join(' e ')}
+            </span>
+          }
+        />
+      </div>
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -68,24 +79,21 @@ export default async function CoordenacaoPage({
         </p>
       )}
 
-      <div className="rc-cascata bg-tech-grid mt-6 grid grid-cols-1 gap-3 rounded-2xl p-1 sm:grid-cols-2">
+      <div className="rc-cascata mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
         <StatCard
           icone={KeyRound}
-          cor={PALETA.neutro}
+          destaque
           label="Checklist hoje"
           valor={total > 0 ? `${concluidos}/${total}` : '—'}
           href="/painel/coordenacao/checklist"
         />
         <StatCard
           icone={CalendarCheck2}
-          cor={PALETA.roxo}
           label="Sessões experimentais hoje"
           valor={sessoesHoje}
           href="/painel/coordenacao/sessoes-experimentais"
         />
       </div>
-
-      
     </div>
   )
 }

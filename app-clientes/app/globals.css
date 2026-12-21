@@ -311,3 +311,52 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Movimento dos dados (21 dez 2026), o mesmo da gestão ───────────────
+   Pedido do dono: o design da Administração também na app do cliente.
+   Gráficos desenham-se da esquerda, barras crescem, cartões entram em
+   cascata, tudo abaixo de 1 s com a mesma curva. Nunca "both" nem
+   "forwards" (as folhas são position: fixed): "backwards" só segura o
+   início durante o atraso. Com "Reduzir movimento", nada corre. */
+:root {
+  --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rc-revela {
+    animation: rc-revela 900ms var(--curva-suave) backwards;
+    animation-delay: var(--atraso, 120ms);
+  }
+  .rc-cresce-x {
+    transform-origin: 0 50%;
+    animation: rc-cresce-x 700ms var(--curva-suave) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms + var(--atraso, 150ms));
+  }
+  .rc-cascata > * {
+    animation: rc-entra 520ms var(--curva-suave) backwards;
+  }
+  .rc-cascata > :nth-child(2) { animation-delay: 50ms; }
+  .rc-cascata > :nth-child(3) { animation-delay: 100ms; }
+  .rc-cascata > :nth-child(4) { animation-delay: 150ms; }
+  .rc-cascata > :nth-child(5) { animation-delay: 200ms; }
+  .rc-cascata > :nth-child(6) { animation-delay: 250ms; }
+  .rc-cascata > :nth-child(n + 7) { animation-delay: 300ms; }
+}
+@keyframes rc-revela {
+  from {
+    clip-path: inset(-12px 100% -12px -12px);
+  }
+  to {
+    clip-path: inset(-12px -12px -12px -12px);
+  }
+}
+@keyframes rc-cresce-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rc-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

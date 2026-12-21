@@ -19,6 +19,8 @@ import { COOKIE_AULAS_AGENDA, carregarAulasNaAgenda } from '@/lib/data/aulasNaAg
 import { cookies } from 'next/headers'
 import FiltroInstrutor from './FiltroInstrutor'
 import TreinosAMais from './TreinosAMais'
+import AlertaContactosAgendados from '@/components/AlertaContactosAgendados'
+import { listarContactosAgendados } from '@/lib/data/contactosAgendados'
 import { carregarTreinosAMais, mesesDoPeriodo } from '@/lib/data/treinosAMais'
 import type { LeadOpcao } from '@/components/CamposSessaoExperimental'
 import type { EventoAgenda, Estudio } from '@/lib/supabase/database.types'
@@ -239,6 +241,7 @@ export default async function AgendaConteudo({
   basePath,
   mostrarVoltar,
   extras,
+  avisos,
 }: {
   estudio: Pick<Estudio, 'id' | 'slug' | 'nome'>
   searchParams: { vista?: string; data?: string; pt?: string; error?: string }
@@ -248,6 +251,9 @@ export default async function AgendaConteudo({
   // "Relatório mensal" e "Equipa"): ficam no espaço livre da barra,
   // antes do zoom.
   extras?: React.ReactNode
+  // Avisos de quem embute a Agenda (o Início põe aqui "clientes sem
+  // treinos marcados"): entram na mesma linha dos outros avisos.
+  avisos?: React.ReactNode | Promise<React.ReactNode>
 }) {
   const slug = estudio.slug
   const { vista: vistaParam, data: dataParam, pt: ptFiltro, error } = searchParams
@@ -318,6 +324,7 @@ export default async function AgendaConteudo({
     diasFechados,
     aulasNaAgenda,
     treinosAMais,
+    contactosAgendados,
   ] = await Promise.all([
     getEquipaDoEstudio(supabase, estudio.id),
     supabase
@@ -341,7 +348,11 @@ export default async function AgendaConteudo({
       : Promise.resolve([]),
     // Clientes com mais treinos marcados no mês do que o pack pago.
     carregarTreinosAMais(supabase, estudio.id, mesesDoPeriodo(inicio, fimExclusivo)),
+    // Leads que pediram contacto a uma hora: o alerta vermelho fica na
+    // linha dos avisos em vez de uma faixa no topo.
+    listarContactosAgendados(supabase),
   ])
+  const avisosDoInicio = await avisos
   // Conta pessoal (fora das 4 contas fixas do negócio — ver ehContaFixa)
   // só pode VER a Agenda: sem botão de criar, sem arrastar para criar/
   // mover/redimensionar (ver AgendaInterativa.tsx) — a escrita já fica
@@ -496,24 +507,25 @@ export default async function AgendaConteudo({
         </div>
       )}
 
-      {vista !== 'mes' && (semInstrutor > 0 || semPlano > 0) && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-red-700 dark:text-red-300">
-          {semInstrutor > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <UserX className="h-3.5 w-3.5 shrink-0" />
-              {semInstrutor === 1 ? '1 treino sem instrutor' : `${semInstrutor} treinos sem instrutor`}
-            </span>
-          )}
-          {semPlano > 0 && (
-            <span className="inline-flex items-center gap-1">
-              <ClipboardX className="h-3.5 w-3.5 shrink-0" />
-              {semPlano === 1 ? '1 treino sem plano de treino' : `${semPlano} treinos sem plano de treino`} (até amanhã)
-            </span>
-          )}
-        </p>
-      )}
-
-      <TreinosAMais grupos={treinosAMais} slug={slug} />
+      {/* Todos os avisos numa só linha (pedido do dono, 21 dez 2026: a página
+          mais limpa). Cada um abre a sua lista por cima da página. */}
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold empty:hidden">
+        {avisosDoInicio}
+        <AlertaContactosAgendados contactosIniciais={contactosAgendados} apenasEstudio={slug} modo="linha" />
+        {vista !== 'mes' && semInstrutor > 0 && (
+          <span className="inline-flex items-center gap-1 text-red-700 dark:text-red-300">
+            <UserX className="h-3.5 w-3.5 shrink-0" />
+            {semInstrutor === 1 ? '1 treino sem instrutor' : `${semInstrutor} treinos sem instrutor`}
+          </span>
+        )}
+        {vista !== 'mes' && semPlano > 0 && (
+          <span className="inline-flex items-center gap-1 text-red-700 dark:text-red-300">
+            <ClipboardX className="h-3.5 w-3.5 shrink-0" />
+            {semPlano === 1 ? '1 treino sem plano de treino' : `${semPlano} treinos sem plano de treino`} (até amanhã)
+          </span>
+        )}
+        <TreinosAMais grupos={treinosAMais} slug={slug} />
+      </div>
 
       {error && (
         <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">

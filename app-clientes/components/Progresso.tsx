@@ -1,4 +1,5 @@
 import { ArrowDownRight, ArrowUpRight, ClipboardList, Minus } from 'lucide-react'
+import NumeroQueConta from '@/components/NumeroQueConta'
 import GraficoLinha from '@/components/GraficoLinha'
 import { Cartao, Seccao, Vazio } from '@/components/ui'
 import type { Avaliacao, Presenca } from '@/lib/dados'
@@ -91,12 +92,12 @@ export default async function Progresso() {
                 <p className="font-semibold">Última avaliação</p>
                 <p className="text-sm text-muted">{dataCurta(ultima.data, hoje)}</p>
               </div>
-              <dl className="mt-3 grid grid-cols-2 gap-2.5">
+              <dl className="rc-cascata mt-3 grid grid-cols-2 gap-2.5">
                 {principais.map((m) => (
                   <div key={m.rotulo} className="rounded-xl bg-soft p-3.5">
                     <dt className="text-xs font-medium text-muted">{m.rotulo}</dt>
                     <dd className="mt-1 text-2xl leading-none font-bold tabular-nums">
-                      {num(m.v)}
+                      <NumeroQueConta valor={num(m.v)} />
                       {m.v != null && m.u && <span className="ml-1 text-sm font-semibold text-muted">{m.u}</span>}
                     </dd>
                     {varias && <Variacao valor={m.d} unidade={m.u} bom={m.bom} />}
@@ -186,7 +187,7 @@ export default async function Progresso() {
                 {objetivo != null && <p className="text-xs font-medium text-muted">Objetivo: {objetivo}</p>}
               </div>
               <p className="mt-1 text-2xl leading-none font-bold tabular-nums">
-                {feitas} <span className="text-sm font-semibold text-muted">{feitas === 1 ? 'presença' : 'presenças'}</span>
+                <NumeroQueConta valor={feitas} /> <span className="text-sm font-semibold text-muted">{feitas === 1 ? 'presença' : 'presenças'}</span>
               </p>
               {objetivo != null && (
                 <>
@@ -195,7 +196,7 @@ export default async function Progresso() {
                     role="img"
                     aria-label={`${feitas} de ${objetivo} presenças do objetivo deste mês`}
                   >
-                    <div className="h-full rounded-full bg-brand-strong" style={{ width: `${Math.min(100, (feitas / objetivo) * 100)}%` }} />
+                    <div className="rc-cresce-x h-full rounded-full bg-brand-strong" style={{ width: `${Math.min(100, (feitas / objetivo) * 100)}%` }} />
                   </div>
                   <p className="mt-2 text-xs leading-snug text-muted">
                     {feitas >= objetivo ? 'Objetivo atingido. Continue assim!' : `Faltam ${objetivo - feitas} para igualar a sua média dos últimos meses.`}
@@ -205,7 +206,7 @@ export default async function Progresso() {
             </div>
             <p className="mt-4 text-sm text-muted">Presenças nos últimos {plural(meses.length, 'mês', 'meses')}</p>
             <ul className="mt-3 space-y-3">
-              {meses.map((m) => (
+              {meses.map((m, i) => (
                 <li key={m.mes}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="font-medium first-letter:uppercase">{nomeMes(m.mes)}</span>
@@ -215,7 +216,7 @@ export default async function Progresso() {
                     </span>
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-soft">
-                    <div className="h-full rounded-full bg-ink" style={{ width: `${(m.presentes / maximo) * 100}%` }} />
+                    <div className="rc-cresce-x h-full rounded-full bg-ink" style={{ width: `${(m.presentes / maximo) * 100}%`, ['--i' as string]: i }} />
                   </div>
                 </li>
               ))}

@@ -12,6 +12,15 @@ export function horaLisboa(agora: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(agora)
 }
 
+// "Bom dia" / "Boa tarde" / "Boa noite", pela hora de Lisboa (como na
+// gestão).
+export function saudacao(agora: Date = new Date()): string {
+  const h = Number(horaLisboa(agora).slice(0, 2))
+  if (h >= 5 && h < 13) return 'Bom dia'
+  if (h >= 13 && h < 20) return 'Boa tarde'
+  return 'Boa noite'
+}
+
 const meioDia = (dia: string) => new Date(`${dia}T12:00:00Z`)
 
 export function somarDias(dia: string, n: number): string {

@@ -93,3 +93,35 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   hora (4 semanas, 6h–21h) e mensalidades em dia = clientes não Inativos
   menos os em atraso (a mesma conta do menu). Por baixo continuam os
   três gráficos dos dois estúdios lado a lado.
+
+## O design da Administração em toda a gestão e na app do cliente (21 de dezembro de 2026)
+
+- Pedido do Rafael: o mesmo design da Administração na Fátima, em Leiria,
+  na Coordenação e na app do cliente.
+- Cabeçalho das páginas iniciais (`components/CabecalhoDoDia.tsx`): data
+  por extenso e "Bom dia / Boa tarde / Boa noite", com o primeiro nome
+  (nas contas partilhadas, só a saudação). Usado na Visão geral, no início
+  de cada estúdio (mais baixo, `compacto`) e na Coordenação.
+- `components/StatCard.tsx` tem o aspeto dos cartões da Visão geral: título
+  pequeno com ícone, número grande e fino, variação com seta; `destaque`
+  pinta-o a dourado. Muda de uma vez a Coordenação, os relatórios, a
+  Retenção e a Equipa operacional.
+- Início do estúdio: os seis números passaram da faixa fina para cartões
+  baixos (o primeiro dourado), em 3 colunas no telemóvel e 6 no
+  computador; a Agenda continua logo por baixo.
+- App do cliente: "Bom dia / Boa tarde / Boa noite" no Hoje (`saudacao` em
+  `lib/datas.ts`), o mesmo movimento (`rc-revela`, `rc-cresce-x`,
+  `rc-cascata` no fim de `app/globals.css`) e os números da avaliação e das
+  presenças a contar (`components/NumeroQueConta.tsx`, cópia do da gestão).
+
+## Avisos da Agenda numa só linha (21 de dezembro de 2026)
+
+Pedido do Rafael: as faixas das leads por contactar empilhavam-se no topo e
+empurravam a página. Agora, no Início e na Agenda de cada estúdio, ficam
+todos na mesma linha por cima da Agenda: clientes sem treinos marcados
+(`app/painel/[estudio]/ClientesSemTreinos.tsx`), leads por contactar (vermelho
+a piscar, `AlertaContactosAgendados` com `modo="linha"`), treinos sem
+instrutor, treinos sem plano e clientes com mais treinos do que o pack
+(`TreinosAMais`). Cada aviso abre a sua lista por cima da página, sem a
+empurrar. Nas outras páginas (e na Administração e Coordenação) as leads por
+contactar ficam numa única faixa fina, que abre a lista ao tocar.

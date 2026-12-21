@@ -11,7 +11,6 @@ import {
   carregarVisaoGeral,
   lerPeriodo,
   PERIODOS,
-  saudacao,
   variacaoPct,
   DIAS_SEMANA,
   HORA_INICIO,
@@ -22,6 +21,7 @@ import { corGraficoEstudio } from '@/lib/data/constantes'
 import PortaSenha from '@/components/PortaSenha'
 import GraficoEvolucao from '@/components/GraficoEvolucao'
 import NumeroQueConta from '@/components/NumeroQueConta'
+import CabecalhoDoDia from '@/components/CabecalhoDoDia'
 import AnelProgresso from '@/components/AnelProgresso'
 import { BarraOpcoes } from '@/components/Barra'
 import GraficoReceitaDespesas from './GraficoReceitaDespesas'
@@ -34,16 +34,6 @@ import GraficoReceitaDespesas from './GraficoReceitaDespesas'
 const eur = (v: number) => formatarValor(v, 'eur')
 const cartao = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
 const titulo = 'text-[11px] font-semibold uppercase tracking-wider text-muted'
-
-function horaEmLisboa(): number {
-  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', hourCycle: 'h23' }).format(new Date()))
-}
-
-function dataPorExtenso(hoje: string): string {
-  const d = new Date(`${hoje}T12:00:00Z`)
-  const txt = new Intl.DateTimeFormat('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d)
-  return txt.charAt(0).toUpperCase() + txt.slice(1)
-}
 
 // Mini linha de tendência, com área por baixo, para os cartões de cima.
 function Tendencia({ valores, escuro = false }: { valores: number[]; escuro?: boolean }) {
@@ -149,20 +139,15 @@ export default async function AdminPage({
         <ArrowLeft className="h-4 w-4" /> Trocar de conta
       </Link>
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <p className="text-sm text-muted">{dataPorExtenso(hoje)}</p>
-          <h1 className="mt-0.5 text-3xl font-bold tracking-tight text-foreground">
-            {saudacao(horaEmLisboa())}
-            {primeiroNome ? `, ${primeiroNome}` : ''}
-          </h1>
-        </div>
-        {estudio && (
-          <div className="flex flex-wrap items-center gap-2">
-            <BarraOpcoes opcoes={estudios.map((e) => ({ href: ligacao({ estudio: e.slug }), rotulo: e.nome, ativo: e.id === estudio.id }))} />
-            <BarraOpcoes opcoes={PERIODOS.map((p) => ({ href: ligacao({ periodo: p.id }), rotulo: p.rotulo, ativo: p.id === periodo }))} />
-          </div>
-        )}
+      <div className="mt-3">
+        <CabecalhoDoDia hoje={hoje} nome={primeiroNome}>
+          {estudio && (
+            <>
+              <BarraOpcoes opcoes={estudios.map((e) => ({ href: ligacao({ estudio: e.slug }), rotulo: e.nome, ativo: e.id === estudio.id }))} />
+              <BarraOpcoes opcoes={PERIODOS.map((p) => ({ href: ligacao({ periodo: p.id }), rotulo: p.rotulo, ativo: p.id === periodo }))} />
+            </>
+          )}
+        </CabecalhoDoDia>
       </div>
 
       {error && (

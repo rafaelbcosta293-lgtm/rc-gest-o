@@ -43,7 +43,7 @@ export default function GraficoLinha({ titulo, pontos, unidade, hoje, casas = 1 
         {titulo}
         {unidade && <span className="font-normal"> ({unidade})</span>}
       </figcaption>
-      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="mt-1 block h-auto w-full overflow-visible" role="img" aria-label={descricao}>
+      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="rc-revela mt-1 block h-auto w-full overflow-visible" role="img" aria-label={descricao}>
         <line x1={M.esq} x2={LARGURA - M.dir} y1={ALTURA - M.baixo} y2={ALTURA - M.baixo} className="stroke-track" strokeWidth={1} />
         <path d={caminho} fill="none" className="stroke-ink" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {ps.map((p) => (

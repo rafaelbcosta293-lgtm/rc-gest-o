@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { Info } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Info } from 'lucide-react'
 import Sparkline from './Sparkline'
 import NumeroQueConta from './NumeroQueConta'
 import Link from './LinkRapido'
@@ -7,13 +7,15 @@ import { ChevronRight } from 'lucide-react'
 
 type Tendencia = { valor: number; label?: string }
 
-// Cartão de métrica ao estilo "painel técnico": número grande a mono
-// (alinhamento tabular, não dança quando muda), badge de ícone, seta de
-// tendência e um traço de histórico opcional — a unidade visual repetida
-// nos dashboards (Administração, Coordenação, início do estúdio).
+// Cartão de métrica com o aspeto da Visão geral da Administração (guia
+// visual do dono, 21 dez 2026): título pequeno com o ícone, número grande
+// e fino (algarismos tabulares, não dança quando muda), variação com seta
+// e um traço de histórico opcional. "destaque" pinta-o a dourado, para o
+// número principal de um painel. É a unidade repetida em todos os
+// painéis (Administração, estúdios, Coordenação).
 export default function StatCard({
   icone: Icone,
-  cor = { bg: 'var(--accent-soft)', tx: 'var(--accent)' },
+  destaque = false,
   label,
   valor,
   sufixo,
@@ -25,7 +27,10 @@ export default function StatCard({
   href,
 }: {
   icone?: LucideIcon
+  // Já não pinta o ícone (ficou do aspeto antigo); aceite para não
+  // obrigar a mudar quem o passa.
   cor?: { bg: string; tx: string }
+  destaque?: boolean
   label: string
   valor: string | number
   sufixo?: string
@@ -43,65 +48,71 @@ export default function StatCard({
   href?: string
 }) {
   const subiu = tendencia ? tendencia.valor > 0 : null
-  const corTendencia =
-    subiu === null
+  const bom = subiu === null ? null : (subiu && !tendenciaInvertida) || (!subiu && tendenciaInvertida)
+  const corTendencia = destaque
+    ? 'text-zinc-900'
+    : bom === null
       ? 'text-muted'
-      : (subiu && !tendenciaInvertida) || (!subiu && tendenciaInvertida)
-        ? 'text-emerald-600 dark:text-emerald-400'
+      : bom
+        ? 'text-accent'
         : 'text-red-600 dark:text-red-400'
+  const tom = destaque ? 'text-zinc-900/70' : 'text-muted'
+  const SetaTendencia = subiu ? ArrowUpRight : ArrowDownRight
 
   const conteudo = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {Icone && (
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-              style={{ background: cor.bg, color: cor.tx }}
-            >
-              <Icone className="h-4 w-4" strokeWidth={2.25} />
+        <span className={`flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${tom}`}>
+          {aoVivo && <span className="live-dot" aria-hidden />}
+          {Icone && <Icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />}
+          <span className="min-w-0">{label}</span>
+          {formula && (
+            <span title={formula} aria-label={`Fórmula: ${formula}`} tabIndex={0} className="cursor-help">
+              <Info className="h-3 w-3" strokeWidth={2} />
             </span>
           )}
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted">
-            {aoVivo && <span className="live-dot" aria-hidden />}
-            {label}
-            {formula && (
-              <span title={formula} aria-label={`Fórmula: ${formula}`} tabIndex={0} className="cursor-help">
-                <Info className="h-3 w-3" strokeWidth={2} />
-              </span>
-            )}
-          </span>
-        </div>
+        </span>
         {historico && historico.length > 1 && <Sparkline valores={historico} />}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-        <span className="font-mono text-[1.75rem] font-bold leading-none tracking-tight tabular-nums text-foreground">
+      <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+        <span className={`text-[28px] leading-none font-light tracking-tight tabular-nums sm:text-[32px] ${destaque ? 'text-zinc-900' : 'text-foreground'}`}>
           <NumeroQueConta valor={valor} />
         </span>
-        {sufixo && <span className="min-w-0 text-sm font-medium text-muted">{sufixo}</span>}
+        {sufixo && <span className={`min-w-0 text-sm font-medium ${tom}`}>{sufixo}</span>}
       </div>
 
       {tendencia && (
-        <p className={`mt-1.5 text-xs font-semibold ${corTendencia}`}>
-          {subiu ? '▲' : '▼'} {Math.abs(tendencia.valor)}
-          {tendencia.label ? ` ${tendencia.label}` : '%'}
+        <p className={`mt-1.5 inline-flex items-center text-xs font-semibold ${corTendencia}`}>
+          <SetaTendencia className="h-3.5 w-3.5" strokeWidth={2.5} />
+          {Math.abs(tendencia.valor)}
+          {tendencia.label ? ` ${tendencia.label}` : ' %'}
         </p>
       )}
     </>
   )
+
+  const fundo = destaque
+    ? 'rounded-2xl p-4 text-zinc-900 shadow-card sm:p-5'
+    : 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
+  const dourado = destaque ? { background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' } : undefined
 
   if (href) {
     return (
       <Link
         href={href}
         title={`Abrir ${label.toLowerCase()}`}
-        className="cartao-ligacao group relative block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-colors hover:border-brand/50 hover:bg-brand/[.04]"
+        className={`cartao-ligacao group relative block transition-colors ${fundo} ${destaque ? '' : 'hover:border-brand/50'}`}
+        style={dourado}
       >
         {conteudo}
-        <ChevronRight className="absolute right-3 bottom-3 h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+        <ChevronRight className={`absolute right-3 bottom-3 h-4 w-4 transition-transform group-hover:translate-x-0.5 ${destaque ? 'text-zinc-900/60' : 'text-muted group-hover:text-foreground'}`} />
       </Link>
     )
   }
-  return <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">{conteudo}</div>
+  return (
+    <div className={fundo} style={dourado}>
+      {conteudo}
+    </div>
+  )
 }

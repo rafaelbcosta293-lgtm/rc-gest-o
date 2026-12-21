@@ -3,8 +3,9 @@ import { ChevronDown, TriangleAlert } from 'lucide-react'
 import { textoAviso, type AvisoTreinosAMais } from '@/lib/data/treinosAMais'
 
 // Aviso da Agenda: clientes com mais treinos marcados no mês do que o pack
-// pago permite (regra em lib/data/treinosAMais.ts). Fechado por omissão;
-// abre a lista, com o nome a levar à ficha do cliente.
+// pago permite (regra em lib/data/treinosAMais.ts). Um aviso na linha de
+// avisos da Agenda (pedido do dono, 21 dez 2026: tudo na mesma linha);
+// tocar abre a lista por cima da página, com o nome a levar à ficha.
 export default function TreinosAMais({
   grupos,
   slug,
@@ -14,21 +15,15 @@ export default function TreinosAMais({
 }) {
   if (grupos.length === 0) return null
   return (
-    <div className="mt-1.5 space-y-1.5">
+    <>
       {grupos.map(({ mes, avisos }) => (
-        <details
-          key={mes}
-          className="group rounded-xl border border-[#fee685] bg-[#fffbeb] text-xs text-[#7b3306] dark:border-[#7b3306] dark:bg-[#461901]/60 dark:text-[#fee685]"
-        >
-          <summary className="flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 font-semibold select-none [&::-webkit-details-marker]:hidden">
+        <details key={mes} className="group relative">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[#973c00] select-none dark:text-[#ffd230] [&::-webkit-details-marker]:hidden">
             <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
-            <span className="min-w-0 flex-1">
-              {avisos.length === 1 ? '1 cliente' : `${avisos.length} clientes`} com mais treinos marcados do que o pack em{' '}
-              {avisos[0].mes}
-            </span>
+            {avisos.length === 1 ? '1 cliente' : `${avisos.length} clientes`} com mais treinos do que o pack em {avisos[0].mes}
             <ChevronDown className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-180" />
           </summary>
-          <ul className="divide-y divide-[#fee685] border-t border-[#fee685] px-3 dark:divide-[#7b3306] dark:border-[#7b3306]">
+          <ul className="absolute top-full left-0 z-40 mt-1.5 w-[min(92vw,34rem)] divide-y divide-[#fee685] rounded-xl border border-[#fee685] bg-[#fffbeb] px-3 font-normal text-[#7b3306] shadow-xl dark:divide-[#7b3306] dark:border-[#7b3306] dark:bg-[#461901] dark:text-[#fee685]">
             {avisos.map((a) => (
               <li key={a.clienteId} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 py-1.5">
                 <Link href={`/painel/${slug}/clientes/${a.clienteId}`} className="font-semibold underline-offset-2 hover:underline">
@@ -41,6 +36,6 @@ export default function TreinosAMais({
           </ul>
         </details>
       ))}
-    </div>
+    </>
   )
 }

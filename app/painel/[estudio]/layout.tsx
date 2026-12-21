@@ -153,7 +153,7 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
           lugar; só uma, com ambas dentro, as mantém empilhadas). */}
       <div className="sticky top-0 z-10 flex flex-col">
         <BarraSmsGatewayOffline estadosIniciais={estadosBanner} apenasEstudio={slug} />
-        <AlertaContactosAgendados contactosIniciais={contactosAgendados} apenasEstudio={slug} />
+        <AlertaContactosAgendados contactosIniciais={contactosAgendados} apenasEstudio={slug} semFaixaNaAgenda />
         {/* Em Suspense: o aviso tem a sua própria consulta e, sem isto, a
             página inteira só era enviada depois de ela responder. Assim a
             página sai logo e o aviso entra quando chegar. */}

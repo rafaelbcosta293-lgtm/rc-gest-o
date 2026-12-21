@@ -5,7 +5,7 @@ import CartaoAviso from '@/components/CartaoAviso'
 import ConfirmarConsulta from '@/components/ConfirmarConsulta'
 import RegistarPresenca from '@/components/RegistarPresenca'
 import { aulasParaReservar, avisosPorResponder, consultasMarcadas, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, presencaDeAgora } from '@/lib/dados'
-import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual, somarDias } from '@/lib/datas'
+import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual, saudacao, somarDias } from '@/lib/datas'
 import { pedeConfirmacao } from '@/lib/nutricao'
 
 // Hoje: só o que o cliente usa. Os avisos do estúdio por responder, a
@@ -40,10 +40,12 @@ export default async function HojePage() {
   const comecou = !!presenca && presenca.sessao.hora <= horaLisboa(agora)
 
   return (
-    <div>
+    <div className="rc-cascata">
       <header className="pt-3">
         <p className="text-sm text-muted first-letter:uppercase">{diaLongo(hoje)}</p>
-        <h1 className="mt-0.5 text-[1.7rem] leading-tight font-bold tracking-tight">Olá, {conta.nome}</h1>
+        <h1 className="mt-0.5 text-[1.7rem] leading-tight font-bold tracking-tight">
+          {saudacao(agora)}, {conta.nome}
+        </h1>
       </header>
 
       {avisos

@@ -127,7 +127,7 @@ export default async function MarcacoesPage() {
           </Vazio>
         </div>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <ul className="rc-cascata mt-4 space-y-3">
           {marcacoes.map((m) => (
             <li key={m.chave}>
               <Cartao className={`px-4 pt-4 pb-2.5 ${m.cancelada ? 'bg-soft/70' : ''}`}>

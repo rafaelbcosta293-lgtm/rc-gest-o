@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { Info } from 'lucide-react'
 import Sparkline from './Sparkline'
+import NumeroQueConta from './NumeroQueConta'
 import Link from './LinkRapido'
 import { ChevronRight } from 'lucide-react'
 
@@ -76,7 +77,7 @@ export default function StatCard({
 
       <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
         <span className="font-mono text-[1.75rem] font-bold leading-none tracking-tight tabular-nums text-foreground">
-          {valor}
+          <NumeroQueConta valor={valor} />
         </span>
         {sufixo && <span className="min-w-0 text-sm font-medium text-muted">{sufixo}</span>}
       </div>
@@ -95,7 +96,7 @@ export default function StatCard({
       <Link
         href={href}
         title={`Abrir ${label.toLowerCase()}`}
-        className="group relative block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-colors hover:border-brand/50 hover:bg-brand/[.04]"
+        className="cartao-ligacao group relative block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-colors hover:border-brand/50 hover:bg-brand/[.04]"
       >
         {conteudo}
         <ChevronRight className="absolute right-3 bottom-3 h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />

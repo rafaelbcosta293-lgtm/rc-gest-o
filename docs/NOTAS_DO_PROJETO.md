@@ -68,7 +68,7 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (75 ficheiros, 639 testes),
+`npx eslint app components lib`, `npx vitest run` (78 ficheiros, 656 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
@@ -446,6 +446,58 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   havia. Os pedidos de férias continuam a aprovar-se na página Férias
   de cada estúdio.
 
+## Renovação visual: animações e Visão geral (21 de dezembro de 2026)
+
+- Pedido do Rafael, a partir de um guia visual feito noutra conversa
+  ("RC Gestão — Guia visual e prompt para Claude Code"). Decisões dele:
+  ficam as cores e a letra atuais (dourado da marca, letra do sistema);
+  sem barra lateral; sem previsões nem coortes ("é a condição que temos").
+  Avançam por fases: 1 (movimento) e 2 (Visão geral) feitas; 3 (barra
+  de baixo em vidro no telemóvel, saudação, ficha lateral) e 4 (Equipa)
+  ficam para depois.
+- **Movimento** (fim de `app/globals.css`, "Movimento dos dados"): curva
+  `--curva-suave`, nada passa de 1 s, tudo dentro de
+  `prefers-reduced-motion: no-preference`. Gráficos de linha revelam-se
+  da esquerda (`rc-revela`), barras crescem (`rc-cresce`,
+  `rc-cresce-baixo`, `rc-cresce-x`), anéis enchem (`rc-enche`), células
+  aparecem (`rc-surge`), grelhas de cartões entram em cascata
+  (`rc-cascata`). Os números contam (`components/NumeroQueConta.tsx`)
+  só quando se navega dentro da app: no primeiro carregamento aparecem
+  logo. O seletor segmentado tem uma pastilha que desliza
+  (`components/IndicadorSegmento.tsx`). O carregamento mostra um
+  esqueleto com brilho (`app/painel/loading.tsx`). Nunca `forwards` nem
+  `both` em transformações (ver "Aspeto").
+- **Visão geral** (`app/painel/admin/page.tsx`, dados em
+  `lib/data/visaoGeral.ts`): um estúdio de cada vez (nunca somados),
+  Mês / Trimestre / Ano. O período em curso compara-se com o mesmo
+  pedaço do anterior (dezembro até dia 21 contra novembro até dia 21).
+  Cartões: Receita (todas as entradas, como em `receita.ts`), Clientes
+  ativos (comparação pelas fotografias diárias desde 31 out 2026), Leads
+  (sem comparação antes da primeira lead do estúdio), Pagamentos em
+  atraso. Receita e despesas de 12 meses (o mês em curso fica fora da
+  linha do saldo), "Para hoje", funil das leads de 90 dias, ocupação por
+  hora (4 semanas, 6h–21h) e mensalidades em dia = clientes não Inativos
+  menos os em atraso (a mesma conta do menu). Por baixo continuam os
+  três gráficos dos dois estúdios lado a lado.
+
+## Data de saída dos clientes (21 de dezembro de 2026)
+
+- Pedido do Rafael: a data em que o cliente sai fica registada. Ao passar
+  a Inativo, a base grava `clientes.saiu_em` (hoje em Lisboa, se estava
+  vazio) e uma linha em `clientes_saidas` (data de saída); ao voltar,
+  `saiu_em` limpa-se e a linha ganha a data de regresso (gatilho
+  `trg_saida_cliente`). Num serviço (`clientes_servicos`), o mesmo para
+  `saiu_em`. Os clientes de teste não entram em `clientes_saidas`.
+- Os 273 clientes que já estavam Inativos antes disto não têm data de
+  saída. Pôr-lhes uma data estimada (por exemplo, o fim do último
+  pagamento) só com o OK dele.
+
+## Equipa: o que ele já decidiu para a fase 4 (21 de dezembro de 2026)
+
+- 22 dias de férias por ano, por pessoa.
+- Faltas da equipa justificadas e injustificadas, em separado.
+- Fotos e documentos de cada pessoa.
+
 ## SMS
 
 - Saem de um telemóvel em cada estúdio. Fila `public.sms_avulsos`, processada
@@ -606,6 +658,10 @@ papel), Argent (a app é web e já se testa num browser) e Superpowers (opcional
 para uma funcionalidade grande).
 
 ## Por decidir (à espera do Rafael)
+
+- Renovação visual: fases 3 (telemóvel) e 4 (Equipa) depois de ver as
+  fases 1 e 2 publicadas.
+- Data de saída estimada para os 273 clientes já Inativos.
 
 - Aprovar o texto do SMS de recurso dos avisos de horário e ligar o envio
   (`config.app_avisos_sms`).

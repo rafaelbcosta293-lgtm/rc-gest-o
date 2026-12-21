@@ -35,6 +35,7 @@ const TABELAS: Record<string, string[]> = {
   checklist_respostas: ['id'],
   clientes: ['id'],
   clientes_sem_agendamento: ['cliente_id'],
+  clientes_saidas: ['id'],
   config: ['chave'],
   config_assiduidade: ['perfil_id'],
   despesa_categorias: ['id'],

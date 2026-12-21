@@ -1461,3 +1461,173 @@ body {
     --border-strong: rgba(24, 24, 27, 0.5);
   }
 }
+
+/* ── Movimento dos dados (21 dez 2026, guia visual do dono) ─────────────
+   Os gráficos "ganham vida" quando aparecem: linhas desenham-se da
+   esquerda para a direita, barras crescem da base, anéis enchem, os
+   cartões de um painel entram uns atrás dos outros. Tudo com a mesma
+   curva (arranque rápido, paragem suave) e abaixo de 1 s. Nenhuma fica
+   aplicada no fim (nada de "both"/"forwards" — ver a nota sobre a
+   Agenda mais acima): "backwards" só segura o estado inicial durante o
+   atraso. Com "Reduzir movimento" no aparelho, nada disto corre. */
+:root {
+  --curva-suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Um gráfico de linhas inteiro revela-se da esquerda para a direita. */
+  .rc-revela {
+    animation: rc-revela 900ms var(--curva-suave) backwards;
+    animation-delay: var(--atraso, 120ms);
+  }
+  /* Barras verticais (SVG ou caixas): crescem a partir da base. */
+  .rc-cresce {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: rc-cresce 650ms var(--curva-suave) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms + var(--atraso, 150ms));
+  }
+  /* Barras abaixo do zero (despesas): crescem para baixo. */
+  .rc-cresce-baixo {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    animation: rc-cresce 650ms var(--curva-suave) backwards;
+    animation-delay: calc(var(--i, 0) * 40ms + var(--atraso, 200ms));
+  }
+  /* Barras horizontais: crescem da esquerda. */
+  .rc-cresce-x {
+    transform-origin: 0 50%;
+    animation: rc-cresce-x 700ms var(--curva-suave) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms + var(--atraso, 150ms));
+  }
+  /* Anéis: o arco enche até à percentagem (o círculo leva
+     "--anel-cheio" = o perímetro, em style). */
+  .rc-enche {
+    animation: rc-enche 950ms var(--curva-suave) backwards;
+    animation-delay: var(--atraso, 200ms);
+  }
+  /* Células de um mapa de calor. */
+  .rc-surge {
+    animation: rc-surge 500ms var(--curva-suave) backwards;
+    animation-delay: calc(var(--i, 0) * 5ms + var(--atraso, 150ms));
+  }
+  /* Cartões de um painel, em cascata (só opacidade e um pouco de
+     subida; num painel não há nada com posição fixa lá dentro). */
+  .rc-cascata > * {
+    animation: rc-entra 520ms var(--curva-suave) backwards;
+  }
+  .rc-cascata > :nth-child(2) { animation-delay: 50ms; }
+  .rc-cascata > :nth-child(3) { animation-delay: 100ms; }
+  .rc-cascata > :nth-child(4) { animation-delay: 150ms; }
+  .rc-cascata > :nth-child(5) { animation-delay: 200ms; }
+  .rc-cascata > :nth-child(6) { animation-delay: 250ms; }
+  .rc-cascata > :nth-child(7) { animation-delay: 300ms; }
+  .rc-cascata > :nth-child(8) { animation-delay: 350ms; }
+  .rc-cascata > :nth-child(n + 9) { animation-delay: 400ms; }
+
+  /* Cartões que abrem outra página: sobem 2px ao passar o rato. */
+  @media (hover: hover) and (pointer: fine) {
+    a.cartao-ligacao {
+      transition:
+        transform 180ms var(--curva-suave),
+        box-shadow 180ms var(--curva-suave),
+        border-color 180ms,
+        background-color 180ms;
+    }
+    a.cartao-ligacao:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card-hover-value);
+    }
+  }
+
+  /* Controlo segmentado: a pastilha branca desliza até à opção
+     escolhida (components/IndicadorSegmento.tsx). */
+  .barra-segmento > .indicador-segmento {
+    transition:
+      transform 280ms var(--curva-suave),
+      width 280ms var(--curva-suave);
+  }
+}
+@keyframes rc-revela {
+  from {
+    clip-path: inset(-12px 100% -12px -12px);
+  }
+  to {
+    clip-path: inset(-12px -12px -12px -12px);
+  }
+}
+@keyframes rc-cresce {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes rc-cresce-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rc-enche {
+  from {
+    stroke-dashoffset: var(--anel-cheio);
+  }
+}
+@keyframes rc-surge {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes rc-entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* A pastilha que desliza: fica por baixo das opções, que passam a não
+   ter fundo próprio quando ela está lá. */
+.barra-segmento.com-indicador {
+  position: relative;
+  isolation: isolate;
+}
+.barra-segmento > .indicador-segmento {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  z-index: -1;
+  border-radius: calc(0.6rem - 2px);
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.14),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  pointer-events: none;
+}
+.barra-segmento.com-indicador .barra-item[aria-current='page'],
+.barra-segmento.com-indicador .barra-item.ativo,
+.barra-segmento.com-indicador .barra-item[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Esqueleto enquanto a página carrega: um brilho que passa por cima,
+   em vez de piscar. */
+.esqueleto {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .esqueleto::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
+    animation: rc-brilho 1.4s ease-in-out infinite;
+  }
+}
+@keyframes rc-brilho {
+  to {
+    transform: translateX(100%);
+  }
+}

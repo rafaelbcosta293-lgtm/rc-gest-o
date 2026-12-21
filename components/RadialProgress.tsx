@@ -1,3 +1,5 @@
+import NumeroQueConta from './NumeroQueConta'
+
 // Anel de progresso circular — para uma percentagem isolada (ex.: "% de
 // clientes em dia"), onde um anel comunica melhor o "quão cheio" do que
 // uma barra comprida.
@@ -42,12 +44,12 @@ export default function RadialProgress({
           strokeDasharray={circunferencia}
           strokeDashoffset={circunferencia - preenchido}
           strokeLinecap="round"
-          style={{ transition: 'stroke-dashoffset 600ms ease-out' }}
+          className="rc-enche"
+          style={{ transition: 'stroke-dashoffset 600ms ease-out', ['--anel-cheio' as string]: circunferencia }}
         />
       </svg>
       <span className="absolute font-mono text-sm font-bold tabular-nums text-foreground">
-        {Math.round(valor)}
-        {sufixo}
+        <NumeroQueConta valor={`${Math.round(valor)}${sufixo}`} />
       </span>
     </div>
   )

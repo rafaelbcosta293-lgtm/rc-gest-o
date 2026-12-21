@@ -1,4 +1,5 @@
 import Link from '@/components/LinkRapido'
+import IndicadorSegmento from '@/components/IndicadorSegmento'
 import { MODULOS } from '@/lib/data/constantes'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { ehContaFixa } from '@/lib/data/acessos'
@@ -41,6 +42,7 @@ export default async function AtalhosDoCliente({
     // fica numa pastilha branca.
     <nav aria-label="Outras páginas deste cliente" className={`barra atalhos-cliente w-fit max-w-full ${className}`}>
       <div className="barra-segmento">
+      <IndicadorSegmento />
       {visiveis.map((d) =>
         d.id === atual ? (
           <span key={d.id} aria-current="page" className="barra-item ativo">

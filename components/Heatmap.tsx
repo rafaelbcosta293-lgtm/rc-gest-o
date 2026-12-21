@@ -36,8 +36,12 @@ export default function Heatmap({
                 <td key={horaIdx}>
                   <div
                     title={`${valor}`}
-                    className="h-6 w-6 rounded-sm"
-                    style={{ background: cor, opacity: valor === 0 ? 0.06 : 0.15 + 0.85 * (valor / maximo) }}
+                    className="rc-surge h-6 w-6 rounded-sm"
+                    style={{
+                      background: cor,
+                      opacity: valor === 0 ? 0.06 : 0.15 + 0.85 * (valor / maximo),
+                      ['--i' as string]: diaIdx * nHoras + horaIdx,
+                    }}
                   />
                 </td>
               ))}

@@ -79,7 +79,7 @@ export default function GraficoEvolucao({
 
       <svg
         viewBox={`0 0 ${largura} ${altura}`}
-        className="w-full touch-none select-none"
+        className="rc-revela w-full touch-none select-none"
         onMouseMove={aoMoverRato}
         onMouseLeave={() => setHoverIndice(null)}
         role="img"

@@ -607,7 +607,7 @@ export default async function FinanceiroPage({
 
       {/* KPIs do período */}
       <Seccao titulo={`Desempenho · ${periodo.rotulo}${parcialTxt}`} sub={rotuloComparacao ? `Variações ${rotuloComparacao}${homologo && anterior ? ` (e ${anterior.rotulo} no detalhe)` : ''}.` : undefined}>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rc-cascata grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Receita líquida"
             valor={eur(resumo.receita)}

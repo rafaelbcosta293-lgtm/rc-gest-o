@@ -69,7 +69,7 @@ export default function GraficoAvaliacao({
           </span>
         )}
       </figcaption>
-      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="mt-1 block h-auto w-full overflow-visible text-foreground" role="img" aria-label={descricao}>
+      <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="rc-revela mt-1 block h-auto w-full overflow-visible text-foreground" role="img" aria-label={descricao}>
         <line x1={M.esq} x2={LARGURA - M.dir} y1={ALTURA - M.baixo} y2={ALTURA - M.baixo} className="stroke-border-subtle" strokeWidth={1} />
         <path d={caminho} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {ps.map((p) => (

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import IndicadorSegmento from '@/components/IndicadorSegmento'
 
 // A fatura pede-se sempre (decisão do dono, 14 dez 2026): quem regista o
 // pagamento ou a venda só escolhe se o cliente quer contribuinte (e qual
@@ -30,6 +31,7 @@ export default function EscolhaFatura({
       <legend className={`px-1 ${labelCls}`}>Fatura</legend>
       <input type="hidden" name="fatura_tipo" value={tipo} />
       <div className="barra-segmento">
+        <IndicadorSegmento />
         <button type="button" aria-pressed={tipo === 'nif'} onClick={() => setTipo('nif')} className="barra-item">
           Com contribuinte
         </button>

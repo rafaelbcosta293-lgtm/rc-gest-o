@@ -68,7 +68,7 @@ export default async function CoordenacaoPage({
         </p>
       )}
 
-      <div className="bg-tech-grid mt-6 grid grid-cols-1 gap-3 rounded-2xl p-1 sm:grid-cols-2">
+      <div className="rc-cascata bg-tech-grid mt-6 grid grid-cols-1 gap-3 rounded-2xl p-1 sm:grid-cols-2">
         <StatCard
           icone={KeyRound}
           cor={PALETA.neutro}

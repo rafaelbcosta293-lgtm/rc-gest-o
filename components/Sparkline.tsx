@@ -29,7 +29,7 @@ export default function Sparkline({
       width={largura}
       height={altura}
       viewBox={`0 0 ${largura} ${altura}`}
-      className="overflow-visible"
+      className="rc-revela overflow-visible"
       aria-hidden
     >
       <polyline

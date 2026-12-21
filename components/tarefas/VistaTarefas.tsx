@@ -1,4 +1,5 @@
 import Link from '@/components/LinkRapido'
+import IndicadorSegmento from '@/components/IndicadorSegmento'
 import { ArrowLeft, Play, Plus, Star } from 'lucide-react'
 import Ajuda from '@/components/Ajuda'
 import { createClient } from '@/lib/supabase/server'
@@ -272,6 +273,7 @@ export default async function VistaTarefas({
         <div role="toolbar" aria-label="Vistas e filtros" className="barra em-linhas mt-5">
           <div className="barra-linha">
             <div className="barra-segmento max-sm:max-w-full max-sm:overflow-x-auto">
+              <IndicadorSegmento />
               {vistas.map((v) => (
                 <Link
                   key={v.id}

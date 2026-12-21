@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from '@/components/LinkRapido'
+import IndicadorSegmento from '@/components/IndicadorSegmento'
 
 // A barra de ferramentas de um ecrã: todos os comandos (vistas, andar
 // no tempo, filtros, pesquisa, criar) numa só faixa, com o mesmo
@@ -112,6 +113,7 @@ export function BarraOpcoes({
   const emSegmentos = segmentado ?? (opcoes.length <= 4 && !etiqueta)
   return (
     <div className={`${emSegmentos ? 'barra-segmento' : 'flex items-center gap-0.5'} min-w-0 ${className}`}>
+      {emSegmentos && <IndicadorSegmento />}
       {etiqueta && <span className="barra-etiqueta">{etiqueta}</span>}
       {opcoes.map((o) => (
         <Link key={o.href} href={o.href} scroll={false} title={o.titulo} aria-current={o.ativo ? 'page' : undefined} className="barra-item">

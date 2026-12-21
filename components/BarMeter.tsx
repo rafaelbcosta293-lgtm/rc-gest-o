@@ -25,7 +25,7 @@ export default function BarMeter({
       </div>
       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border-subtle">
         <div
-          className="h-full rounded-full transition-all duration-500 ease-out"
+          className="rc-cresce-x h-full rounded-full transition-all duration-500 ease-out"
           style={{ width: `${pct}%`, background: cor }}
         />
       </div>

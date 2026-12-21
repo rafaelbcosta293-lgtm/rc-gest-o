@@ -98,7 +98,7 @@ async function AgoraEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 'nome'>
   ).length
 
   return (
-    <div className="bg-tech-grid mt-3 grid grid-cols-2 gap-3 rounded-2xl p-1 sm:grid-cols-3">
+    <div className="rc-cascata bg-tech-grid mt-3 grid grid-cols-2 gap-3 rounded-2xl p-1 sm:grid-cols-3">
       <StatCard icone={UserCheck} cor={PALETA.teal} label="Clientes ativos" valor={clientesAtivos} aoVivo />
       <StatCard icone={Hourglass} cor={PALETA.vermelho} label="Pendentes" valor={clientesPendentes} />
       <StatCard icone={PauseCircle} cor={PALETA.neutro} label="Suspensos" valor={clientesSuspensos} />

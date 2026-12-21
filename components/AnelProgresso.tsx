@@ -37,6 +37,8 @@ export default function AnelProgresso({
           strokeDasharray={perimetro}
           strokeDashoffset={offset}
           strokeLinecap="round"
+          className="rc-enche"
+          style={{ ['--anel-cheio' as string]: perimetro }}
         />
       </svg>
       {children && (

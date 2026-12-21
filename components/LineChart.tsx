@@ -25,7 +25,7 @@ export default function LineChart({
 
   return (
     <div className="overflow-x-auto">
-      <svg viewBox={`0 0 ${largura} ${altura}`} width={largura} height={altura} className="block">
+      <svg viewBox={`0 0 ${largura} ${altura}`} width={largura} height={altura} className="rc-revela block">
         {series.map((s) => (
           <polyline
             key={s.nome}

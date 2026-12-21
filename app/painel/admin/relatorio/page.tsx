@@ -131,7 +131,7 @@ export default async function RelatorioConsolidadoPage({
         {estudios.map((e) => e.nome).join(' + ')} · {MESES[mes - 1]} {ano} · gerado em {fmt(hoje)}
       </p>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="rc-cascata mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatCard label="MRR" valor={`€${Math.round(mrr)}`} />
         <StatCard label="Receita cobrada" valor={`€${Math.round(receitaDoMes)}`} />
         <StatCard

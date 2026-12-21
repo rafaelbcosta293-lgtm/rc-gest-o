@@ -1,0 +1,144 @@
+# App do cliente e ligação entre as apps
+
+Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
+
+## Ligação entre as duas apps
+
+- A gestão copia para a app do cliente só os dados de cada conta ativa. Corre
+  de minuto a minuto (`/api/cron/app-clientes`, código em `lib/appClientes/`).
+- Um pedido feito na app (reservar aula, por exemplo) avisa logo a gestão:
+  gatilho `avisar_gestao` na base da app chama `/api/app-clientes/aviso`. A
+  resposta chega à app em cerca de 2 segundos.
+- A app do cliente tem 5 separadores (arrumação de 18 de dezembro de 2026,
+  pedido "informação limpa e clara"; cada coisa aparece num só sítio):
+  - **Hoje**: avisos por responder, próxima sessão, "Reservar próximo
+    treino" (abre `/marcacoes#reservar`), "Abrir o meu plano de treino" e
+    "Convide um amigo". Sem pedidos nem montra de serviços.
+  - **Marcações**: as marcações, a lista de espera, a Nutrição, os pedidos
+    em curso e, por baixo, todas as aulas para reservar
+    (`components/ListaAulas.tsx`). `/aulas` redireciona para aqui.
+  - **Planos** (quem tem plano ou aulas em vídeo): lista de todos os
+    planos, o mais recente "Atual"; tocar abre o plano (`/plano?p=<id>`).
+    Por baixo, as aulas em vídeo. A gestão já não tira da app os planos
+    dos meses anteriores.
+  - **Descobrir**: serviços que o cliente não tem, avaliação física extra
+    e voucher de oferta, em lista, e as respostas a esses pedidos.
+  - **Eu**: avaliação física (gráficos de todas as medidas a partir de 2
+    avaliações), assiduidade e conta.
+  `/treinos`, `/progresso` e `/conta` redirecionam.
+- A app só mostra as aulas dos serviços em que o cliente está inscrito (e as
+  que ele já tem reservadas). As outras não aparecem.
+- Os planos de treino marcados "na app" (`sessoes.na_app`) aparecem ao cliente
+  de Treino Acompanhado. Na gestão, em Treino Acompanhado, cada cliente tem o
+  "plano do mês" (`lib/data/planoDoMes.ts`): "Criar plano de <mês>" copia o
+  último plano e põe-no na app; "Pôr na app" usa um plano do mês que já
+  existia. Os planos dos meses anteriores ficam na app (lista "Planos").
+- As funções `sync_…` da base da app estão abertas ao papel `anon` de
+  propósito. Retirar essa permissão parte a sincronização.
+
+## Avisos, lista de espera, notas do plano e convites (17 de dezembro de 2026)
+
+- **Horário alterado.** Mudar o dia ou a hora de uma aula com inscritos, ou de
+  um Treino/Avaliação da Agenda (depois dos primeiros 15 minutos), cria um
+  aviso por cliente (`app_clientes_avisos`, gatilhos na base da gestão). Na
+  app aparece no topo do Hoje: "Fico com o novo horário" ou "Não posso ir".
+  O cliente continua marcado até responder. "Não posso" numa aula cancela a
+  reserva (mesmo a menos de 2 horas); num treino vira um pedido de
+  desmarcação para a equipa (faixa violeta). O lembrete da véspera da aula
+  volta a sair, com a hora nova. Voltar ao horário antigo apaga o aviso.
+- **SMS de recurso** (só aulas): sem resposta em 2 horas (15 minutos se a
+  aula for nas 3 horas seguintes; 10 minutos para quem não tem a app),
+  entre as 8:00 e as 21:30, nunca ao domingo. Só sai com
+  `config.app_avisos_sms = 'ligado'`, depois de o Rafael aprovar o texto
+  (`lib/appClientes/avisos.ts`) e receber um teste no telemóvel.
+  Notificações no telemóvel pela própria app ficaram para depois: precisam
+  da app instalada no ecrã principal.
+- **Lista de espera** (`aulas_lista_espera`): numa aula cheia o cliente pede
+  para entrar na lista. Quando vaga um lugar, entra sozinho o primeiro com a
+  mensalidade em dia, até 2 horas antes, e recebe o aviso "Ganhou lugar".
+  A janela da aula na gestão mostra a lista.
+- **Notas no plano**: em cada exercício o cliente escreve notas livres
+  (cargas, como correu), guardadas sozinhas; ao concluir, uma nota final
+  opcional. Chegam a `planos_registos_cliente`. Os treinos concluídos
+  aparecem na faixa violeta ("Treinos registados na app") até alguém
+  carregar em "Visto"; tudo aparece na página do plano. A app mostra "Da
+  última vez" e um cronómetro de descanso.
+- **Plano em lista** (pedido de 17 de dezembro de 2026: "compacta ao
+  máximo"): uma caixa por bloco e uma linha por exercício, com os números
+  juntos ("3 × 12 · 10 kg", descanso com o relógio). A nota de cada
+  exercício abre no lápis à direita.
+- **Progresso**: gráficos de peso e de massa gorda e presenças do mês, com o
+  objetivo de igualar a média dos três meses anteriores (mínimo 4).
+- **Convidar um amigo**: link `/c/<código>` (página pública). O amigo deixa
+  nome, telemóvel e consentimento; a gestão cria uma lead
+  "Member-get-member" com quem convidou na nota. Se o amigo já tiver uma
+  lead em aberto, o convite junta-se à nota dela. Os dados do amigo saem
+  da base da app 30 dias depois.
+- **Outros serviços**: no separador Descobrir (antes no Hoje), com os
+  serviços que o cliente não tem, cada um com cor e ilustração próprias
+  (`app-clientes/components/IlustracaoServico.tsx`, desenhos em SVG feitos
+  à mão no estilo dos pictogramas desportivos). "Quero saber mais" cria
+  uma lead quente para contactar hoje (origem "App do cliente", serviço de
+  interesse preenchido; pedido de 17 de dezembro de 2026: "entrar para o
+  CRM"). Se o cliente já tiver uma lead em aberto, o pedido junta-se à
+  nota dela. Pode voltar a pedir no dia seguinte. No fim da montra há
+  sempre o cartão "Avaliação física extra" (pedido de 17 de dezembro de
+  2026: uma avaliação a mais, além das do plano). Não é um serviço da
+  gestão: está fixo na app (`AVALIACAO_EXTRA` em
+  `app-clientes/components/OutrosServicos.tsx`) e chega às Leads como os
+  outros pedidos.
+
+## Voucher de oferta pela app (17 de dezembro de 2026)
+
+- Na app do cliente: cartão dourado no fim da lista em Descobrir
+  (`app-clientes/components/OferecerVoucher.tsx`).
+  O cliente escolhe o serviço (ou "a equipa sugere"), para quem é, uma
+  mensagem e como prefere pagar (no estúdio ou MB Way). Não há pagamento
+  dentro da app.
+- Vai como pedido do tipo `voucher` (nota em JSON curto, lida por
+  `lerPedidoVoucher` em `lib/appClientes/pedidos.ts`). Fica "em análise" na
+  faixa violeta da gestão até a equipa carregar em "Registar a venda" (abre
+  Pagamentos → Vouchers já preenchido; ao vender, o pedido fecha e o
+  cliente recebe o código na app) ou em "Recusar". Até 3 pedidos de voucher
+  em curso por cliente.
+- A loja de merchandising ficou para depois, de propósito: primeiro ver se
+  os vouchers são usados.
+
+## Presença por QR (17 de dezembro de 2026)
+
+- O tablet de presenças (`/checkin/<token>`) mostra o teclado e, ao lado
+  (por baixo com o tablet em pé), um QR que muda a cada 30 segundos
+  (`app/checkin/[token]/QrPresenca.tsx`). O código são os 12 primeiros
+  caracteres de sha256("<token do tablet>:<janela de 30 s>")
+  (`lib/data/codigoQr.ts`). É o tablet que o calcula, com a hora do servidor.
+- Na app do cliente, de 30 minutos antes do início até 30 minutos depois do
+  fim de um treino ou aula de hoje, o cartão do Hoje mostra "Registar
+  presença": abre a câmara (`components/LeitorQR.tsx`, jsQR no iPhone) e
+  envia um pedido `checkin` com o código. Ler o QR com a câmara normal do
+  telemóvel abre `/presenca?c=…` na app, que regista logo.
+- A gestão confirma o código (`registar_checkin_app`, só com a chave de
+  serviço) e regista com as mesmas regras do teclado
+  (`checkin_do_cliente`, partilhada com `registar_checkin`). Aceita códigos
+  de até 1 minuto antes e 30 segundos depois do pedido; um pedido com mais de
+  5 minutos já não conta. As avaliações não contam, como no tablet.
+- O teclado com o nº de cliente continua igual. O cabeçalho
+  `Permissions-Policy` da app do cliente deixa usar a câmara (só a própria
+  app).
+
+## Agenda, aulas e nutrição na app (18 de dezembro de 2026)
+
+- **Sinal de pagamentos na Agenda**: um euro vermelho no treino quando o
+  cliente tem a mensalidade em falta (estado não Ativo) ou o seguro por
+  pagar (`segurosPorPagar`, a mesma regra da lista de seguros). O
+  triângulo fica só para os alertas da ficha (saúde). Pedido do Rafael:
+  "um símbolo de dinheiro para percebermos que é pagamentos".
+- **Reservar aulas até 1 mês antes**: em Aulas, "abre … antes" vai até
+  "1 mês" (744 horas = 31 dias). O Pilates e o Treino Acompanhado usam
+  1 mês. A sincronização
+  copia para a app as aulas dos próximos 31 dias (`DIAS_AULAS_DEPOIS`).
+  Cada aula abre 31 dias antes, à hora da aula.
+- **Nutrição na app**: quem tem a Nutrição vê sempre "Marcar consulta de
+  nutrição" em Marcações, mesmo sem horas livres (a página explica e
+  deixa pedir contacto). Para haver horários, a nutricionista (ou a
+  Administração) tem de pôr as horas disponíveis na página Nutrição da
+  gestão.

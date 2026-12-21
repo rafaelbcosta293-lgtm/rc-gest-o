@@ -1,0 +1,95 @@
+# Aspeto e renovação visual
+
+Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
+
+## Aspeto
+
+- Tema claro por omissão; o escuro é opção por aparelho (cookie `rc_tema`).
+- **App do cliente, revisão ao estilo Apple (17 de dezembro de 2026)**: o
+  modo escuro segue o telemóvel (`prefers-color-scheme`, sem botão), com
+  cores em `app-clientes/app/globals.css` ("ink" para botões principais e
+  barras, "label", "faint", "track"); cores novas levam a variante `dark:`.
+  Letra do sistema (SF Pro no iPhone), sem Geist. Cabeçalho e barra de
+  separadores em vidro (`.vidro`, `.vidro-barra`), opacos com "Reduzir
+  transparência"; "Mais contraste" reforça textos e linhas. Separador ativo
+  na cor da marca, sem comprimido. A folha (`components/Folha.tsx`) fecha a
+  arrastar para baixo e sai pelo mesmo caminho. "Quero saber mais" envia logo,
+  sem pergunta (só ações que não se desfazem pedem confirmação).
+- **Gestão, revisão ao estilo Apple (17 de dezembro de 2026)**, nas mesmas
+  linhas da app do cliente:
+  - **Confirmações: ficam todas.** Decisão do Rafael: servem para não haver
+    ações por engano (um treino desmarcado sem querer some da agenda). Não
+    tirar nenhuma, mesmo que pareça excesso. Só mudou o aspeto: em vez da
+    caixa do browser, uma folha da app (`components/confirmar.tsx`:
+    `confirmar`, `confirmarEnvio`, `confirmarClique`, `avisar`). Não voltar
+    a usar `window.confirm` nem `window.alert`.
+  - **Navegação**: voltar a uma lista deixa-a na mesma posição
+    (`components/MemoriaDaNavegacao.tsx`) e com a mesma pesquisa
+    (`lib/navegacao/usePesquisaGuardada.ts`); a pesquisa tem um botão para
+    limpar. Entrar numa ficha desliza para o lado, mudar de separador é
+    imediato (`components/TransicaoDePagina.tsx`).
+  - Janelas de editar (`components/janela/MolduraJanela.tsx`) e a folha
+    "Mais" (`components/FolhaInferior.tsx`) sobem do fundo no telemóvel e
+    fecham a arrastar para baixo.
+  - O tema segue o modo claro/escuro do aparelho
+    (`components/TemaDoSistema.tsx`) até alguém escolher no botão do
+    sol/lua. O tema escuro continua com caixas brancas: mudar isso só a
+    pedido dele.
+  - Barra do iPhone em "default" (hora legível) e ecrã inteiro com margens
+    seguras.
+- Linha visual próxima do iOS, já afinada em cinco levas. Mudanças de estilo
+  seguem o que existe, não partem do zero.
+- Em ecrãs táteis, uma regra geral em `app/globals.css` dá 40px de altura
+  mínima a botões e comprimidos com texto, e uma zona de toque maior aos
+  botões-ícone pequenos. Uma altura escrita na página (`h-*`) continua a
+  mandar.
+- A auditoria de layout mede-se, não se adivinha: alvos de toque, letra
+  abaixo de 12px, contraste e deslize lateral, em 38 ecrãs no telemóvel.
+- Pouco texto no ecrã (pedido de 10 de dezembro de 2026: "menos instruções").
+  O subtítulo de uma página leva só dados ("Fátima · 66 clientes"), sem
+  explicações. Uma explicação que faça mesmo falta fica recolhida em
+  `<Ajuda>` ("Como funciona"); as dicas de campo têm uma linha curta. Avisos
+  de ações irreversíveis e mensagens de erro mantêm-se.
+- Horários (escalas dos instrutores): a grelha semanal fica como está, também
+  no telemóvel, onde desliza para o lado. A 13 de dezembro de 2026 o Rafael
+  recusou duas tentativas de a redesenhar para o telemóvel (lista por dia e
+  semana em blocos de cor) e pediu "exatamente igual à versão anterior". Não
+  voltar a mexer no aspeto desta grelha sem ele pedir, e mostrar-lhe primeiro
+  um desenho antes de publicar mudanças de layout de que ele não deu exemplo.
+- As animações de entrada de página e de janela não podem usar `both` nem
+  `forwards`: deslocam tudo o que é `position: fixed` lá dentro. Foi a causa da
+  cruz e da hora fora do sítio na Agenda.
+
+## Renovação visual: animações e Visão geral (21 de dezembro de 2026)
+
+- Pedido do Rafael, a partir de um guia visual feito noutra conversa
+  ("RC Gestão — Guia visual e prompt para Claude Code"). Decisões dele:
+  ficam as cores e a letra atuais (dourado da marca, letra do sistema);
+  sem barra lateral; sem previsões nem coortes ("é a condição que temos").
+  Avançam por fases: 1 (movimento), 2 (Visão geral) e 4 (Equipa)
+  feitas; 3 (barra de baixo em vidro no telemóvel, saudação, ficha
+  lateral) fica para depois.
+- **Movimento** (fim de `app/globals.css`, "Movimento dos dados"): curva
+  `--curva-suave`, nada passa de 1 s, tudo dentro de
+  `prefers-reduced-motion: no-preference`. Gráficos de linha revelam-se
+  da esquerda (`rc-revela`), barras crescem (`rc-cresce`,
+  `rc-cresce-baixo`, `rc-cresce-x`), anéis enchem (`rc-enche`), células
+  aparecem (`rc-surge`), grelhas de cartões entram em cascata
+  (`rc-cascata`). Os números contam (`components/NumeroQueConta.tsx`)
+  só quando se navega dentro da app: no primeiro carregamento aparecem
+  logo. O seletor segmentado tem uma pastilha que desliza
+  (`components/IndicadorSegmento.tsx`). O carregamento mostra um
+  esqueleto com brilho (`app/painel/loading.tsx`). Nunca `forwards` nem
+  `both` em transformações (ver "Aspeto").
+- **Visão geral** (`app/painel/admin/page.tsx`, dados em
+  `lib/data/visaoGeral.ts`): um estúdio de cada vez (nunca somados),
+  Mês / Trimestre / Ano. O período em curso compara-se com o mesmo
+  pedaço do anterior (dezembro até dia 21 contra novembro até dia 21).
+  Cartões: Receita (todas as entradas, como em `receita.ts`), Clientes
+  ativos (comparação pelas fotografias diárias desde 31 out 2026), Leads
+  (sem comparação antes da primeira lead do estúdio), Pagamentos em
+  atraso. Receita e despesas de 12 meses (o mês em curso fica fora da
+  linha do saldo), "Para hoje", funil das leads de 90 dias, ocupação por
+  hora (4 semanas, 6h–21h) e mensalidades em dia = clientes não Inativos
+  menos os em atraso (a mesma conta do menu). Por baixo continuam os
+  três gráficos dos dois estúdios lado a lado.

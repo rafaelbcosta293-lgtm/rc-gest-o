@@ -1,0 +1,93 @@
+# Pagamentos, caixa e faturação
+
+Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
+
+## Registo de pagamentos (17 de dezembro de 2026)
+
+- Pedido do Rafael: "selecionar o tipo de produto ou serviço e só depois
+  abre o formulário". Na ficha de pagamentos do cliente escolhe-se
+  primeiro "O que está a pagar?" (`RegistarPagamento.tsx`): um serviço
+  (só os que têm planos), as taxas (Inscrição, Seguro, Reativação),
+  "Usar voucher" ou uma categoria de produtos (Bar, Merchandising). Só
+  depois aparece o formulário disso. Na página de Pagamentos o mesmo:
+  "Pagamento de um cliente", "Voucher de oferta" ou uma categoria
+  (`EscolherRegisto.tsx`).
+- Inscrição, seguro e reativação já não são quadradinhos: escolhem-se
+  como um serviço, com valor e desconto próprios. Desde 18 de dezembro de
+  2026 são planos de um serviço com "Tipo" de taxa (`planos.taxa`), criados
+  em Administração → Serviços / Produtos (ex.: "Seguro · Treino
+  Personalizado"); o preço do plano é o de tabela. Só uma taxa de cada tipo
+  por pagamento. Os valores antigos em config (`taxa_inscricao`,
+  `seguro_anual`, `taxa_reativacao`) já não se editam e só servem às
+  faturas de pagamentos antigos. As listas de mensalidades (pagamento,
+  voucher, preço da Nutrição na app) ignoram os planos de taxa. Um serviço junta-se com as taxas num só pagamento. O `valor`
+  do pagamento é o total (entra na caixa); cada taxa fica em
+  `valor_inscricao`/`valor_seguro`/`valor_reativacao` e a base calcula
+  `valor_mensalidade` (total sem taxas), que é o que contam o MRR e o
+  "último valor" (`v_resumo_pagamentos_cliente`). Só taxas = pagamento
+  com `mensalidade = false`, com o plano e a validade da última
+  mensalidade. Regras em `lib/data/taxas.ts`.
+- Pagamentos antigos (antes de 17 de dezembro de 2026) têm as colunas
+  das taxas vazias: neles o `valor` era só a mensalidade e as taxas não
+  entraram na caixa.
+
+- **Hora do pagamento** (pedido de 18 de dezembro de 2026, para saber
+  quem estava no estúdio): o histórico do cliente mostra "pago <dia> às
+  <hora>", com a hora do registo (`criado_em`, em Lisboa). Só aparece se
+  foi registado no próprio dia do pagamento; os importados ou lançados
+  mais tarde não têm hora (`horaDoRegisto` em `lib/data/hoje.ts`).
+
+## Acessos e faturação (18 de dezembro de 2026)
+
+- Pedido do Rafael: as definições delicadas numa página à parte dos
+  Serviços / Produtos (que ficam só com o que se vende: planos, taxas e
+  produtos). Administração → Definições → Acessos e faturação
+  (`app/painel/admin/acessos`): passwords de Administração e Coordenação,
+  computadores autorizados das contas dos estúdios e o ZS Go (métodos de
+  pagamento e artigos, lista em `lib/data/configZsgo.ts`). Ao contrário
+  da página antiga, grava também as chaves que ainda não existiam.
+- Sem limite de instrutores de férias ao mesmo tempo: é o Rafael que
+  aprova cada pedido. O campo saiu da Administração e da página Férias.
+
+## Fecho de caixa e receita (18 de dezembro de 2026)
+
+- Pedido do Rafael: "não pode haver um único cêntimo que não esteja nos
+  fechos de caixa" nem nos relatórios. A receita do mês (relatório, Este
+  mês, gráfico da Administração, Financeiro) soma todos os pagamentos de
+  todos os clientes e todas as `receitas_outras` não anuladas
+  (`lib/data/receita.ts`). Só o MRR usa a mensalidade sem taxas.
+- O fecho de caixa mostra os pagamentos do dia como no Excel da equipa:
+  um bloco por método (Numerário, MB Way, TPA / Transferências), em cada
+  um juntos por tipo (serviço, Taxas, categoria do produto) e por nome,
+  com o total de cada tipo e quem recebeu (`agruparPorMetodo` em
+  `lib/data/fechoCaixa.ts`, `EntradasPorMetodo.tsx`). Não ordenar por
+  ordem de registo.
+- **Reabrir o fecho** (pedido de 18 de dezembro de 2026, depois de um
+  fecho feito sem querer a meio da tarde): no fecho de hoje, "Reabrir o
+  fecho de hoje" apaga-o para se registar o que falta e fechar outra vez.
+  Qualquer pessoa que faz o fecho pode reabrir, só o do próprio dia (até
+  à meia-noite de Lisboa). A gestão recebe um alerta "reaberto" com quem
+  foi, e o fecho apagado fica na Auditoria (`reabrirFechoCaixa`).
+- Os instrutores só veem o que a Administração lhes der: normalmente
+  horários e treinos, não o fecho de caixa. Quem abre o fecho com o papel
+  `pt` (por exemplo as contas dos estúdios) só vê os totais do numerário. Os totais de MB Way, TPA, do dia e das vendas
+  de hoje só aparecem à gestão (admin e Coordenação). O valor de cada
+  pagamento aparece a todos.
+
+## Faturas (decisões de 14 de dezembro de 2026)
+
+- Todo o pagamento, seguro, venda e voucher pede fatura: quem regista só
+  escolhe "Com contribuinte" (NIF obrigatório) ou "Sem contribuinte"
+  (`components/EscolhaFatura.tsx`; pedido do Rafael: o botão diz "Sem
+  contribuinte", não "Consumidor final"). Sem contribuinte a ficha do
+  cliente não muda e a fatura sai em consumidor final, sem nome nem NIF.
+- Ecrã "Faturação" (`components/faturacao/`): dia a dia, linha a linha, com
+  "Recebido" por linha e por método/dia, e emissão no ZS Go por dia ou do
+  mês, só de pagamentos confirmados. Na Coordenação (Carolina, conta geral)
+  não há totais do mês; na Administração há. A confirmação fica em
+  `faturacao_recebimentos` (só a gestão lê e escreve).
+- A emissão é a mesma para o editor da Administração e para a Faturação
+  (`lib/faturacao/emitir.ts`). A Coordenação emite com a chave do servidor,
+  porque só o admin escreve em `pedidos_fatura`.
+- Testar sem nunca carregar em "Emitir": nos testes no browser os botões de
+  emitir ficam com o pedido travado.

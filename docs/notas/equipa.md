@@ -1,0 +1,43 @@
+# Equipa, férias e fecho
+
+Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
+
+## Férias e fecho (21 de dezembro de 2026)
+
+- Pedido do Rafael: na Administração, um calendário anual "como no
+  Excel": um mês por linha, os dias em colunas, os feriados assinalados
+  e poder marcar os dias em que o estúdio fecha. Página
+  `app/painel/admin/ferias` (menu Atividade → "Férias e fecho"), regras
+  em `lib/data/calendarioAnual.ts`.
+- Um estúdio de cada vez (Fátima / Leiria), porque o feriado municipal
+  e os dias fechados são por estúdio. Fim de semana a cinzento, feriado
+  a dourado, dia fechado a preto, e em cada dia quantas pessoas da
+  equipa estão de férias (tracejado = por aprovar). Por baixo, as férias
+  de cada pessoa no ano, em dias úteis.
+- Fechar: tocar nos dias (Shift escolhe um intervalo), escrever o motivo
+  e "Fechar o estúdio" (pode fechar também o outro estúdio). Usa a
+  mesma tabela `dias_fechados` da Agenda: a Agenda e as Aulas deixam de
+  aceitar marcações e o horário semanal não gera aulas nesses dias. O
+  que já estava marcado fica; a página diz quantas marcações e aulas
+  havia. Os pedidos de férias continuam a aprovar-se na página Férias
+  de cada estúdio.
+
+## Equipa (fase 4, 21 de dezembro de 2026)
+
+- Pedido do Rafael: 22 dias úteis de férias por ano, por pessoa; faltas
+  justificadas e injustificadas em separado; fotos e documentos de cada
+  pessoa. Administração → Atividade → "Equipa"
+  (`app/painel/admin/equipa`, regras em `lib/data/equipaRH.ts`, dados em
+  `lib/data/equipaDados.ts`). Só abre com o email do dono.
+- Lista: um cartão por pessoa (sem o admin nem as contas partilhadas dos
+  estúdios) com as férias do ano "X de 22" e as faltas. Ficha: foto,
+  férias (aprovadas, por aprovar, por marcar), faltas e documentos.
+- Faltas em `equipa_faltas` (justificada com motivo, ou injustificada;
+  dias úteis contados com os feriados do estúdio principal da pessoa). A
+  justificação anexada fica também nos documentos. Entram no PDF mensal
+  dos registos dos instrutores.
+- Documentos e fotos no balde privado `equipa` (10 MB, imagens, PDF e
+  Word), só para o admin; abrem com links que duram 1 hora. Tabela
+  `equipa_documentos`; foto em `perfis.foto_caminho` (quadrado de 512 px).
+- A página Férias de cada estúdio mostra "X de 22 dias úteis aprovados" e,
+  num pedido por aprovar, com quantos dias a pessoa fica.

@@ -1,6 +1,6 @@
 # Notas do projeto (memória entre sessões)
 
-Última atualização: 19 de dezembro de 2026.
+Última atualização: 21 de dezembro de 2026.
 
 Este ficheiro é lido no arranque de cada sessão do Claude Code. Guarda o que
 não se percebe só a ler o código: regras combinadas com o dono, como testar
@@ -425,6 +425,26 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
   app). Os números ficam numa faixa fina; os que pedem atenção levam aos
   Clientes. "+ Aula" (avulsa, no telemóvel) e "+ Ao horário" abrem uma
   janela (`?nova=aula` / `?nova=horario`, `JanelaRota.tsx`).
+
+## Férias e fecho (21 de dezembro de 2026)
+
+- Pedido do Rafael: na Administração, um calendário anual "como no
+  Excel": um mês por linha, os dias em colunas, os feriados assinalados
+  e poder marcar os dias em que o estúdio fecha. Página
+  `app/painel/admin/ferias` (menu Atividade → "Férias e fecho"), regras
+  em `lib/data/calendarioAnual.ts`.
+- Um estúdio de cada vez (Fátima / Leiria), porque o feriado municipal
+  e os dias fechados são por estúdio. Fim de semana a cinzento, feriado
+  a dourado, dia fechado a preto, e em cada dia quantas pessoas da
+  equipa estão de férias (tracejado = por aprovar). Por baixo, as férias
+  de cada pessoa no ano, em dias úteis.
+- Fechar: tocar nos dias (Shift escolhe um intervalo), escrever o motivo
+  e "Fechar o estúdio" (pode fechar também o outro estúdio). Usa a
+  mesma tabela `dias_fechados` da Agenda: a Agenda e as Aulas deixam de
+  aceitar marcações e o horário semanal não gera aulas nesses dias. O
+  que já estava marcado fica; a página diz quantas marcações e aulas
+  havia. Os pedidos de férias continuam a aprovar-se na página Férias
+  de cada estúdio.
 
 ## SMS
 

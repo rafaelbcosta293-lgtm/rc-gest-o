@@ -1,0 +1,320 @@
+'use client'
+
+import { useMemo, useRef, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { LETRA_DIA, type DiaAnual, type MesAnual } from '@/lib/data/calendarioAnual'
+import { confirmar } from '@/components/confirmar'
+import { fecharDiasDoAno, reabrirDiasDoAno } from './actions'
+
+const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
+const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+const COLUNAS = Array.from({ length: 31 }, (_, i) => i + 1)
+
+const diaLongo = (d: DiaAnual) => `${DIAS_SEMANA[d.semana]}, ${Number(d.data.slice(8, 10))} de ${NOMES_MES[Number(d.data.slice(5, 7)) - 1]}`
+const diaCurto = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+
+function nomesFerias(d: DiaAnual): string {
+  return d.ferias.map((p) => (p.estado === 'Pendente' ? `${p.nome} (por aprovar)` : p.nome)).join(', ')
+}
+
+function tituloDia(d: DiaAnual): string {
+  const partes = [`${DIAS_SEMANA[d.semana].slice(0, 3)} ${diaCurto(d.data)}`]
+  if (d.feriado) partes.push(d.feriado)
+  if (d.fechado) partes.push(`Fechado: ${d.fechado}`)
+  if (d.ferias.length > 0) partes.push(`Férias: ${nomesFerias(d)}`)
+  return partes.join(' · ')
+}
+
+export default function CalendarioAnual({
+  meses,
+  hoje,
+  estudio,
+  outro,
+  fechadosOutro,
+}: {
+  meses: MesAnual[]
+  hoje: string
+  estudio: { id: number; nome: string }
+  outro: { id: number; nome: string } | null
+  fechadosOutro: Record<string, string>
+}) {
+  const router = useRouter()
+  const [aGravar, iniciar] = useTransition()
+  const [escolhidos, setEscolhidos] = useState<string[]>([])
+  const [motivo, setMotivo] = useState('')
+  const [nosDois, setNosDois] = useState(false)
+  const [pessoa, setPessoa] = useState<string | null>(null)
+  const [mensagem, setMensagem] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null)
+  const ultimo = useRef<string | null>(null)
+
+  const todos = useMemo(() => meses.flatMap((m) => m.dias), [meses])
+  const porData = useMemo(() => new Map(todos.map((d) => [d.data, d])), [todos])
+  const pessoas = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const d of todos) for (const p of d.ferias) m.set(p.perfilId, p.nome)
+    return [...m.entries()].sort((a, b) => a[1].localeCompare(b[1], 'pt'))
+  }, [todos])
+  const escolhidosSet = new Set(escolhidos)
+  const diasEscolhidos = escolhidos.map((d) => porData.get(d)).filter((d): d is DiaAnual => !!d)
+  const feriadosPorFechar = todos.filter((d) => d.feriado && !d.fechado).map((d) => d.data)
+
+  function escolher(d: DiaAnual, intervalo: boolean) {
+    setMensagem(null)
+    // Ler já o último dia tocado: a função de baixo só corre depois.
+    const anterior = ultimo.current
+    setEscolhidos((atual) => {
+      if (intervalo && anterior && anterior !== d.data) {
+        const [de, ate] = [anterior, d.data].sort()
+        const novos = todos.filter((x) => x.data >= de && x.data <= ate).map((x) => x.data)
+        return [...new Set([...atual, ...novos])].sort()
+      }
+      return atual.includes(d.data) ? atual.filter((x) => x !== d.data) : [...atual, d.data].sort()
+    })
+    ultimo.current = d.data
+    // Um só dia de feriado: o motivo vem já preenchido com o nome.
+    if (escolhidos.length === 0 && d.feriado && !motivo) setMotivo(d.feriado)
+  }
+
+  function limpar() {
+    setEscolhidos([])
+    setMotivo('')
+    ultimo.current = null
+  }
+
+  const alvos = nosDois && outro ? [estudio, outro] : [estudio]
+  const nomesAlvo = alvos.map((e) => e.nome).join(' e ')
+  const algumFechado = diasEscolhidos.some((d) => d.fechado || (nosDois && fechadosOutro[d.data]))
+  const algumAberto = diasEscolhidos.some((d) => !d.fechado || (nosDois && !fechadosOutro[d.data]))
+  const n = diasEscolhidos.length
+  const nDias = `${n} ${n === 1 ? 'dia' : 'dias'}`
+
+  async function fechar() {
+    const motivoFinal = motivo.trim() || (n === 1 && diasEscolhidos[0].feriado) || null
+    const pergunta = `Fechar ${nomesAlvo} ${n === 1 ? `a ${diaCurto(diasEscolhidos[0].data)}` : `em ${nDias}`}? A Agenda e as Aulas deixam de aceitar marcações ${n === 1 ? 'nesse dia' : 'nesses dias'}.`
+    if (!(await confirmar(pergunta, { botao: 'Fechar' }))) return
+    iniciar(async () => {
+      const r = await fecharDiasDoAno({ estudioIds: alvos.map((e) => e.id), datas: escolhidos, motivo: motivoFinal })
+      if ('error' in r) return setMensagem({ tipo: 'erro', texto: r.error })
+      const ja: string[] = []
+      if (r.marcacoes > 0) ja.push(`${r.marcacoes} ${r.marcacoes === 1 ? 'marcação na Agenda' : 'marcações na Agenda'}`)
+      if (r.aulas > 0) ja.push(`${r.aulas} ${r.aulas === 1 ? 'aula' : 'aulas'}`)
+      setMensagem({
+        tipo: 'ok',
+        texto:
+          `${nomesAlvo}: ${nDias} ${n === 1 ? 'fechado' : 'fechados'}.` +
+          (ja.length > 0 ? ` Já havia ${ja.join(' e ')} ${n === 1 ? 'nesse dia' : 'nesses dias'}: ficam como estão, desmarca-as se for preciso.` : ''),
+      })
+      limpar()
+      router.refresh()
+    })
+  }
+
+  async function reabrir() {
+    if (!(await confirmar(`Reabrir ${nomesAlvo} ${n === 1 ? `a ${diaCurto(diasEscolhidos[0].data)}` : `em ${nDias}`}?`, { botao: 'Reabrir' }))) return
+    iniciar(async () => {
+      const r = await reabrirDiasDoAno({ estudioIds: alvos.map((e) => e.id), datas: escolhidos })
+      if ('error' in r) return setMensagem({ tipo: 'erro', texto: r.error })
+      setMensagem({ tipo: 'ok', texto: `${nomesAlvo}: ${nDias} ${n === 1 ? 'reaberto' : 'reabertos'}.` })
+      limpar()
+      router.refresh()
+    })
+  }
+
+  function resumoEscolha(): string {
+    if (n === 1) {
+      const d = diasEscolhidos[0]
+      const partes = [diaLongo(d)]
+      if (d.feriado) partes.push(d.feriado)
+      partes.push(d.fechado ? `fechado (${d.fechado})` : 'aberto')
+      if (d.ferias.length > 0) partes.push(`de férias: ${nomesFerias(d)}`)
+      return partes.join(' · ')
+    }
+    const feriados = diasEscolhidos.filter((d) => d.feriado).length
+    const fechados = diasEscolhidos.filter((d) => d.fechado).length
+    const partes = [`${nDias} escolhidos (${diaCurto(escolhidos[0])} a ${diaCurto(escolhidos[escolhidos.length - 1])})`]
+    if (feriados > 0) partes.push(`${feriados} ${feriados === 1 ? 'feriado' : 'feriados'}`)
+    if (fechados > 0) partes.push(`${fechados} já ${fechados === 1 ? 'fechado' : 'fechados'}`)
+    return partes.join(' · ')
+  }
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {pessoas.length > 0 && (
+          <>
+            <span className="mr-1 text-xs font-medium text-muted">Férias de</span>
+            {[{ id: null as string | null, nome: 'Toda a equipa' }, ...pessoas.map(([id, nome]) => ({ id: id as string | null, nome }))].map((p) => (
+              <button
+                key={p.id ?? 'todos'}
+                type="button"
+                onClick={() => setPessoa(p.id)}
+                aria-pressed={pessoa === p.id}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  pessoa === p.id ? 'bg-foreground text-background' : 'border border-border-subtle bg-surface text-foreground hover:bg-foreground/[.05]'
+                }`}
+              >
+                {p.nome}
+              </button>
+            ))}
+          </>
+        )}
+        {feriadosPorFechar.length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setMensagem(null)
+              setEscolhidos(feriadosPorFechar)
+              setMotivo('Feriado')
+            }}
+            className="ml-auto rounded-full border border-border-subtle bg-surface px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.05]"
+          >
+            Escolher os feriados por fechar ({feriadosPorFechar.length})
+          </button>
+        )}
+      </div>
+
+      {mensagem && (
+        <p
+          className={`mt-3 rounded-md px-3 py-2 text-sm ${
+            mensagem.tipo === 'ok' ? 'bg-foreground/[.06] text-foreground' : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
+          }`}
+        >
+          {mensagem.texto}
+        </p>
+      )}
+
+      <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-card">
+        <table className="w-full min-w-[920px] table-fixed border-collapse select-none text-center">
+          <colgroup>
+            <col className="w-14" />
+            {COLUNAS.map((c) => (
+              <col key={c} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr className="border-b border-border-subtle">
+              <th className="sticky left-0 z-10 bg-surface" />
+              {COLUNAS.map((c) => (
+                <th key={c} scope="col" className="py-1.5 text-[11px] font-semibold tabular-nums text-muted">
+                  {c}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {meses.map((m) => (
+              <tr key={m.mes} className="border-b border-border-subtle/70 last:border-0">
+                <th scope="row" className="sticky left-0 z-10 bg-surface px-2 text-left text-xs font-semibold text-foreground">
+                  {m.nome.slice(0, 3)}
+                </th>
+                {COLUNAS.map((c) => {
+                  const d = m.dias[c - 1]
+                  if (!d) return <td key={c} className="bg-foreground/[.03]" />
+                  const sel = escolhidosSet.has(d.data)
+                  const ferias = pessoa ? d.ferias.filter((p) => p.perfilId === pessoa) : d.ferias
+                  const aprovados = ferias.filter((p) => p.estado === 'Aprovado').length
+                  const fundo = d.fechado
+                    ? 'bg-foreground text-background'
+                    : d.feriado
+                      ? 'bg-brand/30 text-foreground'
+                      : d.fimDeSemana
+                        ? 'bg-foreground/[.06] text-muted'
+                        : 'text-muted hover:bg-foreground/[.04]'
+                  return (
+                    <td key={c} className="border-l border-border-subtle/50 p-0">
+                      <button
+                        type="button"
+                        title={tituloDia(d)}
+                        aria-label={tituloDia(d)}
+                        aria-pressed={sel}
+                        onClick={(e) => escolher(d, e.shiftKey)}
+                        className={`relative flex h-10 w-full flex-col items-center justify-center gap-0.5 text-[10px] leading-none ${fundo} ${
+                          sel ? 'outline outline-2 -outline-offset-2 outline-brand' : ''
+                        }`}
+                      >
+                        <span className={`font-semibold ${d.data === hoje ? 'rounded-full bg-brand px-1 text-black' : ''}`}>{LETRA_DIA[d.semana]}</span>
+                        {ferias.length > 0 ? (
+                          <span
+                            className={`min-w-3.5 rounded-full px-1 text-[9px] font-bold tabular-nums ${
+                              aprovados > 0
+                                ? d.fechado
+                                  ? 'bg-background text-foreground'
+                                  : 'bg-foreground/80 text-background'
+                                : 'border border-dashed border-current'
+                            }`}
+                          >
+                            {pessoa ? '•' : ferias.length}
+                          </span>
+                        ) : (
+                          <span className="h-3" />
+                        )}
+                      </button>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted">
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground/[.08]" /> Fim de semana</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-brand/40" /> Feriado</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground" /> Estúdio fechado</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-full bg-foreground/80 px-1 text-[9px] font-bold text-background">2</span> Pessoas de férias</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-full border border-dashed border-current px-1 text-[9px] font-bold">1</span> Por aprovar</span>
+        <span>Toca nos dias para os escolher; com Shift escolhes um intervalo.</span>
+      </div>
+
+      {n > 0 && (
+        <div className="sticky bottom-3 z-20 mt-3 rounded-2xl border border-border-subtle bg-surface/95 p-3 shadow-lg backdrop-blur">
+          <p className="text-sm font-medium text-foreground">{resumoEscolha()}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {algumAberto && (
+              <input
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                maxLength={120}
+                placeholder="Motivo (ex.: Férias do estúdio)"
+                aria-label="Motivo do fecho"
+                className="min-w-0 flex-1 rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm text-foreground sm:max-w-xs"
+              />
+            )}
+            {outro && (
+              <label className="inline-flex items-center gap-1.5 text-sm text-foreground">
+                <input type="checkbox" checked={nosDois} onChange={(e) => setNosDois(e.target.checked)} className="h-4 w-4 accent-[var(--color-brand)]" />
+                Também em {outro.nome}
+              </label>
+            )}
+            <div className="ml-auto flex flex-wrap gap-2">
+              {algumAberto && (
+                <button
+                  type="button"
+                  onClick={fechar}
+                  disabled={aGravar}
+                  className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-50"
+                >
+                  {aGravar ? 'A gravar…' : 'Fechar o estúdio'}
+                </button>
+              )}
+              {algumFechado && (
+                <button
+                  type="button"
+                  onClick={reabrir}
+                  disabled={aGravar}
+                  className="rounded-full border border-border-strong px-4 py-1.5 text-sm font-semibold text-foreground disabled:opacity-50"
+                >
+                  Reabrir
+                </button>
+              )}
+              <button type="button" onClick={limpar} className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-foreground">
+                Limpar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

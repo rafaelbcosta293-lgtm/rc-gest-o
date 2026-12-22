@@ -1,5 +1,6 @@
 'use client'
 
+import Link from '@/components/LinkRapido'
 import { useEffect, useState } from 'react'
 import { useVerificacaoPeriodica } from '@/components/useVerificacaoPeriodica'
 
@@ -54,14 +55,17 @@ export default function BarraSmsGatewayOffline({
   return (
     <div className="flex flex-col">
       {visiveis.map((e) => (
-        <div
+        // Leva à página Mensagens do estúdio, onde a equipa vê o que ficou
+        // por enviar e reenvia (22 dez 2026).
+        <Link
           key={e.estudioSlug}
-          className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-xs font-bold text-white sm:text-sm"
+          href={`/painel/${e.estudioSlug}/mensagens`}
+          className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-xs font-bold text-white hover:bg-red-700 sm:text-sm"
         >
           <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-white" />
           Telemóvel do SMS Gateway ({e.estudioNome}) offline há {formatarDuracao(e.desde!, agora)} — os
-          lembretes de treino não estão a ser enviados.
-        </div>
+          lembretes de treino não estão a ser enviados. <span className="underline">Ver e reenviar →</span>
+        </Link>
       ))}
     </div>
   )

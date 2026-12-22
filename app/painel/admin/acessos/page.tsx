@@ -1,3 +1,4 @@
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { CabecalhoDefinicoes, ListaDefinicoes, LinhaDefinicao, botaoCompacto, campoCompacto } from '@/components/ListaDefinicoes'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada, chaveConfigSenha } from '@/lib/data/gate'
@@ -62,7 +63,7 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="definicoes-densas mx-auto max-w-4xl px-4 py-5">
-      <CabecalhoDefinicoes titulo="Acessos e faturação" />
+      <CabecalhoDefinicoes titulo="Acessos" separadores={<SeparadoresAdmin grupo="acessos" ativo="protecao" />} />
 
       {error && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>}
       {ok && !error && <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">Guardado.</p>}

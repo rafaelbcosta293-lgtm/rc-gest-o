@@ -1,6 +1,6 @@
 import Link from '@/components/LinkRapido'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
-import SeparadoresFinancas from '@/components/painel/SeparadoresFinancas'
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { ExternalLink } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -128,7 +128,7 @@ export default async function AdminFaturasPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <CabecalhoPagina titulo="Faturação" separadores={<SeparadoresFinancas grupo="faturacao" ativo={separador.chave} estudio={sp.estudio} contagens={{ pendentes: nPendentes }} />} dados={series.length > 0 ? `Série ${series.join(', ')}` : undefined} />
+      <CabecalhoPagina titulo="Faturação" separadores={<SeparadoresAdmin grupo="faturacao" ativo={separador.chave} estudio={sp.estudio} contagens={{ pendentes: nPendentes }} />} dados={series.length > 0 ? `Série ${series.join(', ')}` : undefined} />
 
       <SincronizarNifs />
 

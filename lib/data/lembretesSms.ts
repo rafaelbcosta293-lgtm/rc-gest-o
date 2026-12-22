@@ -202,10 +202,11 @@ type EventoParaLembrete = {
   titulo: string | null
   telefone: string | null
   visita_tipo: string | null
-  cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
+  cliente: { id?: string; nome: string; telefone: string | null; nome_preferido: string | null } | null
 }
 
-type DestinoLembrete = { nome: string; telefone: string | null; nomePreferido: string | null }
+// clienteId: para a página Mensagens levar à ficha onde se corrige o número.
+type DestinoLembrete = { nome: string; telefone: string | null; nomePreferido: string | null; clienteId?: string }
 
 // Um evento com cliente (treino, avaliação, …) usa o nome/telefone da
 // ficha; uma Sessão experimental não — a pessoa ainda não é cliente,
@@ -215,7 +216,7 @@ type DestinoLembrete = { nome: string; telefone: string | null; nomePreferido: s
 // guardar. Um evento sem ninguém (reunião interna) não tem a quem avisar.
 function destinoLembrete(evento: EventoParaLembrete): DestinoLembrete | null {
   if (evento.cliente) {
-    return { nome: evento.cliente.nome, telefone: evento.cliente.telefone, nomePreferido: evento.cliente.nome_preferido }
+    return { nome: evento.cliente.nome, telefone: evento.cliente.telefone, nomePreferido: evento.cliente.nome_preferido, clienteId: evento.cliente.id }
   }
   if (evento.tipo === 'Sessão experimental' && evento.titulo) {
     return { nome: evento.titulo, telefone: evento.telefone, nomePreferido: null }
@@ -241,7 +242,7 @@ type InscricaoParaLembrete = {
   // Pessoa em sessão experimental (ainda sem ficha de cliente).
   convidado_nome: string | null
   convidado_telefone: string | null
-  cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
+  cliente: { id?: string; nome: string; telefone: string | null; nome_preferido: string | null } | null
   aula: { data: string; hora_inicio: string; servico: { nome: string } | null } | null
 }
 
@@ -250,9 +251,9 @@ type InscricaoParaLembrete = {
 export function destinoDaInscricao(i: {
   convidado_nome: string | null
   convidado_telefone: string | null
-  cliente: { nome: string; telefone: string | null; nome_preferido: string | null } | null
+  cliente: { id?: string; nome: string; telefone: string | null; nome_preferido: string | null } | null
 }): DestinoLembrete | null {
-  if (i.cliente) return { nome: i.cliente.nome, telefone: i.cliente.telefone, nomePreferido: i.cliente.nome_preferido }
+  if (i.cliente) return { nome: i.cliente.nome, telefone: i.cliente.telefone, nomePreferido: i.cliente.nome_preferido, clienteId: i.cliente.id }
   if (i.convidado_nome?.trim()) return { nome: i.convidado_nome.trim(), telefone: i.convidado_telefone, nomePreferido: null }
   return null
 }
@@ -264,7 +265,7 @@ export async function carregarPendentesLembrete(db: SupabaseClient, estudioId: n
   const [{ data: eventosData, error: erroEventos }, { data: inscricoesData, error: erroInscricoes }] = await Promise.all([
     db
       .from('agenda_eventos')
-      .select('id, tipo, data, hora_inicio, titulo, telefone, visita_tipo, cliente:clientes(nome, telefone, nome_preferido)')
+      .select('id, tipo, data, hora_inicio, titulo, telefone, visita_tipo, cliente:clientes(id, nome, telefone, nome_preferido)')
       .eq('estudio_id', estudioId)
       .eq('estado', 'Agendado')
       .eq('data', dia)
@@ -272,7 +273,7 @@ export async function carregarPendentesLembrete(db: SupabaseClient, estudioId: n
       .order('hora_inicio'),
     db
       .from('aulas_inscricoes')
-      .select('id, convidado_nome, convidado_telefone, cliente:clientes(nome, telefone, nome_preferido), aula:aulas!inner(data, hora_inicio, servico:servicos(nome))')
+      .select('id, convidado_nome, convidado_telefone, cliente:clientes(id, nome, telefone, nome_preferido), aula:aulas!inner(data, hora_inicio, servico:servicos(nome))')
       .eq('estado', 'Inscrito')
       .eq('lembrete_enviado', false)
       .eq('aula.estudio_id', estudioId)

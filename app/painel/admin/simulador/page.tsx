@@ -1,7 +1,7 @@
 import { calcularCustoPorLead, ehAnuncio, explicarCustoPorLead } from '@/lib/data/custoPorLead'
 import { carregarCustoHoraPt } from '@/lib/data/custoHoraPt'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
-import SeparadoresFinancas from '@/components/painel/SeparadoresFinancas'
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -166,7 +166,7 @@ export default async function SimuladorPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <CabecalhoPagina titulo="Financeiro" separadores={<SeparadoresFinancas grupo="financeiro" ativo="simulador" estudio={estudioParam} />} dados={<>Rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados).</>} />
+      <CabecalhoPagina titulo="Financeiro" separadores={<SeparadoresAdmin grupo="financeiro" ativo="simulador" estudio={estudioParam} />} dados={<>Rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados).</>} />
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>

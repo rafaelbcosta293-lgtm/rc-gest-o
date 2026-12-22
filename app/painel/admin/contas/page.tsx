@@ -1,3 +1,4 @@
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { CabecalhoDefinicoes, ListaDefinicoes, botaoCompacto } from '@/components/ListaDefinicoes'
 import TituloSeccao from '@/components/TituloSeccao'
 import { createClient } from '@/lib/supabase/server'
@@ -73,7 +74,7 @@ export default async function ContasEstudiosPage({
 
   return (
     <div className="definicoes-densas mx-auto max-w-4xl px-4 py-5">
-      <CabecalhoDefinicoes titulo="Contas" />
+      <CabecalhoDefinicoes titulo="Acessos" separadores={<SeparadoresAdmin grupo="acessos" ativo="contas" />} />
 
       <TituloSeccao cor="vermelho">Contas partilhadas</TituloSeccao>
 

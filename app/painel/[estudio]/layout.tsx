@@ -23,6 +23,7 @@ import AvisoCheckinSemMensalidade from '@/components/AvisoCheckinSemMensalidade'
 import AvisoPedidosApp from '@/components/AvisoPedidosApp'
 import { contarTarefasUrgentes } from '@/lib/data/tarefas'
 import { contarAlertasAbertos } from '@/lib/data/alertasAbertos'
+import { contarMensagensNaoEnviadas } from '@/lib/data/estadoMensagens'
 import { contarConsultasPorRever, contarLeadsParaHoje, contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { NavLinkTopBar, NavLinkComSubpastas, NavLinkPastaHorarios, NavLinkBloqueado, NavLinkInicio, NavTelemovel } from './NavLink'
@@ -34,6 +35,9 @@ const SUBPASTAS: Record<string, string[]> = {
   clientes: ['treinos', 'avaliacoes', 'presencas', 'pagamentos'],
   leads: ['objetivos'],
   aulas: ['acompanhado', 'pilates', 'nutricao'],
+  // Mensagens (lembretes por SMS) dentro de Alertas: quem trata dos
+  // alertas trata também do telemóvel que falhou (22 dez 2026).
+  alertas: ['mensagens'],
 }
 const TODAS_AS_SUBPASTAS = new Set(Object.values(SUBPASTAS).flat())
 
@@ -76,7 +80,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
   const tema = await temaAtual()
 
   const supabase = await createClient()
-  const [sessao, estadosBanner, contactosAgendados, estudio, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever] = await Promise.all([
+  const [sessao, estadosBanner, contactosAgendados, estudio, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever, mensagensNaoEnviadas] = await Promise.all([
     getSessaoAtual(),
     obterEstadosBanner(supabase),
     listarContactosAgendados(supabase),
@@ -94,6 +98,8 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     getEstudioPorSlug(supabase, slug).then((e) => (e ? contarPagamentosEmAtraso(supabase, e.id) : 0)),
     // Consultas de nutrição marcadas na app por rever.
     getEstudioPorSlug(supabase, slug).then((e) => (e ? contarConsultasPorRever(supabase, e.id, hojeEmLisboa()) : 0)),
+    // Lembretes por SMS que não saíram (Alertas → Mensagens).
+    getEstudioPorSlug(supabase, slug).then((e) => (e ? contarMensagensNaoEnviadas(supabase, e).catch(() => 0) : 0)),
   ])
 
   // Entra-se num estúdio de duas formas: a conta partilhada fixa desse
@@ -136,6 +142,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     leads: leadsParaHoje,
     pagamentos: pagamentosEmAtraso,
     nutricao: consultasPorRever,
+    mensagens: mensagensNaoEnviadas,
   }
   // Só há número nos módulos a que a conta tem acesso.
   const avisoDe = (id: string) => {

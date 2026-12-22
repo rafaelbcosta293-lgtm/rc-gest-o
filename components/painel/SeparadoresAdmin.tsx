@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { Barra, BarraOpcoes } from '@/components/Barra'
 
-// As Finanças passaram de sete páginas a quatro (pedido do Rafael, 22 dez
-// 2026): o Simulador fica dentro do Financeiro, os Vouchers dentro dos
-// Pagamentos e as Faturas dentro da Faturação. Cada separador continua a
-// ser a sua rota (os links antigos não se perdem); só o cabeçalho e o
-// menu os juntam.
+// Páginas da Administração juntas com separadores no cabeçalho (pedidos
+// do Rafael, 22 dez 2026). Finanças: o Simulador dentro do Financeiro, os
+// Vouchers dentro dos Pagamentos e as Faturas dentro da Faturação.
+// Definições: as Contas dentro dos Acessos. Cada separador continua a ser
+// a sua rota (os links antigos não se perdem); só o cabeçalho e o menu os
+// juntam.
 
 type Separador = { chave: string; href: string; rotulo: string; estudio: boolean }
 
@@ -24,17 +25,21 @@ const GRUPOS = {
     { chave: 'emitidas', href: '/painel/admin/faturas?ver=emitidas', rotulo: 'Emitidas', estudio: true },
     { chave: 'rejeitadas', href: '/painel/admin/faturas?ver=rejeitadas', rotulo: 'Rejeitadas', estudio: true },
   ],
+  acessos: [
+    { chave: 'contas', href: '/painel/admin/contas', rotulo: 'Contas', estudio: false },
+    { chave: 'protecao', href: '/painel/admin/acessos', rotulo: 'Proteção e faturação', estudio: false },
+  ],
 } satisfies Record<string, Separador[]>
 
-export type GrupoFinancas = keyof typeof GRUPOS
+export type GrupoSeparadores = keyof typeof GRUPOS
 
-export default function SeparadoresFinancas({
+export default function SeparadoresAdmin({
   grupo,
   ativo,
   estudio,
   contagens,
 }: {
-  grupo: GrupoFinancas
+  grupo: GrupoSeparadores
   ativo: string
   // Estúdio escolhido (slug): os separadores mantêm-no.
   estudio?: string

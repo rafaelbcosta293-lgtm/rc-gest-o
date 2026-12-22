@@ -1,11 +1,10 @@
 import Link from '@/components/LinkRapido'
-import { CabecalhoDefinicoes, ListaDefinicoes, LinhaDefinicao, botaoCompacto } from '@/components/ListaDefinicoes'
+import { CabecalhoDefinicoes, ListaDefinicoes, LinhaDefinicao } from '@/components/ListaDefinicoes'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios } from '@/lib/data/estudios'
 import { desbloquearAdmin } from '../actions'
 import { somarDias } from '@/lib/data/horarios'
-import { normalizarTelefoneSms } from '@/lib/sms/gateway'
 import {
   CHAVE_TEMPLATE_LEMBRETE,
   CHAVE_TEMPLATE_LEMBRETE_SABADO,
@@ -15,26 +14,14 @@ import {
   templateSabadoDerivado,
   dataDeAmanhaEmLisboa,
   preencherTemplateLembrete,
-  proximoDiaAlvoLembrete,
-  carregarPendentesLembrete,
 } from '@/lib/data/lembretesSms'
 import PortaSenha from '@/components/PortaSenha'
-import SubmitButton from '@/components/SubmitButton'
 import TituloSeccao from '@/components/TituloSeccao'
 import { emCrise as gatewayEmCrise } from '@/lib/data/smsGateway'
+import { carregarEstadoMensagens } from '@/lib/data/estadoMensagens'
 import TemplateForm from './TemplateForm'
 import TesteSmsForm from './TesteSmsForm'
-import { reenviarLembretesPendentes } from './actions'
-import type { Estudio, EstadoSmsGateway } from '@/lib/supabase/database.types'
 import Ajuda from '@/components/Ajuda'
-
-type EstadoDoEstudio = {
-  estudio: Estudio
-  estado: EstadoSmsGateway
-  pendentes: number
-  semNumero: string[]
-  falhas: { ocorrido_em: string; origem: string; mensagem: string }[]
-}
 
 export default async function LembretesSmsPage({
   searchParams,
@@ -45,11 +32,6 @@ export default async function LembretesSmsPage({
     erroTeste?: string
     testeEnviado?: string
     guardado?: string
-    reenvioEstudio?: string
-    reenvioEnviados?: string
-    reenvioFalhas?: string
-    reenvioPendentes?: string
-    reenvioOffline?: string
   }>
 }) {
   const {
@@ -58,11 +40,6 @@ export default async function LembretesSmsPage({
     erroTeste,
     testeEnviado,
     guardado,
-    reenvioEstudio,
-    reenvioEnviados,
-    reenvioFalhas,
-    reenvioPendentes,
-    reenvioOffline,
   } = await searchParams
 
   const supabase = await createClient()
@@ -83,32 +60,7 @@ export default async function LembretesSmsPage({
 
   const [{ data: configData }, estadosPorEstudio] = await Promise.all([
     supabase.from('config').select('chave, valor').in('chave', [CHAVE_TEMPLATE_LEMBRETE, CHAVE_TEMPLATE_LEMBRETE_SABADO]),
-    Promise.all(
-      estudios.map(async (estudio): Promise<EstadoDoEstudio> => {
-        // O dia visado pode não ser "amanhã" — ver proximoDiaAlvoLembrete
-        // (hoje só muda para o Fátima, à véspera de um domingo).
-        const diaAlvo = proximoDiaAlvoLembrete(amanha, estudio.slug)
-        const [{ data: estadoData, error: erroEstado }, pendentesLista, { data: falhasData }] = await Promise.all([
-          supabase.from('estado_sms_gateway').select('*').eq('estudio_id', estudio.id).single(),
-          // Os mesmos que o envio vai buscar: todos os eventos da Agenda
-          // com a quem avisar e as inscrições nas aulas de grupo.
-          carregarPendentesLembrete(supabase, estudio.id, diaAlvo),
-          supabase
-            .from('sms_gateway_falhas')
-            .select('ocorrido_em, origem, mensagem')
-            .eq('estudio_id', estudio.id)
-            .order('ocorrido_em', { ascending: false })
-            .limit(5),
-        ])
-        if (erroEstado) throw new Error(erroEstado.message)
-        // Quem não vai receber por não ter número válido na ficha.
-        const semNumero = pendentesLista
-          .filter((p) => !normalizarTelefoneSms(p.destino.telefone))
-          .map((p) => `${p.destino.nome} (${p.hora_inicio.slice(0, 5)})`)
-        const falhas = (falhasData ?? []) as { ocorrido_em: string; origem: string; mensagem: string }[]
-        return { estudio, estado: estadoData as EstadoSmsGateway, pendentes: pendentesLista.length, semNumero, falhas }
-      })
-    ),
+    Promise.all(estudios.map(async (estudio) => ({ estudio, ...(await carregarEstadoMensagens(supabase, estudio)) }))),
   ])
 
   const valorConfig = (chave: string) => (configData ?? []).find((c) => c.chave === chave)?.valor?.trim() || null
@@ -132,7 +84,7 @@ export default async function LembretesSmsPage({
 
   return (
     <div className="definicoes-densas mx-auto max-w-3xl px-4 py-5">
-      <CabecalhoDefinicoes titulo="Lembretes SMS" />
+      <CabecalhoDefinicoes titulo="Textos SMS" />
       <Ajuda className="mt-1">
         Todos os dias às 10:00, avisa por SMS quem tem alguma coisa marcada para o dia seguinte: treinos, avaliações,
         sessões experimentais e visitas, e as aulas de grupo (Treino Acompanhado, Pilates) em que a pessoa está
@@ -141,7 +93,8 @@ export default async function LembretesSmsPage({
         agenda perto do meio-dia, a meio da tarde e ao fim do dia para enviar os lembretes das marcações feitas
         entretanto (ou os que falharam) — quem já recebeu não recebe outra vez. Se o telemóvel não responder, cada
         passagem tenta de novo sozinha (3 vezes, com cerca de 1 minuto entre elas) e, se continuar sem resposta,
-        aparece logo o aviso vermelho. Cada estúdio envia pelo seu próprio telemóvel.
+        aparece logo o aviso vermelho. Cada estúdio envia pelo seu próprio telemóvel, e a equipa de cada um
+        acompanha e reenvia em Alertas → Mensagens.
       </Ajuda>
 
       {error && (
@@ -150,75 +103,23 @@ export default async function LembretesSmsPage({
         </p>
       )}
 
-      <TituloSeccao cor="teal">Estado do telemóvel de envio</TituloSeccao>
+      {/* O acompanhamento diário (o que falta enviar, falhas, reenviar)
+          passou para cada estúdio, em Alertas → Mensagens, para a equipa
+          tratar sozinha (pedido do Rafael, 22 dez 2026). Aqui fica só um
+          resumo com o caminho para lá, e o texto das mensagens. */}
+      <TituloSeccao cor="teal">Em cada estúdio</TituloSeccao>
       <ListaDefinicoes>
-        {estadosPorEstudio.map(({ estudio, estado, pendentes, semNumero, falhas }) => {
-          const emCrise = gatewayEmCrise(estado)
+        {estadosPorEstudio.map(({ estudio, estado, naoEnviadas }) => {
+          const crise = gatewayEmCrise(estado)
           return (
-            <div
-              key={estudio.slug}
-              className={`flex flex-col gap-1.5 px-3 py-2 text-sm ${
-                emCrise ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200' : ''
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <p className="font-semibold text-foreground">{estudio.nome}</p>
-                <p className="flex-1 text-xs text-muted">
-                  {pendentes} pendente{pendentes === 1 ? '' : 's'} para amanhã · {emCrise ? 'com falhas de ligação' : 'sem falhas'}
-                </p>
-                <form action={reenviarLembretesPendentes}>
-                  <input type="hidden" name="estudio_slug" value={estudio.slug} />
-                  <SubmitButton pendingText="A reenviar…" className={botaoCompacto}>
-                    Reenviar pendentes
-                  </SubmitButton>
-                </form>
-              </div>
-              {semNumero.length > 0 && (
-                <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
-                  Sem número de telemóvel válido na ficha (não vão receber): {semNumero.join(', ')}.
-                </p>
-              )}
-              {emCrise ? (
-                <p className="text-xs">
-                  {estado.tentativas_falhadas} tentativa{estado.tentativas_falhadas === 1 ? '' : 's'} falhada
-                  {estado.tentativas_falhadas === 1 ? '' : 's'} a ligar ao telemóvel
-                  {estado.ultima_falha_em &&
-                    ` · última em ${new Date(estado.ultima_falha_em).toLocaleString('pt-PT', {
-                      timeZone: 'Europe/Lisbon',
-                    })}`}
-                  {estado.alerta_registado_em && ' · alerta já registado na app'}
-                  {estado.ultimo_erro && (
-                    <span className="mt-1 block font-mono text-xs break-words">Erro: {estado.ultimo_erro}</span>
-                  )}
-                </p>
-              ) : null}
-
-              {falhas.length > 0 && (
-                <details className="text-xs">
-                  <summary className="cursor-pointer text-muted">Últimas falhas registadas ({falhas.length})</summary>
-                  <ul className="mt-1 flex flex-col gap-1">
-                    {falhas.map((f) => (
-                      <li key={f.ocorrido_em}>
-                        <span className="text-muted">
-                          {new Date(f.ocorrido_em).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon' })} ·{' '}
-                          {f.origem === 'aniversarios' ? 'aniversários' : 'lembretes'}:
-                        </span>{' '}
-                        <span className="font-mono break-words">{f.mensagem}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-
-              {reenvioEstudio === estudio.slug && (
-                <p className="text-xs">
-                  Último reenvio manual: {reenvioEnviados} enviado(s), {reenvioFalhas} rejeitado(s)
-                  pelo gateway, {reenvioPendentes} ainda pendente(s)
-                  {reenvioOffline === 'true' && ' · telemóvel continua offline'}.
-                </p>
-              )}
-
-            </div>
+            <Link key={estudio.slug} href={`/painel/${estudio.slug}/mensagens`} className="block hover:bg-brand/[.04]">
+              <LinhaDefinicao
+                rotulo={estudio.nome}
+                detalhe={`${naoEnviadas.length} não enviada${naoEnviadas.length === 1 ? '' : 's'} · ${crise ? 'telemóvel com falhas' : 'telemóvel a funcionar'}`}
+              >
+                <span className={`text-xs font-semibold ${crise ? 'text-red-600 dark:text-red-400' : 'text-[#7a5f14] dark:text-brand'}`}>Mensagens →</span>
+              </LinhaDefinicao>
+            </Link>
           )
         })}
       </ListaDefinicoes>

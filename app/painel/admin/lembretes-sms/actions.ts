@@ -3,11 +3,9 @@
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-import { createAdminClient } from '@/lib/supabase/admin'
 import {
   CHAVE_TEMPLATE_LEMBRETE,
   CHAVE_TEMPLATE_LEMBRETE_SABADO,
-  processarLembretesSmsDoEstudio,
 } from '@/lib/data/lembretesSms'
 import { enviarSms } from '@/lib/sms/gateway'
 
@@ -44,21 +42,4 @@ export async function enviarSmsTeste(formData: FormData) {
   }
 
   redirect(`${ROTA}?testeEnviado=${estudioSlug}`)
-}
-
-// "Tentar Reenvio de Lembretes Pendentes" — mesma lógica do cron
-// diário, mas só para o estúdio escolhido (cada um tem o seu próprio
-// telemóvel/gateway) — chamada manualmente, ex.: assim que esse
-// telemóvel volta a ficar online.
-export async function reenviarLembretesPendentes(formData: FormData) {
-  const estudioSlug = formData.get('estudio_slug') as string
-  const admin = createAdminClient()
-  const resultado = await processarLembretesSmsDoEstudio(admin, estudioSlug)
-
-  revalidatePath(ROTA)
-  redirect(
-    `${ROTA}?reenvioEstudio=${estudioSlug}&reenvioEnviados=${resultado.enviados}` +
-      `&reenvioFalhas=${resultado.falhasPorNumero}&reenvioPendentes=${resultado.pendentesRestantes}` +
-      `&reenvioOffline=${resultado.gatewayOffline}`
-  )
 }

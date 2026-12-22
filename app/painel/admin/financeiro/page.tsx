@@ -2,7 +2,7 @@ import Link from '@/components/LinkRapido'
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
 import { CalendarCheck, Clock, Euro, Gem, Hourglass, Lightbulb, ReceiptText, UserRound, Wallet } from 'lucide-react'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
-import SeparadoresFinancas from '@/components/painel/SeparadoresFinancas'
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -525,7 +525,7 @@ export default async function FinanceiroPage({
     <div className="mx-auto max-w-7xl px-4 py-6">
       <CabecalhoPagina
         titulo="Financeiro"
-        separadores={<SeparadoresFinancas grupo="financeiro" ativo="resumo" estudio={estudioParam} />}
+        separadores={<SeparadoresAdmin grupo="financeiro" ativo="resumo" estudio={estudioParam} />}
         dados={<>{estudios.map((e) => e.nome).join(' + ')} · dados desde {rotuloMes(primeiraData.slice(0, 7))} · {pagamentos.length.toLocaleString('pt-PT')} pagamentos</>}
       >
         <ExportarCsvButton

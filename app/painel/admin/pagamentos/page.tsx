@@ -1,7 +1,7 @@
 import ArquivoMensal from '@/components/ArquivoMensal'
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
-import SeparadoresFinancas from '@/components/painel/SeparadoresFinancas'
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -158,7 +158,7 @@ export default async function AdminPagamentosPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <CabecalhoPagina titulo="Pagamentos" separadores={<SeparadoresFinancas grupo="pagamentos" ativo="pagamentos" estudio={sp.estudio} />} dados={estudios.map((e) => e.nome).join(' + ')}>
+      <CabecalhoPagina titulo="Pagamentos" separadores={<SeparadoresAdmin grupo="pagamentos" ativo="pagamentos" estudio={sp.estudio} />} dados={estudios.map((e) => e.nome).join(' + ')}>
         <Barra rotulo="Período">
           <BarraOpcoes
             opcoes={(

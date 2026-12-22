@@ -235,3 +235,11 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   (`/simulador`, `/vouchers`, `/faturas`) continuam: o menu junta-as com
   `tambem`. O Simulador ficou separador e não secção do Financeiro porque
   carrega leads e horas de todos os meses e tornaria o Financeiro lento.
+
+## Definições no desenho das Finanças (22 dez 2026)
+
+- Cabeçalho igual às outras páginas da Administração ("← Resumo", título
+  grande, separadores). Contas passou para dentro de Acessos (separadores
+  Contas / Proteção e faturação). Auditoria com cartões dos últimos 7 dias.
+  Os separadores de todas as páginas estão em
+  `components/painel/SeparadoresAdmin.tsx`.

@@ -2,7 +2,7 @@ import Link from '@/components/LinkRapido'
 import { Ban, CheckCircle2, Gift, Hourglass } from 'lucide-react'
 import StatCard from '@/components/StatCard'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
-import SeparadoresFinancas from '@/components/painel/SeparadoresFinancas'
+import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import BarrasPessoas from '@/components/painel/BarrasPessoas'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -127,7 +127,7 @@ export default async function AdminVouchersPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <CabecalhoPagina titulo="Pagamentos" separadores={<SeparadoresFinancas grupo="pagamentos" ativo="vouchers" estudio={sp.estudio} />} dados={estudios.map((e) => e.nome).join(' + ')}>
+      <CabecalhoPagina titulo="Pagamentos" separadores={<SeparadoresAdmin grupo="pagamentos" ativo="vouchers" estudio={sp.estudio} />} dados={estudios.map((e) => e.nome).join(' + ')}>
         <Barra rotulo="Filtros">
           <BarraOpcoes opcoes={FILTROS.map(([f, nome]) => ({ href: qs({ estado: f === 'todos' ? undefined : f }), rotulo: nome, ativo: filtro === f }))} />
           <BarraSeparador />

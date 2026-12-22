@@ -211,7 +211,8 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 - Rever o consumo da Vercel: lembrete marcado para 14 de dezembro de 2026.
 - Dois registos por acertar na gestão: Luis Pereira e Tiago Henning continuam
   como "experimental agendada" com a data já passada.
-- Faturação: preencher uma vez, em Administração → Acessos e faturação, o
-  método do ZS Go para "Numerário" e os artigos que faltam (inscrição,
-  seguro, reativação e as mensalidades além do Treino Personalizado). Até
+- Faturação: preencher uma vez o método do ZS Go para "Numerário"
+  (Administração → Acessos) e os artigos que faltam (Serviços / Produtos:
+  inscrição, seguro, reativação e as mensalidades além do Treino
+  Personalizado). Até
   lá, essas faturas aparecem com "Rever" e não saem em lote.

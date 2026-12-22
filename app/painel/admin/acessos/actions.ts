@@ -14,20 +14,26 @@ function campoOuNull(formData: FormData, nome: string) {
   return v.trim()
 }
 
-function voltar(erro?: string): never {
-  revalidatePath(ROTA)
-  redirect(erro ? `${ROTA}?error=${encodeURIComponent(erro)}` : `${ROTA}?ok=1`)
+// Os códigos do ZS Go também se guardam em Serviços / Produtos (artigos):
+// volta-se à página de onde veio, só entre estas duas.
+const DESTINOS_ZSGO = [ROTA, '/painel/admin/servicos']
+
+function voltar(erro?: string, rota: string = ROTA): never {
+  revalidatePath(rota)
+  redirect(erro ? `${rota}?error=${encodeURIComponent(erro)}` : `${rota}?ok=1`)
 }
 
 // Configuração do ZS Go (métodos de pagamento e artigos). Só aceita as
 // chaves conhecidas; usa upsert porque a linha pode ainda não existir.
 export async function guardarConfigZsgo(formData: FormData) {
   const chave = String(formData.get('chave') ?? '')
-  if (!CHAVES_ZSGO.some((c) => c.chave === chave)) voltar('Definição desconhecida.')
+  const pedido = String(formData.get('destino') ?? '')
+  const destino = DESTINOS_ZSGO.includes(pedido) ? pedido : ROTA
+  if (!CHAVES_ZSGO.some((c) => c.chave === chave)) voltar('Definição desconhecida.', destino)
   const supabase = await createClient()
   const { error } = await supabase.from('config').upsert({ chave, valor: campoOuNull(formData, 'valor') }, { onConflict: 'chave' })
-  if (error) voltar(error.message)
-  voltar()
+  if (error) voltar(error.message, destino)
+  voltar(undefined, destino)
 }
 
 // Password de acesso a Administração/Coordenação — o campo fica sempre em

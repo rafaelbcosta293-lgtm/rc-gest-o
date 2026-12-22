@@ -1,12 +1,13 @@
+import Link from '@/components/LinkRapido'
 import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { CabecalhoDefinicoes, ListaDefinicoes, LinhaDefinicao, botaoCompacto, campoCompacto } from '@/components/ListaDefinicoes'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada, chaveConfigSenha } from '@/lib/data/gate'
 import { ESTUDIOS_COM_CONTA_PARTILHADA, chaveAtivoDispositivo, dispositivoAutorizado } from '@/lib/data/dispositivo'
 import { CHAVES_ZSGO } from '@/lib/data/configZsgo'
+import CampoZsgo from '@/components/faturacao/CampoZsgo'
 import { desbloquearAdmin } from '../actions'
 import {
-  guardarConfigZsgo,
   guardarSenha,
   alternarRestricaoDispositivo,
   autorizarEsteComputadorAction,
@@ -44,21 +45,6 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
       ativo: !!config.get(chaveAtivoDispositivo(slug)!),
       autorizado: await dispositivoAutorizado(slug),
     }))
-  )
-
-  const CampoZsgo = ({ chave, label }: { chave: string; label: string }) => (
-    <form action={guardarConfigZsgo}>
-      <input type="hidden" name="chave" value={chave} />
-      <LinhaDefinicao
-        rotulo={<label htmlFor={`zsgo-${chave}`}>{label}</label>}
-        detalhe={!config.get(chave) ? <span className="font-semibold text-amber-700 dark:text-amber-300">Por preencher</span> : undefined}
-      >
-        <input id={`zsgo-${chave}`} type="text" name="valor" defaultValue={config.get(chave) ?? ''} className={`${campoCompacto} w-56 font-mono max-sm:flex-1`} />
-        <SubmitButton pendingText="…" className={botaoCompacto}>
-          Guardar
-        </SubmitButton>
-      </LinhaDefinicao>
-    </form>
   )
 
   return (
@@ -121,22 +107,23 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
         ))}
       </ListaDefinicoes>
 
-      <TituloSeccao cor="roxo">Faturação (ZS Go)</TituloSeccao>
+      <TituloSeccao cor="roxo">Faturação (ZS Go): métodos de pagamento</TituloSeccao>
       <Ajuda className="mt-1">
-        Os códigos que o ZS Go usa para cada forma de pagamento e para cada artigo. Copia-os do ZS Go tal e qual. Uma fatura
-        com um código por preencher fica com &quot;Rever&quot; e não sai em lote.
+        O código que o ZS Go usa para cada forma de pagamento. Copia-o do ZS Go tal e qual. Os códigos dos artigos
+        (mensalidades e taxas) estão em Serviços / Produtos. Uma fatura com um código por preencher fica com
+        &quot;Rever&quot; e não sai em lote.
       </Ajuda>
-      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Métodos de pagamento</p>
       <ListaDefinicoes className="!mt-1.5">
         {CHAVES_ZSGO.filter((c) => c.grupo === 'metodos').map((c) => (
-          <CampoZsgo key={c.chave} chave={c.chave} label={c.label} />
+          <CampoZsgo key={c.chave} chave={c.chave} label={c.label} valor={config.get(c.chave) ?? ''} destino="/painel/admin/acessos" />
         ))}
       </ListaDefinicoes>
-      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Artigos</p>
-      <ListaDefinicoes className="!mt-1.5">
-        {CHAVES_ZSGO.filter((c) => c.grupo === 'artigos').map((c) => (
-          <CampoZsgo key={c.chave} chave={c.chave} label={c.label} />
-        ))}
+      <ListaDefinicoes className="!mt-2">
+        <Link href="/painel/admin/servicos#zsgo" className="block hover:bg-brand/[.04]">
+          <LinhaDefinicao rotulo="Códigos dos artigos" detalhe="Mensalidades e taxas, em Serviços / Produtos">
+            <span className="text-xs font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
+          </LinhaDefinicao>
+        </Link>
       </ListaDefinicoes>
     </div>
   )

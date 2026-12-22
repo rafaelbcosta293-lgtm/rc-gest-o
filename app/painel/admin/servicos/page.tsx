@@ -1,4 +1,6 @@
-import { CabecalhoDefinicoes } from '@/components/ListaDefinicoes'
+import { CabecalhoDefinicoes, ListaDefinicoes } from '@/components/ListaDefinicoes'
+import CampoZsgo from '@/components/faturacao/CampoZsgo'
+import { CHAVES_ZSGO } from '@/lib/data/configZsgo'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { criarPlano } from './actions'
@@ -40,10 +42,12 @@ export default async function ServicosPage({
     { data: planosData, error: erroPlanos },
     { data: categoriasProdutoData, error: erroCategoriasProduto },
     { data: produtosData, error: erroProdutos },
+    { data: zsgoData },
   ] = await Promise.all([
     supabase.from('planos').select('*').order('ordem'),
     supabase.from('produto_categorias').select('id, nome, ordem').order('ordem'),
     supabase.from('produtos').select('id, categoria_id, nome, valor, ativo').order('nome'),
+    supabase.from('config').select('chave, valor').like('chave', 'zsgo_produto_%'),
   ])
 
   if (erroPlanos || erroCategoriasProduto || erroProdutos) {
@@ -54,6 +58,7 @@ export default async function ServicosPage({
 
   const planos = (planosData ?? []) as Plano[]
   const servicos = await carregarServicos(supabase)
+  const codigoZsgo = new Map((zsgoData ?? []).map((c) => [c.chave as string, ((c.valor as string | null) ?? '').trim()]))
 
   return (
     <div className="definicoes-densas mx-auto max-w-5xl px-4 py-5">
@@ -113,6 +118,23 @@ export default async function ServicosPage({
         pagamentos, desmarque &quot;Ativo&quot; em vez de eliminar. O &quot;Guardar&quot; aparece na linha quando se muda
         alguma coisa.
       </Ajuda>
+
+      {/* O código de cada mensalidade e taxa no ZS Go, junto do que se
+          vende (pedido do Rafael, 22 dez 2026; antes estava em Acessos). */}
+      <section id="zsgo" className="scroll-mt-20">
+        <TituloSeccao cor="roxo">Códigos nas faturas (ZS Go)</TituloSeccao>
+        <Ajuda className="mt-1">
+          O código de cada artigo no ZS Go, o programa das faturas: é com ele que a fatura sai com o artigo certo. Um
+          código serve para todos os planos desse serviço. Copia-o da lista de artigos do ZS Go tal e qual. Enquanto um
+          código estiver por preencher, as faturas desse serviço ficam com &quot;Rever&quot; e não saem em lote. Os
+          códigos das formas de pagamento estão em Acessos.
+        </Ajuda>
+        <ListaDefinicoes className="!mt-1.5">
+          {CHAVES_ZSGO.filter((c) => c.grupo === 'artigos').map((c) => (
+            <CampoZsgo key={c.chave} chave={c.chave} label={c.label} valor={codigoZsgo.get(c.chave) ?? ''} destino="/painel/admin/servicos" />
+          ))}
+        </ListaDefinicoes>
+      </section>
 
       <SeccaoProdutos categorias={categoriasProduto} produtos={produtos} />
 

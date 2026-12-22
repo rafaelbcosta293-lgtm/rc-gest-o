@@ -1,7 +1,7 @@
 // Definições do ZS Go guardadas em "config": o método de pagamento de cada
-// forma de pagar e o artigo de cada mensalidade e taxa. Editam-se em
-// Administração → Acessos e faturação (página só para estas definições
-// delicadas, pedido do Rafael de 18 de dezembro de 2026).
+// forma de pagar e o artigo de cada mensalidade e taxa. Os métodos
+// editam-se em Administração → Acessos; os artigos em Serviços / Produtos,
+// junto do que se vende (pedido do Rafael, 22 dez 2026).
 export const CHAVES_ZSGO: { chave: string; label: string; grupo: 'metodos' | 'artigos' }[] = [
   { chave: 'zsgo_metodo_numerario', label: 'Numerário', grupo: 'metodos' },
   { chave: 'zsgo_metodo_mb_way', label: 'MB Way', grupo: 'metodos' },

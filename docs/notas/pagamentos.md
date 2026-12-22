@@ -46,6 +46,10 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   computadores autorizados das contas dos estúdios e o ZS Go (métodos de
   pagamento e artigos, lista em `lib/data/configZsgo.ts`). Ao contrário
   da página antiga, grava também as chaves que ainda não existiam.
+- 22 dez 2026: os códigos dos artigos (mensalidades e taxas) passaram para
+  Serviços / Produtos, no bloco "Códigos nas faturas (ZS Go)", junto do que
+  se vende. Em Acessos ficam só os métodos de pagamento. O mesmo campo
+  (`components/faturacao/CampoZsgo.tsx`) e a mesma ação nas duas páginas.
 - Sem limite de instrutores de férias ao mesmo tempo: é o Rafael que
   aprova cada pedido. O campo saiu da Administração e da página Férias.
 

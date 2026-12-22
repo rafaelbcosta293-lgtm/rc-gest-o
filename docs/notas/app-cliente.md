@@ -142,3 +142,20 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   deixa pedir contacto). Para haver horários, a nutricionista (ou a
   Administração) tem de pôr as horas disponíveis na página Nutrição da
   gestão.
+
+## Abertura em vidro (22 de dezembro de 2026)
+
+- Pedido do Rafael: a entrada da app (quadrado preto do logótipo sobre
+  fundo claro) devia ser premium, em vidro. O ecrã de arranque do Android
+  é do próprio telemóvel e só aceita cor de fundo e ícone: o
+  `background_color` do `manifest.ts` passou a preto, como o fundo do
+  ícone, para o logótipo ficar a flutuar. O Android só apanha a mudança
+  quando atualiza a app instalada (pode levar uns dias; reinstalar força).
+- A seguir, a app mostra a sua abertura (`app/layout.tsx` + fim de
+  `globals.css`): fundo preto com brilhos dourados, logótipo dourado num
+  cartão de vidro, um reflexo de luz e desvanece para a app (~1,8 s). Só
+  na app aberta do ecrã principal e uma vez por sessão; com "reduzir
+  movimento" é mais curta. Um script no `<head>` marca `data-abertura` no
+  `<html>` (`sai` e depois `fim`); sem script ou fora do ecrã principal
+  não aparece. Para a ver no browser de testes é preciso forçar o modo
+  (o Playwright não imita "standalone").

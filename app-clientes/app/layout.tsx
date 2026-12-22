@@ -20,10 +20,29 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
+// Abertura em vidro (pedido do dono, 22 dez 2026): só quando a app abre
+// a partir do ecrã principal (modo "standalone") e uma vez por sessão.
+// Corre antes de a página aparecer: decide se mostra a abertura e, se
+// sim, marca a saída (transição suave) e o fim (some de vez). Usa um
+// atributo data- no <html>, que o React não gere, e transições (que
+// guardam o estado final) em vez de animações com "forwards".
+const SCRIPT_ABERTURA = `(function(){var h=document.documentElement;try{if(!matchMedia('(display-mode: standalone)').matches||sessionStorage.getItem('rc-abertura')){h.dataset.abertura='fim';return}sessionStorage.setItem('rc-abertura','1')}catch(e){h.dataset.abertura='fim';return}var r=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(function(){h.dataset.abertura='sai'},r?250:1150);setTimeout(function(){h.dataset.abertura='fim'},r?600:1800)})()`
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-PT" className="h-full antialiased">
-      <body className="min-h-full">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_ABERTURA }} />
+      </head>
+      <body className="min-h-full">
+        <div className="rc-abertura" aria-hidden="true">
+          <div className="rc-abertura-vidro">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-dourado.png" alt="" width={626} height={245} className="rc-abertura-logo" />
+          </div>
+        </div>
+        {children}
+      </body>
     </html>
   )
 }

@@ -7,7 +7,10 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'As suas aulas, treinos e avaliações.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f5f3ef',
+    // Preto, como o fundo do ícone: no ecrã de arranque do Android o
+    // logótipo dourado fica a flutuar, sem o quadrado à volta, e liga com
+    // a abertura em vidro da app (layout.tsx).
+    background_color: '#000000',
     theme_color: '#f5f3ef',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

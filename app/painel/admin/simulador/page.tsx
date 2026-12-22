@@ -1,7 +1,6 @@
 import { calcularCustoPorLead, ehAnuncio, explicarCustoPorLead } from '@/lib/data/custoPorLead'
 import { carregarCustoHoraPt } from '@/lib/data/custoHoraPt'
-import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -165,13 +164,8 @@ export default async function SimuladorPage({
   const cenarios = (cenariosData ?? []) as CenarioSimulador[]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Simulador &quot;E se…&quot;</h1>
-      <p className="mt-1 text-sm text-muted">Rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados).</p>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <CabecalhoPagina titulo={<>Simulador &quot;E se…&quot;</>} dados={<>Rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados).</>} />
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>

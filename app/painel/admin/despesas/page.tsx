@@ -4,7 +4,10 @@ import { carregarServicos } from '@/lib/data/servicos'
 import { IrComBotaoDireito, JanelaServidor } from '@/components/janela/Janela'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraPeriodo } from '@/components/Barra'
-import { ArrowLeft } from 'lucide-react'
+import { ReceiptText } from 'lucide-react'
+import StatCard from '@/components/StatCard'
+import NumeroQueConta from '@/components/NumeroQueConta'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -116,12 +119,8 @@ export default async function DespesasPage({
   const variosEstudios = estudios.length > 1
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Despesas</h1>
-      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')} · por categoria</p>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <CabecalhoPagina titulo="Despesas" dados={estudios.map((e) => e.nome).join(' + ')} />
 
       <SeparadoresDespesas ativo={ROTA_DESPESAS} qs={sp.estudio ? `?estudio=${sp.estudio}` : ''} />
       <Mensagens error={sp.error} ok={sp.ok} />
@@ -169,8 +168,8 @@ export default async function DespesasPage({
         />
       </Barra>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Numero label="Total do mês" valor={eur(balanco.total)} />
+      <div className="rc-cascata mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard destaque icone={ReceiptText} label="Total do mês" valor={eur(balanco.total)} />
         <Numero label="Já pago" valor={eur(balanco.pago)} cor="text-emerald-700 dark:text-emerald-300" />
         <Numero
           label="Por pagar"
@@ -364,12 +363,16 @@ export default async function DespesasPage({
   )
 }
 
+// O mesmo desenho do StatCard (número fino a contar), com cor no valor
+// para o que está por pagar ou em atraso.
 function Numero({ label, valor, cor, nota }: { label: string; valor: string; cor?: string; nota?: string }) {
   return (
-    <div className="rounded-xl border border-border-subtle bg-surface p-4">
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className={`mt-1 font-mono text-2xl font-bold ${cor ?? 'text-foreground'}`}>{valor}</p>
-      {nota && <p className="mt-0.5 text-xs text-muted">{nota}</p>}
+    <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</p>
+      <p className={`mt-2 text-[28px] leading-none font-light tracking-tight tabular-nums sm:text-[32px] ${cor ?? 'text-foreground'}`}>
+        <NumeroQueConta valor={valor} />
+      </p>
+      {nota && <p className="mt-1.5 text-xs text-muted">{nota}</p>}
     </div>
   )
 }

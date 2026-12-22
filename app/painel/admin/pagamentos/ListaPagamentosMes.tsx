@@ -1,6 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { Euro, Gift, ShieldCheck, UserPlus } from 'lucide-react'
+import StatCard from '@/components/StatCard'
+import BarrasPessoas from '@/components/painel/BarrasPessoas'
 import { fmt } from '@/lib/data/presencas'
 import { corEstudio } from '@/lib/data/constantes'
 import { normalizarTexto } from '@/lib/texto'
@@ -36,6 +39,8 @@ function contarPor<T>(linhas: T[], chaveDe: (l: T) => string): [string, number][
 
 type Campo = 'data' | 'nome'
 type Direcao = 'asc' | 'desc'
+
+const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
 
 export default function ListaPagamentosMes({
   linhas,
@@ -84,62 +89,31 @@ export default function ListaPagamentosMes({
   }
 
   return (
-    <div className="mt-6">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Resumo do {periodo}</h2>
-      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Total recebido</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{fmtEuro(total)}</p>
-          <p className="mt-1 text-xs text-muted">
-            {linhasFiltradas.length} {linhasFiltradas.length === 1 ? 'pagamento' : 'pagamentos'}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Por método</h3>
-          <div className="mt-2 flex flex-col gap-1 text-sm">
-            {porMetodo.length === 0 ? (
-              <span className="text-xs text-muted">—</span>
-            ) : (
-              porMetodo.map(([metodo, n]) => (
-                <div key={metodo} className="flex items-center justify-between gap-2">
-                  <span className="text-foreground">{metodo}</span>
-                  <span className="font-mono text-xs font-semibold text-muted">{n}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Por plano</h3>
-          <div className="mt-2 flex flex-col gap-1 text-sm">
-            {porPlano.length === 0 ? (
-              <span className="text-xs text-muted">—</span>
-            ) : (
-              porPlano.map(([plano, n]) => (
-                <div key={plano} className="flex items-center justify-between gap-2">
-                  <span className="text-foreground">{plano}</span>
-                  <span className="font-mono text-xs font-semibold text-muted">{n}</span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Seguros</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{totalSeguros}</p>
-          <p className="mt-1 text-xs text-muted">pagamentos com seguro incluído</p>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Inscrições</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{totalInscricoes}</p>
-          <p className="mt-1 text-xs text-muted">pagamentos com inscrição incluída</p>
-        </div>
-        <div className="rounded-2xl border border-violet-300 bg-surface p-4 shadow-card dark:border-violet-800">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Vouchers usados</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{vouchers.length}</p>
-          <p className="mt-1 text-xs text-muted">mensalidades pagas com voucher (o dinheiro conta na venda — ver Vouchers)</p>
-        </div>
+    <div className="mt-5">
+      <div className="rc-cascata grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard
+          destaque
+          icone={Euro}
+          label={`Recebido no ${periodo}`}
+          valor={fmtEuro(total)}
+          sufixo={`${linhasFiltradas.length} ${linhasFiltradas.length === 1 ? 'pagamento' : 'pagamentos'}`}
+        />
+        <StatCard icone={ShieldCheck} label="Com seguro" valor={totalSeguros} />
+        <StatCard icone={UserPlus} label="Com inscrição" valor={totalInscricoes} />
+        <StatCard icone={Gift} label="Pagos com voucher" valor={vouchers.length} formula="Mensalidades pagas com voucher: o dinheiro conta no dia da venda do voucher." />
       </div>
+      {linhasFiltradas.length > 0 && (
+        <div className="mt-3 grid gap-3 sm:gap-4 lg:grid-cols-2">
+          <section className={CARTAO}>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">Por método</h2>
+            <BarrasPessoas linhas={porMetodo.map(([nome, n]) => ({ id: nome, rotulo: nome, valor: n, texto: String(n) }))} />
+          </section>
+          <section className={CARTAO}>
+            <h2 className="text-base font-semibold tracking-tight text-foreground">Por plano</h2>
+            <BarrasPessoas linhas={porPlano.map(([nome, n]) => ({ id: nome, rotulo: nome, valor: n, texto: String(n) }))} />
+          </section>
+        </div>
+      )}
 
       <div className="mt-6 flex flex-wrap items-center gap-2">
         <input

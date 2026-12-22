@@ -1,5 +1,8 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { Ban, CheckCircle2, Gift, Hourglass } from 'lucide-react'
+import StatCard from '@/components/StatCard'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
+import BarrasPessoas from '@/components/painel/BarrasPessoas'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -11,6 +14,8 @@ import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/B
 import PortaSenha from '@/components/PortaSenha'
 import { desbloquearAdmin } from '../actions'
 import Ajuda from '@/components/Ajuda'
+
+const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
 
 export const metadata = { title: 'Vouchers' }
 
@@ -120,81 +125,43 @@ export default async function AdminVouchersPage({
   const taxaUso = resumo.vendidos > 0 ? Math.round((resumo.usadosDoPeriodo / resumo.vendidos) * 100) : null
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Vouchers</h1>
-          <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')}</p>
-        </div>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <CabecalhoPagina titulo="Vouchers" dados={estudios.map((e) => e.nome).join(' + ')}>
         <Barra rotulo="Filtros">
           <BarraOpcoes opcoes={FILTROS.map(([f, nome]) => ({ href: qs({ estado: f === 'todos' ? undefined : f }), rotulo: nome, ativo: filtro === f }))} />
           <BarraSeparador />
           <BarraPeriodo className="max-sm:w-full" anterior={qs({ ano: String(ano - 1) })} seguinte={qs({ ano: String(ano + 1) })} titulo={String(ano)} largura="6ch" />
         </Barra>
-      </div>
+      </CabecalhoPagina>
 
-      <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Resumo</h2>
-      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Vendidos em {ano}</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{eur(resumo.valorVendido)}</p>
-          <p className="mt-1 text-xs text-muted">
-            {resumo.vendidos} {resumo.vendidos === 1 ? 'voucher' : 'vouchers'}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-violet-300 bg-surface p-4 shadow-card dark:border-violet-800">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Por usar (de sempre)</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{resumo.porUsar}</p>
-          <p className="mt-1 text-xs text-muted">
-            {eur(resumo.valorPorUsar)} já recebidos, treino ainda por dar
-            {resumo.expirados > 0 && ` · ${resumo.expirados} com o prazo passado`}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Já usados</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">
-            {resumo.usadosDoPeriodo}
-            {taxaUso != null && <span className="ml-2 text-sm font-semibold text-muted">{taxaUso} %</span>}
-          </p>
-          <p className="mt-1 text-xs text-muted">dos vendidos em {ano}</p>
-        </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Anulados</h3>
-          <p className="mt-2 font-mono text-2xl font-bold text-foreground">{resumo.anulados}</p>
-          <p className="mt-1 text-xs text-muted">vendidos em {ano} e anulados (não contam nas vendas)</p>
-        </div>
+      <div className="rc-cascata mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard destaque icone={Gift} label={`Vendidos em ${ano}`} valor={eur(resumo.valorVendido)} sufixo={`${resumo.vendidos} ${resumo.vendidos === 1 ? 'voucher' : 'vouchers'}`} />
+        <StatCard
+          icone={Hourglass}
+          label="Por usar"
+          valor={resumo.porUsar}
+          sufixo={`${eur(resumo.valorPorUsar)} já recebidos${resumo.expirados > 0 ? ` · ${resumo.expirados} com prazo passado` : ''}`}
+          formula="De sempre: vouchers pagos com o treino ainda por dar."
+        />
+        <StatCard icone={CheckCircle2} label="Já usados" valor={resumo.usadosDoPeriodo} sufixo={taxaUso != null ? `${taxaUso} % dos vendidos em ${ano}` : undefined} />
+        <StatCard icone={Ban} label="Anulados" valor={resumo.anulados} formula="Vendidos neste ano e anulados: não contam nas vendas." />
       </div>
 
       {resumo.porPlano.length > 0 && (
-        <>
-          <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">O que se oferece — {ano}</h2>
-          <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle shadow-card">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border-subtle bg-border-subtle/40 text-left text-xs font-semibold uppercase tracking-wider text-muted">
-                  <th className="px-4 py-2.5">Plano</th>
-                  <th className="px-4 py-2.5 text-right">Vendidos</th>
-                  <th className="px-4 py-2.5 text-right">Usados</th>
-                  <th className="px-4 py-2.5 text-right">Valor</th>
-                </tr>
-              </thead>
-              <tbody>
-                {resumo.porPlano.map((p) => (
-                  <tr key={p.plano} className="border-t border-border-subtle bg-surface first:border-t-0">
-                    <td className="px-4 py-2.5 font-medium text-foreground">{p.plano}</td>
-                    <td className="px-4 py-2.5 text-right font-mono">{p.vendidos}</td>
-                    <td className="px-4 py-2.5 text-right font-mono text-muted">{p.usados}</td>
-                    <td className="px-4 py-2.5 text-right font-mono font-semibold">{eur(p.valor)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+        <section className={`${CARTAO} mt-4`}>
+          <h2 className="text-base font-semibold tracking-tight text-foreground">O que se oferece · {ano}</h2>
+          <BarrasPessoas
+            legenda={{ valor: 'Vendidos', parte: 'Já usados' }}
+            linhas={resumo.porPlano.map((p) => ({
+              id: p.plano,
+              rotulo: p.plano,
+              detalhe: `${p.vendidos} vendidos · ${p.usados} usados`,
+              valor: p.vendidos,
+              parte: p.usados,
+              texto: eur(p.valor),
+            }))}
+          />
+        </section>
       )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">

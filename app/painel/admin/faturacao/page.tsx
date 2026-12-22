@@ -22,7 +22,7 @@ export default async function AdminFaturacaoPage({
     <Faturacao
       supabase={supabase}
       base="/painel/admin/faturacao"
-      voltar={{ href: '/painel/admin', rotulo: 'Administração' }}
+      voltar={{ href: '/painel/admin', rotulo: 'Resumo' }}
       sp={sp}
       mostrarTotais
       ehAdmin

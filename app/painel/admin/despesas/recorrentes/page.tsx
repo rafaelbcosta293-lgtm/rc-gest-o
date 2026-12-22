@@ -2,7 +2,7 @@ import { IrComBotaoDireito, JanelaServidor } from '@/components/janela/Janela'
 import CampoServico from '@/components/CampoServico'
 import { carregarServicos } from '@/lib/data/servicos'
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -203,11 +203,8 @@ export default async function RecorrentesPage({
   )
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Despesas recorrentes e avisos</h1>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <CabecalhoPagina titulo="Despesas" />
       <Ajuda className="mt-1">
         Renda ou prestação, impostos, salários, serviços… Define o valor, o dia de pagamento e com quantos dias de
         antecedência queres ser avisado. Cada vencimento entra sozinho no balanço do mês como &quot;por pagar&quot; e

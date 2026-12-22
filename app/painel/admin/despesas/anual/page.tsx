@@ -1,6 +1,5 @@
-import Link from '@/components/LinkRapido'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
-import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios } from '@/lib/data/estudios'
@@ -102,11 +101,8 @@ export default async function DespesasAnualPage({
   const link = (a: number, slug = estudio.slug) => `${ROTA}?ano=${a}&estudio=${slug}`
 
   return (
-    <div className="mx-auto max-w-[1500px] px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Despesas — vista anual</h1>
+    <div className="mx-auto max-w-[1500px] px-4 py-6">
+      <CabecalhoPagina titulo="Despesas" />
 
       <SeparadoresDespesas ativo={ROTA} qs={`?estudio=${estudio.slug}`} />
       <Mensagens error={sp.error} ok={sp.ok} />

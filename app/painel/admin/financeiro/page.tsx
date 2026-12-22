@@ -1,6 +1,7 @@
 import Link from '@/components/LinkRapido'
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
-import { ArrowLeft, Lightbulb } from 'lucide-react'
+import { CalendarCheck, Clock, Euro, Gem, Hourglass, Lightbulb, ReceiptText, UserRound, Wallet } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -62,6 +63,14 @@ const eur2 = (v: number) => `€${v.toLocaleString('pt-PT', { minimumFractionDig
 const pct = (v: number | null, casas = 1) =>
   v == null ? '—' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(casas).replace('.', ',')}%`
 const pctSimples = (v: number, casas = 1) => `${(v * 100).toFixed(casas).replace('.', ',')}%`
+// Resultado: com o anterior a zero, negativo ou quase sem despesas, a
+// percentagem sai disparatada (ex.: +2747 %). Nesses casos não se mostra.
+const variacaoRazoavel = (atual: number, antes: number | null) => {
+  if (antes == null || antes <= 0) return null
+  const v = (atual - antes) / antes
+  return Math.abs(v) > 3 ? null : v
+}
+
 const tendencia = (v: number | null, label: string) =>
   v == null ? undefined : { valor: Math.round(v * 1000) / 10, label: `% ${label}` }
 
@@ -172,7 +181,6 @@ export default async function FinanceiroPage({
   // lib/data/treinosDados.ts) e no período de comparação.
   const treinosDe = (p: { inicio: string; fim: string } | null) => (p ? treinosEntre(treinosDados, p.inicio.slice(0, 7), p.fim.slice(0, 7)) : null)
   const treinosPeriodo = treinosDe(periodo) ?? 0
-  const treinosComparacao = treinosDe(homologo ?? anterior)
   const resultado = resumo.receita - custos.total
   const margemOperacional = resumo.receita > 0 ? resultado / resumo.receita : 0
   const resultadoAnt = anterior ? resumoAnt!.receita - custosPeriodo(anterior.inicio, anterior.fim).total : null
@@ -261,8 +269,6 @@ export default async function FinanceiroPage({
   const piorMes = mesesFechadosEscopo.reduce<string | null>((b, m) => (b === null || valorMes(m) < valorMes(b) ? m : b), null)
   const mm12Todos = mediaMovel(mensal.total, 12)
 
-  // Meses do âmbito com despesas registadas (para o gráfico de resultado).
-  const mesesResultado = mesesEscopo.filter((m) => iMes.has(m) && m <= mesAtual && despesaMensal[iMes.get(m)!] > 0)
 
   // Gráfico principal
   let grafico: React.ReactNode
@@ -396,12 +402,6 @@ export default async function FinanceiroPage({
     return doPeriodo.length ? doPeriodo.filter((p) => Number(p.data_pagamento.slice(8, 10)) <= 8).length / doPeriodo.length : 0
   })()
 
-  // Base de clientes no âmbito
-  const baseEscopo = mesesEscopo.filter((m) => m <= mesAtual && iMes.has(m)).map((m) => basePorMes.get(m)!)
-  const novosPeriodo = baseEscopo.filter((b) => b.mes >= periodo.inicio.slice(0, 7) && b.mes <= periodo.fim.slice(0, 7)).reduce((s, b) => s + b.novos, 0)
-  const perdidosPeriodo = baseEscopo
-    .filter((b) => b.mes >= periodo.inicio.slice(0, 7) && b.mes <= periodo.fim.slice(0, 7) && b.mes < mesAtual)
-    .reduce((s, b) => s + b.perdidos, 0)
 
   // ── Conclusões automáticas ───────────────────────────────────────
   const conclusoes: { texto: string; tom: 'bom' | 'mau' | 'neutro' }[] = []
@@ -521,18 +521,11 @@ export default async function FinanceiroPage({
   })
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Análise Financeira</h1>
-          <p className="mt-1 text-sm text-muted">
-            {estudios.map((e) => e.nome).join(' + ')} · dados desde {rotuloMes(primeiraData.slice(0, 7))} · {pagamentos.length.toLocaleString('pt-PT')} pagamentos
-          </p>
-        </div>
+    <div className="mx-auto max-w-7xl px-4 py-6">
+      <CabecalhoPagina
+        titulo="Financeiro"
+        dados={<>{estudios.map((e) => e.nome).join(' + ')} · dados desde {rotuloMes(primeiraData.slice(0, 7))} · {pagamentos.length.toLocaleString('pt-PT')} pagamentos</>}
+      >
         <ExportarCsvButton
           colunas={[
             { chave: 'mes', label: 'Mês' },
@@ -552,10 +545,10 @@ export default async function FinanceiroPage({
           nomeFicheiro="analise-financeira-mensal"
           className="barra barra-item"
         />
-      </div>
+      </CabecalhoPagina>
 
       {/* Seletor de período */}
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <Barra rotulo="Período">
           <BarraOpcoes
             opcoes={(
@@ -607,8 +600,10 @@ export default async function FinanceiroPage({
 
       {/* KPIs do período */}
       <Seccao titulo={`Desempenho · ${periodo.rotulo}${parcialTxt}`} sub={rotuloComparacao ? `Variações ${rotuloComparacao}${homologo && anterior ? ` (e ${anterior.rotulo} no detalhe)` : ''}.` : undefined}>
-        <div className="rc-cascata grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rc-cascata grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           <StatCard
+            destaque
+            icone={Euro}
             label="Receita líquida"
             valor={eur(resumo.receita)}
             tendencia={tendencia(variacao(resumo.receita, comparacaoPrincipal?.receita), rotuloComparacao)}
@@ -617,17 +612,19 @@ export default async function FinanceiroPage({
             formula="Tudo o que entrou no período: mensalidades + extras de clientes (seguros, inscrições, reativações, nutrição…) + outras receitas (bar, merchandising, osteopatia, apoios…). Valor pago, já com descontos; sem anulados."
           />
           <StatCard
+            icone={ReceiptText}
             label="Faturação bruta"
             valor={eur(resumo.bruto)}
             sufixo={`descontos ${pctSimples(resumo.taxaDesconto)}`}
             formula="Receita líquida + descontos concedidos."
           />
           <StatCard
+            icone={Wallet}
             label={custos.registadas ? 'Resultado operacional' : 'Resultado operacional (est.)'}
             cor={resultado >= 0 ? PALETA.verde : PALETA.vermelho}
             valor={eur(resultado)}
             sufixo={`margem ${pctSimples(margemOperacional)}`}
-            tendencia={tendencia(variacao(resultado, resultadoAnt), anterior ? `vs ${anterior.rotulo}` : '')}
+            tendencia={tendencia(variacaoRazoavel(resultado, resultadoAnt), anterior ? `vs ${anterior.rotulo}` : '')}
             formula={
               custos.registadas
                 ? 'Receita líquida − despesas registadas no período (recursos humanos, rendas, serviços, impostos, marketing…).'
@@ -635,6 +632,7 @@ export default async function FinanceiroPage({
             }
           />
           <StatCard
+            icone={CalendarCheck}
             label="Mensalidades pagas"
             valor={resumo.pagamentos.toLocaleString('pt-PT')}
             sufixo={`ticket médio ${eur2(resumo.ticketMedio)}`}
@@ -642,31 +640,14 @@ export default async function FinanceiroPage({
             formula="Nº de mensalidades pagas no período (seguros, inscrições e outros extras não contam); ticket médio = receita de mensalidades ÷ nº de mensalidades."
           />
           <StatCard
-            label="Treinos dados"
-            valor={treinosPeriodo.toLocaleString('pt-PT')}
-            sufixo={treinosPeriodo > 0 ? `receita por treino ${eur2(resumo.receita / treinosPeriodo)}` : undefined}
-            tendencia={tendencia(variacao(treinosPeriodo, treinosComparacao ?? undefined), rotuloComparacao)}
-            formula="Sessões de treino dadas no período: até 31/10/2026 pelas contagens do Google Calendar de cada estúdio; depois, pela Agenda da app (treinos não desmarcados e já passados; duplas e trios contam uma vez). Receita por treino = receita líquida ÷ treinos."
-          />
-          <StatCard
-            label="Clientes pagantes"
-            valor={resumo.clientesPagantes.toLocaleString('pt-PT')}
-            tendencia={tendencia(variacao(resumo.clientesPagantes, comparacaoPrincipal?.clientesPagantes), rotuloComparacao)}
-            formula="Clientes diferentes com pelo menos uma mensalidade paga no período. Quem só pagou seguro, inscrição ou outro extra não conta."
-          />
-          <StatCard
+            icone={UserRound}
             label="Receita por cliente pagante"
             valor={eur2(resumo.receitaPorCliente)}
             tendencia={tendencia(variacao(resumo.receitaPorCliente, comparacaoPrincipal?.receitaPorCliente), rotuloComparacao)}
             formula="Receita de mensalidades do período ÷ clientes pagantes."
           />
           <StatCard
-            label="Novos / perdidos"
-            valor={`${novosPeriodo} / ${perdidosPeriodo}`}
-            sufixo={`saldo ${novosPeriodo - perdidosPeriodo >= 0 ? '+' : ''}${novosPeriodo - perdidosPeriodo}`}
-            formula="Novos: primeiro pagamento de sempre no período. Perdidos: estavam cobertos num mês e deixaram de estar no seguinte (só meses fechados)."
-          />
-          <StatCard
+            icone={Clock}
             label="Pagos até ao dia 8"
             cor={taxaAteDia8 >= 0.8 ? PALETA.verde : PALETA.vermelho}
             valor={Math.round(taxaAteDia8 * 100)}
@@ -690,41 +671,15 @@ export default async function FinanceiroPage({
         <Cartao>{grafico}</Cartao>
       </Seccao>
 
-      {/* Receita, despesas e resultado */}
-      {mesesResultado.length > 0 && (
-        <Seccao
-          titulo="Receita, despesas e resultado por mês"
-          sub="Barras: o que entrou e o que saiu em cada mês. Linha: resultado (receita − despesas). Meses sem despesas registadas ficam de fora."
-        >
-          <Cartao>
-            <GraficoFinanceiro
-              rotulos={mesesResultado.map((m) => rotuloMes(m))}
-              rotulosCurtos={mesesResultado.map((m) => rotuloMes(m, true))}
-              barras={[
-                { nome: 'Receita', cor: COR.azul, valores: mesesResultado.map((m) => valorMes(m)) },
-                { nome: 'Despesas', cor: COR.laranja, valores: mesesResultado.map((m) => despesaMensal[iMes.get(m)!]) },
-              ]}
-              linhas={[{ nome: 'Resultado', cor: COR.amarelo, valores: mesesResultado.map((m) => valorMes(m) - despesaMensal[iMes.get(m)!]) }]}
-            />
-          </Cartao>
-        </Seccao>
-      )}
-
       {/* Retrato de hoje + projeções */}
       <div className="grid gap-x-6 lg:grid-cols-2">
-        <Seccao titulo="Retrato de hoje" sub="Receita recorrente e valor do cliente, calculados a partir da validade dos pagamentos.">
-          <div className="grid grid-cols-2 gap-3">
-            <StatCard label="MRR" aoVivo valor={eur(mrr.mrr)} formula="Receita recorrente mensal: pagamento que cobre hoje cada cliente, dividido pelos meses que cobre (um trimestral conta 1/3 por mês)." />
-            <StatCard label="ARR" valor={eur(mrr.mrr * 12)} formula="MRR × 12." />
-            <StatCard label="ARPU" valor={eur2(arpu)} sufixo={`${mrr.cobertos} cobertos · ${ativosFicha} ativos`} formula="MRR ÷ clientes cobertos hoje por um pagamento válido." />
-            <StatCard
-              label="Churn mensal (12m)"
-              cor={churnMedio <= 0.05 ? PALETA.verde : churnMedio <= 0.1 ? PALETA.vermelho : PALETA.vermelho}
-              valor={pctSimples(churnMedio)}
-              formula="Média dos últimos 12 meses fechados de: clientes perdidos no mês ÷ clientes cobertos no mês anterior."
-            />
-            <StatCard label="LTV (valor do cliente)" valor={ltv != null ? eur(ltv) : '—'} formula="ARPU ÷ churn mensal: receita que um cliente médio gera durante toda a relação." />
-            <StatCard label="Vida média do cliente" valor={vidaMedia != null ? vidaMedia.toFixed(1).replace('.', ',') : '—'} sufixo="meses" formula="1 ÷ churn mensal." />
+        <Seccao titulo="Valor do cliente">
+          <div className="rc-cascata grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="col-span-2">
+              <StatCard icone={UserRound} label="Receita por cliente (ARPU)" aoVivo valor={eur2(arpu)} sufixo={`${mrr.cobertos} cobertos · ${ativosFicha} ativos`} formula="Mensalidades por mês (na Análise) ÷ clientes cobertos hoje por um pagamento válido." />
+            </div>
+            <StatCard icone={Gem} label="Valor de um cliente (LTV)" valor={ltv != null ? eur(ltv) : '—'} formula="ARPU ÷ saídas por mês (média dos últimos 12 meses fechados): o que um cliente médio deixa durante toda a relação." />
+            <StatCard icone={Hourglass} label="Vida média" valor={vidaMedia != null ? vidaMedia.toFixed(1).replace('.', ',') : '—'} sufixo="meses" formula="1 ÷ saídas por mês (média dos últimos 12 meses fechados)." />
           </div>
         </Seccao>
 
@@ -742,38 +697,6 @@ export default async function FinanceiroPage({
           </Cartao>
         </Seccao>
       </div>
-
-      {/* Base de clientes */}
-      <Seccao
-        titulo="Base de clientes · aquisição e perda"
-        sub="Clientes cobertos por um pagamento em cada mês; novos e reativados para cima, perdidos para baixo. O mês corrente ainda não conta perdas."
-      >
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Cartao>
-            <GraficoFinanceiro
-              formato="num"
-              altura={220}
-              rotulos={baseEscopo.map((b) => rotuloMes(b.mes))}
-              rotulosCurtos={baseEscopo.map((b) => rotuloMes(b.mes, true))}
-              linhas={[{ nome: 'Clientes cobertos', cor: COR.azul, valores: baseEscopo.map((b) => b.ativos) }]}
-            />
-          </Cartao>
-          <Cartao>
-            <GraficoFinanceiro
-              formato="num"
-              altura={220}
-              empilhar
-              rotulos={baseEscopo.map((b) => rotuloMes(b.mes))}
-              rotulosCurtos={baseEscopo.map((b) => rotuloMes(b.mes, true))}
-              barras={[
-                { nome: 'Novos', cor: COR.aqua, valores: baseEscopo.map((b) => b.novos) },
-                { nome: 'Reativados', cor: COR.violeta, valores: baseEscopo.map((b) => b.reativados) },
-                { nome: 'Perdidos', cor: COR.laranja, valores: baseEscopo.map((b) => (b.mes < mesAtual ? -b.perdidos : 0)) },
-              ]}
-            />
-          </Cartao>
-        </div>
-      </Seccao>
 
       {/* Mix */}
       <Seccao titulo={`Composição da receita · ${periodo.rotulo}`}>
@@ -950,65 +873,6 @@ export default async function FinanceiroPage({
         </div>
       </Seccao>
 
-      {/* Treinos dados, mês a mês e por estúdio */}
-      <Seccao
-        titulo="Treinos dados por mês"
-        sub="Sessões de treino dadas em cada mês (quanto mais intenso, mais treinos). Até 31/10/2026 pelas contagens do Google Calendar; depois, pela Agenda da app — o mês a decorrer conta só os treinos já dados."
-      >
-        <div className="space-y-3">
-          {estudios.map((e) => {
-            const meses = treinosDados.get(e.id)
-            const anosE = Array.from(new Set(Array.from(meses?.keys() ?? []).map((m) => m.slice(0, 4)))).sort()
-            const maxE = Math.max(1, ...Array.from(meses?.values() ?? []))
-            return (
-              <div key={e.id} className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
-                <table className="w-full min-w-[920px] border-separate border-spacing-1 text-xs">
-                  <thead>
-                    <tr className="text-muted">
-                      <th className="w-20 text-left font-semibold text-foreground">{e.nome}</th>
-                      {MESES_CURTOS.map((m) => (
-                        <th key={m} className="font-semibold capitalize">{m}</th>
-                      ))}
-                      <th className="w-16 text-right font-semibold">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {anosE.length === 0 && (
-                      <tr>
-                        <td colSpan={14} className="py-2 text-muted">Sem treinos registados.</td>
-                      </tr>
-                    )}
-                    {anosE.map((a) => (
-                      <tr key={a}>
-                        <td className="font-semibold text-foreground">{a}</td>
-                        {MESES_CURTOS.map((_, i) => {
-                          const m = `${a}-${String(i + 1).padStart(2, '0')}`
-                          const v = meses?.get(m) ?? 0
-                          return (
-                            <td key={m} className="p-0">
-                              <CelulaSazonal
-                                href={null}
-                                titulo={v > 0 ? `${e.nome} · ${rotuloMes(m)}: ${v.toLocaleString('pt-PT')} treinos` : 'Sem treinos'}
-                                intensidade={v > 0 ? v / maxE : null}
-                              >
-                                {v > 0 ? v.toLocaleString('pt-PT') : '—'}
-                              </CelulaSazonal>
-                            </td>
-                          )
-                        })}
-                        <td className="text-right font-semibold tabular-nums text-foreground">
-                          {treinosEntre(treinosDados, `${a}-01`, `${a}-12`, e.id).toLocaleString('pt-PT')}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )
-          })}
-        </div>
-      </Seccao>
-
       {/* Sazonalidade */}
       <Seccao titulo="Mapa de sazonalidade" sub="Receita de cada mês (quanto mais intenso, maior). A última linha é o índice sazonal: 100 = mês médio do ano.">
         <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
@@ -1072,21 +936,19 @@ export default async function FinanceiroPage({
 
 function Seccao({ titulo, sub, children, acao }: { titulo: string; sub?: string; children: React.ReactNode; acao?: React.ReactNode }) {
   return (
-    <section className="mt-10">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{titulo}</h2>
-          {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
-        </div>
+    <section className="mt-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">{titulo}</h2>
         {acao}
       </div>
+      {sub && <Ajuda className="mt-1">{sub}</Ajuda>}
       <div className="mt-3">{children}</div>
     </section>
   )
 }
 
 function Cartao({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-border-subtle bg-surface p-4 shadow-card ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 ${className}`}>{children}</div>
 }
 
 function ListaMix({ itens, vazio = 'Sem receita no período.' }: { itens: { nome: string; valor: number; cor: string }[]; vazio?: string }) {

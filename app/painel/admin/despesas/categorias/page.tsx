@@ -1,5 +1,5 @@
-import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import Ajuda from '@/components/Ajuda'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { desbloquearAdmin } from '../../actions'
@@ -37,12 +37,9 @@ export default async function CategoriasPage({
   }))
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Categorias de despesa</h1>
-      <p className="mt-1 text-sm text-muted">Desativar só esconde das listas; mudar o nome atualiza as despesas já lançadas.</p>
+    <div className="mx-auto max-w-4xl px-4 py-6">
+      <CabecalhoPagina titulo="Despesas" />
+      <Ajuda className="mt-1">Desativar só esconde das listas; mudar o nome atualiza as despesas já lançadas.</Ajuda>
 
       <SeparadoresDespesas ativo={ROTA} />
       <Mensagens error={sp.error} ok={sp.ok} />

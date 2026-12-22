@@ -1,7 +1,6 @@
 import ArquivoMensal from '@/components/ArquivoMensal'
-import Link from '@/components/LinkRapido'
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
-import { ArrowLeft } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -157,19 +156,8 @@ export default async function AdminPagamentosPage({
     `/painel/admin/pagamentos?vista=${v}${extra ? `&${extra}` : ''}${qsEstudio}`
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link
-        href="/painel/admin"
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Pagamentos</h1>
-          <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')}</p>
-        </div>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <CabecalhoPagina titulo="Pagamentos" dados={estudios.map((e) => e.nome).join(' + ')}>
         <Barra rotulo="Período">
           <BarraOpcoes
             opcoes={(
@@ -199,7 +187,7 @@ export default async function AdminPagamentosPage({
             </form>
           )}
         </Barra>
-      </div>
+      </CabecalhoPagina>
 
       <ListaPagamentosMes
         linhas={linhas}

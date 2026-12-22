@@ -1,5 +1,6 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft, ExternalLink } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
+import { ExternalLink } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -126,12 +127,8 @@ export default async function AdminFaturasPage({
   const qsEstudio = sp.estudio ? `&estudio=${sp.estudio}` : ''
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Faturas</h1>
-      <p className="mt-1 text-sm text-muted">Nada é emitido sem validares aqui{series.length > 0 ? ` (série ${series.join(', ')})` : ''}.</p>
+    <div className="mx-auto max-w-6xl px-4 py-6">
+      <CabecalhoPagina titulo="Faturas" dados={series.length > 0 ? `Série ${series.join(', ')}` : undefined} />
 
       <SincronizarNifs />
 

@@ -213,3 +213,16 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
 - **Definições densas**: classe `.definicoes-densas` (em `globals.css`) nas
   cinco páginas: campos de 24 px, letra 13 px, títulos de secção mais
   juntos; a explicação de cada linha fica na mesma linha do nome.
+- **Finanças no desenho da Visão geral** (22 dez 2026): as páginas
+  Financeiro, Pagamentos, Vouchers, Despesas (e subpáginas), Faturação,
+  Faturas e Simulador usam o cabeçalho curto `components/painel/CabecalhoPagina.tsx`
+  ("← Resumo", título, botões na mesma linha, uma linha só com dados).
+  Números em `StatCard` (o primeiro dourado), listas por método/plano em
+  `BarrasPessoas`. O menu continua a ser a navegação (sem separadores).
+- **Sem informação repetida**: o Financeiro deixou de mostrar o que já está
+  na Análise — treinos dados (cartão e gráfico), clientes pagantes,
+  novos/perdidos, base de clientes, mensalidades por mês (MRR/ARR), saídas
+  (churn) e o gráfico receita/despesas por mês. Fica o detalhe financeiro:
+  receita, resultado, valor do cliente (ARPU, LTV, vida média),
+  projeções, composição, conta de exploração, evolução anual, sazonalidade.
+  O ficheiro CSV continua com todas as colunas.

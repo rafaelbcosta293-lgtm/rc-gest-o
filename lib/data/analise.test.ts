@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { intervaloAnterior, deslocarDia, intervaloDoPeriodo, lerDia, lerPeriodo, lerVista, tituloDoPeriodo, variacao } from './analise'
+import { intervaloAnterior, deslocarDia, intervaloDoPeriodo, lerDia, lerPeriodo, lerVista, tituloDoPeriodo, variacao, mesesDoGrafico } from './analise'
 
 describe('análise: períodos', () => {
   it('intervalo do dia, mês e ano', () => {
@@ -37,5 +37,18 @@ describe('análise: períodos', () => {
     expect(tituloDoPeriodo('ano', '2026-12-22')).toBe('2026')
     expect(variacao(12, 10)).toBe(20)
     expect(variacao(5, 0)).toBeNull()
+  })
+})
+
+describe('mesesDoGrafico', () => {
+  it('no mês dá os 12 meses até ao escolhido, a passar o ano', () => {
+    const m = mesesDoGrafico('mes', '2026-03-10', '2026-12-22')
+    expect(m).toHaveLength(12)
+    expect(m[0]).toBe('2025-04')
+    expect(m[11]).toBe('2026-03')
+  })
+  it('no ano corrente para no mês de hoje', () => {
+    expect(mesesDoGrafico('ano', '2026-05-01', '2026-12-22')).toHaveLength(12)
+    expect(mesesDoGrafico('ano', '2027-01-01', '2027-03-02')).toEqual(['2027-01', '2027-02', '2027-03'])
   })
 })

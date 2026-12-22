@@ -4,6 +4,8 @@ import { Barra, BarraEspaco, BarraOpcoes, BarraPeriodo } from '@/components/Barr
 import { intervaloDias } from '@/lib/data/assiduidade'
 import type { MesAnual, ResumoPessoa } from '@/lib/data/calendarioAnual'
 import CalendarioAnual from './CalendarioAnual'
+import CartaoNumero from '@/components/painel/CartaoNumero'
+import { DoorClosed, Hourglass, TreePalm, Users } from 'lucide-react'
 
 const ROTA = '/painel/admin/ferias'
 
@@ -31,6 +33,8 @@ export default function VistaFeriasEFecho({
 }) {
   const totalFechados = meses.reduce((s, m) => s + m.dias.filter((d) => d.fechado).length, 0)
   const temPendentes = resumo.some((r) => r.pendentes > 0)
+  const totalAprovados = resumo.reduce((s, r) => s + r.aprovados, 0)
+  const totalPendentes = resumo.reduce((s, r) => s + r.pendentes, 0)
   const link = (a: number, slug = estudio.slug) => `${ROTA}?ano=${a}&estudio=${slug}`
 
   return (
@@ -45,6 +49,13 @@ export default function VistaFeriasEFecho({
         <BarraEspaco />
         <BarraOpcoes opcoes={estudios.map((e) => ({ href: link(ano, e.slug), rotulo: e.nome, ativo: e.id === estudio.id }))} />
       </Barra>
+
+      <div className="rc-cascata mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <CartaoNumero destaque icone={DoorClosed} rotulo={`Dias fechados ${ano}`} valor={String(totalFechados)} nota={estudio.nome} />
+        <CartaoNumero icone={TreePalm} rotulo="Férias aprovadas" valor={String(totalAprovados)} nota="dias úteis, equipa toda" />
+        <CartaoNumero icone={Hourglass} rotulo="Por aprovar" valor={String(totalPendentes)} nota={totalPendentes ? 'dias pedidos à espera' : 'nada à espera'} />
+        <CartaoNumero icone={Users} rotulo="Pessoas com férias" valor={String(resumo.length)} nota={`em ${ano}`} />
+      </div>
 
       <CalendarioAnual
         key={`${estudio.id}:${ano}`}
@@ -67,7 +78,7 @@ export default function VistaFeriasEFecho({
         {resumo.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Ninguém de férias em {ano}.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface shadow-card">
+          <ul className="mt-3 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface shadow-card">
             {resumo.map((r) => (
               <li key={r.perfilId} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
                 <span className="min-w-32 font-semibold text-foreground">{r.nome}</span>

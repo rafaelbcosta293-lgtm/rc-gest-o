@@ -1,7 +1,11 @@
 import SeparadoresEquipa from '@/components/SeparadoresEquipa'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
-import { FileDown } from 'lucide-react'
+import { Clock, FileCheck, FileDown, TreePalm, TrendingUp } from 'lucide-react'
+import CartaoNumero from '@/components/painel/CartaoNumero'
+import BarrasPessoas from '@/components/painel/BarrasPessoas'
+import AnelProgresso from '@/components/AnelProgresso'
+import NumeroQueConta from '@/components/NumeroQueConta'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -64,6 +68,8 @@ export default async function HorasDaEquipaPage({
   const porSubmeter = linhas.filter((l) => l.estado === 'Rascunho').length
   const totalFeitas = linhas.reduce((s, l) => s + l.resumo.horasRealizadas, 0)
   const totalExtra = linhas.reduce((s, l) => s + l.resumo.horasExtra, 0)
+  const totalEsperadas = linhas.reduce((s, l) => s + l.resumo.horasEsperadas, 0)
+  const pctCumprido = totalEsperadas > 0 ? Math.min(100, Math.round((totalFeitas / totalEsperadas) * 100)) : 0
   const totalFerias = linhas.reduce((s, l) => s + l.resumo.diasFerias.length, 0)
   // Com o mês ainda a decorrer, o que falta são horas por fazer — só é
   // "em falta" quando o mês já acabou.
@@ -94,13 +100,50 @@ export default async function HorasDaEquipaPage({
         </a>
       </Barra>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Numero rotulo="Por aprovar" valor={String(porAprovar)} cor={porAprovar ? 'text-amber-700 dark:text-amber-300' : undefined} nota={porAprovar ? 'meses submetidos' : 'nada à espera'} />
-        <Numero rotulo="Por submeter" valor={String(porSubmeter)} nota={`de ${linhas.length} instrutor${linhas.length === 1 ? '' : 'es'}`} />
-        <Numero rotulo="Horas feitas" valor={formatarHoras(totalFeitas)} nota="equipa toda" />
-        <Numero rotulo="Horas extra" valor={formatarHoras(totalExtra)} cor={totalExtra > 0 ? 'text-emerald-700 dark:text-emerald-300' : undefined} />
-        <Numero rotulo="Dias de férias" valor={String(totalFerias)} />
+      <div className="rc-cascata mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <CartaoNumero destaque icone={Clock} rotulo="Horas feitas" valor={formatarHoras(totalFeitas)} nota={`de ${formatarHoras(totalEsperadas)} do mês · equipa toda`} />
+        <CartaoNumero icone={TrendingUp} rotulo="Horas extra" valor={formatarHoras(totalExtra)} nota={totalExtra > 0 ? 'acima das horas do mês' : 'sem horas extra'} />
+        <CartaoNumero icone={FileCheck} rotulo="Por aprovar" valor={String(porAprovar)} nota={porAprovar ? 'meses submetidos à espera' : `nada à espera · ${porSubmeter} por submeter`} />
+        <CartaoNumero icone={TreePalm} rotulo="Dias de férias" valor={String(totalFerias)} nota="neste mês" />
       </div>
+
+      {linhas.length > 0 && (
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 lg:col-span-8">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Horas por pessoa</h2>
+            <BarrasPessoas
+              legenda={{ valor: 'Horas feitas', meta: 'Horas do mês' }}
+              linhas={[...linhas]
+                .sort((x, y) => y.resumo.horasRealizadas - x.resumo.horasRealizadas)
+                .map((l) => ({
+                  id: l.id,
+                  rotulo: l.nome,
+                  detalhe: l.estudioNome,
+                  valor: l.resumo.horasRealizadas,
+                  meta: l.resumo.horasEsperadas,
+                  texto: `${formatarHoras(l.resumo.horasRealizadas)} / ${formatarHoras(l.resumo.horasEsperadas)}`,
+                }))}
+            />
+          </div>
+          <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 lg:col-span-4">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Horas do mês cumpridas</h2>
+            <div className="mt-4 flex items-center gap-4">
+              <AnelProgresso percent={pctCumprido} size={104} strokeWidth={10} color="var(--brand-strong)" trackColor="rgb(24 24 27 / .07)">
+                <span className="text-2xl font-light tabular-nums text-foreground">
+                  <NumeroQueConta valor={`${pctCumprido}`} />
+                  <span className="text-sm text-muted">%</span>
+                </span>
+              </AnelProgresso>
+              <ul className="space-y-1.5 text-sm text-muted">
+                <li><strong className="font-semibold text-foreground">{linhas.length - porSubmeter - porAprovar}</strong> aprovados</li>
+                <li><strong className="font-semibold text-foreground">{porAprovar}</strong> por aprovar</li>
+                <li><strong className="font-semibold text-foreground">{porSubmeter}</strong> por submeter</li>
+              </ul>
+            </div>
+            {mesEmCurso && <p className="mt-4 border-t border-border-subtle pt-3 text-xs text-muted">O mês ainda está a decorrer.</p>}
+          </div>
+        </div>
+      )}
 
       {linhas.length === 0 ? (
         <p className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
@@ -252,16 +295,6 @@ export default async function HorasDaEquipaPage({
           </ul>
         )}
       </section>
-    </div>
-  )
-}
-
-function Numero({ rotulo, valor, cor, nota }: { rotulo: string; valor: string; cor?: string; nota?: string }) {
-  return (
-    <div className="rounded-xl border border-border-subtle bg-surface p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{rotulo}</p>
-      <p className={`mt-0.5 font-mono text-xl font-bold ${cor ?? 'text-foreground'}`}>{valor}</p>
-      {nota && <p className="text-xs text-muted">{nota}</p>}
     </div>
   )
 }

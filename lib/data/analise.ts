@@ -100,3 +100,18 @@ export function variacao(atual: number, anterior: number): number | null {
   if (!anterior) return null
   return Math.round(((atual - anterior) / anterior) * 100)
 }
+
+// Os meses dos gráficos (AAAA-MM): no ano, os meses desse ano até hoje;
+// no mês ou no dia, os 12 meses que acabam no mês escolhido.
+export function mesesDoGrafico(periodo: Periodo, dia: string, hoje: string): string[] {
+  const [a, m] = dia.split('-').map(Number)
+  const chave = (ano: number, mes: number) => `${ano}-${String(mes).padStart(2, '0')}`
+  if (periodo === 'ano') {
+    const ultimo = a === Number(hoje.slice(0, 4)) ? Number(hoje.slice(5, 7)) : 12
+    return Array.from({ length: ultimo }, (_, i) => chave(a, i + 1))
+  }
+  return Array.from({ length: 12 }, (_, i) => {
+    const t = a * 12 + (m - 1) - (11 - i)
+    return chave(Math.floor(t / 12), (t % 12) + 1)
+  })
+}

@@ -1,5 +1,9 @@
 import SeparadoresEquipa from '@/components/SeparadoresEquipa'
-import { ClipboardX, UserX, CircleHelp } from 'lucide-react'
+import { ClipboardCheck, ClipboardX, Dumbbell, UserX, CircleHelp } from 'lucide-react'
+import CartaoNumero from '@/components/painel/CartaoNumero'
+import BarrasPessoas from '@/components/painel/BarrasPessoas'
+import AnelProgresso from '@/components/AnelProgresso'
+import NumeroQueConta from '@/components/NumeroQueConta'
 import { createClient } from '@/lib/supabase/server'
 import { getEquipaDoEstudio, getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -63,6 +67,7 @@ export default async function AdminInstrutoresPage({
   const instrutores = new Map<string, { id: string; nome: string }>()
   for (const p of [...equipas.flat(), ...dados.instrutores]) if (!instrutores.has(p.id)) instrutores.set(p.id, p)
   const r = calcularAvaliacaoInstrutores(dados.eventos, dados.planos, [...instrutores.values()])
+  const taxaTotal = r.totalTreinos > 0 ? r.totalComPlano / r.totalTreinos : null
   const antesDoControlo = periodo.fimExclusivo <= INICIO_CONTROLO
   const aindaNaoComecou = periodo.inicio > hoje
 
@@ -76,7 +81,7 @@ export default async function AdminInstrutoresPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
       <SeparadoresEquipa ativo="avaliacao" />
 
       <Barra rotulo="Estúdio e período" className="mt-4 w-fit max-w-full">
@@ -114,28 +119,51 @@ export default async function AdminInstrutoresPage({
         </p>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Cartao valor={String(r.totalTreinos)} legenda="treinos dados (por cliente)" />
-            <Cartao
-              valor={pct(r.totalTreinos > 0 ? r.totalComPlano / r.totalTreinos : null)}
-              legenda={`com plano de treino (${r.totalComPlano} de ${r.totalTreinos})`}
-              cor={corDaTaxa(r.totalTreinos > 0 ? r.totalComPlano / r.totalTreinos : null)}
-            />
-            <Cartao
-              valor={String(r.treinosSemInstrutor)}
-              legenda="treinos sem instrutor"
-              cor={r.treinosSemInstrutor > 0 ? 'text-red-700 dark:text-red-300' : undefined}
-              icone={<UserX className="h-4 w-4" />}
-            />
-            <Cartao
-              valor={String(r.planosSemTreino)}
-              legenda="planos sem treino associado"
-              cor={r.planosSemTreino > 0 ? 'text-amber-700 dark:text-amber-400' : undefined}
-              icone={<ClipboardX className="h-4 w-4" />}
-            />
+          <div className="rc-cascata mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <CartaoNumero destaque icone={Dumbbell} rotulo="Treinos dados" valor={String(r.totalTreinos)} nota="por cliente (uma dupla conta 2)" />
+            <CartaoNumero icone={ClipboardCheck} rotulo="Com plano de treino" valor={pct(taxaTotal)} nota={`${r.totalComPlano} de ${r.totalTreinos} treinos`} />
+            <CartaoNumero icone={UserX} rotulo="Treinos sem instrutor" valor={String(r.treinosSemInstrutor)} nota={r.treinosSemInstrutor > 0 ? 'associar na Agenda' : 'todos com instrutor'} />
+            <CartaoNumero icone={ClipboardX} rotulo="Planos sem treino" valor={String(r.planosSemTreino)} nota="planos sem treino associado" />
           </div>
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 lg:col-span-8">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Treinos por instrutor</h2>
+              <BarrasPessoas
+                legenda={{ valor: 'Treinos dados', parte: 'Com plano' }}
+                linhas={r.linhas
+                  .filter((l) => l.treinosCliente > 0)
+                  .sort((x, y) => y.treinosCliente - x.treinosCliente)
+                  .map((l) => ({
+                    id: l.ptId,
+                    rotulo: l.nome,
+                    detalhe: `${l.clientes.length} ${l.clientes.length === 1 ? 'cliente' : 'clientes'}`,
+                    valor: l.treinosCliente,
+                    parte: l.comPlano,
+                    texto: `${l.treinosCliente} · ${pct(taxaDePlano(l))} com plano`,
+                    alerta: (taxaDePlano(l) ?? 1) < 0.5,
+                  }))}
+              />
+            </div>
+            <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 lg:col-span-4">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Treinos com plano</h2>
+              <div className="mt-4 flex items-center gap-4">
+                <AnelProgresso percent={Math.round((taxaTotal ?? 0) * 100)} size={104} strokeWidth={10} color="var(--brand-strong)" trackColor="rgb(24 24 27 / .07)">
+                  <span className="text-2xl font-light tabular-nums text-foreground">
+                    <NumeroQueConta valor={`${Math.round((taxaTotal ?? 0) * 100)}`} />
+                    <span className="text-sm text-muted">%</span>
+                  </span>
+                </AnelProgresso>
+                <ul className="space-y-1.5 text-sm text-muted">
+                  <li><strong className="font-semibold text-foreground">{r.totalComPlano}</strong> com plano</li>
+                  <li><strong className="font-semibold text-foreground">{r.totalTreinos - r.totalComPlano}</strong> sem plano</li>
+                  <li><strong className="font-semibold text-foreground">{r.linhas.reduce((s, l) => s + l.registados, 0)}</strong> registados</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="text-[11px] uppercase tracking-wide text-muted">
                 <tr>
@@ -234,18 +262,6 @@ export default async function AdminInstrutoresPage({
         <li>Treinos sem instrutor não contam para ninguém; planos sem treino associado ficam fora do “com plano”.</li>
       </ul>
       </details>
-    </div>
-  )
-}
-
-function Cartao({ valor, legenda, cor, icone }: { valor: string; legenda: string; cor?: string; icone?: React.ReactNode }) {
-  return (
-    <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
-      <strong className={`flex items-center gap-1.5 text-lg tabular-nums ${cor ?? 'text-foreground'}`}>
-        {icone}
-        {valor}
-      </strong>
-      <span className="text-xs text-muted">{legenda}</span>
     </div>
   )
 }

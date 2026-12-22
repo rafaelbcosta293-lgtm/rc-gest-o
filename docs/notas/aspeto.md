@@ -196,3 +196,12 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
 - Localmente, Horas, Contas e a lista da Equipa precisam da chave de
   serviço do Supabase (não existe na cópia local): Horas e Contas não
   abrem e a Equipa mostra também as contas partilhadas.
+- **Desenho da Visão geral também na Análise e na Equipa** (22 dez 2026,
+  pedido do Rafael: "só quadradinhos, pouco fácil de interpretar"). Peças
+  partilhadas em `components/painel/`: `CartaoNumero` (cartão com número a
+  contar, variação, divisão por estúdio e linha de tendência; `destaque` é
+  o dourado), `Tendencia`, `MapaOcupacao` e `BarrasPessoas` (barras por
+  pessoa com parte mais escura e marca de meta). Na Análise, cada tema é
+  uma fila de 4 cartões + gráficos dos 12 meses (`mesesDoGrafico`); o
+  primeiro cartão do primeiro tema visível é o dourado. A variação em %
+  não aparece quando o período anterior é zero ou negativo.

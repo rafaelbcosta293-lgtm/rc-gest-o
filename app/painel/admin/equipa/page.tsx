@@ -1,6 +1,8 @@
 import SeparadoresEquipa from '@/components/SeparadoresEquipa'
 import Link from '@/components/LinkRapido'
-import { ChevronRight, FileText } from 'lucide-react'
+import { CalendarCheck, CalendarX, ChevronRight, FileText, TreePalm, Users } from 'lucide-react'
+import CartaoNumero from '@/components/painel/CartaoNumero'
+import BarrasPessoas from '@/components/painel/BarrasPessoas'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios } from '@/lib/data/estudios'
@@ -89,6 +91,8 @@ export default async function EquipaPage({ searchParams }: { searchParams: Promi
   const totalFerias = ativos.reduce((s, p) => s + p.ferias.aprovados, 0)
   const totalJust = ativos.reduce((s, p) => s + p.faltas.justificadas, 0)
   const totalInjust = ativos.reduce((s, p) => s + p.faltas.injustificadas, 0)
+  const totalDireito = ativos.reduce((s, p) => s + p.ferias.direito, 0)
+  const pctFerias = totalDireito ? Math.round((totalFerias / totalDireito) * 100) : 0
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
@@ -101,20 +105,30 @@ export default async function EquipaPage({ searchParams }: { searchParams: Promi
         </Barra>
       </SeparadoresEquipa>
 
-      <div className="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-center shadow-card sm:max-w-lg">
-        <div>
-          <p className="text-2xl font-light tabular-nums text-foreground">{totalFerias}</p>
-          <p className="text-[11px] text-muted">dias de férias aprovados</p>
-        </div>
-        <div>
-          <p className="text-2xl font-light tabular-nums text-foreground">{totalJust}</p>
-          <p className="text-[11px] text-muted">dias de faltas justificadas</p>
-        </div>
-        <div>
-          <p className={`text-2xl font-light tabular-nums ${totalInjust > 0 ? 'text-red-600' : 'text-foreground'}`}>{totalInjust}</p>
-          <p className="text-[11px] text-muted">dias de faltas injustificadas</p>
-        </div>
+      <div className="rc-cascata mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <CartaoNumero destaque icone={Users} rotulo="Pessoas na equipa" valor={String(ativos.length)} nota={sairam.length ? `${sairam.length} já saíram` : undefined} />
+        <CartaoNumero icone={TreePalm} rotulo={`Férias ${ano}`} valor={`${totalFerias}`} nota={`dias aprovados de ${totalDireito} · ${pctFerias}%`} />
+        <CartaoNumero icone={CalendarCheck} rotulo="Faltas justificadas" valor={String(totalJust)} nota="dias no ano" />
+        <CartaoNumero icone={CalendarX} rotulo="Faltas injustificadas" valor={String(totalInjust)} nota={totalInjust > 0 ? 'dias no ano' : 'nenhuma'} />
       </div>
+
+      {ativos.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Férias marcadas por pessoa · {ano}</h2>
+          <BarrasPessoas
+            legenda={{ valor: 'Marcadas', parte: 'Aprovadas', meta: 'Direito' }}
+            linhas={ativos.map((p) => ({
+              id: p.id,
+              rotulo: p.nome,
+              valor: p.ferias.aprovados + p.ferias.pendentes,
+              parte: p.ferias.aprovados,
+              meta: p.ferias.direito,
+              texto: `${p.ferias.aprovados + p.ferias.pendentes} de ${p.ferias.direito} dias`,
+              alerta: p.ferias.aMais > 0,
+            }))}
+          />
+        </div>
+      )}
 
       {ativos.length === 0 ? (
         <p className="mt-8 text-sm text-muted">Ainda não há ninguém na equipa. As pessoas criam-se em Definições → Contas.</p>

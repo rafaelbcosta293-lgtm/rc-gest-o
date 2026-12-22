@@ -12,8 +12,6 @@ import {
   lerPeriodo,
   PERIODOS,
   variacaoPct,
-  DIAS_SEMANA,
-  HORA_INICIO,
   type Kpi,
 } from '@/lib/data/visaoGeral'
 import { desbloquearAdmin } from './actions'
@@ -25,6 +23,8 @@ import CabecalhoDoDia from '@/components/CabecalhoDoDia'
 import AnelProgresso from '@/components/AnelProgresso'
 import { BarraOpcoes } from '@/components/Barra'
 import GraficoReceitaDespesas from './GraficoReceitaDespesas'
+import Tendencia from '@/components/painel/Tendencia'
+import MapaOcupacao from '@/components/painel/MapaOcupacao'
 
 // Visão geral da Administração (guia visual do dono, 21 dez 2026): os
 // números do estúdio escolhido, comparados com o mesmo pedaço do
@@ -34,25 +34,6 @@ import GraficoReceitaDespesas from './GraficoReceitaDespesas'
 const eur = (v: number) => formatarValor(v, 'eur')
 const cartao = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
 const titulo = 'text-[11px] font-semibold uppercase tracking-wider text-muted'
-
-// Mini linha de tendência, com área por baixo, para os cartões de cima.
-function Tendencia({ valores, escuro = false }: { valores: number[]; escuro?: boolean }) {
-  if (valores.length < 2) return null
-  const L = 120
-  const A = 34
-  const max = Math.max(...valores)
-  const min = Math.min(...valores)
-  const amp = max - min || 1
-  const p = valores.map((v, i) => [(i / (valores.length - 1)) * L, A - 3 - ((v - min) / amp) * (A - 6)])
-  const linha = p.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')
-  const cor = escuro ? 'rgb(24 24 27 / .75)' : 'var(--brand-strong)'
-  return (
-    <svg viewBox={`0 0 ${L} ${A}`} preserveAspectRatio="none" className="rc-revela mt-3 block h-9 w-full" aria-hidden>
-      <path d={`${linha} L${L} ${A} L0 ${A} Z`} fill={cor} opacity={escuro ? 0.12 : 0.14} />
-      <path d={linha} fill="none" stroke={cor} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
 
 function Variacao({ kpi, rotuloAnterior, escuro = false, emNumero = false }: { kpi: Kpi; rotuloAnterior: string; escuro?: boolean; emNumero?: boolean }) {
   if (kpi.anterior === null) return <p className={`mt-1 text-xs ${escuro ? 'text-zinc-800/70' : 'text-muted'}`}>sem histórico para comparar</p>
@@ -113,21 +94,6 @@ export default async function AdminPage({
     const p = q.periodo ?? periodo
     return `/painel/admin?estudio=${e}${p !== 'mes' ? `&periodo=${p}` : ''}`
   }
-
-  // Ocupação: só as horas com alguma coisa (e o domingo só se houver).
-  const grelha = visao?.ocupacao ?? []
-  const maxOcupacao = Math.max(1, ...grelha.flat())
-  // A grelha vem por dia ([dia][hora]); a tabela mostra uma linha por hora.
-  const nHoras = grelha[0]?.length ?? 0
-  const horasComDados = Array.from({ length: nHoras }, (_, h) => h).filter((h) => grelha.some((dia) => dia[h] > 0))
-  const primeiraHora = horasComDados.length ? horasComDados[0] : 0
-  const ultimaHora = horasComDados.length ? horasComDados[horasComDados.length - 1] : -1
-  const horas = Array.from({ length: ultimaHora - primeiraHora + 1 }, (_, k) => primeiraHora + k).map((h) => ({
-    hora: HORA_INICIO + h,
-    linha: grelha.map((dia) => dia[h]),
-  }))
-  const comDomingo = (grelha[6] ?? []).some((v) => v > 0)
-  const dias = comDomingo ? DIAS_SEMANA : DIAS_SEMANA.slice(0, 6)
 
   const funilMax = Math.max(1, visao?.funil[0]?.total ?? 1)
   const pctMensalidades = visao && visao.mensalidades.total > 0 ? Math.round((visao.mensalidades.emDia / visao.mensalidades.total) * 100) : 0
@@ -293,54 +259,7 @@ export default async function AdminPage({
 
             <div className={`${cartao} lg:col-span-5`}>
               <h2 className={titulo}>Ocupação por hora · 4 semanas</h2>
-              {horas.length === 0 ? (
-                <p className="mt-4 text-sm text-muted">Sem marcações nas últimas 4 semanas.</p>
-              ) : (
-                <div className="mt-3 overflow-x-auto">
-                  <table className="w-full border-separate" style={{ borderSpacing: 2 }}>
-                    <thead>
-                      <tr>
-                        <th className="w-9" />
-                        {dias.map((d) => (
-                          <th key={d} className="pb-1 text-center text-[11px] font-medium text-muted">
-                            {d}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {horas.map(({ hora, linha }, r) => (
-                        <tr key={hora}>
-                          <td className="pr-1 text-right text-[11px] tabular-nums text-muted">{hora}h</td>
-                          {dias.map((d, c) => {
-                            const v = linha[c]
-                            const f = v / maxOcupacao
-                            return (
-                              <td key={d} className="p-0">
-                                <div
-                                  title={`${d} às ${hora}h: ${v} ${v === 1 ? 'marcação' : 'marcações'} em 4 semanas`}
-                                  className="rc-surge h-3.5 rounded-[4px]"
-                                  style={{
-                                    background: v === 0 ? 'rgb(24 24 27 / .05)' : `color-mix(in srgb, var(--brand-strong) ${Math.round(18 + f * 82)}%, transparent)`,
-                                    ['--i' as string]: Math.round((r + c) / 2),
-                                  }}
-                                />
-                              </td>
-                            )
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  <div className="mt-2 flex items-center justify-end gap-1.5 text-[11px] text-muted">
-                    menos
-                    {[0.2, 0.45, 0.7, 1].map((f) => (
-                      <span key={f} className="h-2.5 w-2.5 rounded-[3px]" style={{ background: `color-mix(in srgb, var(--brand-strong) ${Math.round(18 + f * 82)}%, transparent)` }} />
-                    ))}
-                    mais
-                  </div>
-                </div>
-              )}
+              <MapaOcupacao grelha={visao.ocupacao} vazio="Sem marcações nas últimas 4 semanas." />
             </div>
 
             <div className={`${cartao} md:col-span-2 lg:col-span-3`}>

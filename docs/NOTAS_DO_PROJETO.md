@@ -192,8 +192,6 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 
 ## Por decidir (à espera do Rafael)
 
-- Renovação visual: fase 3 (barra de baixo em vidro no telemóvel,
-  saudação, ficha lateral).
 - Data de saída estimada para os 273 clientes já Inativos.
 
 - Aprovar o texto do SMS de recurso dos avisos de horário e ligar o envio

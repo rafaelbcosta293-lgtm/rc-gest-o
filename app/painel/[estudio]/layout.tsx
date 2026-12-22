@@ -71,7 +71,7 @@ function EtiquetaEstudio({ nome, cor }: { nome: string; cor: string }) {
   )
 }
 
-export default async function EstudioLayout({ children, params }: LayoutProps<'/painel/[estudio]'>) {
+export default async function EstudioLayout({ children, painel, params }: LayoutProps<'/painel/[estudio]'>) {
   const { estudio: slug } = await params
   const tema = await temaAtual()
 
@@ -279,7 +279,11 @@ export default async function EstudioLayout({ children, params }: LayoutProps<'/
 
       {/* O conteúdo ganha espaço extra no fundo, no telemóvel, para a
           barra de separadores fixa não tapar o fim da página. */}
-      <div className="min-w-0 flex-1 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</div>
+      <div className="min-w-0 flex-1 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</div>
+
+      {/* Ficha aberta num painel lateral por cima da página (rotas em
+          @painel; vazio quando não há ficha aberta). */}
+      {painel}
 
       {/* Telemóvel: barra de separadores fixa no fundo (os módulos mais
           usados + "Mais", que abre a lista completa). */}

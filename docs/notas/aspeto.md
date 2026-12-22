@@ -66,9 +66,8 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   ("RC Gestão — Guia visual e prompt para Claude Code"). Decisões dele:
   ficam as cores e a letra atuais (dourado da marca, letra do sistema);
   sem barra lateral; sem previsões nem coortes ("é a condição que temos").
-  Avançam por fases: 1 (movimento), 2 (Visão geral) e 4 (Equipa)
-  feitas; 3 (barra de baixo em vidro no telemóvel, saudação, ficha
-  lateral) fica para depois.
+  Avançam por fases: 1 (movimento), 2 (Visão geral), 3 e 4 (Equipa)
+  feitas (fase 3: ver secção no fim).
 - **Movimento** (fim de `app/globals.css`, "Movimento dos dados"): curva
   `--curva-suave`, nada passa de 1 s, tudo dentro de
   `prefers-reduced-motion: no-preference`. Gráficos de linha revelam-se
@@ -141,3 +140,34 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   sem desfoque (o desfoque prenderia ao cartão as janelas abertas lá
   dentro); listas que abrem por cima (`.vidro-popover`) com desfoque.
   "Reduzir transparência" no telemóvel volta tudo a opaco.
+
+## Fase 3: barra em vidro e ficha lateral (22 de dezembro de 2026)
+
+- Saudação com o nome: já estava feita (`components/CabecalhoDoDia.tsx`).
+- **Barra de baixo do telemóvel**: pílula de vidro que flutua sobre o
+  conteúdo (`NavTelemovel` em `app/painel/[estudio]/NavLink.tsx`, classe
+  `.barra-flutuante` em `app/globals.css`). O layout do estúdio deixa
+  5.75rem + zona segura no fundo para a barra não tapar o fim.
+- **Ficha do cliente num painel lateral**: ao abrir um cliente dentro da
+  app, a ficha desliza da direita por cima da página onde se estava (no
+  telemóvel ocupa o ecrã). Fechar (X, Esc, clicar fora, voltar atrás)
+  regressa ao mesmo sítio. Abrir o endereço direto ou recarregar mostra a
+  ficha em página inteira; o botão ⤢ do painel faz isso.
+  - Rotas intercetadas: `app/painel/[estudio]/@painel/(.)clientes/[clienteId]`
+    reutiliza a página da ficha dentro de `components/PainelLateral.tsx`.
+    `@painel/default.tsx`, `page.tsx` e `[...resto]` não mostram nada
+    (fecham o painel ao navegar para outra página).
+  - O Next apanha também `/clientes/retencao` e `/clientes/aniversarios`
+    nessa rota: quando o id não é um uuid, `components/IrComoPagina.tsx`
+    carrega o endereço como página normal. Uma página nova em
+    `/clientes/<nome>` cai no mesmo caso (funciona, com recarga).
+  - O painel não tem transform nem backdrop-filter em repouso, para as
+    janelas `fixed` da ficha continuarem a ocupar o ecrã. O "← Clientes"
+    da ficha tem `oculto-no-painel`.
+  - Testado com a ficha real (conta de revisão): abre da lista, "Editar
+    ficha" abre por cima a ecrã inteiro, Esc fecha primeiro a janela e
+    depois o painel, a lista fica no mesmo sítio, os separadores Treinos e
+    Pagamentos da ficha abrem a página respetiva e fecham o painel.
+  - A conta de revisão, além do papel `admin` e dos estúdios, precisa de
+    `modulos` em `auth.users.raw_app_meta_data` (ex.: `["clientes"]`) para
+    ver Clientes; no fim tira-se essa chave.

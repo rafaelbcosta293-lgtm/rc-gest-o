@@ -128,7 +128,7 @@ export default async function FichaCompletaClientePage({
     <div className="mx-auto max-w-4xl px-4 py-10">
       <Link
         href={`/painel/${slug}/clientes`}
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
+        className="oculto-no-painel inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" /> Clientes
       </Link>

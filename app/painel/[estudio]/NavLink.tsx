@@ -406,7 +406,8 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
     <>
       <nav
         aria-label="Módulos"
-        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-border-subtle bg-background/70 backdrop-saturate-150 px-1 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_2px_rgba(24,24,27,0.05),0_-16px_32px_-8px_rgba(24,24,27,0.16)] backdrop-blur-xl sm:px-6 lg:hidden"
+        // Pílula de vidro que flutua sobre o conteúdo (fase 3 da renovação).
+        className="barra-flutuante fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl rounded-[28px] bg-background/60 p-1 backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
       >
         {principais.map((i, n) => (
           // O 5º e o 6º só cabem a partir do tablet.

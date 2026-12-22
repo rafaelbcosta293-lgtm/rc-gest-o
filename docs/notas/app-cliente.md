@@ -159,3 +159,17 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   `<html>` (`sai` e depois `fim`); sem script ou fora do ecrã principal
   não aparece. Para a ver no browser de testes é preciso forçar o modo
   (o Playwright não imita "standalone").
+
+## Reservar aula: Lista, Semana ou Mês (22 de dezembro de 2026)
+
+- Pedido do Rafael: ver as aulas também como calendário, com um botão
+  para cada forma. Em Marcações → "Reservar aula" há um seletor
+  Lista · Semana · Mês (`components/VistasAulas.tsx`); a escolha fica
+  guardada no telemóvel (`localStorage`, `rc-vista-aulas`).
+- Semana: 7 colunas (seg–dom) com a hora e a sigla de cada aula, na cor
+  do serviço (Treino Acompanhado azul, Pilates rosa, como na Agenda da
+  gestão); reservada a verde. Mês: grelha do mês com pontos por dia.
+  Tocar num dia mostra por baixo os mesmos cartões da lista
+  (`CartaoAula` em `ListaAulas.tsx`), com o botão de reservar.
+- O `<html>` tem `suppressHydrationWarning` por causa do `data-abertura`
+  da abertura em vidro (aviso inofensivo que aparecia na consola).

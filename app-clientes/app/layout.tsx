@@ -30,7 +30,9 @@ const SCRIPT_ABERTURA = `(function(){var h=document.documentElement;try{if(!matc
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-PT" className="h-full antialiased">
+    // suppressHydrationWarning: o script da abertura põe data-abertura no
+    // <html> antes de o React arrancar (é de propósito).
+    <html lang="pt-PT" className="h-full antialiased" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SCRIPT_ABERTURA }} />
       </head>

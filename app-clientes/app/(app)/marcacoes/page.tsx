@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { CalendarClock, CalendarX2, Salad } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
-import ListaAulas from '@/components/ListaAulas'
+import ListaAulas, { CartaoAula } from '@/components/ListaAulas'
+import VistasAulas, { type AulaResumo, type EstadoResumo } from '@/components/VistasAulas'
 import ListaPedidos, { PEDIDOS_DAS_MARCACOES } from '@/components/ListaPedidos'
 import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
 import { aulasParaReservar, aulasPorId, contaAtual, listaDeEspera, marcacoesFuturas, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
@@ -34,6 +35,15 @@ export default async function MarcacoesPage() {
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
   // Aulas que já terminaram hoje saem da lista para reservar.
   const aulasVisiveis = aulas.filter((a) => estadoAula(a, inscrito.has(a.id), undefined, agora).tipo !== 'terminada')
+  // Estado curto de cada aula para as vistas de semana e de mês.
+  const resumoDe = (a: (typeof aulas)[number]): EstadoResumo => {
+    const e = estadoAula(a, inscrito.has(a.id), pedidoDe.get(a.id), agora)
+    if (e.tipo === 'cancelada') return 'cancelada'
+    if (inscrito.has(a.id)) return 'reservada'
+    if (e.tipo === 'cheia') return 'cheia'
+    if (e.tipo === 'por_abrir') return 'breve'
+    return 'livre'
+  }
   const recusaRecente = (alvo: string) => {
     const p = pedidoDe.get(alvo)
     return p?.estado === 'recusado' && new Date(p.criado_em).getTime() > agora.getTime() - 86400_000 ? p.resposta : null
@@ -222,7 +232,18 @@ export default async function MarcacoesPage() {
       {(aulasVisiveis.length > 0 || conta.servicos?.some((s) => SERVICOS_COM_AULAS.has(s))) && (
         <section id="reservar" className="mt-7 scroll-mt-16">
           <h2 className="px-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase">Reservar aula</h2>
-          <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />
+          {aulasVisiveis.length > 0 ? (
+            <VistasAulas
+              hoje={hoje}
+              aulas={aulasVisiveis.map((a): AulaResumo => ({ id: a.id, data: a.data, hora: a.hora_inicio, servico: a.servico, estado: resumoDe(a) }))}
+              cartoes={Object.fromEntries(
+                aulasVisiveis.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />])
+              )}
+              lista={<ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />}
+            />
+          ) : (
+            <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />
+          )}
         </section>
       )}
     </div>

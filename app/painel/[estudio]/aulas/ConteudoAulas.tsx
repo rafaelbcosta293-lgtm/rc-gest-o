@@ -440,7 +440,7 @@ export default async function ConteudoAulas({
             próximas {SEMANAS_ABERTAS} semanas. Para mudar a hora de uma série, arrasta uma das aulas na Semana e escolhe «Esta e as
             seguintes» ou «Todas as da série».
           </Ajuda>
-          <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-wide text-muted">
@@ -508,7 +508,7 @@ export default async function ConteudoAulas({
           </div>
 
           <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Reservas pela app</h2>
-          <form action={guardarJanelaReserva} className="mt-2 flex flex-wrap items-end gap-3 rounded-xl border border-border-subtle bg-surface p-3">
+          <form action={guardarJanelaReserva} className="mt-2 flex flex-wrap items-end gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
             <input type="hidden" name="estudio_slug" value={slug} />
             <input type="hidden" name="voltar" value={aqui} />
             {servicosGrupo.map((s) => (

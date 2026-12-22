@@ -221,7 +221,7 @@ export default async function PresencasClientePage({
         </div>
       </div>
 
-      <div className="mt-6 rounded-xl border border-border-subtle bg-surface p-4">
+      <div className="mt-6 rounded-2xl border border-border-subtle bg-surface shadow-card p-4">
         <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-muted">
           {DIAS_SEMANA.map((d) => (
             <span key={d}>{d}</span>
@@ -262,7 +262,7 @@ export default async function PresencasClientePage({
       </div>
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Por mês</h2>
-      <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-border-subtle text-left text-xs text-muted">
@@ -364,7 +364,7 @@ export default async function PresencasClientePage({
             const st = PRESENCAS[f.estado]
             const daFicha = f.daFicha ? presencaDaFicha.get(f.data) : undefined
             return (
-              <div key={`f-${i}-${f.data}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border-subtle bg-surface p-3">
+              <div key={`f-${i}-${f.data}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
                 <span className="w-20 text-xs text-muted">{fmt(f.data)}</span>
                 <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: st.bg, color: st.tx }}>
                   {f.estado}
@@ -390,7 +390,7 @@ export default async function PresencasClientePage({
           const p = l.p
           const st = PRESENCAS[p.estado as keyof typeof PRESENCAS] ?? { bg: '#F2F5FA', tx: '#6B7688' }
           return (
-            <div key={p.id} className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface p-3">
+            <div key={p.id} className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
               <span className="w-20 text-xs text-muted">{fmt(p.data)}</span>
               <span className="rounded-full px-2 py-0.5 text-xs font-medium" style={{ background: st.bg, color: st.tx }}>
                 {p.estado}

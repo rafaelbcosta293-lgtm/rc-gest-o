@@ -75,8 +75,8 @@ async function registarAlertaGatewayOffline(admin: SupabaseClient, estudio: Pick
     descricao:
       `O telemóvel que envia SMS (lembretes de treino, parabéns de aniversário) em ${estudio.nome} não ` +
       'respondeu, nem depois de tentar de novo. Verifica se está ligado, com bateria, com rede e com a app ' +
-      'do gateway aberta, e depois carrega em "Reenviar lembretes" em Alertas → Mensagens (os parabéns de ' +
-      'aniversário reenviam-se em Aniversários).',
+      'do gateway aberta, e depois carrega em "Reenviar" em Alertas → Mensagens (lembretes e parabéns de ' +
+      'aniversário).',
   })
 }
 

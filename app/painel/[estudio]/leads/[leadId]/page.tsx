@@ -116,7 +116,7 @@ export default async function LeadPage({
       node: (
         <div
           key={`contacto-${c.id}`}
-          className="rounded-xl border border-border-subtle bg-surface p-3 text-sm"
+          className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
             <span>{fmt(c.data)}</span>

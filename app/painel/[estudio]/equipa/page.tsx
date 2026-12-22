@@ -74,7 +74,7 @@ export default async function EquipaPage({
           return (
             <div
               key={p.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3"
             >
               <div>
                 <p className="flex items-center gap-2 text-sm font-medium text-foreground">

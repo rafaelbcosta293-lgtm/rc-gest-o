@@ -186,7 +186,7 @@ export default async function FichaClientePage({
           return (
             <div
               key={s.id}
-              className="flex items-stretch gap-2 rounded-xl border border-border-subtle bg-surface transition-colors hover:border-black/30"
+              className="flex items-stretch gap-2 rounded-2xl border border-border-subtle bg-surface shadow-card transition-colors hover:border-black/30"
             >
               <Link
                 href={`/painel/${slug}/treinos/${clienteId}/treino/${s.id}`}

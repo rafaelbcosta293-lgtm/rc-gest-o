@@ -100,7 +100,7 @@ export default function BuscaAgenda({
       )}
 
       {aberto && texto.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 z-30 mt-1.5 max-h-96 overflow-y-auto rounded-xl border border-border-subtle bg-surface shadow-card sm:w-[22rem]">
+        <div className="absolute left-0 right-0 z-30 mt-1.5 max-h-96 overflow-y-auto rounded-2xl border border-border-subtle bg-surface shadow-card sm:w-[22rem]">
           {aPesquisar ? (
             <p className="px-3 py-3 text-xs text-muted">A pesquisar…</p>
           ) : resultados.length === 0 && clientes.length === 0 ? (

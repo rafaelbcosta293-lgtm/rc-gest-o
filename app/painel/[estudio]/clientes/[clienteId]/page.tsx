@@ -270,7 +270,7 @@ export default async function FichaCompletaClientePage({
       {/* Avaliações */}
       <Link
         href={`/painel/${slug}/avaliacoes/${clienteId}`}
-        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -299,7 +299,7 @@ export default async function FichaCompletaClientePage({
       {/* Planos de treino */}
       <Link
         href={`/painel/${slug}/treinos/${clienteId}`}
-        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -323,7 +323,7 @@ export default async function FichaCompletaClientePage({
       {/* Presenças */}
       <Link
         href={`/painel/${slug}/presencas/${clienteId}`}
-        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -340,7 +340,7 @@ export default async function FichaCompletaClientePage({
       {/* Pagamentos */}
       <Link
         href={`/painel/${slug}/pagamentos/${clienteId}`}
-        className="block rounded-xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">

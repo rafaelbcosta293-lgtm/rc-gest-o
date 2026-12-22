@@ -184,7 +184,7 @@ export default async function FeriasPage({
           {meusPedidos.length > 0 && (
             <div className="mt-6">
               <h2 className="text-base font-semibold text-foreground">Os meus pedidos</h2>
-              <ul className="mt-2 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface shadow-card">
+              <ul className="mt-2 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface shadow-card">
                 {meusPedidos.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                     <span className="font-medium text-foreground">{intervaloDias(p.dias)}</span>
@@ -219,7 +219,7 @@ export default async function FeriasPage({
       )}
 
       {!instrutor && !ehGestao && (
-        <p className="mt-6 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm text-muted shadow-card">
+        <p className="mt-6 rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-sm text-muted shadow-card">
           Esta é uma conta partilhada do estúdio. Para pedir férias, entra com a tua conta pessoal.
         </p>
       )}
@@ -246,7 +246,7 @@ export default async function FeriasPage({
             ) : (
               <ul className="mt-3 space-y-3">
                 {pendentes.map((p) => (
-                  <li key={p.id} className="rounded-xl border border-border-subtle bg-surface p-4 shadow-card">
+                  <li key={p.id} className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="font-semibold text-foreground">{p.perfil?.nome?.trim() ?? '—'}</span>
                       <span className="text-sm text-foreground">{intervaloDias(p.dias)}</span>
@@ -315,7 +315,7 @@ export default async function FeriasPage({
           <section className="mt-8">
             <h2 className="text-lg font-semibold text-foreground">Mapa oficial {ano} — {estudio.nome}</h2>
             <p className="mt-1 text-xs text-muted">Verde: aprovados. Âmbar: por aprovar.</p>
-            <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface shadow-card">
+            <div className="mt-3 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
                   <tr className="border-b border-border-subtle text-left text-xs text-muted">
@@ -362,7 +362,7 @@ export default async function FeriasPage({
           </section>
 
           <section className="mt-8">
-            <div className="rounded-xl border border-border-subtle bg-surface p-4 shadow-card">
+            <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
               <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
                 <Lock className="h-4 w-4" /> Regras &amp; Períodos Interditos
               </h2>
@@ -432,7 +432,7 @@ export default async function FeriasPage({
           {decididos.length > 0 && (
             <details className="mt-8">
               <summary className="cursor-pointer text-sm font-semibold text-foreground">Histórico de decisões ({decididos.length})</summary>
-              <ul className="mt-2 divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface shadow-card">
+              <ul className="mt-2 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface shadow-card">
                 {decididos.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
                     <span className="font-medium text-foreground">{p.perfil?.nome?.trim() ?? '—'}</span>

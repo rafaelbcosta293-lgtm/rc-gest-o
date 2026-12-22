@@ -1,8 +1,8 @@
-import NumeroQueConta from '@/components/NumeroQueConta'
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import Link from '@/components/LinkRapido'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { notFound } from 'next/navigation'
-import { UsersRound, FileText, Users, Wallet, AlertCircle, Bell, Cake, Target, type LucideIcon } from 'lucide-react'
+import { UsersRound, FileText, Users, Wallet, AlertCircle, Bell, Cake, Target } from 'lucide-react'
 import ClientesSemTreinos from './ClientesSemTreinos'
 import CabecalhoDoDia from '@/components/CabecalhoDoDia'
 import { ehContaPartilhada } from '@/lib/data/acessos'
@@ -19,40 +19,8 @@ import type { AlertaRegistado } from '@/lib/supabase/database.types'
 // todas as áreas): título pequeno com ícone e número grande e fino. Baixo
 // de propósito, para a Agenda continuar a começar cedo no ecrã. Toca-se
 // para abrir o módulo; o que pede atenção fica com o número a vermelho.
-function NumeroResumo({
-  href,
-  label,
-  valor,
-  icone: Icone,
-  extra,
-  aviso = false,
-  destaque = false,
-}: {
-  href: string
-  label: string
-  valor: string | number
-  icone: LucideIcon
-  extra?: string
-  aviso?: boolean
-  destaque?: boolean
-}) {
-  return (
-    <Link
-      href={href}
-      title={extra}
-      className={`cartao-ligacao flex min-w-0 flex-col justify-between rounded-2xl px-3 py-2.5 shadow-card sm:px-4 sm:py-3 ${destaque ? 'text-zinc-900' : 'border border-border-subtle bg-surface'}`}
-      style={destaque ? { background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' } : undefined}
-    >
-      <span className={`flex min-w-0 items-center gap-1 text-[10px] leading-tight font-semibold tracking-wider uppercase sm:text-[11px] ${destaque ? 'text-zinc-900/70' : 'text-muted'}`}>
-        <Icone className="h-3.5 w-3.5 shrink-0 max-sm:hidden" strokeWidth={2.25} />
-        <span className="line-clamp-2 sm:truncate">{label}</span>
-      </span>
-      <span className={`mt-1.5 block text-2xl leading-none font-light tracking-tight tabular-nums sm:text-[28px] ${aviso ? 'text-red-600' : destaque ? 'text-zinc-900' : 'text-foreground'}`}>
-        <NumeroQueConta valor={valor} />
-      </span>
-    </Link>
-  )
-}
+// Os números do estúdio: o cartão baixo comum (components/painel/NumeroBaixo).
+const NumeroResumo = NumeroBaixo
 
 export default async function EstudioPage({
   params,

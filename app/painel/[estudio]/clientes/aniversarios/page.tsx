@@ -250,7 +250,7 @@ export default async function AniversariosPage({
         {lista.map(({ cliente, dataProximo, dias, idade, mensagem, envio }) => (
           <div
             key={cliente.id}
-            className="rounded-xl border border-border-subtle bg-surface p-4"
+            className="rounded-2xl border border-border-subtle bg-surface shadow-card p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>

@@ -45,7 +45,7 @@ export default function VendaProdutoForm({
   const categorias = [...new Set(produtos.map((p) => p.categoria))]
 
   return (
-    <form action={action} className="rounded-xl border border-border-subtle bg-surface p-4">
+    <form action={action} className="rounded-2xl border border-border-subtle bg-surface shadow-card p-4">
       <input type="hidden" name="estudio_slug" value={slug} />
       <input type="hidden" name="estudio_id" value={estudioId} />
       {voltar && <input type="hidden" name="voltar" value={voltar} />}

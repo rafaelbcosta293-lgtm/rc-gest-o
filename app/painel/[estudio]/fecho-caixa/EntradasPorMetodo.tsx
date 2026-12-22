@@ -44,7 +44,7 @@ export default function EntradasPorMetodo({ grupos, verTotais }: { grupos: Grupo
             <a
               key={g.grupo}
               href={`#${ANCORA[g.grupo]}`}
-              className="rounded-xl border border-border-subtle bg-surface px-3 py-2.5 hover:bg-foreground/[.04]"
+              className="rounded-2xl border border-border-subtle bg-surface shadow-card px-3 py-2.5 hover:bg-foreground/[.04]"
             >
               <span className="flex items-center gap-1.5 text-[12px] text-muted">
                 <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -67,7 +67,7 @@ export default function EntradasPorMetodo({ grupos, verTotais }: { grupos: Grupo
         const porTipo = new Map<string, number>()
         for (const l of g.linhas) porTipo.set(l.tipo, (porTipo.get(l.tipo) ?? 0) + l.valor)
         return (
-          <div key={g.grupo} id={ANCORA[g.grupo]} className="mt-4 scroll-mt-20 overflow-hidden rounded-xl border border-border-subtle bg-surface">
+          <div key={g.grupo} id={ANCORA[g.grupo]} className="mt-4 scroll-mt-20 overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-card">
             <div className="flex items-center justify-between gap-3 border-b border-border-subtle bg-border-subtle/40 px-4 py-2.5">
               <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <Icone className="h-4 w-4 text-muted" aria-hidden />

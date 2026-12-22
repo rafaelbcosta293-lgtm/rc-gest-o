@@ -176,7 +176,7 @@ export default function TabelaLeads({
         {visiveis.length === linhas.length ? `${linhas.length} leads` : `${visiveis.length} de ${linhas.length} leads`}
       </p>
 
-      <div className="mt-2 max-h-[calc(100dvh-14rem)] overflow-auto rounded-xl border border-border-subtle bg-surface">
+      <div className="mt-2 max-h-[calc(100dvh-14rem)] overflow-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
         <table className="w-full border-separate border-spacing-0 text-[13px]">
           <thead>
             <tr>

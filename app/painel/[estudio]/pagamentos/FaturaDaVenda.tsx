@@ -56,7 +56,7 @@ export default function FaturaDaVenda({
       </summary>
       <form
         action={action}
-        className="ml-auto mt-1.5 flex w-56 flex-col gap-1.5 rounded-xl border border-border-subtle bg-surface p-2.5 text-left"
+        className="ml-auto mt-1.5 flex w-56 flex-col gap-1.5 rounded-2xl border border-border-subtle bg-surface shadow-card p-2.5 text-left"
       >
         <input type="hidden" name="estudio_slug" value={slug} />
         <input type="hidden" name="receita_id" value={receitaId} />

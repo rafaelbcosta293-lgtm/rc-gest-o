@@ -294,13 +294,8 @@ export default async function PagamentosPage({
     <div className="mx-auto max-w-7xl px-4 py-10">
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Pagamentos</h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · {atrasados.length} {atrasados.length === 1 ? 'atrasado' : 'atrasados'} de{' '}
-        {clientesBase.length - inativos.length} clientes
-        {segurosARenovar.length > 0 &&
-          ` · ${segurosARenovar.length} ${segurosARenovar.length === 1 ? 'seguro' : 'seguros'} a renovar`}
-        .
-      </p>
+      {/* Os números (atrasados, seguros, em dia) estão nos cartões em baixo. */}
+      <p className="mt-1 text-sm text-muted">{estudio.nome} · {clientesBase.length - inativos.length} clientes</p>
 
       <EscolherRegisto
         slug={slug}
@@ -342,7 +337,7 @@ export default async function PagamentosPage({
         )}
 
         {vouchersPorUsar.length > 0 && (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
@@ -429,7 +424,7 @@ export default async function PagamentosPage({
         )}
 
         {vendasHoje.length > 0 && (
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <div className="mt-4 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">

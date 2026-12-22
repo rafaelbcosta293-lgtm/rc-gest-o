@@ -141,7 +141,7 @@ export default async function RelatorioMensalPage({
             return (
               <div
                 key={g.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm"
               >
                 <span className="text-foreground">{g.metrica}</span>
                 <span className="flex items-center gap-2">

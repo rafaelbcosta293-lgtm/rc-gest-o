@@ -1,3 +1,4 @@
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraPeriodo } from '@/components/Barra'
 import { notFound } from 'next/navigation'
@@ -291,7 +292,7 @@ export default async function RegistoHorasPage({
               <Numero
                 label="Horas extra"
                 valor={formatarHoras(resumo.horasExtra)}
-                cor={resumo.horasExtra > 0 ? 'text-emerald-700' : undefined}
+                tom={resumo.horasExtra > 0 ? 'bom' : undefined}
                 nota={resumo.horasExtra > 0 ? 'acima das horas do mês' : 'sem horas a mais'}
               />
             ) : (
@@ -300,21 +301,21 @@ export default async function RegistoHorasPage({
               <Numero
                 label={mesEmCurso ? 'Horas por fazer' : 'Horas em falta'}
                 valor={formatarHoras(-resumo.saldo)}
-                cor={mesEmCurso ? undefined : 'text-red-700'}
+                tom={mesEmCurso ? undefined : 'aviso'}
                 nota={mesEmCurso ? 'até ao fim do mês' : 'abaixo das horas do mês'}
               />
             )}
             <Numero
               label="Dias de férias"
               valor={String(resumo.diasFerias.length)}
-              cor={resumo.diasFerias.length ? 'text-emerald-700' : undefined}
+              tom={resumo.diasFerias.length ? 'bom' : undefined}
               nota={resumo.diasFerias.length ? `dia${resumo.diasFerias.length === 1 ? '' : 's'} ${listarDiasDoMes(resumo.diasFerias)}` : 'nenhum este mês'}
             />
             <Numero label="Dias trabalhados" valor={`${resumo.diasTrabalhados} de ${resumo.diasUteis - resumo.diasFerias.length}`} />
             <Numero
               label="Dias sem registo"
               valor={String(resumo.diasSemRegisto.length)}
-              cor={resumo.diasSemRegisto.length ? 'text-amber-700' : undefined}
+              tom={resumo.diasSemRegisto.length ? 'atencao' : undefined}
               nota={resumo.diasSemRegisto.length ? resumo.diasSemRegisto.slice(0, 4).map(dataCurta).join(', ') + (resumo.diasSemRegisto.length > 4 ? '…' : '') : 'tudo registado'}
             />
           </div>
@@ -326,7 +327,7 @@ export default async function RegistoHorasPage({
                 id="registar"
                 key={`${pessoaId}-${diaForm}`}
                 action={guardarRegistoHoras}
-                className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-4"
+                className="scroll-mt-24 rounded-2xl border border-border-subtle bg-surface shadow-card p-4"
               >
                 {ocultos}
                 <h2 className="text-sm font-bold text-foreground">
@@ -392,7 +393,7 @@ export default async function RegistoHorasPage({
               </form>
 
               {/* Fecho do mês */}
-              <div className="rounded-xl border border-border-subtle bg-surface p-4">
+              <div className="rounded-2xl border border-border-subtle bg-surface shadow-card p-4">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-foreground">Submeter {MESES[mes - 1].toLowerCase()}</h2>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${COR_FECHO[fecho?.estado ?? 'Rascunho']}`}>
@@ -456,7 +457,7 @@ export default async function RegistoHorasPage({
               </div>
 
               {modo === 'gestao' && (
-                <form action={guardarConfigHoras} className="rounded-xl border border-border-subtle bg-surface p-4">
+                <form action={guardarConfigHoras} className="rounded-2xl border border-border-subtle bg-surface shadow-card p-4">
                   {ocultos}
                   <h2 className="text-sm font-bold text-foreground">Contrato{pessoa ? ` · ${pessoa.nome}` : ''}</h2>
                   <div className="mt-3 grid grid-cols-2 gap-3">
@@ -493,7 +494,7 @@ export default async function RegistoHorasPage({
             </div>
 
             {/* Dias do mês */}
-            <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+            <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
@@ -597,7 +598,7 @@ export default async function RegistoHorasPage({
           <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
             Equipa em {MESES[mes - 1].toLowerCase()} de {ano}
           </h2>
-          <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
@@ -639,12 +640,7 @@ export default async function RegistoHorasPage({
   )
 }
 
-function Numero({ label, valor, cor, nota }: { label: string; valor: string; cor?: string; nota?: string }) {
-  return (
-    <div className="rounded-xl border border-border-subtle bg-surface p-3">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className={`mt-0.5 font-mono text-xl font-bold ${cor ?? 'text-foreground'}`}>{valor}</p>
-      {nota && <p className="text-xs text-muted">{nota}</p>}
-    </div>
-  )
+// O cartão baixo comum a todas as páginas (components/painel/NumeroBaixo).
+function Numero({ label, valor, tom, nota }: { label: string; valor: string; tom?: 'aviso' | 'bom' | 'atencao'; nota?: string }) {
+  return <NumeroBaixo label={label} valor={valor} nota={nota} aviso={tom === 'aviso'} tom={tom === 'aviso' ? undefined : tom} />
 }

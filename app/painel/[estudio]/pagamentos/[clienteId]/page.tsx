@@ -186,7 +186,7 @@ export default async function PagamentosClientePage({
         {pagamentos.map((p) => (
           <div
             key={p.id}
-            className={`flex flex-wrap items-center gap-2 rounded-xl border border-border-subtle bg-surface p-3 text-sm ${p.anulado_em ? 'opacity-50' : ''}`}
+            className={`flex flex-wrap items-center gap-2 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm ${p.anulado_em ? 'opacity-50' : ''}`}
           >
             <span className={`font-medium text-foreground ${p.anulado_em ? 'line-through' : ''}`}>
               {soTaxas(p) ? nomeDasTaxas(p) : (p.plano?.nome ?? 'sem plano')}

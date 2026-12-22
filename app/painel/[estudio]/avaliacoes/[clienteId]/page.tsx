@@ -178,7 +178,7 @@ export default async function AvaliacoesClientePage({
           <AbrirComBotaoDireito
             key={a.id}
             alvo={a.id}
-            className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface p-3"
+            className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3"
           >
             <span className="w-20 text-xs text-muted">{fmt(a.data)}</span>
             <span className="flex-1 text-xs text-muted">

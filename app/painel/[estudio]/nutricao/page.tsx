@@ -238,7 +238,7 @@ export default async function NutricaoPage({
           <p className="mt-2 text-sm text-muted">Sem consultas marcadas.</p>
         ) : (
           [...porDia.entries()].map(([data, lista]) => (
-            <div key={data} className="mt-3 overflow-hidden rounded-xl border border-border-subtle bg-surface">
+            <div key={data} className="mt-3 overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-card">
               <p className="border-b border-border-subtle bg-border-subtle/40 px-4 py-2 text-sm font-semibold text-foreground first-letter:uppercase">
                 {diaPorExtenso(data, hoje)}
               </p>
@@ -251,7 +251,7 @@ export default async function NutricaoPage({
           ))
         )}
 
-        <details className="mt-4 rounded-xl border border-border-subtle bg-surface px-4 py-3">
+        <details className="mt-4 rounded-2xl border border-border-subtle bg-surface shadow-card px-4 py-3">
           <summary className="cursor-pointer text-sm font-semibold text-foreground">Marcar uma consulta</summary>
           <form action={marcarConsulta} className="mt-3 grid gap-3 sm:grid-cols-2">
             <Escondidos slug={slug} estudioId={estudio.id} />
@@ -299,7 +299,7 @@ export default async function NutricaoPage({
 
       <section className="mt-8">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Horas disponíveis em {estudio.nome}</h2>
-        <form action={adicionarDisponibilidade} className="mt-2 flex flex-wrap items-end gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-3">
+        <form action={adicionarDisponibilidade} className="mt-2 flex flex-wrap items-end gap-2 rounded-2xl border border-border-subtle bg-surface shadow-card px-4 py-3">
           <Escondidos slug={slug} estudioId={estudio.id} />
           <label className="flex flex-col gap-1 text-xs text-muted">
             Dia
@@ -324,7 +324,7 @@ export default async function NutricaoPage({
         {dispPorDia.size === 0 ? (
           <p className="mt-2 text-sm text-muted">Sem horas disponíveis. Sem elas, a app não mostra horários para marcar.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface">
+          <ul className="mt-3 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-card">
             {[...dispPorDia.entries()].map(([data, periodos]) => {
               const doDia = todas.filter((c) => c.data === data)
               const livres60 = horariosLivres(periodos, doDia, DURACAO_PRIMEIRA)

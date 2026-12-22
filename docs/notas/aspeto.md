@@ -243,3 +243,20 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   Contas / Proteção e faturação). Auditoria com cartões dos últimos 7 dias.
   Os separadores de todas as páginas estão em
   `components/painel/SeparadoresAdmin.tsx`.
+
+## Páginas dos estúdios no mesmo desenho (22 dez 2026)
+
+- Pedido do Rafael: melhorar o aspeto "o mais longe possível". Os números
+  das páginas dos estúdios usam todos o mesmo cartão baixo
+  (`components/painel/NumeroBaixo.tsx`): Início, Pagamentos, Presenças,
+  Leads, Treino Acompanhado / Pilates, Registo de Horas. O cartão dourado
+  é o número principal; o vermelho só quando há algo a tratar.
+- Blocos com cantos de 16 px e a sombra leve (`rounded-2xl … shadow-card`)
+  em todas as páginas dos estúdios. Exceções: menus da barra, janela da
+  Agenda e tablet de check-in.
+- Alertas: uma linha por alerta com "Visto / Resolver / Adiar…" à direita
+  (antes um cartão alto por alerta).
+- Subtítulos sem repetir os números dos cartões (Pagamentos); textos
+  explicativos em `<Ajuda>` (Abertura / Fecho).
+- As cores da ficha de presenças (verde, vermelho, amarelo) ficam: são as
+  do calendário.

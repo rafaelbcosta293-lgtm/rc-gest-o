@@ -190,7 +190,7 @@ function CalendarioMes({
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-border-subtle bg-surface p-4 shadow-card">
+    <div className="mt-4 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
       <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold tracking-[0.08em] text-muted uppercase">
         {DIAS_SEMANA.map((d) => (
           <span key={d}>{d}</span>

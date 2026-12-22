@@ -27,7 +27,7 @@ export default async function MensagensPage({
   const supabase = await createClient()
   const estudio = await getEstudioPorSlug(supabase, slug)
   if (!estudio) notFound()
-  const { estado, naoEnviadas, aEsperar, falhas } = await carregarEstadoMensagens(supabase, estudio)
+  const { estado, naoEnviadas, aEsperar, parabensAEsperar, falhas } = await carregarEstadoMensagens(supabase, estudio)
   const crise = emCrise(estado)
   const quando = (iso: string) => new Date(iso).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' })
   const dia = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -36,9 +36,11 @@ export default async function MensagensPage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
-      <h1 className="text-2xl font-bold tracking-tight text-foreground">Mensagens</h1>
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">Mensagens</h1>
       <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · lembretes por SMS{aEsperar > 0 ? ` · ${aEsperar} saem às 10:00` : ''}
+        {estudio.nome} · lembretes e parabéns por SMS
+        {aEsperar > 0 ? ` · ${aEsperar} lembrete${aEsperar === 1 ? '' : 's'} saem às 10:00` : ''}
+        {parabensAEsperar > 0 ? ` · ${parabensAEsperar} parabéns saem esta manhã` : ''}
       </p>
 
       {sp.erro && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{sp.erro}</p>}
@@ -92,7 +94,13 @@ export default async function MensagensPage({
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-foreground">{m.nome}</p>
                   <p className="text-xs text-muted">
-                    {m.oQue} · {dia(m.data)} às {m.hora}
+                    {m.tipo === 'parabens' ? (
+                      <>parabéns de aniversário · hoje</>
+                    ) : (
+                      <>
+                        lembrete: {m.oQue} · {dia(m.data)} às {m.hora}
+                      </>
+                    )}
                   </p>
                 </div>
                 {m.motivo === 'sem_numero' ? (
@@ -123,11 +131,6 @@ export default async function MensagensPage({
             </SubmitButton>
           </form>
         )}
-        <p className="mt-3 text-xs">
-          <Link href={`/painel/${slug}/clientes/aniversarios`} className="font-semibold text-muted hover:text-foreground">
-            Parabéns de aniversário por enviar →
-          </Link>
-        </p>
       </section>
 
       {falhas.length > 0 && (
@@ -149,7 +152,8 @@ export default async function MensagensPage({
       <Ajuda className="mt-6">
         Todos os dias às 10:00 sai um SMS para quem tem alguma coisa marcada no dia seguinte (treinos, avaliações,
         sessões experimentais, visitas e aulas de grupo). Volta a passar perto do meio-dia, a meio da tarde e ao fim do
-        dia; quem já recebeu não recebe outra vez. Aqui aparece quem ficou sem mensagem: sem número válido (corrija na
+        dia; quem já recebeu não recebe outra vez. Os parabéns de aniversário saem de manhã, a quem faz anos nesse dia.
+        Aqui aparece quem ficou sem mensagem: sem número válido (corrija na
         ficha) ou porque o telemóvel não respondeu (resolva o telemóvel e carregue em &quot;Reenviar&quot;). Quando
         há mensagens por tratar, aparece um número ao lado de Mensagens no menu.
       </Ajuda>

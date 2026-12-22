@@ -1,3 +1,4 @@
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import { ESTADOS_LEAD } from '@/lib/data/constantes'
 import type { MetricasFunil } from '@/lib/data/funil'
 
@@ -24,18 +25,17 @@ export const nomeCurtoEstado = (e: string) => CURTO[e as Estado] ?? e
 
 export type ItemQuadro = { label: string; valor: number | string; detalhe?: string }
 
-// Faixa compacta de números (quadro do dia, custo por lead): uma linha
-// com divisórias no computador, três por linha no telemóvel.
-export function FaixaNumeros({ titulo, itens }: { titulo: string; itens: ItemQuadro[] }) {
+// Números do dia e custo por lead.
+// Uma fila de números com o cartão baixo comum a todas as páginas
+// (components/painel/NumeroBaixo). "destaquePrimeiro": o primeiro dourado.
+export function FaixaNumeros({ titulo, itens, destaquePrimeiro = false }: { titulo: string; itens: ItemQuadro[]; destaquePrimeiro?: boolean }) {
+  const colunas = itens.length >= 6 ? 'sm:grid-cols-6' : itens.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
   return (
     <section className="mt-5">
       <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">{titulo}</h2>
-      <div className="mt-1.5 grid grid-cols-3 overflow-hidden rounded-xl border border-border-subtle bg-surface sm:flex sm:divide-x sm:divide-border-subtle">
-        {itens.map((i) => (
-          <div key={i.label} className="min-w-0 flex-1 px-3 py-2 max-sm:border-b max-sm:border-border-subtle" title={i.detalhe}>
-            <p className="font-mono text-lg font-semibold leading-tight tabular-nums text-foreground">{i.valor}</p>
-            <p className="truncate text-[11px] text-muted">{i.label}</p>
-          </div>
+      <div className={`rc-cascata mt-1.5 grid grid-cols-3 gap-2 sm:gap-3 ${colunas}`}>
+        {itens.map((i, n) => (
+          <NumeroBaixo key={i.label} label={i.label} valor={i.valor} extra={i.detalhe} destaque={destaquePrimeiro && n === 0} />
         ))}
       </div>
     </section>
@@ -65,7 +65,7 @@ export function FunilVisual({
 
   return (
     <section className="mt-5 grid gap-3 lg:grid-cols-[3fr_2fr]">
-      <div className="rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Funil · últimos {dias} dias</h2>
           <div className="flex flex-wrap gap-1.5 text-[11px]">
@@ -105,7 +105,7 @@ export function FunilVisual({
         </p>
       </div>
 
-      <div className="rounded-xl border border-border-subtle bg-surface p-3">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Agora</h2>
           <span className="text-[11px] text-muted">

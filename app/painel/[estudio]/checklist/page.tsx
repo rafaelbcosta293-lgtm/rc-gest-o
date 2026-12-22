@@ -9,6 +9,7 @@ import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { fmt } from '@/lib/data/presencas'
 import { iniciarChecklist, criarItemModelo, atualizarItemModelo, removerItemModelo, aplicarChecklistPadrao } from './actions'
 import SubmitButton from '@/components/SubmitButton'
+import Ajuda from '@/components/Ajuda'
 import ItemModeloForm from './ItemModeloForm'
 import type { ChecklistModelo, TipoOperacao } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -85,9 +86,8 @@ export default async function ChecklistPage({
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
         Abertura / Fecho
       </h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · checklist diária do estúdio. {TEXTO_CHECKLIST.Abertura.nota.split('.')[0]}.
-      </p>
+      <p className="mt-1 text-sm text-muted">{estudio.nome}</p>
+      <Ajuda className="mt-1">Checklist diária do estúdio. {TEXTO_CHECKLIST.Abertura.nota.split('.')[0]}.</Ajuda>
 
       {registado && (
         <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
@@ -111,7 +111,7 @@ export default async function ChecklistPage({
           return (
             <div
               key={tipo}
-              className="rounded-xl border border-border-subtle bg-surface p-5"
+              className="rounded-2xl border border-border-subtle bg-surface shadow-card p-5"
             >
               <h2 className="font-semibold text-foreground">{tipo}</h2>
               {registo ? (
@@ -170,7 +170,7 @@ export default async function ChecklistPage({
           )
         })}
 
-        <div className="rounded-xl border border-border-subtle bg-surface p-5">
+        <div className="rounded-2xl border border-border-subtle bg-surface shadow-card p-5">
           <h2 className="font-semibold text-foreground">Fecho de Caixa</h2>
           <p className="mt-1 text-sm text-muted">
             {fechoCaixaFeitoHoje ? 'Já registado hoje' : 'Ainda não registado hoje'}
@@ -197,7 +197,7 @@ export default async function ChecklistPage({
           <Link
             key={r.id}
             href={`/painel/${slug}/checklist/${r.id}`}
-            className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-sm"
+            className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm"
           >
             <span>
               {fmt(r.data)} · {r.tipo}

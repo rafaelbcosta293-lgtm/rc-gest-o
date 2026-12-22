@@ -368,7 +368,7 @@ export default async function FechoCaixaPage({
 
       {/* Resumo + registo do fecho juntos num único cartão — é a tarefa
           principal da página, por isso fica tudo à vista sem caixas à parte. */}
-      <div className="mt-6 rounded-xl border border-border-subtle bg-surface py-3">
+      <div className="mt-6 rounded-2xl border border-border-subtle bg-surface shadow-card py-3">
         <LinhaResumo label="Saldo anterior" valor={`${saldoAnterior.toFixed(2).replace('.', ',')} €`} />
         <LinhaResumo label="+ Pagamentos em numerário" valor={`${valorNumerarioDia.toFixed(2).replace('.', ',')} €`} />
         <LinhaResumo label="− Sangrias e compras" valor={`${saidasCaixaDia.toFixed(2).replace('.', ',')} €`} />

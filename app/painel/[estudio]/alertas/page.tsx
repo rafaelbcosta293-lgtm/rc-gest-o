@@ -89,11 +89,10 @@ export default async function AlertasPage({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto max-w-4xl px-4 py-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Centro de alertas</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Alertas</h1>
           <p className="mt-1 text-sm text-muted">
             {estudio.nome} · {alertasVisiveis.length} {alertasVisiveis.length === 1 ? 'alerta aberto' : 'alertas abertos'}
           </p>
@@ -128,7 +127,7 @@ export default async function AlertasPage({
       )}
 
       {alertas.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="mt-6 rounded-2xl border border-border-subtle bg-surface p-8 text-center text-sm text-muted shadow-card">
           Sem alertas em aberto.
         </div>
       )}
@@ -146,42 +145,31 @@ export default async function AlertasPage({
                 </span>
                 <span>({lista.length})</span>
               </h2>
-              <div className="mt-2 flex flex-col gap-2">
+              {/* Uma linha por alerta, ações à direita (antes era um cartão
+                  alto por alerta: 50 alertas ocupavam vários ecrãs). */}
+              <ul className="mt-2 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-card">
                 {lista.map((a) => {
                   const href = hrefDaEntidade(slug, a)
                   return (
-                    <div
-                      key={a.id}
-                      className="flex flex-col gap-2.5 rounded-2xl border border-border-subtle bg-surface p-4"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          {href ? (
-                            <Link
-                              href={href}
-                              className="text-[15px] font-semibold tracking-[-0.01em] text-foreground hover:underline"
-                            >
-                              {a.titulo}
-                            </Link>
-                          ) : (
-                            <p className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">{a.titulo}</p>
-                          )}
-                          {a.estado === 'Adiado' && a.adiado_ate && (
-                            <p className="mt-0.5 text-xs text-muted">adiado até {a.adiado_ate}</p>
-                          )}
-                        </div>
+                    <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+                      <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: cor.tx }} aria-hidden />
+                      <div className="min-w-0 flex-1">
+                        {href ? (
+                          <Link href={href} className="text-sm font-medium text-foreground hover:underline">
+                            {a.titulo}
+                          </Link>
+                        ) : (
+                          <p className="text-sm font-medium text-foreground">{a.titulo}</p>
+                        )}
+                        {a.estado === 'Adiado' && a.adiado_ate && <p className="text-xs text-muted">adiado até {a.adiado_ate}</p>}
                       </div>
-
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5 max-sm:w-full max-sm:pl-5">
                         {a.estado === 'Novo' && (
                           <form action={marcarVisto}>
                             <input type="hidden" name="estudio_slug" value={slug} />
                             <input type="hidden" name="id" value={a.id} />
-                            <SubmitButton
-                              pendingText="…"
-                              className="rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
-                            >
-                              Marcar visto
+                            <SubmitButton pendingText="…" aria-label={`Marcar visto: ${a.titulo}`} className="rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12]">
+                              Visto
                             </SubmitButton>
                           </form>
                         )}
@@ -192,18 +180,15 @@ export default async function AlertasPage({
                           euId={euId}
                           pergunta="Quem resolveu?"
                           title="Resolver — indica quem resolveu"
-                          className="rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
+                          className="rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
                         >
                           Resolver
                         </BotaoQuemFez>
                         <details className="group [&[open]]:w-full">
-                          <summary className="inline-flex cursor-pointer list-none items-center rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12] [&::-webkit-details-marker]:hidden">
+                          <summary className="inline-flex cursor-pointer list-none items-center rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12] [&::-webkit-details-marker]:hidden">
                             Adiar…
                           </summary>
-                          <form
-                            action={adiarAlerta}
-                            className="mt-2 flex flex-wrap items-center gap-2"
-                          >
+                          <form action={adiarAlerta} className="mt-2 flex flex-wrap items-center gap-2">
                             <input type="hidden" name="estudio_slug" value={slug} />
                             <input type="hidden" name="id" value={a.id} />
                             <input
@@ -214,19 +199,16 @@ export default async function AlertasPage({
                               defaultValue={daquiAUmaSemana}
                               className="rounded-lg border border-border-subtle bg-surface px-2 py-1 text-xs outline-none focus:border-brand"
                             />
-                            <SubmitButton
-                              pendingText="…"
-                              className="rounded-full bg-foreground/[.07] px-3.5 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.12]"
-                            >
+                            <SubmitButton pendingText="…" className="rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12]">
                               Confirmar
                             </SubmitButton>
                           </form>
                         </details>
                       </div>
-                    </div>
+                    </li>
                   )
                 })}
-              </div>
+              </ul>
             </div>
           )
         })}

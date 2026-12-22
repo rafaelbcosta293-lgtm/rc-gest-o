@@ -84,7 +84,7 @@ export default function CalendarioFerias({
           const dias = diasDoMesISO(ano, i + 1)
           const offset = (diaDaSemana(dias[0]) + 6) % 7
           return (
-            <div key={nomeMes} className="rounded-xl border border-border-subtle bg-surface p-3 shadow-card">
+            <div key={nomeMes} className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
               <p className="text-sm font-semibold text-foreground">{nomeMes}</p>
               <div className="mt-1.5 grid grid-cols-7 gap-0.5 text-center text-[10px] font-medium text-muted">
                 {DIAS_CAB.map((d, j) => (

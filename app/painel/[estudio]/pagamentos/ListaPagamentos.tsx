@@ -1,5 +1,6 @@
 'use client'
 
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import { useEffect, useMemo, useState, useTransition, type ReactNode } from 'react'
 import Link from '@/components/LinkRapido'
 import { useRouter } from 'next/navigation'
@@ -180,28 +181,9 @@ function SeletorOrdem<T>({
 // Cartão do resumo no topo — números estáveis (nunca filtrados pela
 // pesquisa), para dar sempre o retrato real do estúdio à primeira
 // vista, antes de se procurar fosse o que fosse.
-function CartaoResumo({
-  icone: Icone,
-  cor,
-  label,
-  valor,
-}: {
-  icone: LucideIcon
-  cor: string
-  label: string
-  valor: number
-}) {
-  return (
-    <div className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card">
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${cor}`}>
-        <Icone className="h-4 w-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="font-mono text-xl font-bold leading-none text-foreground">{valor}</p>
-        <p className="mt-0.5 truncate text-[11px] text-muted">{label}</p>
-      </div>
-    </div>
-  )
+// O cartão baixo comum a todas as páginas (components/painel/NumeroBaixo).
+function CartaoResumo({ icone, label, valor, aviso, destaque }: { icone: LucideIcon; label: string; valor: number; aviso?: boolean; destaque?: boolean }) {
+  return <NumeroBaixo icone={icone} label={label} valor={valor} aviso={aviso} destaque={destaque} />
 }
 
 // Uma linha por pessoa, nome + colunas, nada mais — o plano e o
@@ -270,7 +252,7 @@ function MenuEstado({
 
   return (
     <div
-      className="fixed z-50 min-w-40 overflow-hidden rounded-xl border border-border-subtle bg-surface py-1 shadow-pop"
+      className="fixed z-50 min-w-40 overflow-hidden rounded-2xl border border-border-subtle bg-surface py-1 shadow-pop"
       style={{ left: x, top: y }}
       onMouseDown={(e) => e.stopPropagation()}
     >
@@ -433,28 +415,26 @@ export default function ListaPagamentos({
     <>
       {/* Resumo — o retrato do estúdio à primeira vista, antes de ler
           seja o que for em baixo. */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="rc-cascata mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <CartaoResumo
           icone={TriangleAlert}
-          cor="bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
           label="Por regularizar"
           valor={atrasados.length}
+          aviso={atrasados.length > 0}
         />
         <CartaoResumo
           icone={ShieldAlert}
-          cor="bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
           label="Seguro a renovar"
           valor={segurosARenovar.length}
         />
         <CartaoResumo
           icone={CircleCheck}
-          cor="bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300"
           label="Em dia"
           valor={emDia.length}
+          destaque
         />
         <CartaoResumo
           icone={Archive}
-          cor="bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
           label="Inativos"
           valor={inativos.length}
         />

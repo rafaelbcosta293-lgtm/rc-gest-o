@@ -1,5 +1,6 @@
 'use client'
 
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import { useMemo, type ReactNode } from 'react'
 import Link from '@/components/LinkRapido'
 import { TriangleAlert, CalendarX, UsersRound, CalendarOff, Repeat, Ban, type LucideIcon } from 'lucide-react'
@@ -42,33 +43,21 @@ function porNomeSimples<T extends { nome: string }>(lista: T[], filtro: string):
 // vista. Clicável: leva diretamente à tabela completa desses dados
 // (âncora para a secção correspondente mais abaixo nesta página, ou
 // outra página quando a lista completa vive lá).
+// O cartão baixo comum a todas as páginas (components/painel/NumeroBaixo).
 function CartaoResumo({
-  icone: Icone,
-  cor,
+  icone,
+  aviso,
   label,
   valor,
   href,
 }: {
   icone: LucideIcon
-  cor: string
+  aviso: boolean
   label: string
   valor: number
   href: string
 }) {
-  return (
-    <Link
-      href={href}
-      className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card transition-colors hover:border-border-strong hover:bg-brand/[.04]"
-    >
-      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${cor}`}>
-        <Icone className="h-4 w-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="font-mono text-xl font-bold leading-none text-foreground">{valor}</p>
-        <p className="mt-0.5 line-clamp-2 text-[11px] leading-tight text-muted">{label}</p>
-      </div>
-    </Link>
-  )
+  return <NumeroBaixo icone={icone} label={label} valor={valor} href={href} aviso={aviso} />
 }
 
 // Linha ao estilo das listas do iPhone: o nome em cima (com a largura
@@ -116,8 +105,6 @@ function LinhaCliente({
 
 // Cores dos cartões e títulos: vermelho só onde há mesmo alguma coisa a
 // tratar; o resto fica neutro, para a página não gritar toda ao mesmo tempo.
-const COR_ALERTA = 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-const COR_NEUTRA = 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400'
 const tituloSeccao = (alerta: boolean) =>
   `text-xs font-semibold uppercase tracking-wider ${alerta ? 'text-red-600' : 'text-muted'}`
 
@@ -191,45 +178,45 @@ export default function ListaPresencas({
 
   return (
     <>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="rc-cascata mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <CartaoResumo
           icone={TriangleAlert}
-          cor={semTreinoPago.length > 0 ? COR_ALERTA : COR_NEUTRA}
+          aviso={semTreinoPago.length > 0}
           label="Pagaram, sem treinos"
           valor={semTreinoPago.length}
           href="#pagaram-sem-treinos"
         />
         <CartaoResumo
           icone={Ban}
-          cor={semPagamentoEmDia.length > 0 ? COR_ALERTA : COR_NEUTRA}
+          aviso={semPagamentoEmDia.length > 0}
           label="Sem pagamento em dia"
           valor={semPagamentoEmDia.length}
           href="#sem-pagamento-em-dia"
         />
         <CartaoResumo
           icone={CalendarX}
-          cor={comFaltas.length > 0 ? COR_ALERTA : COR_NEUTRA}
+          aviso={comFaltas.length > 0}
           label="Com faltas"
           valor={comFaltas.length}
           href="#com-faltas"
         />
         <CartaoResumo
           icone={CalendarOff}
-          cor={COR_NEUTRA}
+          aviso={false}
           label="Clientes a desmarcar"
           valor={desmarcacoes.length}
           href="#desmarcacoes"
         />
         <CartaoResumo
           icone={Repeat}
-          cor={COR_NEUTRA}
+          aviso={false}
           label="Desmarcações este mês"
           valor={totalDesmarcacoes}
           href="#desmarcacoes"
         />
         <CartaoResumo
           icone={UsersRound}
-          cor={COR_NEUTRA}
+          aviso={false}
           label="Total de clientes"
           valor={linhas.length}
           href={`/painel/${slug}/clientes`}

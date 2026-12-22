@@ -56,7 +56,7 @@ export default function ChecklistForm({
         {secoes.map(({ secao, itens }) => {
           const feitosSecao = itens.filter((i) => feitos.has(i.id)).length
           return (
-            <section key={secao} className="flex flex-col rounded-xl border border-border-subtle bg-surface">
+            <section key={secao} className="flex flex-col rounded-2xl border border-border-subtle bg-surface shadow-card">
               <header className="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-1.5">
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-foreground">{secao}</h2>
                 <span className={`text-[11px] font-semibold tabular-nums ${feitosSecao === itens.length ? 'text-teal-700' : 'text-muted'}`}>
@@ -92,7 +92,7 @@ export default function ChecklistForm({
         })}
       </div>
 
-      <div className="mt-3 flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface px-4 py-3 lg:flex-row lg:items-end">
+      <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card px-4 py-3 lg:flex-row lg:items-end">
         <label className="flex flex-1 flex-col gap-1 text-[11px] font-semibold uppercase tracking-wider text-foreground">
           Ocorrências ou notas de turno (opcional)
           <textarea

@@ -85,7 +85,7 @@ export default async function PesquisaPage({
               <Link
                 key={c.id}
                 href={`/painel/${slug}/clientes/${c.id}`}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-sm transition-colors hover:border-black/30"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm transition-colors hover:border-black/30"
               >
                 <span className="text-foreground">{c.nome}</span>
                 <span className="text-xs text-muted">{c.telefone ?? c.numero_socio ?? ''}</span>
@@ -103,7 +103,7 @@ export default async function PesquisaPage({
               <Link
                 key={l.id}
                 href={`/painel/${slug}/leads/${l.id}`}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-sm transition-colors hover:border-black/30"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm transition-colors hover:border-black/30"
               >
                 <span className="text-foreground">{l.nome}</span>
                 <span className="text-xs text-muted">{l.estado}</span>
@@ -120,7 +120,7 @@ export default async function PesquisaPage({
             {equipa.map((p) => (
               <div
                 key={p.id}
-                className="rounded-xl border border-border-subtle bg-surface p-3 text-sm text-foreground"
+                className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm text-foreground"
               >
                 {p.nome}
               </div>

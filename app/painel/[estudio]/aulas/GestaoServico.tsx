@@ -1,3 +1,4 @@
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import Link from '@/components/LinkRapido'
 import { AlertTriangle, CalendarX2, ChevronRight, ClipboardList, CreditCard, Users } from 'lucide-react'
 import { ESTADOS_CLIENTE } from '@/lib/data/constantes'
@@ -17,7 +18,7 @@ function Etiqueta({ estado }: { estado: string }) {
   )
 }
 
-// Os números de um serviço numa faixa compacta. Os que pedem atenção
+// Os números de um serviço, no cartão baixo comum (NumeroBaixo). Os que pedem atenção
 // (pagamentos em atraso, sem aulas) ficam a vermelho e levam à lista.
 export function ResumoFaixa({ resumo, hrefClientes }: { resumo: ResumoServico; hrefClientes: string }) {
   const itens: { valor: string | number; rotulo: string; alerta?: boolean }[] = [
@@ -29,25 +30,10 @@ export function ResumoFaixa({ resumo, hrefClientes }: { resumo: ResumoServico; h
     { valor: resumo.ocupacaoSemana == null ? '—' : `${resumo.ocupacaoSemana}%`, rotulo: `Ocupação · ${resumo.aulasSemana} aulas` },
   ]
   return (
-    <div className="mt-3 grid grid-cols-3 overflow-hidden rounded-xl border border-border-subtle bg-surface sm:flex sm:divide-x sm:divide-border-subtle">
-      {itens.map((i) => {
-        const conteudo = (
-          <>
-            <p className={`font-mono text-lg font-semibold leading-tight tabular-nums ${i.alerta ? 'text-red-600' : 'text-foreground'}`}>{i.valor}</p>
-            <p className="truncate text-[11px] text-muted">{i.rotulo}</p>
-          </>
-        )
-        const cls = 'block min-w-0 flex-1 px-3 py-2 max-sm:border-b max-sm:border-border-subtle'
-        return i.alerta ? (
-          <Link key={i.rotulo} href={hrefClientes} scroll={false} className={`${cls} hover:bg-red-50/60 dark:hover:bg-red-950/30`}>
-            {conteudo}
-          </Link>
-        ) : (
-          <div key={i.rotulo} className={cls}>
-            {conteudo}
-          </div>
-        )
-      })}
+    <div className="rc-cascata mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+      {itens.map((i) => (
+        <NumeroBaixo key={i.rotulo} label={i.rotulo} valor={i.valor} aviso={i.alerta} href={i.alerta ? hrefClientes : undefined} />
+      ))}
     </div>
   )
 }
@@ -56,7 +42,7 @@ export function ResumoFaixa({ resumo, hrefClientes }: { resumo: ResumoServico; h
 // e o atalho para a página dele.
 export function ResumoServicos({ slug, linhas }: { slug: string; linhas: { chave: string; nome: string; resumo: ResumoServico }[] }) {
   return (
-    <div className="mt-3 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+    <div className="mt-3 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
       <table className="w-full min-w-[560px] text-sm">
         <thead>
           <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-wide text-muted">
@@ -137,7 +123,7 @@ export default function GestaoServico({
     <div className="mt-4 flex flex-col gap-4">
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <section className="rounded-xl border border-border-subtle bg-surface p-3">
+        <section className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
             <CreditCard className="h-4 w-4 text-red-600" /> Pagamentos em atraso ({atrasados.length})
           </h2>
@@ -161,7 +147,7 @@ export default function GestaoServico({
           </ul>
         </section>
 
-        <section className="rounded-xl border border-border-subtle bg-surface p-3">
+        <section className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
             <CalendarX2 className="h-4 w-4 text-amber-600" /> Ativos sem aulas marcadas ({semAula.length})
           </h2>
@@ -183,7 +169,7 @@ export default function GestaoServico({
         </section>
       </div>
 
-      <section className="rounded-xl border border-border-subtle bg-surface p-3">
+      <section className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
             <Users className="h-4 w-4" /> Clientes de {servicoNome} ({lista.length})

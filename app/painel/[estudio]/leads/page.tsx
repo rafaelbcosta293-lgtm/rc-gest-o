@@ -146,6 +146,7 @@ export default async function LeadsPage({
 
       {quadro && (
         <FaixaNumeros
+          destaquePrimeiro
           titulo="Hoje"
           itens={[
             { label: 'Leads novas', valor: quadro.leads_novas },

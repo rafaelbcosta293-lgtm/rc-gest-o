@@ -1743,3 +1743,22 @@ body {
     opacity: 0;
   }
 }
+
+/* Definições da Administração (Serviços, Acessos, Lembretes SMS, Contas,
+   Auditoria): área técnica, densa como uma folha de cálculo (pedido do
+   Rafael, 22 dez 2026: "ainda mais compacto, menos espaçamento"). */
+.definicoes-densas
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]),
+    select,
+    textarea
+  ) {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.definicoes-densas > h2,
+.definicoes-densas section > h2 {
+  margin-top: 1.25rem;
+}

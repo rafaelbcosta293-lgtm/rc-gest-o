@@ -37,7 +37,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
     <section id="produtos" className="scroll-mt-24">
       <TituloSeccao cor="laranja">Produtos</TituloSeccao>
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+      <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
         <div className={`${GRELHA_PRODUTOS} border-b border-border-subtle px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted max-md:hidden`}>
           <span className="px-2">Nome</span>
           <span className="px-2">Categoria</span>
@@ -75,7 +75,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
               {doGrupo.map((p) => (
                 <div
                   key={`${p.id}|${p.nome}|${p.categoria_id}|${p.valor}|${p.ativo}`}
-                  className={`${GRELHA_PRODUTOS} border-b border-border-subtle px-2 py-1 hover:bg-brand/[.04] max-md:py-2 ${p.ativo ? '' : 'text-muted'}`}
+                  className={`${GRELHA_PRODUTOS} border-b border-border-subtle px-2 py-px hover:bg-brand/[.04] max-md:py-2 ${p.ativo ? '' : 'text-muted'}`}
                 >
                   <LinhaForm action={atualizarProduto}>
                     <input type="hidden" name="id" value={p.id} />

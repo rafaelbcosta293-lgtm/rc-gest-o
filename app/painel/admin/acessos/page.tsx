@@ -61,11 +61,11 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
   )
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="definicoes-densas mx-auto max-w-4xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Acessos e faturação" />
 
-      {error && <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>}
-      {ok && !error && <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">Guardado.</p>}
+      {error && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>}
+      {ok && !error && <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">Guardado.</p>}
 
       <TituloSeccao cor="vermelho">Passwords de acesso</TituloSeccao>
       <ListaDefinicoes>
@@ -125,13 +125,13 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
         Os códigos que o ZS Go usa para cada forma de pagamento e para cada artigo. Copia-os do ZS Go tal e qual. Uma fatura
         com um código por preencher fica com &quot;Rever&quot; e não sai em lote.
       </Ajuda>
-      <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">Métodos de pagamento</p>
+      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Métodos de pagamento</p>
       <ListaDefinicoes className="!mt-1.5">
         {CHAVES_ZSGO.filter((c) => c.grupo === 'metodos').map((c) => (
           <CampoZsgo key={c.chave} chave={c.chave} label={c.label} />
         ))}
       </ListaDefinicoes>
-      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">Artigos</p>
+      <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-muted">Artigos</p>
       <ListaDefinicoes className="!mt-1.5">
         {CHAVES_ZSGO.filter((c) => c.grupo === 'artigos').map((c) => (
           <CampoZsgo key={c.chave} chave={c.chave} label={c.label} />

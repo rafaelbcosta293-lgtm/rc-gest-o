@@ -131,7 +131,7 @@ export default async function LembretesSmsPage({
   })
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
+    <div className="definicoes-densas mx-auto max-w-3xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Lembretes SMS" />
       <Ajuda className="mt-1">
         Todos os dias às 10:00, avisa por SMS quem tem alguma coisa marcada para o dia seguinte: treinos, avaliações,
@@ -145,7 +145,7 @@ export default async function LembretesSmsPage({
       </Ajuda>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {error}
         </p>
       )}
@@ -223,7 +223,7 @@ export default async function LembretesSmsPage({
         })}
       </ListaDefinicoes>
 
-      <ListaDefinicoes className="!mt-3">
+      <ListaDefinicoes className="!mt-2">
         <Link href="/painel/admin/lembretes-sms/numero-cliente" className="block hover:bg-brand/[.04]">
           <LinhaDefinicao rotulo="SMS com o nº de cliente" detalhe="Mensagem única para o check-in no tablet">
             <span className="text-xs font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
@@ -233,7 +233,7 @@ export default async function LembretesSmsPage({
 
       <TituloSeccao cor="roxo">Modelos da mensagem</TituloSeccao>
       <p className="mt-1 text-xs text-muted">Partilhados pelos dois estúdios.</p>
-      <div className="mt-2 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-3">
+      <div className="mt-2 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface px-3 py-2">
         <div>
           <p className="text-sm font-bold text-foreground">Mensagem padrão (todos os dias, para o dia seguinte)</p>
           <p className="text-xs text-muted">Enviada às 10:00 a quem tem treino amanhã.</p>
@@ -242,7 +242,7 @@ export default async function LembretesSmsPage({
         <TemplateForm valorInicial={template} tipo="diario" />
         <PreVisualizacao texto={textoPreview} />
 
-        <div className="mt-3 border-t border-border-subtle pt-4">
+        <div className="mt-2 border-t border-border-subtle pt-4">
           <p className="text-sm font-bold text-foreground">Mensagem de sábado (referente à segunda-feira)</p>
           <p className="text-xs text-muted">Enviada ao sábado a quem treina na segunda. Vazia usa a mensagem padrão.</p>
         </div>
@@ -250,7 +250,7 @@ export default async function LembretesSmsPage({
         <TemplateForm valorInicial={templateSabado ?? templateSabadoDerivado(template)} tipo="sabado" placeholder={templateSabadoDerivado(template)} />
         <PreVisualizacao texto={textoPreviewSabado} />
 
-        <div className="rounded-lg bg-brand/[.06] p-3 text-xs text-muted">
+        <div className="rounded-lg bg-brand/[.06] px-3 py-2 text-xs text-muted">
           <p className="font-semibold text-foreground">Variáveis disponíveis:</p>
           <ul className="mt-1.5 flex flex-col gap-0.5">
             {VARIAVEIS_TEMPLATE_LEMBRETE.map((v) => (
@@ -275,7 +275,7 @@ export default async function LembretesSmsPage({
       )}
       <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {estudios.map((estudio) => (
-          <div key={estudio.slug} className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface p-4">
+          <div key={estudio.slug} className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-surface p-2.5">
             <p className="text-sm font-bold text-foreground">{estudio.nome}</p>
             <TesteSmsForm estudioSlug={estudio.slug} textoInicial={textoPreview} />
           </div>
@@ -287,7 +287,7 @@ export default async function LembretesSmsPage({
 
 function PreVisualizacao({ texto }: { texto: string }) {
   return (
-    <div className="rounded-lg border border-border-subtle bg-black/20 p-3 text-xs">
+    <div className="rounded-lg border border-border-subtle bg-black/20 px-3 py-2 text-xs">
       <p className="font-semibold text-muted">Pré-visualização</p>
       <p className="mt-1 whitespace-pre-line text-foreground">{texto}</p>
     </div>

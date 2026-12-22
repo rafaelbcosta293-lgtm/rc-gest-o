@@ -41,7 +41,10 @@ export const metadata = { title: 'Análise' }
 
 const ROTA = '/painel/admin/analise'
 
-type SP = { estudio?: string; periodo?: string; dia?: string; ver?: string; erroSenha?: string }
+type SP = Record<string, string | undefined>
+type Tema = 'financeiro' | 'clientes' | 'comercial' | 'treinos'
+// Cada tema pode ter o seu período (parâmetros fp/fd, cp/cd, lp/ld, tp/td).
+const PREFIXO: Record<Tema, string> = { financeiro: 'f', clientes: 'c', comercial: 'l', treinos: 't' }
 type Est = { id: number; slug: string; nome: string }
 
 // Análise: uma só página com a situação do negócio (pedido do Rafael,
@@ -66,7 +69,6 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
   const dia = lerDia(sp.dia, hoje)
   const vista = lerVista(sp.ver)
   const atual = intervaloDoPeriodo(periodo, dia)
-  const anterior = intervaloAnterior(periodo, dia, hoje)
 
   const link = (o: { estudio?: string; periodo?: Periodo; dia?: string; ver?: Vista }) => {
     const p = new URLSearchParams()
@@ -78,35 +80,89 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
     if (per !== 'mes') p.set('periodo', per)
     if (d && d !== hoje) p.set('dia', d)
     if (v !== 'tudo') p.set('ver', v)
+    // Mudar o período em cima põe todos os temas na mesma data.
+    if (!('periodo' in o) && !('dia' in o)) for (const k of Object.values(PREFIXO)) for (const x of ['p', 'd']) if (sp[k + x]) p.set(k + x, sp[k + x]!)
+    const qs = p.toString()
+    return qs ? `${ROTA}?${qs}` : ROTA
+  }
+
+  // Período de um tema: o seu, se tiver, ou o de cima.
+  const periodoDe = (t: Tema) => {
+    const k = PREFIXO[t]
+    const per = sp[k + 'p'] ? lerPeriodo(sp[k + 'p']) : periodo
+    const di = sp[k + 'd'] ? lerDia(sp[k + 'd'], hoje) : dia
+    return { periodo: per, dia: di, proprio: per !== periodo || di !== dia }
+  }
+  const linkTema = (t: Tema, per: Periodo, di: string | undefined) => {
+    const p = new URLSearchParams(link({}).split('?')[1] ?? '')
+    const k = PREFIXO[t]
+    p.delete(k + 'p')
+    p.delete(k + 'd')
+    const d2 = di ?? hoje
+    if (per !== periodo || d2 !== dia) {
+      p.set(k + 'p', per)
+      p.set(k + 'd', d2)
+    }
     const qs = p.toString()
     return qs ? `${ROTA}?${qs}` : ROTA
   }
 
   const ver = (s: Vista) => vista === 'tudo' || vista === s
-  const meses = mesesDoGrafico(periodo, dia, hoje)
-  const d = await carregarDados(supabase, estudios, hoje, atual, anterior, meses)
   const seguinte = deslocarDia(periodo, dia, 1)
-  const nomePeriodo = tituloDoPeriodo(periodo, dia)
-  const mesesNum = meses.map((m) => Number(m.slice(5, 7)))
   const series = (porEstudio: number[][]) => estudios.map((e, i) => ({ nome: e.nome, cor: corGraficoEstudio(e.slug), pontos: porEstudio[i] }))
-  const totalMes = (porEstudio: number[][]) => meses.map((_, k) => porEstudio.reduce((s, linha) => s + linha[k], 0))
-
   // O primeiro cartão da primeira secção visível é o dourado.
   const primeira = (['financeiro', 'clientes', 'comercial', 'treinos'] as Vista[]).find(ver)
   const dividir = (v: number[], fmt: (n: number) => string) => (estudios.length > 1 ? estudios.map((e, i) => ({ slug: e.slug, nome: e.nome, texto: fmt(v[i]) })) : undefined)
   const num = (n: number) => n.toLocaleString('pt-PT')
 
-  const ativos = soma(d.agora.ativos)
-  const lucro = d.periodo.receita.map((r, i) => r - d.periodo.despesas[i])
-  const lucroAntes = d.antes.receita.map((r, i) => r - d.antes.despesas[i])
-  const semDespesas = estudios.filter((_, i) => d.periodo.despesas[i] === 0 && d.periodo.receita[i] > 0).map((e) => e.nome)
-  const presentes = soma(d.periodo.treinos)
-  const faltas = soma(d.periodo.faltas)
-  const assiduidade = presentes + faltas > 0 ? Math.round((presentes / (presentes + faltas)) * 100) : null
-  const assiduidadeAntes = soma(d.antes.treinos) + soma(d.antes.faltas) > 0 ? Math.round((soma(d.antes.treinos) / (soma(d.antes.treinos) + soma(d.antes.faltas))) * 100) : null
-  const emCurso = ativos + soma(d.agora.pendentes) + soma(d.agora.suspensos)
-  const funilMax = Math.max(1, d.funil[0]?.total ?? 1)
-  const conversao = d.funil[0]?.total ? Math.round((d.funil[d.funil.length - 1].total / d.funil[0].total) * 100) : null
+  // Os dados e as contas de um período (carregados uma vez por período diferente).
+  const construir = async (periodo: Periodo, dia: string) => {
+    const meses = mesesDoGrafico(periodo, dia, hoje)
+    const atual = intervaloDoPeriodo(periodo, dia)
+    const anterior = intervaloAnterior(periodo, dia, hoje)
+    const d = await carregarDados(supabase, estudios, hoje, atual, anterior, meses)
+    const mesesNum = meses.map((m) => Number(m.slice(5, 7)))
+    const totalMes = (porEstudio: number[][]) => meses.map((_, k) => porEstudio.reduce((s, linha) => s + linha[k], 0))
+
+
+    const ativos = soma(d.agora.ativos)
+    const lucro = d.periodo.receita.map((r, i) => r - d.periodo.despesas[i])
+    const lucroAntes = d.antes.receita.map((r, i) => r - d.antes.despesas[i])
+    const semDespesas = estudios.filter((_, i) => d.periodo.despesas[i] === 0 && d.periodo.receita[i] > 0).map((e) => e.nome)
+    const presentes = soma(d.periodo.treinos)
+    const faltas = soma(d.periodo.faltas)
+    const assiduidade = presentes + faltas > 0 ? Math.round((presentes / (presentes + faltas)) * 100) : null
+    const assiduidadeAntes = soma(d.antes.treinos) + soma(d.antes.faltas) > 0 ? Math.round((soma(d.antes.treinos) / (soma(d.antes.treinos) + soma(d.antes.faltas))) * 100) : null
+    const emCurso = ativos + soma(d.agora.pendentes) + soma(d.agora.suspensos)
+    const funilMax = Math.max(1, d.funil[0]?.total ?? 1)
+    const conversao = d.funil[0]?.total ? Math.round((d.funil[d.funil.length - 1].total / d.funil[0].total) * 100) : null
+    const nomePeriodo = tituloDoPeriodo(periodo, dia)
+    return { periodo, dia, atual, meses, d, mesesNum, totalMes, ativos, lucro, lucroAntes, semDespesas, presentes, faltas, assiduidade, assiduidadeAntes, emCurso, funilMax, conversao, nomePeriodo }
+  }
+  const temas: Tema[] = ['financeiro', 'clientes', 'comercial', 'treinos']
+  const chaves = [...new Set(temas.filter(ver).map((t) => `${periodoDe(t).periodo}|${periodoDe(t).dia}`))]
+  const carregados = new Map(await Promise.all(chaves.map(async (k) => [k, await construir(k.split('|')[0] as Periodo, k.split('|')[1])] as const)))
+  const ctx = (t: Tema) => carregados.get(`${periodoDe(t).periodo}|${periodoDe(t).dia}`)!
+  const relatorio = vista === 'comercial' ? await carregarDadosRelatorioComercial(supabase, estudios.map((e) => e.id), `${periodoDe('comercial').dia.slice(0, 4)}-01-01`) : null
+  const controlos = (t: Tema) => {
+    const { periodo: per, dia: di, proprio } = periodoDe(t)
+    const seg = deslocarDia(per, di, 1)
+    return (
+      <Barra rotulo={`Período de ${t}`} className="w-fit max-w-full print:hidden">
+        <BarraOpcoes segmentado opcoes={(['dia', 'mes', 'ano'] as Periodo[]).map((p) => ({ href: linkTema(t, p, di), rotulo: p === 'dia' ? 'Dia' : p === 'mes' ? 'Mês' : 'Ano', ativo: per === p }))} />
+        <BarraSeparador className="sempre max-sm:hidden" />
+        <BarraPeriodo
+          anterior={linkTema(t, per, deslocarDia(per, di, -1))}
+          seguinte={intervaloDoPeriodo(per, seg).inicio <= hoje ? linkTema(t, per, seg > hoje ? hoje : seg) : null}
+          titulo={tituloDoPeriodo(per, di)}
+          largura="13ch"
+          hoje={proprio ? linkTema(t, periodo, dia) : undefined}
+          rotuloHoje="Igual ao topo"
+          noPeriodoDeHoje={!proprio}
+        />
+      </Barra>
+    )
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 print:py-0">
@@ -141,7 +197,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             className="max-sm:w-full"
             anterior={link({ dia: deslocarDia(periodo, dia, -1) })}
             seguinte={intervaloDoPeriodo(periodo, seguinte).inicio <= hoje ? link({ dia: seguinte > hoje ? hoje : seguinte }) : null}
-            titulo={nomePeriodo}
+            titulo={tituloDoPeriodo(periodo, dia)}
             largura="15ch"
             hoje={link({ dia: undefined })}
             noPeriodoDeHoje={intervaloDoPeriodo(periodo, hoje).inicio === atual.inicio}
@@ -152,8 +208,11 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
         <BarraOpcoes segmentado opcoes={VISTAS.map((v) => ({ href: link({ ver: v.chave }), rotulo: v.rotulo, ativo: vista === v.chave }))} />
       </Barra>
 
-      {ver('financeiro') && (
-        <Seccao titulo="Financeiro" periodo={nomePeriodo}>
+      {ver('financeiro') &&
+        (() => {
+          const { meses, d, totalMes, lucro, lucroAntes, semDespesas, nomePeriodo } = ctx('financeiro')
+          return (
+        <Seccao titulo="Financeiro" periodo={nomePeriodo} controlos={controlos('financeiro')}>
           <Fila>
             <CartaoNumero destaque={primeira === 'financeiro'} icone={Euro} rotulo="Faturação" valor={euros(soma(d.periodo.receita))} atual={soma(d.periodo.receita)} anterior={soma(d.antes.receita)} serie={totalMes(d.mensal.receita)} porEstudio={dividir(d.periodo.receita, euros)} />
             <CartaoNumero
@@ -194,10 +253,14 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             )}
           </div>
         </Seccao>
-      )}
+          )
+        })()}
 
-      {ver('clientes') && (
-        <Seccao titulo="Clientes" periodo={nomePeriodo}>
+      {ver('clientes') &&
+        (() => {
+          const { d, mesesNum, totalMes, ativos, emCurso, nomePeriodo } = ctx('clientes')
+          return (
+        <Seccao titulo="Clientes" periodo={nomePeriodo} controlos={controlos('clientes')}>
           <Fila>
             <CartaoNumero destaque={primeira === 'clientes'} icone={Users} rotulo="Clientes ativos" valor={num(ativos)} atual={ativos} anterior={d.ativosNoInicio} emNumero rotuloAnterior="início do período" serie={d.serieAtivos} porEstudio={dividir(d.agora.ativos, num)} />
             <CartaoNumero icone={UserPlus} rotulo="Novos clientes" valor={num(soma(d.periodo.novos))} atual={soma(d.periodo.novos)} anterior={soma(d.antes.novos)} serie={totalMes(d.mensal.novos)} porEstudio={dividir(d.periodo.novos, num)} nota="pela data de início do contrato" />
@@ -246,10 +309,14 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             </div>
           </div>
         </Seccao>
-      )}
+          )
+        })()}
 
-      {ver('comercial') && (
-        <Seccao titulo="Leads e vendas" periodo={nomePeriodo}>
+      {ver('comercial') &&
+        (() => {
+          const { atual, d, mesesNum, totalMes, funilMax, conversao, nomePeriodo } = ctx('comercial')
+          return (
+        <Seccao titulo="Leads e vendas" periodo={nomePeriodo} controlos={controlos('comercial')}>
           <Fila>
             <CartaoNumero destaque={primeira === 'comercial'} icone={Target} rotulo="Leads novas" valor={num(soma(d.periodo.leads))} atual={soma(d.periodo.leads)} anterior={soma(d.antes.leads)} serie={totalMes(d.mensal.leads)} porEstudio={dividir(d.periodo.leads, num)} />
             <CartaoNumero icone={UserPlus} rotulo="Vendas" valor={num(soma(d.periodo.vendas))} atual={soma(d.periodo.vendas)} anterior={soma(d.antes.vendas)} serie={totalMes(d.mensal.vendas)} porEstudio={dividir(d.periodo.vendas, num)} />
@@ -298,20 +365,24 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
               </div>
             </div>
           </div>
-          {vista === 'comercial' && (
+          {relatorio && (
             <div className={`${cartao} mt-4`}>
               <RelatorioComercial
-                dados={await carregarDadosRelatorioComercial(supabase, estudios.map((e) => e.id), `${dia.slice(0, 4)}-01-01`)}
+                dados={relatorio!}
                 dia={fimOuHoje(atual.fimExclusivo, hoje)}
                 hoje={hoje}
               />
             </div>
           )}
         </Seccao>
-      )}
+          )
+        })()}
 
-      {ver('treinos') && (
-        <Seccao titulo="Treinos" periodo={nomePeriodo}>
+      {ver('treinos') &&
+        (() => {
+          const { d, mesesNum, totalMes, ativos, presentes, faltas, assiduidade, assiduidadeAntes, nomePeriodo } = ctx('treinos')
+          return (
+        <Seccao titulo="Treinos" periodo={nomePeriodo} controlos={controlos('treinos')}>
           <Fila>
             <CartaoNumero destaque={primeira === 'treinos'} icone={Dumbbell} rotulo="Treinos realizados" valor={num(presentes)} atual={presentes} anterior={soma(d.antes.treinos)} serie={totalMes(d.mensal.treinos)} porEstudio={dividir(d.periodo.treinos, num)} />
             <CartaoNumero icone={UserMinus} rotulo="Faltas avisadas" valor={num(faltas)} atual={faltas} anterior={soma(d.antes.faltas)} descerEBom porEstudio={dividir(d.periodo.faltas, num)} />
@@ -331,7 +402,8 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             </div>
           </div>
         </Seccao>
-      )}
+          )
+        })()}
     </div>
   )
 }
@@ -347,12 +419,15 @@ const euros = (n: number) => `€${Math.round(n).toLocaleString('pt-PT')}`
 const cartao = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 break-inside-avoid'
 const titulo = 'text-[11px] font-semibold uppercase tracking-wider text-muted'
 
-function Seccao({ titulo: t, periodo, children }: { titulo: string; periodo: string; children: ReactNode }) {
+function Seccao({ titulo: t, periodo, controlos, children }: { titulo: string; periodo: string; controlos: ReactNode; children: ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="flex items-baseline gap-2 text-lg font-semibold tracking-tight text-foreground">
-        {t} <span className="text-sm font-normal text-muted">{periodo}</span>
-      </h2>
+    <section className="mt-10 scroll-mt-20">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h2 className="flex items-baseline gap-2 text-lg font-semibold tracking-tight text-foreground">
+          {t} <span className="text-sm font-normal text-muted">{periodo}</span>
+        </h2>
+        {controlos}
+      </div>
       {children}
     </section>
   )

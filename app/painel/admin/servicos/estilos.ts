@@ -4,7 +4,7 @@
 // Campos sem moldura até se passar por cima ou escrever: parece uma
 // tabela, mas cada célula edita-se no sítio.
 export const celula =
-  'w-full min-w-0 rounded-md border border-transparent bg-transparent px-2 py-1 text-sm outline-none hover:border-border-subtle focus:border-brand focus:bg-surface'
+  'w-full min-w-0 rounded-md border border-transparent bg-transparent px-1.5 py-0.5 text-[13px] outline-none hover:border-border-subtle focus:border-brand focus:bg-surface'
 
 // Planos: uma linha por plano, como numa folha de cálculo. No telemóvel
 // fica em três colunas.

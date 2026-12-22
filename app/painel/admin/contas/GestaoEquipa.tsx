@@ -150,16 +150,16 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
         email e palavra-passe, com as permissões que escolheres.
       </Ajuda>
 
-      <details className="mt-3 rounded-2xl border border-dashed border-border-strong px-3 py-2">
+      <details className="mt-2 rounded-2xl border border-dashed border-border-strong px-3 py-2">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
           <UserPlus className="h-4 w-4" /> Adicionar instrutor
         </summary>
-        <form action={criarInstrutor} className="mt-4 flex flex-col gap-4">
+        <form action={criarInstrutor} className="mt-2 flex flex-col gap-2">
           <CamposPerfil estudios={estudios} />
-          <div className="rounded-xl border border-border-subtle p-3">
+          <div className="rounded-xl border border-border-subtle px-3 py-2">
             <p className="text-sm font-semibold text-foreground">Acesso à app (opcional)</p>
             <p className="mt-0.5 text-xs text-muted">Sem email cria só o perfil.</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-2 grid gap-3 sm:grid-cols-2">
               <label className={rotulo}>
                 Email
                 <input type="email" name="email" autoComplete="off" className={campo} />
@@ -169,7 +169,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                 <input type="text" name="password" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} minLength={6} className={campo} />
               </label>
             </div>
-            <div className="mt-3">
+            <div className="mt-2">
               <CamposPermissoes />
             </div>
           </div>
@@ -207,8 +207,8 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                 </span>
               </summary>
 
-              <div className="flex flex-col gap-5 border-t border-border-subtle px-4 py-4">
-                <form action={atualizarInstrutor} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-3 border-t border-border-subtle px-4 py-2">
+                <form action={atualizarInstrutor} className="flex flex-col gap-2">
                   <input type="hidden" name="id" value={p.id} />
                   <CamposPerfil p={p} estudios={estudios} />
                   {!p.semConta && <CamposPermissoes p={p} />}
@@ -217,7 +217,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                   </SubmitButton>
                 </form>
 
-                <form action={definirAcesso} className="rounded-xl border border-border-subtle p-3">
+                <form action={definirAcesso} className="rounded-xl border border-border-subtle px-3 py-2">
                   <input type="hidden" name="id" value={p.id} />
                   <p className="text-sm font-semibold text-foreground">
                     {p.semConta ? 'Dar acesso à app' : 'Alterar email ou palavra-passe'}
@@ -230,7 +230,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                       Deixa em branco o que não quiseres mudar.
                     </p>
                   )}
-                  <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                  <div className="mt-2 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                     <label className={rotulo}>
                       Email
                       <input

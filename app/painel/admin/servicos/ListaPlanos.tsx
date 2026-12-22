@@ -40,7 +40,7 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
   }
 
   return (
-    <div className="mt-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+    <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
       <div className={`${GRELHA} border-b border-border-subtle px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted max-md:hidden`}>
         <span />
         <span className="px-2">Tipo</span>
@@ -62,7 +62,7 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
             arrastarSobre(p.id)
           }}
           onDragEnd={aoLargar}
-          className={`${GRELHA} border-b border-border-subtle px-2 py-1 last:border-b-0 hover:bg-brand/[.04] max-md:py-2 ${
+          className={`${GRELHA} border-b border-border-subtle px-2 py-px last:border-b-0 hover:bg-brand/[.04] max-md:py-2 ${
             arrastadoId === p.id ? 'opacity-40' : ''
           } ${p.ativo ? '' : 'text-muted'}`}
         >

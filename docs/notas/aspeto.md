@@ -205,3 +205,11 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   uma fila de 4 cartões + gráficos dos 12 meses (`mesesDoGrafico`); o
   primeiro cartão do primeiro tema visível é o dourado. A variação em %
   não aparece quando o período anterior é zero ou negativo.
+- **Período por tema na Análise** (22 dez 2026): cada tema tem Dia/Mês/Ano
+  e setas junto ao título (parâmetros `fp/fd`, `cp/cd`, `lp/ld`, `tp/td`).
+  "Igual ao topo" volta a juntar o tema. Mudar o período em cima apaga as
+  datas próprias e uniformiza a página. Os dados carregam uma vez por
+  período diferente.
+- **Definições densas**: classe `.definicoes-densas` (em `globals.css`) nas
+  cinco páginas: campos de 24 px, letra 13 px, títulos de secção mais
+  juntos; a explicação de cada linha fica na mesma linha do nome.

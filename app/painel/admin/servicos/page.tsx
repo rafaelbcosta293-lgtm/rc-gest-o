@@ -56,11 +56,11 @@ export default async function ServicosPage({
   const servicos = await carregarServicos(supabase)
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="definicoes-densas mx-auto max-w-5xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Serviços / Produtos" />
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {error}
         </p>
       )}

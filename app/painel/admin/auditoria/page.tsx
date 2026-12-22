@@ -49,12 +49,12 @@ export default async function AuditoriaPage({
   const registos = (data ?? []) as unknown as (RegistoAuditoria & { perfil: { nome: string } | null })[]
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="definicoes-densas mx-auto max-w-5xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Auditoria">
         <span className="text-sm text-muted">últimos 100 registos</span>
       </CabecalhoDefinicoes>
 
-      <nav aria-label="Filtrar por tabela" className="barra desliza mt-4 w-fit max-w-full">
+      <nav aria-label="Filtrar por tabela" className="barra desliza mt-2 w-fit max-w-full">
         <Link href="/painel/admin/auditoria" aria-current={!tabela ? 'page' : undefined} className="barra-item">
           Todas
         </Link>
@@ -65,12 +65,12 @@ export default async function AuditoriaPage({
         ))}
       </nav>
 
-      <div className="mt-4 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+      <div className="mt-2 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
         {registos.length === 0 && <p className="px-3 py-2 text-sm text-muted">Sem registos.</p>}
         {registos.map((r) => {
           const diferencas = diferencasAuditoria(r.dados_antigos, r.dados_novos)
           return (
-            <div key={r.id} className="grid gap-x-4 gap-y-1 px-3 py-2 text-sm md:grid-cols-[15rem_1fr]">
+            <div key={r.id} className="grid gap-x-4 gap-y-0.5 px-3 py-1 text-[13px] md:grid-cols-[15rem_1fr]">
               <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
                 <span className="tabular-nums">{new Date(r.criado_em).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' })}</span>
                 <span className={`font-semibold ${COR_ACAO[r.acao] ?? ''}`}>{r.acao}</span>

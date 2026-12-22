@@ -72,30 +72,30 @@ export default async function ContasEstudiosPage({
   )
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="definicoes-densas mx-auto max-w-4xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Contas" />
 
       <TituloSeccao cor="vermelho">Contas partilhadas</TituloSeccao>
 
       {sucesso && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
           {sucesso === 'criada'
             ? 'Conta criada — já dá para entrar com esse email e a palavra-passe que escreveste.'
             : 'Palavra-passe atualizada — já dá para entrar com ela.'}
         </p>
       )}
       {sucessoAcesso && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
           Acesso corrigido.
         </p>
       )}
       {ok && MENSAGENS_OK[ok] && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
           {MENSAGENS_OK[ok]}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {error}
         </p>
       )}
@@ -196,7 +196,7 @@ function LinhaConta({
           <span className="hidden group-open:inline">Fechar</span>
         </span>
       </summary>
-      <form action={definirPasswordEstudio} className="grid gap-3 border-t border-border-subtle bg-black/[.02] px-3 py-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:bg-white/[.02]">
+      <form action={definirPasswordEstudio} className="grid gap-3 border-t border-border-subtle bg-black/[.02] px-3 py-1.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:bg-white/[.02]">
         <input type="hidden" name="email" value={email} />
         <PasswordInput id={`password-${idBase}`} name="password" label="Nova palavra-passe" autoComplete="new-password" minLength={6} />
         <PasswordInput id={`confirmPassword-${idBase}`} name="confirmPassword" label="Confirmar" autoComplete="new-password" minLength={6} />

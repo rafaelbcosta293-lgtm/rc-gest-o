@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { CabecalhoDefinicoes, ListaDefinicoes, LinhaDefinicao, botaoCompacto } from '@/components/ListaDefinicoes'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios } from '@/lib/data/estudios'
@@ -131,12 +131,8 @@ export default async function LembretesSmsPage({
   })
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Lembretes SMS</h1>
+    <div className="mx-auto max-w-3xl px-4 py-8">
+      <CabecalhoDefinicoes titulo="Lembretes SMS" />
       <Ajuda className="mt-1">
         Todos os dias às 10:00, avisa por SMS quem tem alguma coisa marcada para o dia seguinte: treinos, avaliações,
         sessões experimentais e visitas, e as aulas de grupo (Treino Acompanhado, Pilates) em que a pessoa está
@@ -154,42 +150,36 @@ export default async function LembretesSmsPage({
         </p>
       )}
 
-      <Link
-        href="/painel/admin/lembretes-sms/numero-cliente"
-        className="mt-6 flex items-center justify-between rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm shadow-card hover:bg-brand/[.04]"
-      >
-        <span>
-          <strong className="text-foreground">SMS com o nº de cliente</strong>
-          <span className="text-muted"> — mensagem única para o check-in no tablet</span>
-        </span>
-        <span className="font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
-      </Link>
-
-      <TituloSeccao cor="teal">Estado do gateway, por estúdio</TituloSeccao>
-      <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <TituloSeccao cor="teal">Estado do telemóvel de envio</TituloSeccao>
+      <ListaDefinicoes>
         {estadosPorEstudio.map(({ estudio, estado, pendentes, semNumero, falhas }) => {
           const emCrise = gatewayEmCrise(estado)
           return (
             <div
               key={estudio.slug}
-              className={`flex flex-col gap-2 rounded-xl border p-4 text-sm ${
-                emCrise
-                  ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200'
-                  : 'border-border-subtle bg-surface'
+              className={`flex flex-col gap-1.5 px-3 py-2 text-sm ${
+                emCrise ? 'bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200' : ''
               }`}
             >
-              <p className="font-bold text-foreground">{estudio.nome}</p>
-              <p>
-                <strong>{pendentes}</strong> lembrete{pendentes === 1 ? '' : 's'} pendente
-                {pendentes === 1 ? '' : 's'} para amanhã.
-              </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="font-semibold text-foreground">{estudio.nome}</p>
+                <p className="flex-1 text-xs text-muted">
+                  {pendentes} pendente{pendentes === 1 ? '' : 's'} para amanhã · {emCrise ? 'com falhas de ligação' : 'sem falhas'}
+                </p>
+                <form action={reenviarLembretesPendentes}>
+                  <input type="hidden" name="estudio_slug" value={estudio.slug} />
+                  <SubmitButton pendingText="A reenviar…" className={botaoCompacto}>
+                    Reenviar pendentes
+                  </SubmitButton>
+                </form>
+              </div>
               {semNumero.length > 0 && (
                 <p className="rounded-md bg-amber-50 px-2 py-1.5 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
                   Sem número de telemóvel válido na ficha (não vão receber): {semNumero.join(', ')}.
                 </p>
               )}
               {emCrise ? (
-                <p>
+                <p className="text-xs">
                   {estado.tentativas_falhadas} tentativa{estado.tentativas_falhadas === 1 ? '' : 's'} falhada
                   {estado.tentativas_falhadas === 1 ? '' : 's'} a ligar ao telemóvel
                   {estado.ultima_falha_em &&
@@ -201,9 +191,7 @@ export default async function LembretesSmsPage({
                     <span className="mt-1 block font-mono text-xs break-words">Erro: {estado.ultimo_erro}</span>
                   )}
                 </p>
-              ) : (
-                <p className="text-muted">Sem falhas de ligação registadas.</p>
-              )}
+              ) : null}
 
               {falhas.length > 0 && (
                 <details className="text-xs">
@@ -230,23 +218,22 @@ export default async function LembretesSmsPage({
                 </p>
               )}
 
-              <form action={reenviarLembretesPendentes} className="mt-1">
-                <input type="hidden" name="estudio_slug" value={estudio.slug} />
-                <SubmitButton
-                  pendingText="A reenviar…"
-                  className="self-start rounded-full border border-border-strong px-4 py-1.5 text-xs font-bold hover:bg-brand/[.08]"
-                >
-                  Tentar Reenvio de Lembretes Pendentes
-                </SubmitButton>
-              </form>
             </div>
           )
         })}
-      </div>
+      </ListaDefinicoes>
+
+      <ListaDefinicoes className="!mt-3">
+        <Link href="/painel/admin/lembretes-sms/numero-cliente" className="block hover:bg-brand/[.04]">
+          <LinhaDefinicao rotulo="SMS com o nº de cliente" detalhe="Mensagem única para o check-in no tablet">
+            <span className="text-xs font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
+          </LinhaDefinicao>
+        </Link>
+      </ListaDefinicoes>
 
       <TituloSeccao cor="roxo">Modelos da mensagem</TituloSeccao>
       <p className="mt-1 text-xs text-muted">Partilhados pelos dois estúdios.</p>
-      <div className="mt-2 flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface p-4">
+      <div className="mt-2 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-3">
         <div>
           <p className="text-sm font-bold text-foreground">Mensagem padrão (todos os dias, para o dia seguinte)</p>
           <p className="text-xs text-muted">Enviada às 10:00 a quem tem treino amanhã.</p>

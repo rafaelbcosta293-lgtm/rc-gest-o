@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { CabecalhoDefinicoes } from '@/components/ListaDefinicoes'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { desbloquearAdmin } from '../actions'
@@ -49,16 +49,10 @@ export default async function AuditoriaPage({
   const registos = (data ?? []) as unknown as (RegistoAuditoria & { perfil: { nome: string } | null })[]
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Link
-        href="/painel/admin"
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Registo de auditoria</h1>
-      <p className="mt-1 text-sm text-muted">Últimos 100 registos.</p>
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      <CabecalhoDefinicoes titulo="Auditoria">
+        <span className="text-sm text-muted">últimos 100 registos</span>
+      </CabecalhoDefinicoes>
 
       <nav aria-label="Filtrar por tabela" className="barra desliza mt-4 w-fit max-w-full">
         <Link href="/painel/admin/auditoria" aria-current={!tabela ? 'page' : undefined} className="barra-item">
@@ -71,29 +65,29 @@ export default async function AuditoriaPage({
         ))}
       </nav>
 
-      <div className="mt-4 flex flex-col gap-2">
-        {registos.length === 0 && <p className="text-sm text-muted">Sem registos.</p>}
+      <div className="mt-4 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+        {registos.length === 0 && <p className="px-3 py-2 text-sm text-muted">Sem registos.</p>}
         {registos.map((r) => {
           const diferencas = diferencasAuditoria(r.dados_antigos, r.dados_novos)
           return (
-            <div key={r.id} className="rounded-xl border border-border-subtle bg-surface p-3 text-sm shadow-card">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>{new Date(r.criado_em).toLocaleString('pt-PT')}</span>
+            <div key={r.id} className="grid gap-x-4 gap-y-1 px-3 py-2 text-sm md:grid-cols-[15rem_1fr]">
+              <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                <span className="tabular-nums">{new Date(r.criado_em).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' })}</span>
                 <span className={`font-semibold ${COR_ACAO[r.acao] ?? ''}`}>{r.acao}</span>
-                <span>· {NOME_TABELA[r.tabela] ?? r.tabela}</span>
-                <span>· {r.perfil?.nome ?? 'sistema'}</span>
+                <span>{NOME_TABELA[r.tabela] ?? r.tabela}</span>
+                <span className="w-full truncate">{r.perfil?.nome ?? 'sistema'}</span>
               </div>
               {diferencas.length > 0 ? (
-                <ul className="mt-2 flex flex-col gap-1">
+                <ul className="flex min-w-0 flex-col gap-0.5">
                   {diferencas.map((d) => (
-                    <li key={d.campo} className="font-mono text-xs text-foreground">
+                    <li key={d.campo} className="break-words font-mono text-xs text-foreground">
                       {d.campo}: <span className="text-muted">{JSON.stringify(d.de)}</span> →{' '}
                       {JSON.stringify(d.para)}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-xs text-muted">
+                <p className="text-xs text-muted">
                   {r.acao === 'INSERT' ? 'criado' : r.acao === 'DELETE' ? 'apagado' : 'sem alterações relevantes'}
                 </p>
               )}

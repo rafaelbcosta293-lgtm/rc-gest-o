@@ -13,6 +13,7 @@ import {
   removerAcesso,
 } from './equipaActions'
 import Ajuda from '@/components/Ajuda'
+import TituloSeccao from '@/components/TituloSeccao'
 
 const PAPEIS: { valor: string; nome: string; ajuda: string }[] = [
   { valor: 'pt', nome: 'Instrutor (PT)', ajuda: 'Treinos e o seu próprio trabalho' },
@@ -141,16 +142,16 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
   const nomePapel = new Map(PAPEIS.map((p) => [p.valor, p.nome]))
 
   return (
-    <section id="equipa" className="mt-10 scroll-mt-24">
-      <h2 className="text-xl font-bold tracking-tight text-foreground">Instrutores e contas pessoais</h2>
+    <section id="equipa" className="scroll-mt-24">
+      <TituloSeccao cor="teal">Instrutores e contas pessoais</TituloSeccao>
       <Ajuda titulo="Perfil ou conta?" className="mt-1">
         Um <strong className="text-foreground">perfil</strong> é só a ficha do instrutor (para escalas, horas de trabalho, ficar
         associado a treinos e clientes) — não entra na app. Uma <strong className="text-foreground">conta</strong> é um perfil com
         email e palavra-passe, com as permissões que escolheres.
       </Ajuda>
 
-      <details className="mt-4 rounded-xl border border-border-subtle bg-surface p-4">
-        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground">
+      <details className="mt-3 rounded-2xl border border-dashed border-border-strong px-3 py-2">
+        <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
           <UserPlus className="h-4 w-4" /> Adicionar instrutor
         </summary>
         <form action={criarInstrutor} className="mt-4 flex flex-col gap-4">
@@ -178,13 +179,13 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
         </form>
       </details>
 
-      <ul className="mt-4 flex flex-col gap-2">
-        {pessoas.length === 0 && <li className="text-sm text-muted">Ainda não há instrutores registados.</li>}
+      <ul className="mt-2 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+        {pessoas.length === 0 && <li className="px-3 py-2 text-sm text-muted">Ainda não há instrutores registados.</li>}
         {pessoas.map((p) => (
           <li key={p.id}>
-            <details className={`rounded-xl border border-border-subtle bg-surface ${p.ativo ? '' : 'opacity-60'}`}>
-              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-                <span className="font-semibold text-foreground">{p.nome}</span>
+            <details className={p.ativo ? '' : 'opacity-60'}>
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 hover:bg-brand/[.04] [&::-webkit-details-marker]:hidden">
+                <span className="text-sm font-medium text-foreground">{p.nome}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                     !p.ativo

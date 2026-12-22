@@ -1,5 +1,5 @@
-import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { CabecalhoDefinicoes, ListaDefinicoes, botaoCompacto } from '@/components/ListaDefinicoes'
+import TituloSeccao from '@/components/TituloSeccao'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { EMAIL_GERAL, EMAIL_POR_ESTUDIO } from '@/lib/data/acessos'
@@ -72,20 +72,10 @@ export default async function ContasEstudiosPage({
   )
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <Link
-        href="/painel/admin"
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Voltar
-      </Link>
+    <div className="mx-auto max-w-4xl px-4 py-8">
+      <CabecalhoDefinicoes titulo="Contas" />
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
-        Contas
-      </h1>
-      
-      <h2 className="mt-6 text-xl font-bold tracking-tight text-foreground">Contas partilhadas</h2>
-      <p className="mt-1 text-sm text-muted">A palavra-passe de cada conta define-se aqui.</p>
+      <TituloSeccao cor="vermelho">Contas partilhadas</TituloSeccao>
 
       {sucesso && (
         <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
@@ -110,115 +100,110 @@ export default async function ContasEstudiosPage({
         </p>
       )}
 
-      <div className="mt-6 flex flex-col gap-6">
-        <div className="rounded-xl border border-border-subtle bg-surface p-4">
-          <h2 className="font-semibold text-foreground">Coordenação</h2>
-          <p className="mt-0.5 font-mono text-xs text-muted">{EMAIL_GERAL}</p>
-          <div className="mt-2">
-            {!coordenacao.encontrada ? (
-              <p className="text-xs text-red-700 dark:text-red-400">Esta conta ainda não existe. Escreve uma palavra-passe para a criar.</p>
+      <ListaDefinicoes>
+        <LinhaConta
+          nome="Coordenação"
+          email={EMAIL_GERAL}
+          idBase="coordenacao"
+          textoBotao={coordenacao.encontrada ? 'Guardar' : 'Criar conta'}
+          estado={
+            !coordenacao.encontrada ? (
+              <span className="text-red-700 dark:text-red-400">Ainda não existe — defina uma palavra-passe para a criar</span>
             ) : coordenacaoCompleta ? (
-              <p className="text-xs text-teal-700 dark:text-teal-400">
-                ✓ Vê a área de Coordenação e os estúdios todos ({coordenacao.ligados.map((l) => l.nome).join(' + ')}).
-              </p>
+              <span className="text-teal-700 dark:text-teal-400">✓ Coordenação e {coordenacao.ligados.map((l) => l.nome).join(' + ')}</span>
             ) : (
-              <p className="text-xs text-amber-700 dark:text-amber-400">
-                A conta existe mas não está ligada a todos os estúdios — guarda a palavra-passe outra vez para corrigir.
-              </p>
-            )}
-          </div>
-          <form action={definirPasswordEstudio} className="mt-4 flex flex-col gap-3">
-            <input type="hidden" name="email" value={EMAIL_GERAL} />
-            <PasswordInput id="password-coordenacao" name="password" label="Nova palavra-passe" autoComplete="new-password" minLength={6} />
-            <PasswordInput
-              id="confirmPassword-coordenacao"
-              name="confirmPassword"
-              label="Confirmar palavra-passe"
-              autoComplete="new-password"
-              minLength={6}
-            />
-            <SubmitButton
-              pendingText="A guardar…"
-              className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
-            >
-              {coordenacao.encontrada ? 'Guardar palavra-passe' : 'Criar conta da Coordenação'}
-            </SubmitButton>
-          </form>
-        </div>
-
+              <span className="text-amber-700 dark:text-amber-400">Não está ligada a todos os estúdios — guarde a palavra-passe outra vez</span>
+            )
+          }
+        />
         {comAcesso.map((item) => {
           if (!item) return null
           const { estudio, email, acesso } = item
-          const correto =
-            acesso.encontrada && acesso.ligados.length === 1 && acesso.ligados[0].id === estudio.id
-
+          const correto = acesso.encontrada && acesso.ligados.length === 1 && acesso.ligados[0].id === estudio.id
           return (
-            <div
+            <LinhaConta
               key={estudio.id}
-              className="rounded-xl border border-border-subtle bg-surface p-4"
-            >
-              <h2 className="font-semibold text-foreground">{estudio.nome}</h2>
-              <p className="mt-0.5 font-mono text-xs text-muted">{email}</p>
-
-              <div className="mt-2">
-                {!acesso.encontrada ? (
-                  <p className="text-xs text-red-700 dark:text-red-400">
-                    Esta conta ainda não existe. Escreve uma palavra-passe aqui em baixo para a criar.
-                  </p>
+              nome={estudio.nome}
+              email={email}
+              idBase={estudio.slug}
+              textoBotao={acesso.encontrada ? 'Guardar' : 'Criar conta'}
+              estado={
+                !acesso.encontrada ? (
+                  <span className="text-red-700 dark:text-red-400">Ainda não existe — defina uma palavra-passe para a criar</span>
                 ) : correto ? (
-                  <p className="text-xs text-teal-700 dark:text-teal-400">
-                    ✓ Ligada só a {estudio.nome}.
-                  </p>
+                  <span className="text-teal-700 dark:text-teal-400">✓ Ligada só a {estudio.nome}</span>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-xs text-amber-700 dark:text-amber-400">
-                      {acesso.ligados.length === 0
-                        ? 'Não está ligada a nenhum estúdio.'
-                        : `Ligada a: ${acesso.ligados.map((l) => l.nome).join(', ')} (devia ser só ${estudio.nome}).`}
-                    </p>
-                    <form action={corrigirAcessoEstudio}>
-                      <input type="hidden" name="email" value={email} />
-                      <input type="hidden" name="estudio_id" value={estudio.id} />
-                      <SubmitButton
-                        pendingText="A corrigir…"
-                        className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                      >
-                        Corrigir — ligar só a {estudio.nome}
-                      </SubmitButton>
-                    </form>
-                  </div>
-                )}
-              </div>
-
-              <form action={definirPasswordEstudio} className="mt-4 flex flex-col gap-3">
-                <input type="hidden" name="email" value={email} />
-                <PasswordInput
-                  id={`password-${estudio.slug}`}
-                  name="password"
-                  label="Nova palavra-passe"
-                  autoComplete="new-password"
-                  minLength={6}
-                />
-                <PasswordInput
-                  id={`confirmPassword-${estudio.slug}`}
-                  name="confirmPassword"
-                  label="Confirmar palavra-passe"
-                  autoComplete="new-password"
-                  minLength={6}
-                />
-                <SubmitButton
-                  pendingText="A guardar…"
-                  className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
-                >
-                  Guardar palavra-passe
-                </SubmitButton>
-              </form>
-            </div>
+                  <span className="text-amber-700 dark:text-amber-400">
+                    {acesso.ligados.length === 0
+                      ? 'Não está ligada a nenhum estúdio'
+                      : `Ligada a: ${acesso.ligados.map((l) => l.nome).join(', ')} (devia ser só ${estudio.nome})`}
+                  </span>
+                )
+              }
+              extra={
+                acesso.encontrada && !correto ? (
+                  <form action={corrigirAcessoEstudio}>
+                    <input type="hidden" name="email" value={email} />
+                    <input type="hidden" name="estudio_id" value={estudio.id} />
+                    <SubmitButton
+                      pendingText="A corrigir…"
+                      className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                    >
+                      Ligar só a {estudio.nome}
+                    </SubmitButton>
+                  </form>
+                ) : undefined
+              }
+            />
           )
         })}
-      </div>
+      </ListaDefinicoes>
 
       {ehAdmin && <GestaoEquipa estudios={todosEstudios.map((e) => ({ id: e.id, nome: e.nome }))} />}
     </div>
+  )
+}
+
+// Uma conta partilhada numa linha: nome, email e estado; a mudança de
+// palavra-passe abre por baixo só quando se carrega em "Mudar".
+function LinhaConta({
+  nome,
+  email,
+  idBase,
+  estado,
+  extra,
+  textoBotao,
+}: {
+  nome: string
+  email: string
+  idBase: string
+  estado: React.ReactNode
+  extra?: React.ReactNode
+  textoBotao: string
+}) {
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 hover:bg-brand/[.04] [&::-webkit-details-marker]:hidden">
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="text-sm font-medium text-foreground">
+            {nome} <span className="ml-1 font-mono text-xs font-normal text-muted">{email}</span>
+          </p>
+          <p className="text-xs">{estado}</p>
+        </div>
+        {extra}
+        <span className={botaoCompacto}>
+          <span className="group-open:hidden">Mudar palavra-passe</span>
+          <span className="hidden group-open:inline">Fechar</span>
+        </span>
+      </summary>
+      <form action={definirPasswordEstudio} className="grid gap-3 border-t border-border-subtle bg-black/[.02] px-3 py-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:bg-white/[.02]">
+        <input type="hidden" name="email" value={email} />
+        <PasswordInput id={`password-${idBase}`} name="password" label="Nova palavra-passe" autoComplete="new-password" minLength={6} />
+        <PasswordInput id={`confirmPassword-${idBase}`} name="confirmPassword" label="Confirmar" autoComplete="new-password" minLength={6} />
+        <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-black hover:bg-brand-strong">
+          {textoBotao}
+        </SubmitButton>
+      </form>
+    </details>
   )
 }

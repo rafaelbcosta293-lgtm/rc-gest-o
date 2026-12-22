@@ -1,5 +1,5 @@
-import Link from '@/components/LinkRapido'
-import { ArrowLeft, ClipboardX, UserX, CircleHelp } from 'lucide-react'
+import SeparadoresEquipa from '@/components/SeparadoresEquipa'
+import { ClipboardX, UserX, CircleHelp } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEquipaDoEstudio, getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -77,13 +77,9 @@ export default async function AdminInstrutoresPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Avaliação de instrutores</h1>
-      <p className="mt-1 text-sm text-muted">{estudios.map((e) => e.nome).join(' + ')}</p>
+      <SeparadoresEquipa ativo="avaliacao" />
 
-      <Barra rotulo="Estúdio e período" className="mt-5 w-fit max-w-full">
+      <Barra rotulo="Estúdio e período" className="mt-4 w-fit max-w-full">
         <BarraOpcoes
           opcoes={[
             { href: link({ dia, modo }), rotulo: 'Os dois', ativo: !umSo },

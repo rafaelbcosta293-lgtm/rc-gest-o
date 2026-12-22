@@ -171,3 +171,28 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   - A conta de revisão, além do papel `admin` e dos estúdios, precisa de
     `modulos` em `auth.users.raw_app_meta_data` (ex.: `["clientes"]`) para
     ver Clientes; no fim tira-se essa chave.
+  - Da Agenda (janela do treino → "Ficha do cliente") também abre no
+    painel; ao fechar volta à Agenda com a janela do treino aberta. A
+    conta de revisão só abre treinos com `agenda_escrita: true` no
+    `raw_app_meta_data` (tirar no fim).
+
+## Administração arrumada (22 de dezembro de 2026)
+
+- **Análise** (`app/painel/admin/analise`, contas em `lib/data/analise.ts`):
+  junta Este mês, Agora, Relatório e Relatório comercial, sem números
+  repetidos. Filtros em cima: estúdio, Dia/Mês/Ano com setas, e "O que
+  ver" (Tudo, Clientes, Leads e vendas, Financeiro, Treinos). Cada número
+  mostra Fátima/Leiria e a variação face ao período anterior; com o
+  período a decorrer, o anterior corta-se no mesmo dia. As rotas antigas
+  redirecionam para aqui.
+- **Equipa**: Equipa, Avaliação (`/instrutores`), Horas e Férias e fecho
+  continuam rotas separadas, mas com o mesmo cabeçalho e separadores
+  (`components/SeparadoresEquipa.tsx`) e uma só entrada no menu (a pasta
+  acende nas quatro rotas com `tambem` em `AdminNav.tsx`).
+- **Definições** são área técnica: listas compactas, uma linha por
+  definição (`components/ListaDefinicoes.tsx`). Serviços / Produtos em
+  grelha tipo folha de cálculo; o "Guardar" só aparece na linha alterada
+  (`servicos/LinhaForm.tsx`, a `key` da linha inclui os valores gravados).
+- Localmente, Horas, Contas e a lista da Equipa precisam da chave de
+  serviço do Supabase (não existe na cópia local): Horas e Contas não
+  abrem e a Equipa mostra também as contas partilhadas.

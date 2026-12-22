@@ -1,4 +1,4 @@
-import Link from '@/components/LinkRapido'
+import { CabecalhoDefinicoes } from '@/components/ListaDefinicoes'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { criarPlano } from './actions'
@@ -11,11 +11,10 @@ import SeccaoProdutos, { type CategoriaProduto, type Produto } from './SeccaoPro
 import type { Plano } from '@/lib/supabase/database.types'
 import { TAXAS } from '@/lib/data/taxas'
 import { carregarServicos } from '@/lib/data/servicos'
-import { ArrowLeft } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { GRELHA, celula } from './estilos'
 import Ajuda from '@/components/Ajuda'
 
-const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
 
 export default async function ServicosPage({
   searchParams,
@@ -57,15 +56,8 @@ export default async function ServicosPage({
   const servicos = await carregarServicos(supabase)
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
-        Serviços / Produtos
-      </h1>
-      
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      <CabecalhoDefinicoes titulo="Serviços / Produtos" />
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -84,9 +76,12 @@ export default async function ServicosPage({
 
       <form
         action={criarPlano}
-        className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-border-strong p-3"
+        className={`${GRELHA} mt-2 rounded-2xl border border-dashed border-border-strong px-2 py-1.5`}
       >
-        <select name="taxa" defaultValue="" title="Tipo" className={`${inputCls} w-36 max-sm:w-full`}>
+        <span className="flex justify-center text-muted max-md:hidden">
+          <Plus className="h-4 w-4" />
+        </span>
+        <select name="taxa" defaultValue="" aria-label="Tipo" className={celula}>
           <option value="">Mensalidade</option>
           {TAXAS.map((t) => (
             <option key={t.chave} value={t.chave}>
@@ -94,41 +89,30 @@ export default async function ServicosPage({
             </option>
           ))}
         </select>
-        <select name="servico_id" defaultValue={1} title="Serviço do plano" className={`${inputCls} w-44 max-sm:w-full`}>
+        <select name="servico_id" defaultValue={1} aria-label="Serviço do plano" className={celula}>
           {servicos.map((s) => (
             <option key={s.id} value={s.id}>
               {s.nome}
             </option>
           ))}
         </select>
-        <input name="nome" required placeholder="Nome (ex.: Seguro · Treino Personalizado)" className={`${inputCls} flex-1 basis-40`} />
-        <input
-          name="valor"
-          type="number"
-          step="0.01"
-          required
-          placeholder="Valor (€)"
-          className={`${inputCls} w-24`}
-        />
-        <input
-          name="sessoes_por_semana"
-          type="number"
-          placeholder="sessões/sem"
-          className={`${inputCls} w-28`}
-        />
+        <input name="nome" required placeholder="Nome do plano novo" aria-label="Nome" className={celula} />
+        <input name="valor" type="number" step="0.01" required placeholder="€" aria-label="Valor em euros" className={`${celula} text-right`} />
+        <input name="sessoes_por_semana" type="number" placeholder="—" aria-label="Sessões por semana" className={`${celula} text-right`} />
+        <span />
         <SubmitButton
-          pendingText="A criar…"
-          className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+          pendingText="…"
+          className="col-span-2 whitespace-nowrap rounded-full bg-brand px-3 py-1 text-xs font-bold text-black hover:bg-brand-strong md:col-span-1"
         >
           + Plano
         </SubmitButton>
       </form>
-      <Ajuda titulo="O que é “Sessões/sem”" className="mt-2">
-        &quot;Sessões/sem&quot; é a frequência semanal, não o total do ciclo — ex.: Express/Premium
-        4 → 1, 8 → 2, 12 → 3. É o número usado em Pagamentos para calcular a meta de treinos do
-        mês. Nas taxas fica vazio.
+      <Ajuda titulo="Ses./sem e eliminar" className="mt-2">
+        &quot;Ses./sem&quot; é a frequência semanal, não o total do ciclo — ex.: Express/Premium 4 → 1, 8 → 2, 12 → 3. É o
+        número usado em Pagamentos para calcular a meta de treinos do mês. Nas taxas fica vazio. Se o plano já foi usado em
+        pagamentos, desmarque &quot;Ativo&quot; em vez de eliminar. O &quot;Guardar&quot; aparece na linha quando se muda
+        alguma coisa.
       </Ajuda>
-      <p className="mt-2 text-xs text-muted">Se o plano já foi usado em pagamentos, desmarca &quot;ativo&quot; em vez de eliminar.</p>
 
       <SeccaoProdutos categorias={categoriasProduto} produtos={produtos} />
 

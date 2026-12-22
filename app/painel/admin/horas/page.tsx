@@ -1,6 +1,7 @@
+import SeparadoresEquipa from '@/components/SeparadoresEquipa'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
-import { ArrowLeft, FileDown } from 'lucide-react'
+import { FileDown } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -71,16 +72,12 @@ export default async function HorasDaEquipaPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Horas da equipa</h1>
-      <p className="mt-1 text-sm text-muted">Resumo do mês para o contabilista.</p>
+      <SeparadoresEquipa ativo="horas" />
 
       {sp.ok && MENSAGENS_OK[sp.ok] && <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[sp.ok]}</p>}
       {sp.error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{sp.error}</p>}
 
-      <Barra rotulo="Mês" className="mt-6">
+      <Barra rotulo="Mês" className="mt-4">
         <BarraPeriodo
           anterior={`${ROTA}?mes=${somarMesesISO(mesISO, -1)}`}
           seguinte={`${ROTA}?mes=${somarMesesISO(mesISO, 1)}`}

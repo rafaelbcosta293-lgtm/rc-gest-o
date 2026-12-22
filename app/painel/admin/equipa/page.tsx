@@ -1,5 +1,6 @@
+import SeparadoresEquipa from '@/components/SeparadoresEquipa'
 import Link from '@/components/LinkRapido'
-import { ArrowLeft, ChevronRight, FileText } from 'lucide-react'
+import { ChevronRight, FileText } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios } from '@/lib/data/estudios'
@@ -91,20 +92,14 @@ export default async function EquipaPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Visão geral
-      </Link>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Equipa</h1>
-          <p className="mt-1 text-sm text-muted">
-            {ativos.length} {ativos.length === 1 ? 'pessoa' : 'pessoas'} · {DIAS_FERIAS_ANO} dias úteis de férias cada
-          </p>
-        </div>
+      <SeparadoresEquipa
+        ativo="equipa"
+        dados={`${ativos.length} ${ativos.length === 1 ? 'pessoa' : 'pessoas'} · ${DIAS_FERIAS_ANO} dias úteis de férias cada`}
+      >
         <Barra rotulo="Ano">
           <BarraPeriodo anterior={link(ano - 1)} seguinte={link(ano + 1)} titulo={ano} largura="6ch" />
         </Barra>
-      </div>
+      </SeparadoresEquipa>
 
       <div className="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-center shadow-card sm:max-w-lg">
         <div>

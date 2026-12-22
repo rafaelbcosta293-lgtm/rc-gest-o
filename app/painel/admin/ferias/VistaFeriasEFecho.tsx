@@ -1,5 +1,5 @@
+import SeparadoresEquipa from '@/components/SeparadoresEquipa'
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
 import { Barra, BarraEspaco, BarraOpcoes, BarraPeriodo } from '@/components/Barra'
 import { intervaloDias } from '@/lib/data/assiduidade'
 import type { MesAnual, ResumoPessoa } from '@/lib/data/calendarioAnual'
@@ -35,15 +35,12 @@ export default function VistaFeriasEFecho({
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-10">
-      <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Administração
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Férias e fecho</h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · {ano} · {totalFechados} {totalFechados === 1 ? 'dia fechado' : 'dias fechados'}
-      </p>
+      <SeparadoresEquipa
+        ativo="ferias"
+        dados={`${estudio.nome} · ${ano} · ${totalFechados} ${totalFechados === 1 ? 'dia fechado' : 'dias fechados'}`}
+      />
 
-      <Barra className="mt-5">
+      <Barra className="mt-4">
         <BarraPeriodo anterior={link(ano - 1)} seguinte={link(ano + 1)} titulo={ano} largura="6ch" hoje={link(Number(hoje.slice(0, 4)))} noPeriodoDeHoje={ano === Number(hoje.slice(0, 4))} />
         <BarraEspaco />
         <BarraOpcoes opcoes={estudios.map((e) => ({ href: link(ano, e.slug), rotulo: e.nome, ativo: e.id === estudio.id }))} />

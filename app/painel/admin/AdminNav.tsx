@@ -6,11 +6,8 @@ import Link from '@/components/LinkRapido'
 import { usePathname } from 'next/navigation'
 import {
   Home,
-  CalendarRange,
   CalendarDays,
-  Clock,
   Activity,
-  FileText,
   Wallet,
   Receipt,
   Calculator,
@@ -24,11 +21,8 @@ import {
   Settings,
   ChevronDown,
   type LucideIcon,
-  Target,
-  ClipboardCheck,
   Gift,
   ShieldCheck,
-  TreePalm,
   Users,
 } from 'lucide-react'
 import PillNavLink, { estaAtivoPill } from '@/components/PillNavLink'
@@ -43,7 +37,12 @@ import MenuTelemovel, { type GrupoMenu } from '@/components/MenuTelemovel'
 // "filtravel" marca as pastas que mostram dados lado a lado dos dois
 // estúdios — só essas ganham os atalhos "Fátima"/"Leiria" no menu.
 // Clicar no nome da pasta continua a abrir sempre os dois.
-type Pasta = { href: string; label: string; icone: LucideIcon; filtravel: boolean }
+type Pasta = { href: string; label: string; icone: LucideIcon; filtravel: boolean; tambem?: string[] }
+
+// Uma pasta fica acesa na sua rota e nas rotas que agrupa (ex.: Equipa).
+function pastaAtiva(pathname: string, p: Pasta) {
+  return [p.href, ...(p.tambem ?? [])].some((h) => estaAtivoPill(pathname, h))
+}
 type Grupo = { id: string; label: string; icone: LucideIcon; pastas: Pasta[] }
 
 // As 13 pastas não cabiam lado a lado num portátil (a barra passava a
@@ -55,14 +54,17 @@ const GRUPOS: Grupo[] = [
     label: 'Atividade',
     icone: Activity,
     pastas: [
-      { href: '/painel/admin/este-mes', label: 'Este mês', icone: CalendarRange, filtravel: true },
-      { href: '/painel/admin/agora', label: 'Agora', icone: Activity, filtravel: true },
-      { href: '/painel/admin/relatorio', label: 'Relatório', icone: FileText, filtravel: true },
-      { href: '/painel/admin/comercial', label: 'Relatório comercial', icone: Target, filtravel: true },
-      { href: '/painel/admin/instrutores', label: 'Avaliação de instrutores', icone: ClipboardCheck, filtravel: true },
-      { href: '/painel/admin/equipa', label: 'Equipa', icone: Users, filtravel: false },
-      { href: '/painel/admin/horas', label: 'Horas da equipa', icone: Clock, filtravel: false },
-      { href: '/painel/admin/ferias', label: 'Férias e fecho', icone: TreePalm, filtravel: false },
+      // Análise junta Este mês, Agora, Relatório e Relatório comercial;
+      // Equipa junta Avaliação, Horas e Férias e fecho, com separadores
+      // dentro da página (pedido do Rafael, 22 de dezembro de 2026).
+      { href: '/painel/admin/analise', label: 'Análise', icone: Activity, filtravel: true },
+      {
+        href: '/painel/admin/equipa',
+        label: 'Equipa',
+        icone: Users,
+        filtravel: false,
+        tambem: ['/painel/admin/instrutores', '/painel/admin/horas', '/painel/admin/ferias'],
+      },
     ],
   },
   {
@@ -106,7 +108,7 @@ const LARGURA_MENU = 290
 function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, number> }) {
   const pathname = usePathname()
   const modo = useModoBarra()
-  const ativa = grupo.pastas.find((p) => estaAtivoPill(pathname, p.href))
+  const ativa = grupo.pastas.find((p) => pastaAtiva(pathname, p))
   const totalAvisos = grupo.pastas.reduce((soma, p) => soma + (avisos[p.href] ?? 0), 0)
 
   // O menu é desenhado fora da barra, num portal para o body: a barra
@@ -192,7 +194,7 @@ function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, num
             <div role="menu" className="flex flex-col gap-0.5 rounded-xl border border-border-subtle bg-surface p-1.5 text-foreground shadow-pop">
               {grupo.pastas.map((p) => {
                 const IconePasta = p.icone
-                const ativo = estaAtivoPill(pathname, p.href)
+                const ativo = pastaAtiva(pathname, p)
                 const aviso = avisos[p.href] ?? 0
                 return (
                   <div key={p.href} className="flex items-center gap-1">
@@ -253,7 +255,7 @@ export default function AdminNav({
   const avisos: Record<string, number> = {
     '/painel/admin/faturas': pendentesFaturas,
     '/painel/admin/despesas': despesasAPagar,
-    '/painel/admin/horas': horasPorAprovar,
+    '/painel/admin/equipa': horasPorAprovar,
   }
 
   // Telemóvel: a lista completa, com nomes, numa folha ao fundo do ecrã.

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Euro } from 'lucide-react'
+import StatCard from '@/components/StatCard'
+import NumeroQueConta from '@/components/NumeroQueConta'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -306,21 +308,26 @@ function TotaisDoMes({ linhas }: { linhas: LinhaFaturacao[] }) {
   const total = linhas.reduce((s, l) => s + l.valor, 0)
   const porEmitir = linhas.filter(faltaFaturar).length
   return (
-    <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
-      {totais.map((t) => (
-        <div key={t.metodo} className="rounded-2xl border border-border-subtle bg-surface px-4 py-3">
-          <p className="text-xs text-muted">{t.metodo}</p>
-          <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{euros(t.valor)}</p>
-          <p className={`mt-1 text-xs ${t.confirmados === t.n ? 'text-muted' : 'text-red-600 dark:text-red-400'}`}>
-            {t.confirmados} de {t.n} confirmados
-          </p>
-        </div>
-      ))}
-      <div className="rounded-2xl border border-border-subtle bg-surface px-4 py-3">
-        <p className="text-xs text-muted">Total do mês</p>
-        <p className="mt-0.5 text-xl font-bold tabular-nums text-foreground">{euros(total)}</p>
-        <p className="mt-1 text-xs text-muted">{porEmitir} por faturar</p>
-      </div>
+    <div className="rc-cascata mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <StatCard destaque icone={Euro} label="Total do mês" valor={euros(total)} sufixo={`${porEmitir} por faturar`} />
+      {totais.map((t) => {
+        const tudo = t.confirmados === t.n
+        return (
+          <div key={t.metodo} className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t.metodo}</p>
+            <p className="mt-2 text-[24px] leading-none font-light tracking-tight tabular-nums text-foreground sm:text-[26px]">
+              <NumeroQueConta valor={euros(t.valor)} />
+            </p>
+            {/* Parte confirmada (fecho de caixa ou extrato) a dourado. */}
+            <div className="mt-3 h-1.5 rounded-full bg-zinc-900/[.06] dark:bg-white/[.08]" aria-hidden>
+              <div className="rc-cresce-x h-full rounded-full bg-brand" style={{ width: `${t.n > 0 ? (t.confirmados / t.n) * 100 : 0}%` }} />
+            </div>
+            <p className={`mt-1.5 text-xs ${tudo ? 'text-muted' : 'text-red-600 dark:text-red-400'}`}>
+              {t.confirmados} de {t.n} confirmados
+            </p>
+          </div>
+        )
+      })}
     </div>
   )
 }

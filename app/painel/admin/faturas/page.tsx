@@ -1,5 +1,6 @@
 import Link from '@/components/LinkRapido'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
+import SeparadoresFinancas from '@/components/painel/SeparadoresFinancas'
 import { ExternalLink } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
@@ -124,22 +125,13 @@ export default async function AdminFaturasPage({
     ;[produtos, metodos] = produtosEMetodos
   }
 
-  const qsEstudio = sp.estudio ? `&estudio=${sp.estudio}` : ''
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6">
-      <CabecalhoPagina titulo="Faturas" dados={series.length > 0 ? `Série ${series.join(', ')}` : undefined} />
+      <CabecalhoPagina titulo="Faturação" separadores={<SeparadoresFinancas grupo="faturacao" ativo={separador.chave} estudio={sp.estudio} contagens={{ pendentes: nPendentes }} />} dados={series.length > 0 ? `Série ${series.join(', ')}` : undefined} />
 
       <SincronizarNifs />
 
-      <nav aria-label="Estado das faturas" className="barra desliza mt-5 w-fit max-w-full">
-        {SEPARADORES.map((s) => (
-          <Link key={s.chave} href={`/painel/admin/faturas?ver=${s.chave}${qsEstudio}`} aria-current={s.chave === separador.chave ? 'page' : undefined} className="barra-item">
-            {s.label}
-            {s.chave === 'pendentes' && nPendentes > 0 ? <span className="font-normal text-muted">{nPendentes}</span> : null}
-          </Link>
-        ))}
-      </nav>
 
       {sp.ok && (
         <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{sp.ok}</p>

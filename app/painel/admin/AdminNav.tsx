@@ -10,18 +10,15 @@ import {
   Activity,
   Wallet,
   Receipt,
-  Calculator,
   Package,
   History,
   KeyRound,
   MessageSquare,
-  CreditCard,
   ReceiptText,
   ScrollText,
   Settings,
   ChevronDown,
   type LucideIcon,
-  Gift,
   ShieldCheck,
   Users,
 } from 'lucide-react'
@@ -72,13 +69,13 @@ const GRUPOS: Grupo[] = [
     label: 'Finanças',
     icone: Wallet,
     pastas: [
-      { href: '/painel/admin/financeiro', label: 'Financeiro', icone: Wallet, filtravel: true },
-      { href: '/painel/admin/pagamentos', label: 'Pagamentos', icone: Receipt, filtravel: true },
-      { href: '/painel/admin/vouchers', label: 'Vouchers', icone: Gift, filtravel: true },
+      // Sete páginas passaram a quatro: o Simulador ("E se…") fica dentro
+      // do Financeiro, os Vouchers dentro dos Pagamentos e as Faturas
+      // dentro da Faturação, com separadores no cabeçalho (22 dez 2026).
+      { href: '/painel/admin/financeiro', label: 'Financeiro', icone: Wallet, filtravel: true, tambem: ['/painel/admin/simulador'] },
+      { href: '/painel/admin/pagamentos', label: 'Pagamentos', icone: Receipt, filtravel: true, tambem: ['/painel/admin/vouchers'] },
       { href: '/painel/admin/despesas', label: 'Despesas', icone: ReceiptText, filtravel: true },
-      { href: '/painel/admin/faturacao', label: 'Faturação', icone: ScrollText, filtravel: true },
-      { href: '/painel/admin/faturas', label: 'Faturas', icone: CreditCard, filtravel: true },
-      { href: '/painel/admin/simulador', label: 'Simulador', icone: Calculator, filtravel: false },
+      { href: '/painel/admin/faturacao', label: 'Faturação', icone: ScrollText, filtravel: true, tambem: ['/painel/admin/faturas'] },
     ],
   },
   {

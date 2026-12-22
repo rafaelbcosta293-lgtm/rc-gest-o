@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Link from '@/components/LinkRapido'
 import { ArrowLeft } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
@@ -57,6 +58,7 @@ export default async function Faturacao({
   sp,
   mostrarTotais,
   ehAdmin,
+  separadores,
 }: {
   supabase: SupabaseClient
   base: string
@@ -64,6 +66,8 @@ export default async function Faturacao({
   sp: ParametrosFaturacao
   mostrarTotais: boolean
   ehAdmin: boolean
+  // Só na Administração: Do mês · Por validar · Emitidas · Rejeitadas.
+  separadores?: ReactNode
 }) {
   const mes = mesValido(sp.mes)
   const ver = VISTAS.find((v) => v.id === sp.ver)?.id ?? 'tudo'
@@ -100,7 +104,10 @@ export default async function Faturacao({
       <Link href={voltar.href} className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> {voltar.rotulo}
       </Link>
-      <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground">Faturação</h1>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Faturação</h1>
+        {separadores}
+      </div>
       <p className="mt-1 text-sm text-muted">
         {tituloMes.charAt(0).toUpperCase() + tituloMes.slice(1)} · {estudios.map((e) => e.nome).join(' e ')}
       </p>

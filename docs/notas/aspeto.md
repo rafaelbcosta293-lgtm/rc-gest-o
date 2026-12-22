@@ -226,3 +226,12 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   receita, resultado, valor do cliente (ARPU, LTV, vida média),
   projeções, composição, conta de exploração, evolução anual, sazonalidade.
   O ficheiro CSV continua com todas as colunas.
+- **Finanças em quatro páginas** (22 dez 2026): Financeiro (Resumo · E se…),
+  Pagamentos (Pagamentos · Vouchers), Despesas e Faturação (Do mês · Por
+  validar · Emitidas · Rejeitadas). Os separadores estão em
+  `components/painel/SeparadoresFinancas.tsx` e vão no cabeçalho
+  (`CabecalhoPagina` prop `separadores`; na Faturação partilhada com a
+  Coordenação só a Administração os passa). As rotas antigas
+  (`/simulador`, `/vouchers`, `/faturas`) continuam: o menu junta-as com
+  `tambem`. O Simulador ficou separador e não secção do Financeiro porque
+  carrega leads e horas de todos os meses e tornaria o Financeiro lento.

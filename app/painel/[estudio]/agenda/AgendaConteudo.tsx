@@ -61,6 +61,8 @@ type EventoComNomes = EventoAgenda & {
     inicio_contrato?: string | null
     // Renovação anual do seguro por pagar (ver segurosPorPagar).
     seguro_em_divida?: boolean
+    // Para a velinha no dia de anos (23 dez 2026).
+    nascimento?: string | null
   } | null
   pt: { id: string; nome: string } | null
   checkin_em?: string | null
@@ -79,7 +81,7 @@ async function buscarEventos(
   let query = supabase
     .from('agenda_eventos')
     .select(
-      '*, cliente:clientes(id, nome, nome_preferido, estudio_id, numero_socio, estado, alerta, inicio_contrato), pt:perfis!pt_id(id, nome)'
+      '*, cliente:clientes(id, nome, nome_preferido, estudio_id, numero_socio, estado, alerta, inicio_contrato, nascimento), pt:perfis!pt_id(id, nome)'
     )
     .eq('estudio_id', estudioId)
     .gte('data', inicio)

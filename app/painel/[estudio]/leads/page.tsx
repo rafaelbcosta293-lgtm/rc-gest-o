@@ -1,6 +1,6 @@
 import { carregarCustoPorLead, custoPorLeadDoMes, explicarCustoPorLead } from '@/lib/data/custoPorLead'
 import Link from '@/components/LinkRapido'
-import { BarChart3, Upload, Plus, Table2 } from 'lucide-react'
+import { Upload, Plus, Table2 } from 'lucide-react'
 import { Barra } from '@/components/Barra'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -131,9 +131,6 @@ export default async function LeadsPage({
           />
           <Link href={`/painel/${slug}/leads/lista`} className="barra-item">
             <Table2 className="h-4 w-4" /> Lista
-          </Link>
-          <Link href={`/painel/${slug}/leads/comercial`} className="barra-item">
-            <BarChart3 className="h-4 w-4" /> Painel comercial
           </Link>
           <Link href={`/painel/${slug}/leads/importar`} className="barra-item">
             <Upload className="h-4 w-4" /> Importar

@@ -2,7 +2,7 @@ import JanelaClientes from '@/app/painel/[estudio]/treinos/JanelaClientes'
 import { BotaoAbrirJanela } from '@/components/janela/Janela'
 import Link from '@/components/LinkRapido'
 import { notFound } from 'next/navigation'
-import { Cake, Plus, ArrowUp, ArrowDown, TrendingUp } from 'lucide-react'
+import { Cake, Plus, ArrowUp, ArrowDown } from 'lucide-react'
 import { Barra, BarraEspaco, BarraSeparador } from '@/components/Barra'
 import BarraEscolha from '@/components/BarraEscolha'
 import { createClient } from '@/lib/supabase/server'
@@ -373,9 +373,6 @@ export default async function ClientesPage({
             linhas={linhas}
             nomeFicheiro={`clientes-${slug}`}
           />
-          <Link href={`/painel/${slug}/clientes/retencao`} className="barra-item">
-            <TrendingUp className="h-4 w-4" /> Retenção
-          </Link>
           <Link href={`/painel/${slug}/clientes/aniversarios`} className="barra-item">
             <Cake className="h-4 w-4" /> Aniversários
           </Link>

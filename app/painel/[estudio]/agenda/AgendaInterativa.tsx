@@ -69,6 +69,8 @@ export type EventoComNomes = EventoAgenda & {
     inicio_contrato?: string | null
     // Renovação anual do seguro por pagar (ver segurosPorPagar).
     seguro_em_divida?: boolean
+    // Para a velinha no dia de anos (23 dez 2026).
+    nascimento?: string | null
   } | null
   pt: { id: string; nome: string } | null
   // Hora em que o cliente fez check-in no tablet (se fez).
@@ -89,6 +91,18 @@ export type EstudioOpcao = { id: number; nome: string }
 // planos (ex.: "Express 8 - Dual"/"- Trio").
 const ROTULO_ACOMPANHADO: Record<number, string> = { 2: 'Dual', 3: 'Trio' }
 
+// O dia e o mês do nascimento batem com o do treino (29/2 conta a 28/2
+// nos anos que não são bissextos).
+function fazAnosEm(nascimento: string | null | undefined, data: string) {
+  if (!nascimento) return false
+  const md = nascimento.slice(5, 10)
+  const dia = data.slice(5, 10)
+  if (md === dia) return true
+  const ano = Number(data.slice(0, 4))
+  const bissexto = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0
+  return md === '02-29' && dia === '02-28' && !bissexto
+}
+
 function rotuloEvento(grupo: EventoComNomes[], estudioId: number) {
   const primeiro = grupo[0]
   // Sessão experimental a dois: os dois nomes no mesmo bloco.
@@ -102,7 +116,10 @@ function rotuloEvento(grupo: EventoComNomes[], estudioId: number) {
   const nomes = grupo
     .filter((e) => e.cliente)
     .map((e) => {
-      const curto = nomeCurto(e.cliente!.nome, e.cliente!.nome_preferido)
+      const base = nomeCurto(e.cliente!.nome, e.cliente!.nome_preferido)
+      // Velinha no dia de anos, para quem está com o cliente lhe dar os
+      // parabéns em pessoa (pedido de 23 dez 2026).
+      const curto = fazAnosEm(e.cliente!.nascimento, e.data) ? `🎂 ${base}` : base
       return e.cliente!.estudio_id !== estudioId ? `↔ ${curto}` : curto
     })
   if (nomes.length > 0) {

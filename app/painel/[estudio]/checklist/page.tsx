@@ -105,7 +105,7 @@ export default async function ChecklistPage({
         </p>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {TIPOS.map((tipo) => {
           const registo = registosHoje.find((r) => r.tipo === tipo)
           return (
@@ -166,22 +166,30 @@ export default async function ChecklistPage({
                   </SubmitButton>
                 </form>
               )}
+              {/* O fecho de caixa faz parte do fecho do dia (23 dez 2026):
+                  deixou de ter cartão à parte. */}
+              {tipo === 'Fecho' && (
+                <div className="mt-4 flex items-center justify-between gap-3 border-t border-border-subtle pt-3">
+                  <div>
+                    <p className="text-sm font-semibold text-foreground">Fecho de caixa</p>
+                    <p className="text-xs text-muted">{fechoCaixaFeitoHoje ? 'Já registado hoje' : 'Ainda não registado hoje'}</p>
+                  </div>
+                  <Link
+                    href={`/painel/${slug}/fecho-caixa`}
+                    className={
+                      fechoCaixaFeitoHoje
+                        ? 'shrink-0 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]'
+                        : 'shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-black shadow-pop hover:bg-brand-strong'
+                    }
+                  >
+                    {fechoCaixaFeitoHoje ? 'Ver' : 'Registar'}
+                  </Link>
+                </div>
+              )}
             </div>
           )
         })}
 
-        <div className="rounded-2xl border border-border-subtle bg-surface shadow-card p-5">
-          <h2 className="font-semibold text-foreground">Fecho de Caixa</h2>
-          <p className="mt-1 text-sm text-muted">
-            {fechoCaixaFeitoHoje ? 'Já registado hoje' : 'Ainda não registado hoje'}
-          </p>
-          <Link
-            href={`/painel/${slug}/fecho-caixa`}
-            className="mt-3 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
-          >
-            {fechoCaixaFeitoHoje ? 'Ver fecho' : 'Registar fecho'}
-          </Link>
-        </div>
       </div>
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">

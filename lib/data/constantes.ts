@@ -274,7 +274,7 @@ export const MODULOS: Modulo[] = [
   { id: 'mensagens', nome: 'Mensagens', icone: MessageSquare, cor: 'vermelho', desc: 'Lembretes por SMS: o que falta enviar e reenviar quando o telemóvel falha', pronto: true },
   { id: 'checklist', nome: 'Abertura / Fecho', curto: 'Checklist', icone: KeyRound, cor: 'neutro', desc: 'Checklist diária do estúdio', pronto: true },
   { id: 'leads', nome: 'Leads', icone: Megaphone, cor: 'laranja', desc: 'Contactos, origem e seguimento', pronto: true },
-  { id: 'objetivos', nome: 'Objetivos', icone: Target, cor: 'verde', desc: 'Metas do mês, progresso e a calculadora de funil inverso', pronto: true },
+  { id: 'objetivos', nome: 'Resultados', icone: Target, cor: 'verde', desc: 'Objetivos do mês, relatório, retenção e comercial', pronto: true },
   { id: 'horarios', nome: 'Horários', icone: AlarmClock, cor: 'vermelho', desc: 'Escala da semana e ausências da equipa', pronto: true },
   { id: 'assiduidade', nome: 'Registo de Horas', curto: 'Horas', icone: Timer, cor: 'azul', desc: 'Entradas e saídas diárias, horas extra e fecho do mês', pronto: true },
   { id: 'ferias', nome: 'Férias', icone: Palmtree, cor: 'teal', desc: 'Mapa de férias anual, pedidos e aprovação', pronto: true },

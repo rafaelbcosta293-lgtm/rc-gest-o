@@ -26,6 +26,7 @@ import { contarAlertasAbertos } from '@/lib/data/alertasAbertos'
 import { contarMensagensNaoEnviadas } from '@/lib/data/estadoMensagens'
 import { contarConsultasPorRever, contarLeadsParaHoje, contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import SeparadoresEstudio from '@/components/painel/SeparadoresEstudio'
 import { NavLinkTopBar, NavLinkComSubpastas, NavLinkPastaHorarios, NavLinkBloqueado, NavLinkInicio, NavTelemovel } from './NavLink'
 
 // Na barra do computador/tablet, Treinos, Avaliações, Presenças e
@@ -34,11 +35,22 @@ import { NavLinkTopBar, NavLinkComSubpastas, NavLinkPastaHorarios, NavLinkBloque
 const SUBPASTAS: Record<string, string[]> = {
   clientes: ['treinos', 'avaliacoes', 'presencas', 'pagamentos'],
   leads: ['objetivos'],
-  aulas: ['acompanhado', 'pilates', 'nutricao'],
-  // Mensagens (lembretes por SMS) dentro de Alertas: quem trata dos
-  // alertas trata também do telemóvel que falhou (22 dez 2026).
-  alertas: ['mensagens'],
+  // Treino Acompanhado e Pilates passaram a separadores dentro de Aulas
+  // (23 dez 2026); a Nutrição fica na pasta.
+  aulas: ['nutricao'],
 }
+
+// Módulos que vivem como separadores dentro de outro (23 dez 2026: menos
+// entradas no menu). Só saem do menu se a conta puder abrir o módulo de
+// cima — senão ficam com entrada própria, para não se perderem.
+const SEPARADOR_DE: Record<string, string> = {
+  tarefas: 'alertas',
+  mensagens: 'alertas',
+  acompanhado: 'aulas',
+  pilates: 'aulas',
+}
+// O nome no menu do módulo que junta os separadores.
+const NOME_NO_MENU: Record<string, string> = { alertas: 'A tratar' }
 const TODAS_AS_SUBPASTAS = new Set(Object.values(SUBPASTAS).flat())
 
 // Registo de Horas e Férias ficam dentro da pasta "Instrutores" na barra
@@ -145,10 +157,21 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     mensagens: mensagensNaoEnviadas,
   }
   // Só há número nos módulos a que a conta tem acesso.
-  const avisoDe = (id: string) => {
+  const avisoProprio = (id: string) => {
     const m = MODULOS.find((x) => x.id === id)
     return m && podeAceder(m) ? (avisos[id] ?? 0) : 0
   }
+  const escondidoNoMenu = (id: string) => {
+    const cima = SEPARADOR_DE[id] ? MODULOS.find((x) => x.id === SEPARADOR_DE[id]) : undefined
+    return !!cima && podeAceder(cima)
+  }
+  // O módulo de cima soma os números dos separadores que estão lá dentro.
+  const avisoDe = (id: string) =>
+    avisoProprio(id) + Object.entries(SEPARADOR_DE).filter(([sub, cima]) => cima === id && escondidoNoMenu(sub)).reduce((t, [sub]) => t + avisoProprio(sub), 0)
+  // Primeira parte dos caminhos que esta conta pode abrir (para os
+  // separadores). O Relatório não é um módulo: como antes, só aparece a
+  // quem gere (era um botão só da gestão no Início).
+  const acessiveis = [...MODULOS.filter(podeAceder).map((m) => m.id), ...(ehGestao && !contaIndividual ? ['relatorio'] : [])]
 
   return (
     // "contraste": o tema dos estúdios — fundo escuro, tudo o que é
@@ -233,7 +256,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
           {estudio && <EtiquetaEstudio nome={estudio.nome} cor={corEstudio.etiqueta} />}
           <NavLinkInicio slug={slug} comTexto />
           <BarraAjustavel className="min-w-0 flex-1" navClassName="flex items-center gap-2">
-            {MODULOS.filter((m) => !subpastasParaFiltrar.has(m.id) && !SUBPASTAS_HORARIOS.has(m.id)).map((m) =>
+            {MODULOS.filter((m) => !subpastasParaFiltrar.has(m.id) && !SUBPASTAS_HORARIOS.has(m.id) && !escondidoNoMenu(m.id)).map((m) =>
               m.id === 'horarios' ? (
                 <NavLinkPastaHorarios
                   key={m.id}
@@ -256,7 +279,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
                   avisos={Object.fromEntries([m.id, ...SUBPASTAS[m.id]].map((x) => [x, avisoDe(x)]))}
                 />
               ) : podeAceder(m) ? (
-                <NavLinkTopBar key={m.id} href={`/painel/${slug}/${m.id}`} id={m.id} aviso={avisoDe(m.id)} />
+                <NavLinkTopBar key={m.id} href={`/painel/${slug}/${m.id}`} id={m.id} aviso={avisoDe(m.id)} rotulo={NOME_NO_MENU[m.id]} />
               ) : (
                 <NavLinkBloqueado key={m.id} id={m.id} titulo={tituloBloqueado(m)} />
               )
@@ -286,7 +309,14 @@ export default async function EstudioLayout({ children, painel, params }: Layout
 
       {/* O conteúdo ganha espaço extra no fundo, no telemóvel, para a
           barra de separadores fixa não tapar o fim da página. */}
-      <div className="min-w-0 flex-1 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</div>
+      <div className="min-w-0 flex-1 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:pb-0">
+        {/* Separadores das páginas que vivem juntas (A tratar, Aulas,
+            Resultados): aparecem sozinhos nessas páginas. */}
+        <div className="px-4 pt-4 empty:hidden print:hidden">
+          <SeparadoresEstudio slug={slug} acessiveis={acessiveis} />
+        </div>
+        {children}
+      </div>
 
       {/* Ficha aberta num painel lateral por cima da página (rotas em
           @painel; vazio quando não há ficha aberta). */}
@@ -296,7 +326,13 @@ export default async function EstudioLayout({ children, painel, params }: Layout
           usados + "Mais", que abre a lista completa). */}
       <NavTelemovel
         slug={slug}
-        itens={MODULOS.map((m) => ({ id: m.id, acessivel: podeAceder(m), aviso: avisoDe(m.id), motivo: podeAceder(m) ? undefined : tituloBloqueado(m) }))}
+        itens={MODULOS.filter((m) => !escondidoNoMenu(m.id)).map((m) => ({
+          id: m.id,
+          acessivel: podeAceder(m),
+          aviso: avisoDe(m.id),
+          motivo: podeAceder(m) ? undefined : tituloBloqueado(m),
+          rotulo: NOME_NO_MENU[m.id],
+        }))}
       />
     </div>
   )

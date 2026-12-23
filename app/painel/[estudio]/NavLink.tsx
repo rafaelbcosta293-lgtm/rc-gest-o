@@ -5,14 +5,28 @@ import FolhaInferior from '@/components/FolhaInferior'
 import { createPortal } from 'react-dom'
 import Link from '@/components/LinkRapido'
 import { usePathname } from 'next/navigation'
-import { ChevronDown, BriefcaseBusiness, Cake, Home, LayoutGrid, type LucideIcon } from 'lucide-react'
+import { ChevronDown, BriefcaseBusiness, Home, LayoutGrid, type LucideIcon } from 'lucide-react'
 import { MODULOS, PALETA } from '@/lib/data/constantes'
 import { formaPilula, useModoBarra } from '@/components/BarraAjustavel'
 
 // Destaca o módulo atual no menu — sem isto, a navegação não dava
 // nenhuma pista de "estás aqui".
+// Módulos que mostram outros como separadores (23 dez 2026): a entrada
+// do menu fica acesa também nesses.
+const ATIVO_TAMBEM: Record<string, string[]> = {
+  alertas: ['tarefas', 'mensagens'],
+  aulas: ['acompanhado', 'pilates'],
+  objetivos: ['relatorio', 'clientes/retencao', 'leads/comercial'],
+}
+
 function estaAtivo(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`)
+  if (pathname === href || pathname.startsWith(`${href}/`)) return true
+  const i = href.lastIndexOf('/')
+  const extra = ATIVO_TAMBEM[href.slice(i + 1)] ?? []
+  return extra.some((x) => {
+    const h = `${href.slice(0, i)}/${x}`
+    return pathname === h || pathname.startsWith(`${h}/`)
+  })
 }
 
 // Atalhos que não são módulos mas vivem dentro de uma pasta da barra
@@ -20,7 +34,8 @@ function estaAtivo(pathname: string, href: string) {
 // Pagamentos). No telemóvel aparecem na grelha "Mais", depois do módulo
 // indicado em "depoisDe".
 const ATALHOS_DA_PASTA: Record<string, { caminho: string; nome: string; icone: LucideIcon; depoisDe: string }[]> = {
-  clientes: [{ caminho: 'clientes/aniversarios', nome: 'Aniversários', icone: Cake, depoisDe: 'pagamentos' }],
+  // (O atalho dos Aniversários saiu a 23 dez 2026: os aniversários
+  // aparecem no Início e na Agenda.)
 }
 
 // Contadores da navegação: cinzentos, para não competirem com o dourado
@@ -64,8 +79,9 @@ export function NavLinkInicio({ slug, comTexto = false }: { slug: string; comTex
   )
 }
 
-export function NavLinkTopBar({ href, id, aviso = 0 }: { href: string; id: string; aviso?: number }) {
-  const { icone: Icone, nome } = moduloPorId(id)
+export function NavLinkTopBar({ href, id, aviso = 0, rotulo }: { href: string; id: string; aviso?: number; rotulo?: string }) {
+  const { icone: Icone, nome: nomeModulo } = moduloPorId(id)
+  const nome = rotulo ?? nomeModulo
   const ativo = estaAtivo(usePathname(), href)
   const modo = useModoBarra()
   const soIcone = modo === 'icones'
@@ -353,8 +369,10 @@ export function NavLinkBloqueado({ id, titulo }: { id: string; titulo: string })
 
 // Telemóvel (<768px): barra fixa no fundo, ao estilo iOS — ícone +
 // legenda pequena, sempre ao alcance do polegar.
-export function NavLinkPhone({ href, id, aviso = 0 }: { href: string; id: string; aviso?: number }) {
-  const { icone: Icone, nome, curto } = moduloPorId(id)
+export function NavLinkPhone({ href, id, aviso = 0, rotulo }: { href: string; id: string; aviso?: number; rotulo?: string }) {
+  const { icone: Icone, nome: nomeModulo, curto: curtoModulo } = moduloPorId(id)
+  const nome = rotulo ?? nomeModulo
+  const curto = rotulo ?? curtoModulo
   const ativo = estaAtivo(usePathname(), href)
   return (
     <Link
@@ -378,9 +396,9 @@ export function NavLinkPhone({ href, id, aviso = 0 }: { href: string; id: string
 // nomes) numa folha ao fundo do ecrã. Antes era uma tira com todos os
 // módulos, que obrigava a deslizar de lado às cegas; e no tablet ao alto
 // a barra de cima ficava só com ícones, sem nomes.
-const PRIORIDADE_TELEMOVEL = ['agenda', 'clientes', 'pagamentos', 'tarefas', 'treinos', 'aulas', 'leads', 'presencas']
+const PRIORIDADE_TELEMOVEL = ['agenda', 'clientes', 'pagamentos', 'alertas', 'tarefas', 'treinos', 'aulas', 'leads', 'presencas']
 
-export type ItemNavTelemovel = { id: string; acessivel: boolean; aviso: number; motivo?: string }
+export type ItemNavTelemovel = { id: string; acessivel: boolean; aviso: number; motivo?: string; rotulo?: string }
 
 export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTelemovel[] }) {
   const pathname = usePathname()
@@ -412,7 +430,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
         {principais.map((i, n) => (
           // O 5º e o 6º só cabem a partir do tablet.
           <div key={i.id} className={`min-w-0 flex-1 ${n >= 4 ? 'hidden sm:block' : ''}`}>
-            <NavLinkPhone href={`/painel/${slug}/${i.id}`} id={i.id} aviso={i.aviso} />
+            <NavLinkPhone href={`/painel/${slug}/${i.id}`} id={i.id} aviso={i.aviso} rotulo={i.rotulo} />
           </div>
         ))}
         {resto.length > 0 && (
@@ -444,7 +462,8 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
       <FolhaInferior aberta={aberto} aoFechar={() => setAberto(false)} titulo="Todos os módulos">
         <ul className="grid grid-cols-3 gap-2 px-1 pt-1">
           {itens.flatMap((i) => {
-            const { icone: Icone, cor, nome, curto } = moduloPorId(i.id)
+            const { icone: Icone, cor, nome: nomeModulo, curto } = moduloPorId(i.id)
+            const nome = i.rotulo ?? nomeModulo
             const href = `/painel/${slug}/${i.id}`
             // Atalhos de uma pasta (ex.: Aniversários) que entram logo a
             // seguir a este módulo, se a conta tiver acesso à pasta.

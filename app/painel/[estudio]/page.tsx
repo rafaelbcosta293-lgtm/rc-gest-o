@@ -2,7 +2,7 @@ import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import Link from '@/components/LinkRapido'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { notFound } from 'next/navigation'
-import { UsersRound, FileText, Users, Wallet, AlertCircle, Bell, Cake, Target } from 'lucide-react'
+import { UsersRound, AlertCircle, Bell, Target } from 'lucide-react'
 import ClientesSemTreinos from './ClientesSemTreinos'
 import CabecalhoDoDia from '@/components/CabecalhoDoDia'
 import { ehContaPartilhada } from '@/lib/data/acessos'
@@ -10,7 +10,8 @@ import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { segurosPorPagar } from '@/lib/data/clientes'
-import { proximoAniversario, idadeEm } from '@/lib/data/aniversarios'
+import { aniversariosDaSemana } from '@/lib/data/aniversarios'
+import AniversariosDaSemana from './AniversariosDaSemana'
 import AgendaConteudo from './agenda/AgendaConteudo'
 import type { AlertaRegistado } from '@/lib/supabase/database.types'
 
@@ -52,17 +53,13 @@ export default async function EstudioPage({
     searchParams: sp,
     basePath: `/painel/${slug}`,
     mostrarVoltar: false,
-    // "Relatório mensal" e "Equipa" (só gestão) vivem na barra da Agenda,
-    // no espaço livre antes do zoom — em ecrãs mais estreitos só o ícone.
+    // "Equipa" (só gestão) vive na barra da Agenda, no espaço livre antes
+    // do zoom — em ecrãs mais estreitos só o ícone. (O Relatório mensal
+    // passou a separador de Resultados, 23 dez 2026.)
     extras: papeisDaSessao(sessao).ehGestao ? (
-      <>
-        <Link href={`/painel/${slug}/relatorio`} title="Relatório mensal" aria-label="Relatório mensal" className="barra-item">
-          <FileText className="h-4 w-4" /> <span className="max-2xl:hidden">Relatório mensal</span>
-        </Link>
-        <Link href={`/painel/${slug}/equipa`} title="Equipa" aria-label="Equipa" className="barra-item">
-          <UsersRound className="h-4 w-4" /> <span className="max-2xl:hidden">Equipa</span>
-        </Link>
-      </>
+      <Link href={`/painel/${slug}/equipa`} title="Equipa" aria-label="Equipa" className="barra-item">
+        <UsersRound className="h-4 w-4" /> <span className="max-2xl:hidden">Equipa</span>
+      </Link>
     ) : null,
   })
 
@@ -96,7 +93,6 @@ export default async function EstudioPage({
   // contam os clientes de PT.
   const todosClientes = clientes ?? []
   const clientesPt = todosClientes.filter((c) => c.cliente_pt !== false)
-  const ativos = clientesPt.filter((c) => c.estado === 'Ativo').length
 
   const mensalidadesEmDivida = (pagamentosEstadoData ?? []).filter((p) => !p.em_dia).length
   const leadsContactoAtrasado = (leadsParadasData ?? []).length
@@ -122,13 +118,28 @@ export default async function EstudioPage({
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
   entregarAvisos(<ClientesSemTreinos clientes={semTreinos} slug={slug} />)
 
-  // Aniversários: toda a gente, com ou sem mensalidade ativa (como na
-  // página de Aniversários e no SMS automático), e o dia de hoje visto
-  // de Lisboa — o servidor está em UTC.
-  const hoje = new Date(`${hojeEmLisboa()}T12:00:00`)
-  const aniversariantesHoje = todosClientes
-    .filter((c) => c.nascimento && proximoAniversario(c.nascimento, hoje).dias === 0)
-    .map((c) => ({ id: c.id, nome: c.nome, idade: idadeEm(c.nascimento!, hoje) }))
+  // Aniversários dos próximos 7 dias, com o treino de cada pessoa nessa
+  // semana (para os parabéns em pessoa). Quem está Inativo só entra se
+  // tiver treino marcado. O dia de hoje visto de Lisboa: o servidor está
+  // em UTC.
+  const hojeIso = hojeEmLisboa()
+  const hoje = new Date(`${hojeIso}T12:00:00`)
+  const fimSemana = new Date(hoje.getTime() + 6 * 86400000).toISOString().slice(0, 10)
+  const candidatos = aniversariosDaSemana(todosClientes, hoje, [])
+  const { data: treinosSemana } = candidatos.length
+    ? await supabase
+        .from('agenda_eventos')
+        .select('cliente_id, data, hora_inicio')
+        .eq('estudio_id', estudio.id)
+        .in('cliente_id', candidatos.map((a) => a.id))
+        .gte('data', hojeIso)
+        .lte('data', fimSemana)
+        .neq('estado', 'Cancelado')
+    : { data: [] }
+  const estadoDe = new Map(todosClientes.map((c) => [c.id, c.estado]))
+  const aniversarios = aniversariosDaSemana(todosClientes, hoje, treinosSemana ?? []).filter(
+    (a) => estadoDe.get(a.id) !== 'Inativo' || a.treino
+  )
 
   // Estas duas só precisam dos ids dos clientes ativos — também correm
   // em paralelo entre si.
@@ -155,28 +166,19 @@ export default async function EstudioPage({
     reativacoesData ?? []
   ).length
 
-  const totalPagamentos = (pagamentosEstadoData ?? []).length
-  const emDiaCount = totalPagamentos - mensalidadesEmDivida
   const pendenciasTotais = mensalidadesEmDivida + segurosEmDivida + leadsContactoAtrasado
 
   return (
     <div className="px-4 py-4 sm:px-6">
       <CabecalhoDoDia hoje={hojeEmLisboa()} nome={primeiroNome} contexto={estudio.nome} compacto />
 
-      {/* Os números do estúdio em cartões baixos, como na Visão geral. */}
+      {/* Só o que há para tratar hoje (23 dez 2026): os números do mês
+          (clientes ativos, pagamentos em dia) estão em Resultados. */}
       <div className="rc-cascata mt-3 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
-        <NumeroResumo href={`/painel/${slug}/clientes`} icone={Users} label="Clientes ativos" valor={ativos} destaque />
-        <NumeroResumo href={`/painel/${slug}/pagamentos`} icone={Wallet} label="Pagamentos em dia" valor={emDiaCount} extra={`de ${totalPagamentos}`} />
         <NumeroResumo href={`/painel/${slug}/pagamentos`} icone={AlertCircle} label="Pendências" valor={pendenciasTotais} aviso={pendenciasTotais > 0} />
         <NumeroResumo href={`/painel/${slug}/alertas`} icone={Bell} label="Alertas" valor={alertasVisiveis.length} aviso={alertasVisiveis.length > 0} />
-        <NumeroResumo
-          href={`/painel/${slug}/clientes/aniversarios`}
-          icone={Cake}
-          label="Aniversários hoje"
-          valor={aniversariantesHoje.length}
-          extra={aniversariantesHoje.length > 0 ? aniversariantesHoje.map((c) => `${c.nome} (${c.idade})`).join(', ') : undefined}
-        />
         <NumeroResumo href={`/painel/${slug}/leads`} icone={Target} label="Leads novas" valor={leadsNovas} />
+        <AniversariosDaSemana slug={slug} lista={aniversarios} />
       </div>
 
       <div className="mt-3">{await agendaPromise}</div>

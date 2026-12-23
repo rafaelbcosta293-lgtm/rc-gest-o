@@ -280,3 +280,19 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   `data-pesquisa`, `data-f-<chave>` e `data-bloco` (esconde o bloco vazio).
   Está em: Pagamentos e Vouchers (Administração), Clientes, Lista de leads,
   Faturação (Emitidas e Rejeitadas) e Despesas.
+- Reorganização dos estúdios (23 dez 2026, pontos 1 a 6 aprovados):
+  separadores em cima das páginas que vivem juntas
+  (`components/painel/SeparadoresEstudio.tsx`, posto no layout do
+  estúdio): **A tratar** = Alertas + Tarefas + Mensagens (no menu, Alertas
+  chama-se "A tratar" e soma os números); **Aulas** = Resumo + Treino
+  Acompanhado + Pilates; **Resultados** (o módulo `objetivos` passou a
+  chamar-se assim no menu) = Objetivos + Relatório + Retenção + Comercial.
+  Cada página guarda o endereço e o acesso; só aparecem os separadores que
+  a conta pode abrir (Relatório só para a gestão). Um módulo só sai do
+  menu se a conta puder abrir o de cima (`SEPARADOR_DE` no layout).
+  Início: só Pendências, Alertas, Leads novas e os aniversários da semana
+  (com o treino de cada pessoa ou "sem treino marcado",
+  `aniversariosDaSemana` em `lib/data/aniversarios.ts`). Agenda: 🎂 antes
+  do nome no dia de anos. O fecho de caixa passou para dentro do cartão
+  "Fecho" da Abertura / Fecho. A página dos Aniversários continua, como
+  calendário, pelo botão em Clientes e pelo título do cartão do Início.

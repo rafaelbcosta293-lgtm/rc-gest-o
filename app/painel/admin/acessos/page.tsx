@@ -1,3 +1,4 @@
+import { listarMetodosPagamento } from '@/lib/zsgo'
 import Link from '@/components/LinkRapido'
 import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
 import { CabecalhoDefinicoes, ListaDefinicoes, LinhaDefinicao, botaoCompacto, campoCompacto } from '@/components/ListaDefinicoes'
@@ -38,6 +39,10 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
     .or(`chave.like.zsgo_%,${ESTUDIOS_COM_CONTA_PARTILHADA.map((s) => `chave.eq.${chaveAtivoDispositivo(s)}`).join(',')}`)
   if (erroConfig) throw new Error(erroConfig.message)
   const config = new Map((configData ?? []).map((c) => [c.chave as string, (c.valor as string | null) ?? '']))
+
+  // Nomes dos métodos tal como estão no ZS Go (sem resposta, fica o campo
+  // de texto com o código).
+  const metodosZsgo = await listarMetodosPagamento().catch(() => null)
 
   const dispositivos = await Promise.all(
     ESTUDIOS_COM_CONTA_PARTILHADA.map(async (slug) => ({
@@ -115,7 +120,7 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
       </Ajuda>
       <ListaDefinicoes className="!mt-1.5">
         {CHAVES_ZSGO.filter((c) => c.grupo === 'metodos').map((c) => (
-          <CampoZsgo key={c.chave} chave={c.chave} label={c.label} valor={config.get(c.chave) ?? ''} destino="/painel/admin/acessos" />
+          <CampoZsgo key={c.chave} chave={c.chave} label={c.label} valor={config.get(c.chave) ?? ''} destino="/painel/admin/acessos" opcoes={metodosZsgo} />
         ))}
       </ListaDefinicoes>
       <ListaDefinicoes className="!mt-2">

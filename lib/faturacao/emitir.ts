@@ -5,7 +5,6 @@ import {
   problemasParaEmitir,
   precoSemIva,
   chaveProduto,
-  chaveMetodo,
   normalizarNif,
   ehConsumidorFinal,
   type RascunhoFatura,
@@ -124,15 +123,15 @@ export async function emitirPedido(
     })
     .eq('id', id)
 
-  // Lembra as escolhas (artigo por tipo de linha, método por método da
-  // app) para os próximos rascunhos já virem bem preenchidos.
+  // Lembra o artigo escolhido por tipo de linha, para os próximos
+  // rascunhos já virem bem preenchidos.
   const lembrar: { chave: string; valor: string }[] = []
   for (const l of rascunho.linhas) {
     if (l.produto_referencia && l.tipo !== 'outro') lembrar.push({ chave: chaveProduto(l.tipo, l.servico_chave), valor: l.produto_referencia })
   }
-  if (rascunho.documento.metodo && rascunho.documento.zsgo_metodo_id) {
-    lembrar.push({ chave: chaveMetodo(rascunho.documento.metodo), valor: rascunho.documento.zsgo_metodo_id })
-  }
+  // Os métodos de pagamento já não se lembram aqui: definem-se só em
+  // Administração → Acessos (uma escolha numa fatura trocou o MB Way pela
+  // Transferência em todas as seguintes).
   if (lembrar.length) await db.from('config').upsert(lembrar, { onConflict: 'chave' })
 
   return { ok: true, numero: resultado.numero, avisos: resultado.avisos }

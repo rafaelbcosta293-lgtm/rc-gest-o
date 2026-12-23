@@ -106,3 +106,17 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - Só para informação, ficam como estavam: a data real do pagamento ("pago
   …" na lista e "Pago a … · a fatura sai com a data de hoje" no editor) e
   o mês a que se refere, na descrição da linha da mensalidade.
+
+## Métodos de pagamento no ZS Go (23 dez 2026)
+
+- O MB Way saía como Transferência: em Acessos as duas linhas tinham o
+  mesmo código, porque emitir uma fatura gravava o método escolhido no
+  editor por cima do de Acessos. Agora:
+  - o método define-se só em Administração → Acessos, escolhido pelo nome
+    que o ZS Go lhe dá (lista do próprio ZS Go; sem resposta, fica o campo
+    do código);
+  - emitir já não grava o método;
+  - `completarComConfig` usa sempre o método de Acessos, também nos
+    pedidos pendentes que já tinham outro guardado.
+- 2 faturas MB Way já emitidas saíram como Transferência (corrigir no ZS
+  Go, se o contabilista quiser).

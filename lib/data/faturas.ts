@@ -255,7 +255,10 @@ export function completarComConfig(r: RascunhoFatura, config: Record<string, str
     ...r,
     documento: {
       ...r.documento,
-      zsgo_metodo_id: r.documento.zsgo_metodo_id || (r.documento.metodo ? config[chaveMetodo(r.documento.metodo)] || null : null),
+      // O método do ZS Go vem sempre de Administração → Acessos (um por
+      // método da app), mesmo que o rascunho tenha guardado outro quando
+      // foi criado: corrigir lá corrige também os pedidos pendentes.
+      zsgo_metodo_id: (r.documento.metodo ? config[chaveMetodo(r.documento.metodo)] || null : null) || r.documento.zsgo_metodo_id || null,
     },
     linhas: r.linhas.map((l) =>
       l.produto_referencia || l.tipo === 'outro'

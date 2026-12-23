@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  completarComConfig,
   dataDaFatura,
   montarRascunho,
   montarRascunhoDeVenda,
@@ -207,5 +208,17 @@ describe('dataDaFatura', () => {
     expect(dataDaFatura('2026-12-22', '2026-12-23')).toBe('2026-12-23')
     expect(dataDaFatura('2026-12-23', '2026-12-23')).toBe('2026-12-23')
     expect(dataDaFatura(null, '2026-12-23')).toBe('2026-12-23')
+  })
+})
+
+describe('método de pagamento da fatura', () => {
+  it('vem de Administração → Acessos, mesmo que o rascunho tenha outro', () => {
+    const r = {
+      cliente: { nome: 'X', nif: null, morada: null, codigo_postal: null, cidade: null, email: null },
+      documento: { tipo: 'FR' as const, data: '2026-12-23', metodo: 'MB Way', zsgo_metodo_id: 'codigo-transferencia', notas: null, enviar_email: false },
+      linhas: [],
+    }
+    expect(completarComConfig(r, { zsgo_metodo_mb_way: 'codigo-mbway' }).documento.zsgo_metodo_id).toBe('codigo-mbway')
+    expect(completarComConfig(r, {}).documento.zsgo_metodo_id).toBe('codigo-transferencia')
   })
 })

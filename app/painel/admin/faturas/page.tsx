@@ -18,7 +18,7 @@ import {
   type ProdutoZsgo,
   type MetodoPagamentoZsgo,
 } from '@/lib/zsgo'
-import { totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
+import { completarComConfig, totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
 import FaturaEditor from './FaturaEditor'
 import SincronizarNifs from './SincronizarNifs'
 import {
@@ -85,6 +85,8 @@ export default async function AdminFaturasPage({
   const idsEstudios = estudios.map((e) => e.id)
 
   const hoje = hojeEmLisboa()
+  const { data: linhasMetodos } = await supabase.from('config').select('chave, valor').like('chave', 'zsgo_metodo_%')
+  const configMetodos = Object.fromEntries((linhasMetodos ?? []).map((c) => [c.chave as string, (c.valor as string | null) ?? null]))
   const [{ data, error }, { data: contagens }] = await Promise.all([
     idsEstudios.length
       ? supabase
@@ -155,7 +157,7 @@ export default async function AdminFaturasPage({
 
       <div className="mt-6 flex flex-col gap-3">
         {pedidos.map((p) => {
-          const r = p.rascunho
+          const r = p.rascunho ? completarComConfig(p.rascunho, configMetodos) : p.rascunho
           const valorPago = Number(p.pagamento?.valor ?? p.receita?.valor ?? 0)
           const dataPaga = p.pagamento?.data_pagamento ?? p.receita?.data ?? null
           const metodoPago = p.pagamento?.metodo ?? p.receita?.metodo ?? null

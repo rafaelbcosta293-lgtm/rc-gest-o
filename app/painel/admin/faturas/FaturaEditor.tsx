@@ -7,6 +7,7 @@ import {
   IVA_POR_OMISSAO,
   ROTULO_TIPO_LINHA,
   arredondar,
+  dataDaFatura,
   nifValido,
   type LinhaRascunho,
   type RascunhoFatura,
@@ -30,7 +31,10 @@ export default function FaturaEditor({
   metodos,
   guardarAction,
   emitirAction,
+  hoje,
 }: {
+  // Data de hoje (Lisboa), vinda do servidor: a fatura não sai antes dela.
+  hoje: string
   id: string
   rascunho: RascunhoFatura
   valorPago: number
@@ -174,8 +178,19 @@ export default function FaturaEditor({
                     </select>
                   </div>
                   <div className="flex flex-col gap-0.5 sm:col-span-2">
-                    <label className={labelCls}>Data</label>
-                    <input name="documento_data" type="date" defaultValue={rascunho.documento.data} className={inputCls} />
+                    <label className={labelCls}>Data da fatura</label>
+                    <input
+                      name="documento_data"
+                      type="date"
+                      min={hoje}
+                      defaultValue={dataDaFatura(rascunho.documento.data, hoje)}
+                      className={inputCls}
+                    />
+                    {rascunho.documento.data && rascunho.documento.data < hoje && (
+                      <p className="text-[11px] text-muted">
+                        Pago a {rascunho.documento.data.split('-').reverse().join('/')} · a fatura sai com a data de hoje
+                      </p>
+                    )}
                   </div>
                   <div className="flex flex-col gap-0.5 sm:col-span-2">
                     <label className={labelCls}>

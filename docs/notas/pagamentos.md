@@ -95,3 +95,14 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   porque só o admin escreve em `pedidos_fatura`.
 - Testar sem nunca carregar em "Emitir": nos testes no browser os botões de
   emitir ficam com o pedido travado.
+
+## Data das faturas (23 dez 2026)
+
+- Pedido do Rafael: uma fatura nunca sai com data anterior a hoje
+  (`dataDaFatura` em `lib/data/faturas.ts`, aplicada em
+  `lib/faturacao/emitir.ts`, por isso vale para a emissão uma a uma e em
+  lote). Motivo: o contabilista fecha o mês e o ZS Go exige datas por
+  ordem na série.
+- Só para informação, ficam como estavam: a data real do pagamento ("pago
+  …" na lista e "Pago a … · a fatura sai com a data de hoje" no editor) e
+  o mês a que se refere, na descrição da linha da mensalidade.

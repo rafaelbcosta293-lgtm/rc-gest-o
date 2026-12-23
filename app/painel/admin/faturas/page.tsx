@@ -1,3 +1,4 @@
+import { hojeEmLisboa } from '@/lib/data/hoje'
 import Link from '@/components/LinkRapido'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import SeparadoresAdmin from '@/components/painel/SeparadoresAdmin'
@@ -83,6 +84,7 @@ export default async function AdminFaturasPage({
   const nomeEstudio = new Map(estudios.map((e) => [e.id, e.nome]))
   const idsEstudios = estudios.map((e) => e.id)
 
+  const hoje = hojeEmLisboa()
   const [{ data, error }, { data: contagens }] = await Promise.all([
     idsEstudios.length
       ? supabase
@@ -251,6 +253,7 @@ export default async function AdminFaturasPage({
                       metodos={metodos}
                       guardarAction={guardarRascunhoFatura}
                       emitirAction={emitirPedidoFatura}
+                      hoje={hoje}
                     />
                   </div>
                   <ConfirmarAcao

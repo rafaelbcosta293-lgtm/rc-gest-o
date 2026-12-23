@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  dataDaFatura,
   montarRascunho,
   montarRascunhoDeVenda,
   CONSUMIDOR_FINAL,
@@ -197,5 +198,14 @@ describe('validações', () => {
 
   it('gera chaves de método sem acentos', () => {
     expect(chaveMetodo('Numerário')).toBe('zsgo_metodo_numerario')
+  })
+})
+
+describe('dataDaFatura', () => {
+  it('nunca sai com data anterior a hoje', () => {
+    expect(dataDaFatura('2026-11-15', '2026-12-23')).toBe('2026-12-23')
+    expect(dataDaFatura('2026-12-22', '2026-12-23')).toBe('2026-12-23')
+    expect(dataDaFatura('2026-12-23', '2026-12-23')).toBe('2026-12-23')
+    expect(dataDaFatura(null, '2026-12-23')).toBe('2026-12-23')
   })
 })

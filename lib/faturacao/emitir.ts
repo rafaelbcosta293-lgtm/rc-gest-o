@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 import {
+  dataDaFatura,
   problemasParaEmitir,
   precoSemIva,
   chaveProduto,
@@ -86,7 +88,7 @@ export async function emitirPedido(
     resultado = await emitirDocumentoVenda({
       clienteCodigo: codigoCliente as string,
       tipo: rascunho.documento.tipo,
-      data: rascunho.documento.data,
+      data: dataDaFatura(rascunho.documento.data, hojeEmLisboa()),
       metodoPagamentoId: rascunho.documento.zsgo_metodo_id,
       referencia: `RC-${String(trancado.pagamento_id ?? trancado.receita_id).slice(0, 8)}`,
       notas: rascunho.documento.notas,

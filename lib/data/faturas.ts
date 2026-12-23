@@ -329,6 +329,15 @@ export function montarRascunhoDeVenda(d: DadosParaRascunhoDeVenda): RascunhoFatu
   }
 }
 
+// A fatura nunca sai com data anterior a hoje (pedido do Rafael, 23 dez
+// 2026): um pagamento de um mês que o contabilista já fechou não pode
+// cair nesse mês, e o ZS Go exige datas por ordem dentro da série. A data
+// real do pagamento e o mês a que se refere continuam na app (lista e
+// descrição da linha), só para informação.
+export function dataDaFatura(data: string | null | undefined, hoje: string): string {
+  return !data || data < hoje ? hoje : data
+}
+
 export function totalRascunho(r: Pick<RascunhoFatura, 'linhas'>): number {
   return arredondar(r.linhas.reduce((s, l) => s + l.quantidade * l.preco_com_iva, 0))
 }

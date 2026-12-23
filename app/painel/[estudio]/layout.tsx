@@ -161,7 +161,11 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     const m = MODULOS.find((x) => x.id === id)
     return m && podeAceder(m) ? (avisos[id] ?? 0) : 0
   }
+  // A conta partilhada do estúdio não vê o Registo de Horas de ninguém
+  // (cada instrutor usa a sua conta pessoal).
+  const semHorasDaEquipa = !contaIndividual && !ehGestao
   const escondidoNoMenu = (id: string) => {
+    if (id === 'assiduidade' && semHorasDaEquipa) return true
     const cima = SEPARADOR_DE[id] ? MODULOS.find((x) => x.id === SEPARADOR_DE[id]) : undefined
     return !!cima && podeAceder(cima)
   }
@@ -261,6 +265,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
                 <NavLinkPastaHorarios
                   key={m.id}
                   slug={slug}
+                  escondidos={semHorasDaEquipa ? ['assiduidade'] : []}
                   bloqueados={Object.fromEntries(
                     MODULOS.filter((x) => (x.id === 'horarios' || SUBPASTAS_HORARIOS.has(x.id)) && !podeAceder(x)).map((x) => [
                       x.id,

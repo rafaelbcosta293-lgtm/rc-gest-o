@@ -55,3 +55,18 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   `equipa_documentos`; foto em `perfis.foto_caminho` (quadrado de 512 px).
 - A página Férias de cada estúdio mostra "X de 22 dias úteis aprovados" e,
   num pedido por aprovar, com quantos dias a pessoa fica.
+
+## Instrutores nos estúdios (23 de dezembro de 2026)
+
+Pedido do Rafael: os instrutores não devem ver as horas nem os pedidos de
+férias uns dos outros.
+
+- A conta partilhada de cada estúdio (Fátima, Leiria) já não vê o Registo de
+  Horas: sai da pasta "Instrutores" e a página dá "não encontrado"
+  (`lib/data/acessoHoras.ts`). Cada instrutor regista as suas horas com a
+  conta pessoal, onde só vê as suas. A gestão vê todas, como antes.
+- Escalas: só para ver (já era assim).
+- Férias: quem não é gestão vê o mapa anual só com as férias aprovadas de
+  cada um (dias por mês e os intervalos). No calendário de pedir férias, os
+  colegas contam só com férias aprovadas. Os pedidos ficam visíveis ao
+  próprio e à gestão.

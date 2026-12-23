@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getSessaoAtual, papeisDaSessao } from './sessao'
-import { ehContaFixa, podeAcederEstudio } from './acessos'
+import { ehContaFixa } from './acessos'
 import { getEstudioPorSlug } from './estudios'
 import { configDoPerfil, equipaAssiduidade, type ConfigAssiduidade, type MembroEquipa } from './equipaAssiduidade'
 import type { Estudio } from '@/lib/supabase/database.types'
@@ -36,10 +36,13 @@ export async function obterAcessoHoras(slug: string): Promise<AcessoHoras | { er
   if (!sessao.userId) return { erro: 'Sessão terminada — entra de novo.' }
   const { ehGestao } = papeisDaSessao(sessao)
   const modo: ModoHoras = ehGestao ? 'gestao' : ehContaFixa(sessao.email) ? 'partilhada' : 'pessoal'
-  if (modo === 'partilhada' && !podeAcederEstudio(sessao.email, slug)) {
-    return { erro: 'Esta conta não tem acesso a este estúdio.' }
+  // As contas partilhadas dos estúdios não veem as horas de ninguém
+  // (pedido do Rafael, 23/12/2026): cada instrutor regista as suas com a
+  // conta pessoal; a gestão vê todas.
+  if (modo === 'partilhada') {
+    return { erro: 'O registo de horas faz-se com a conta pessoal de cada instrutor.' }
   }
-  const db = modo === 'partilhada' ? createAdminClient() : supabase
+  const db = supabase
   // A equipa lê-se sempre com o cliente de serviço: a configuração de
   // cada um (horas por dia) só é visível ao próprio e à gestão.
   const equipa = await equipaAssiduidade(modo === 'pessoal' ? createAdminClient() : db, estudio.id)

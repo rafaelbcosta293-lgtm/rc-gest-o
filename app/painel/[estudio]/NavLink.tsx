@@ -256,15 +256,18 @@ const PASTA_HORARIOS: { id: string; rotulo: string }[] = [
 export function NavLinkPastaHorarios({
   slug,
   bloqueados,
+  escondidos = [],
 }: {
   slug: string
   // id do módulo → motivo por que não está disponível para esta conta
   bloqueados: Record<string, string>
+  // Itens que esta conta nem vê na pasta.
+  escondidos?: string[]
 }) {
   const pathname = usePathname()
   const modo = useModoBarra()
   const soIcone = modo === 'icones'
-  const itens = PASTA_HORARIOS.map((p) => ({ ...p, modulo: moduloPorId(p.id), href: `/painel/${slug}/${p.id}` }))
+  const itens = PASTA_HORARIOS.filter((p) => !escondidos.includes(p.id)).map((p) => ({ ...p, modulo: moduloPorId(p.id), href: `/painel/${slug}/${p.id}` }))
   const disponiveis = itens.filter((i) => !bloqueados[i.id])
   const principal = disponiveis[0] ?? itens[0]
   // Mala de trabalho: lê-se bem em tamanho pequeno e identifica a pasta com a equipa (o

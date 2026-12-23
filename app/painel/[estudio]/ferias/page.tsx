@@ -97,7 +97,9 @@ export default async function FeriasPage({
   const outrosDeFerias: Record<string, number> = {}
   if (config) {
     for (const p of pedidos) {
-      if (p.perfil_id === sessao.userId || p.estado === 'Recusado' || p.estudio_id !== config.estudio_id) continue
+      // Dos colegas só contam as férias já aprovadas: os pedidos de cada um
+      // não são para os outros verem.
+      if (p.perfil_id === sessao.userId || p.estado !== 'Aprovado' || p.estudio_id !== config.estudio_id) continue
       for (const d of p.dias) outrosDeFerias[d] = (outrosDeFerias[d] ?? 0) + 1
     }
   }
@@ -126,6 +128,17 @@ export default async function FeriasPage({
       .filter((p) => !equipa.some((m) => m.id === p.perfil_id))
       .map((p) => ({ id: p.perfil_id, nome: p.perfil?.nome?.trim() ?? '—' })),
   ].filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
+  // Mapa de quem não é gestão (conta do estúdio e contas pessoais): só as
+  // férias aprovadas, para ver; os pedidos em curso não aparecem.
+  const aprovadasPorPessoa = new Map<string, { nome: string; meses: number[]; pedidos: string[][] }>()
+  for (const p of doEstudio) {
+    if (p.estado !== 'Aprovado') continue
+    const linha = aprovadasPorPessoa.get(p.perfil_id) ?? { nome: p.perfil?.nome?.trim() ?? '—', meses: Array<number>(12).fill(0), pedidos: [] as string[][] }
+    for (const d of p.dias) linha.meses[Number(d.slice(5, 7)) - 1]++
+    linha.pedidos.push(p.dias)
+    aprovadasPorPessoa.set(p.perfil_id, linha)
+  }
+  const mapaAprovadas = [...aprovadasPorPessoa.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
   const bloqueiosAno = bloqueios.filter((b) => b.fim >= `${ano}-01-01` && b.inicio <= `${ano}-12-31`)
 
   const linkAno = (a: number) => `/painel/${slug}/ferias?ano=${a}`
@@ -135,7 +148,7 @@ export default async function FeriasPage({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">Mapa de Férias</h1>
-          <p className="mt-1 text-sm text-muted">{instrutor ? 'Escolhe os dias no calendário e envia o pedido.' : 'Pedidos de férias da equipa, regras e mapa oficial.'}</p>
+          <p className="mt-1 text-sm text-muted">{instrutor ? 'Escolhe os dias no calendário e envia o pedido.' : ehGestao ? 'Pedidos de férias da equipa, regras e mapa oficial.' : `Férias aprovadas da equipa de ${estudio.nome}.`}</p>
         </div>
         <Barra rotulo="Ano">
           <BarraPeriodo anterior={linkAno(ano - 1)} seguinte={linkAno(ano + 1)} titulo={ano} largura="6ch" />
@@ -218,10 +231,48 @@ export default async function FeriasPage({
         </section>
       )}
 
-      {!instrutor && !ehGestao && (
-        <p className="mt-6 rounded-2xl border border-border-subtle bg-surface px-4 py-3 text-sm text-muted shadow-card">
-          Esta é uma conta partilhada do estúdio. Para pedir férias, entra com a tua conta pessoal.
-        </p>
+      {!ehGestao && (
+        <section className="mt-8">
+          <h2 className="text-lg font-semibold text-foreground">Férias aprovadas {ano}</h2>
+          <div className="mt-3 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
+            <table className="w-full min-w-[720px] text-sm">
+              <thead>
+                <tr className="border-b border-border-subtle text-left text-xs text-muted">
+                  <th className="px-3 py-2 font-medium">Instrutor</th>
+                  {MESES.map((m) => (
+                    <th key={m} className="px-1 py-2 text-center font-medium">{m.slice(0, 3)}</th>
+                  ))}
+                  <th className="px-3 py-2 text-right font-medium">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {mapaAprovadas.length === 0 && (
+                  <tr>
+                    <td colSpan={14} className="px-3 py-4 text-center text-muted">Ainda não há férias aprovadas em {ano}.</td>
+                  </tr>
+                )}
+                {mapaAprovadas.map((pessoa) => (
+                  <tr key={pessoa.nome} className="border-b border-border-subtle last:border-0">
+                    <td className="px-3 py-2">
+                      <span className="font-medium text-foreground">{pessoa.nome}</span>
+                      <span className="block text-xs text-muted">{pessoa.pedidos.map((dias) => intervaloDias(dias)).join(' · ')}</span>
+                    </td>
+                    {pessoa.meses.map((n, i) => (
+                      <td key={MESES[i]} className="px-1 py-2 text-center tabular-nums">
+                        {n > 0 && (
+                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                            {n}
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                    <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">{pessoa.meses.reduce((a, b) => a + b, 0)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {ehGestao && (

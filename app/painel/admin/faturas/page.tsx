@@ -20,16 +20,19 @@ import {
 } from '@/lib/zsgo'
 import { completarComConfig, totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
 import FaturaEditor from './FaturaEditor'
+import EmitirSelecionadas, { CaixaSelecao } from './EmitirSelecionadas'
 import SincronizarNifs from './SincronizarNifs'
 import {
   guardarRascunhoFatura,
   emitirPedidoFatura,
   rejeitarPedidoFatura,
   desbloquearPedidoFatura,
+  emitirSelecionadas,
 } from './actions'
 
 // A emissão (ação desta página) fala com o ZS Go: dá-lhe margem.
-export const maxDuration = 60
+// 300: "Emitir selecionadas" emite até 40 faturas seguidas no ZS Go.
+export const maxDuration = 300
 
 type PedidoRow = {
   id: string
@@ -223,7 +226,16 @@ export default async function AdminFaturasPage({
 
           return (
             <div key={p.id} id={`pedido-${p.id}`} className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
-              {cabecalho}
+              {p.estado === 'a_emitir' ? (
+                cabecalho
+              ) : (
+                <div className="flex items-start gap-2.5">
+                  <span className="pt-1">
+                    <CaixaSelecao id={p.id} nome={r.cliente.nome} />
+                  </span>
+                  <div className="min-w-0 flex-1">{cabecalho}</div>
+                </div>
+              )}
               {p.nota_pedido && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Nota da equipa: {p.nota_pedido}</p>}
               {anulado && (
                 <p className="mt-2 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-xs text-red-700 dark:text-red-300">
@@ -282,6 +294,7 @@ export default async function AdminFaturasPage({
           )
         })}
       </div>
+      {separador.chave === 'pendentes' && pedidos.length > 0 && <EmitirSelecionadas action={emitirSelecionadas} />}
     </div>
   )
 }

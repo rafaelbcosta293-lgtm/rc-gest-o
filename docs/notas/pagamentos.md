@@ -134,3 +134,19 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - O editor passou a enviar `linha_servico` e `linha_plano` (antes perdia
   o serviço e, ao emitir, gravava o artigo no do Treino Personalizado).
 - Artigos e métodos escolhem-se pelo nome, em listas do próprio ZS Go.
+
+## Emitir selecionadas (23 dez 2026)
+
+- Em Administração → Faturação → Por validar, cada pedido tem uma caixa
+  (`CaixaSelecao`, ligada pelo atributo `form` ao formulário
+  `emitir-selecionadas`). "Emitir selecionadas" (`emitirSelecionadas`)
+  emite pela ordem da lista, até 40 de cada vez (`maxDuration` 300).
+- Sai o rascunho guardado de cada pedido, completado com o método e o
+  artigo de config. O que se mudou no editor sem "Guardar rascunho" não
+  vai. Uma falha não trava as seguintes.
+
+## Correção de valores de pagamentos
+
+- Um gatilho (`restringir_edicao_pagamentos`) só deixa a gestão
+  (`e_gestao()`, papel admin/studio_manager da sessão) mudar o valor de um
+  pagamento. Por SQL sem sessão é recusado; a app não tem ecrã para isso.

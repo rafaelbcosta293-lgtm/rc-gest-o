@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessaoAtual } from '@/lib/data/sessao'
 import { podeAcederAdmin } from '@/lib/data/acessos'
 import {
+  completarComConfig,
+  MAXIMO_EMITIR_SELECIONADAS,
   rascunhoDoFormulario,
   normalizarNif,
   nifValido,
@@ -17,6 +19,7 @@ import {
 } from '@/lib/zsgo'
 import { normalizarTexto } from '@/lib/texto'
 import { emitirPedido } from '@/lib/faturacao/emitir'
+import { lerConfigFatura } from '@/lib/data/pedidosFatura'
 
 const PAGINA = '/painel/admin/faturas'
 
@@ -98,6 +101,50 @@ export async function emitirPedidoFatura(formData: FormData) {
       `Fatura ${r.numero ?? ''} emitida no ZS Go.${r.avisos.length ? ` Avisos: ${r.avisos.join(' · ')}` : ''}`
     )}`
   )
+}
+
+// Emite as faturas escolhidas na lista, uma a uma e pela ordem em que
+// aparecem (pedido do Rafael, 23 dez 2026). Sai o rascunho guardado de
+// cada uma, com o método e o artigo de Acessos / Serviços. Uma que falhe
+// não trava as seguintes: fica com o erro, como na emissão uma a uma.
+export async function emitirSelecionadas(formData: FormData) {
+  await exigirAdmin()
+  const ids = [...new Set(formData.getAll('ids').map(String))].filter(Boolean)
+  if (!ids.length) redirect(`${PAGINA}?error=${encodeURIComponent('Nenhuma fatura selecionada.')}`)
+  if (ids.length > MAXIMO_EMITIR_SELECIONADAS) {
+    redirect(`${PAGINA}?error=${encodeURIComponent(`No máximo ${MAXIMO_EMITIR_SELECIONADAS} faturas de cada vez.`)}`)
+  }
+  const supabase = await createClient()
+  const { data: userData } = await supabase.auth.getUser()
+  const config = await lerConfigFatura(supabase)
+
+  const numeros: string[] = []
+  const falhas: string[] = []
+  for (const id of ids) {
+    const { data: pedido } = await supabase.from('pedidos_fatura').select('estado, rascunho').eq('id', id).maybeSingle()
+    const original = (pedido?.rascunho ?? null) as RascunhoFatura | null
+    if (!pedido || !original || !['pendente', 'erro'].includes(pedido.estado as string)) {
+      falhas.push(`${original?.cliente.nome ?? 'Pedido'}: já não está por emitir`)
+      continue
+    }
+    const rascunho = completarComConfig(original, config)
+    if (JSON.stringify(rascunho) !== JSON.stringify(original)) await guardar(id, rascunho)
+    const r = await emitirPedido(supabase, id, rascunho, userData.user?.id ?? null)
+    if (r.ok) numeros.push(r.numero ?? '')
+    else falhas.push(`${rascunho.cliente.nome}: ${r.erro}`)
+  }
+
+  revalidatePath(PAGINA)
+  revalidatePath('/painel/admin', 'layout')
+  const params: Record<string, string> = {}
+  if (numeros.length) {
+    params.ok =
+      numeros.length === 1
+        ? `1 fatura emitida no ZS Go (${numeros[0]}).`
+        : `${numeros.length} faturas emitidas no ZS Go (${numeros[0]} a ${numeros[numeros.length - 1]}).`
+  }
+  if (falhas.length) params.error = `Não emitidas (${falhas.length}): ${falhas.join(' · ')}`
+  redirect(`${PAGINA}?${new URLSearchParams(params).toString()}`)
 }
 
 // Se a emissão ficou presa em "a emitir" (ex.: o servidor caiu a meio),

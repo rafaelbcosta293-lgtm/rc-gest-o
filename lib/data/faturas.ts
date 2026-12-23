@@ -94,6 +94,10 @@ export function chaveProduto(tipo: TipoLinhaFatura, servicoChave?: string | null
   return `zsgo_produto_${tipo}`
 }
 
+// Quantas faturas se emitem de uma vez com "Emitir selecionadas" (cada
+// uma demora alguns segundos no ZS Go; o servidor tem 5 minutos).
+export const MAXIMO_EMITIR_SELECIONADAS = 40
+
 // Artigo do ZS Go de um plano (mensalidade), escolhido em Serviços /
 // Produtos. Vazio = usa o artigo do serviço.
 export function chavePlano(planoId: string): string {

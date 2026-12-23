@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import SubmitButton from '@/components/SubmitButton'
 import { confirmarEnvio } from '@/components/confirmar'
 import { MAXIMO_EMITIR_SELECIONADAS } from '@/lib/data/faturas'
 
 // Emitir várias faturas de uma vez (pedido do Rafael, 23 dez 2026): cada
 // pedido tem uma caixa; as escolhidas saem pela ordem da lista.
-const FORM = 'emitir-selecionadas'
+export const FORM_SELECAO = 'emitir-selecionadas'
+const FORM = FORM_SELECAO
 
 export function CaixaSelecao({ id, nome }: { id: string; nome: string }) {
   return (
@@ -26,6 +28,8 @@ const escolhidas = () => Array.from(document.querySelectorAll<HTMLInputElement>(
 
 export default function EmitirSelecionadas({ action }: { action: (formData: FormData) => void }) {
   const [n, setN] = useState(0)
+  // Depois de emitir, volta-se à lista com os mesmos filtros.
+  const sp = useSearchParams()
   useEffect(() => {
     const contar = () => setN(escolhidas().length)
     contar()
@@ -50,6 +54,7 @@ export default function EmitirSelecionadas({ action }: { action: (formData: Form
           : 'hidden'
       }
     >
+      <input type="hidden" name="filtros" value={sp.toString()} />
       <span className="text-sm font-semibold">
         {n === 1 ? '1 selecionada' : `${n} selecionadas`}
         {demais && (

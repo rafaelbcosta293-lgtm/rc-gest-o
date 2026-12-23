@@ -144,6 +144,12 @@ export async function emitirSelecionadas(formData: FormData) {
         : `${numeros.length} faturas emitidas no ZS Go (${numeros[0]} a ${numeros[numeros.length - 1]}).`
   }
   if (falhas.length) params.error = `Não emitidas (${falhas.length}): ${falhas.join(' · ')}`
+  // Mantém os filtros com que se estava a ver a lista.
+  const antes = new URLSearchParams(String(formData.get('filtros') ?? ''))
+  for (const k of ['ver', 'estudio', 'metodo', 'pack', 'mes', 'semnif']) {
+    const v = antes.get(k)
+    if (v) params[k] = v
+  }
   redirect(`${PAGINA}?${new URLSearchParams(params).toString()}`)
 }
 

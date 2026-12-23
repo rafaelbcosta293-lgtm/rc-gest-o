@@ -18,8 +18,10 @@ import {
   type ProdutoZsgo,
   type MetodoPagamentoZsgo,
 } from '@/lib/zsgo'
-import { completarComConfig, totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
+import { completarComConfig, normalizarNif, totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
 import FaturaEditor from './FaturaEditor'
+import FiltrosFaturas from './FiltrosFaturas'
+import { opcoesDeFiltro, passaFiltros, type DadosFiltro, type Filtros } from '@/lib/data/filtrosFaturas'
 import EmitirSelecionadas, { CaixaSelecao } from './EmitirSelecionadas'
 import SincronizarNifs from './SincronizarNifs'
 import {
@@ -49,7 +51,7 @@ type PedidoRow = {
   // Pedido de um pagamento de cliente (pagamento) ou de uma venda de
   // produto / voucher (receita) — nas vendas pode não haver cliente.
   cliente_id: string | null
-  pagamento: { valor: number; data_pagamento: string; metodo: string | null; anulado_em: string | null } | null
+  pagamento: { valor: number; data_pagamento: string; metodo: string | null; anulado_em: string | null; plano: { nome: string } | null } | null
   receita: { valor: number; data: string; metodo: string | null; anulado_em: string | null; categoria: string } | null
   pedido: { nome: string } | null
 }
@@ -66,7 +68,7 @@ const fmtEuro = (n: number) =>
 export default async function AdminFaturasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erroSenha?: string; estudio?: string; ver?: string; ok?: string; error?: string }>
+  searchParams: Promise<{ erroSenha?: string; estudio?: string; ver?: string; ok?: string; error?: string; metodo?: string; pack?: string; mes?: string; semnif?: string }>
 }) {
   const sp = await searchParams
   const supabase = await createClient()
@@ -83,7 +85,8 @@ export default async function AdminFaturasPage({
   }
 
   const separador = SEPARADORES.find((s) => s.chave === sp.ver) ?? SEPARADORES[0]
-  const estudios = filtrarPorEstudio(await getEstudios(supabase), sp.estudio)
+  const todosEstudios = await getEstudios(supabase)
+  const estudios = filtrarPorEstudio(todosEstudios, sp.estudio)
   const nomeEstudio = new Map(estudios.map((e) => [e.id, e.nome]))
   const idsEstudios = estudios.map((e) => e.id)
 
@@ -95,17 +98,34 @@ export default async function AdminFaturasPage({
       ? supabase
           .from('pedidos_fatura')
           .select(
-            'id, estado, rascunho, nota_pedido, pedido_em, resolvido_em, motivo_rejeicao, ultimo_erro, zsgo_numero, zsgo_pdf_url, estudio_id, cliente_id, pagamento:pagamentos(valor, data_pagamento, metodo, anulado_em), receita:receitas_outras(valor, data, metodo, anulado_em, categoria), pedido:perfis!pedido_por(nome)'
+            'id, estado, rascunho, nota_pedido, pedido_em, resolvido_em, motivo_rejeicao, ultimo_erro, zsgo_numero, zsgo_pdf_url, estudio_id, cliente_id, pagamento:pagamentos(valor, data_pagamento, metodo, anulado_em, plano:planos(nome)), receita:receitas_outras(valor, data, metodo, anulado_em, categoria), pedido:perfis!pedido_por(nome)'
           )
           .in('estudio_id', idsEstudios)
           .in('estado', [...separador.estados])
           .order('pedido_em', { ascending: separador.chave === 'pendentes' })
-          .limit(100)
+          .limit(separador.chave === 'pendentes' ? 500 : 100)
       : Promise.resolve({ data: [], error: null }),
     supabase.from('pedidos_fatura').select('estado').in('estado', ['pendente', 'erro', 'a_emitir']),
   ])
   if (error) throw new Error(error.message)
-  const pedidos = (data ?? []) as unknown as PedidoRow[]
+  const todosPedidos = (data ?? []) as unknown as PedidoRow[]
+
+  // Filtros de "Por validar" (forma de pagamento, pack, mês, sem NIF; o
+  // estúdio usa o ?estudio= de sempre).
+  const dadosFiltro = (p: PedidoRow): DadosFiltro => {
+    const r = p.rascunho
+    return {
+      metodo: p.pagamento?.metodo ?? p.receita?.metodo ?? null,
+      pack: p.pagamento ? (p.pagamento.plano?.nome.trim() ?? null) : (p.receita?.categoria ?? null),
+      mes: (p.pagamento?.data_pagamento ?? p.receita?.data ?? '').slice(0, 7) || null,
+      estudioId: p.estudio_id,
+      semNif: !normalizarNif(r?.cliente.nif ?? null),
+    }
+  }
+  const filtros: Filtros =
+    separador.chave === 'pendentes' ? { metodo: sp.metodo || undefined, pack: sp.pack || undefined, mes: sp.mes || undefined, semNif: !!sp.semnif } : {}
+  const opcoes = opcoesDeFiltro(todosPedidos.map(dadosFiltro))
+  const pedidos = todosPedidos.filter((p) => passaFiltros(dadosFiltro(p), filtros))
   const nPendentes = contagens?.length ?? 0
 
   // Artigos e métodos de pagamento vêm do ZS Go — só são precisos para
@@ -152,7 +172,22 @@ export default async function AdminFaturasPage({
         </p>
       )}
 
-      {pedidos.length === 0 && (
+      {separador.chave === 'pendentes' && todosPedidos.length > 0 && (
+        <FiltrosFaturas
+          metodos={opcoes.metodos}
+          packs={opcoes.packs}
+          meses={opcoes.meses}
+          estudios={todosEstudios.map((e) => ({ slug: e.slug, nome: e.nome }))}
+          visiveis={pedidos.length}
+          total={todosPedidos.length}
+        />
+      )}
+
+      {todosPedidos.length > 0 && pedidos.length === 0 && (
+        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">Nenhuma fatura com estes filtros.</div>
+      )}
+
+      {todosPedidos.length === 0 && (
         <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
           {separador.chave === 'pendentes' ? 'Não há pedidos de fatura por validar.' : 'Nada para mostrar.'}
         </div>

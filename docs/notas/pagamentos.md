@@ -150,3 +150,9 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - Um gatilho (`restringir_edicao_pagamentos`) só deixa a gestão
   (`e_gestao()`, papel admin/studio_manager da sessão) mudar o valor de um
   pagamento. Por SQL sem sessão é recusado; a app não tem ecrã para isso.
+- Filtros em "Por validar" (23 dez 2026): forma de pagamento, pack (plano
+  do pagamento, ou categoria da venda), estúdio (`?estudio=`), mês do
+  pagamento e "Sem contribuinte" (`FiltrosFaturas.tsx`,
+  `lib/data/filtrosFaturas.ts`). Filtram no servidor sobre até 500
+  pedidos. "Selecionar todas" marca só as que se veem. Depois de emitir
+  selecionadas, a lista volta com os mesmos filtros.

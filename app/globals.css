@@ -787,6 +787,28 @@ textarea {
   background: var(--muted);
   background-clip: content-box;
 }
+/* A barra da página (a do lado direito) fica no fundo do documento,
+   fora do tema: no fundo escuro da gestão era quase preta e não se via
+   (pedido do Rafael, 23 dez 2026). Clara e sempre visível nesse tema. */
+html:has(.contraste)::-webkit-scrollbar {
+  width: 12px;
+}
+html:has(.contraste)::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+html:has(.contraste)::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.38);
+  background-clip: content-box;
+}
+html:has(.contraste)::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.6);
+  background-clip: content-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html:has(.contraste) {
+    scrollbar-color: rgba(255, 255, 255, 0.38) rgba(255, 255, 255, 0.05);
+  }
+}
 
 /* Grelha subtil para dar um ar "técnico" ao fundo de secções com dados
    (resumos, dashboards) — usa a mesma cor quase invisível das bordas,

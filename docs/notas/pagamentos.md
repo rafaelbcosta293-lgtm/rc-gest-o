@@ -151,8 +151,12 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   (`e_gestao()`, papel admin/studio_manager da sessão) mudar o valor de um
   pagamento. Por SQL sem sessão é recusado; a app não tem ecrã para isso.
 - Filtros em "Por validar" (23 dez 2026): forma de pagamento, pack (plano
-  do pagamento, ou categoria da venda), estúdio (`?estudio=`), mês do
-  pagamento e "Sem contribuinte" (`FiltrosFaturas.tsx`,
+  do pagamento, ou categoria da venda), estúdio, mês do pagamento e
+  contribuinte (com / sem). Em cada um escolhem-se várias opções (lista
+  com caixas); vazio = todas. No endereço vão repetidos (`metodo`, `pack`,
+  `est` = id do estúdio, `mes`, `nif`) (`FiltrosFaturas.tsx`,
   `lib/data/filtrosFaturas.ts`). Filtram no servidor sobre até 500
   pedidos. "Selecionar todas" marca só as que se veem. Depois de emitir
   selecionadas, a lista volta com os mesmos filtros.
+- `emitirPedido` recusa pedidos cujo pagamento ou venda foi anulado
+  depois do pedido (antes só havia o aviso e o lote deixava sair).

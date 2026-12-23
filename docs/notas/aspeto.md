@@ -260,3 +260,11 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   explicativos em `<Ajuda>` (Abertura / Fecho).
 - As cores da ficha de presenças (verde, vermelho, amarelo) ficam: são as
   do calendário.
+
+## Barra de correr da página (23 dez 2026)
+
+- A barra do lado direito é a do documento (`html`), fora do tema: no
+  tema escuro ("contraste") era quase preta e não se via. Agora
+  `html:has(.contraste)::-webkit-scrollbar*` a põe clara, com 12px.
+  O Chromium sem ecrã não desenha barras, por isso não dá para a ver
+  em imagens de teste.

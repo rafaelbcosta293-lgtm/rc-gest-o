@@ -33,6 +33,18 @@ export async function emitirPedido(
   const problemas = problemasParaEmitir(rascunho)
   if (problemas.length) return { ok: false, erro: problemas.join(' ') }
 
+  // Pagamento ou venda anulados depois do pedido: não se fatura (antes só
+  // se via um aviso e a emissão em lote deixava sair).
+  const { data: origem } = await db
+    .from('pedidos_fatura')
+    .select('pagamento:pagamentos(anulado_em), receita:receitas_outras(anulado_em)')
+    .eq('id', id)
+    .maybeSingle()
+  const anulado = (o: unknown) => !!(Array.isArray(o) ? o[0] : (o as { anulado_em?: string | null } | null))?.anulado_em
+  if (origem && (anulado(origem.pagamento) || anulado(origem.receita))) {
+    return { ok: false, erro: 'O pagamento foi anulado: rejeite este pedido em vez de o emitir.' }
+  }
+
   // Trinco: passa a "a_emitir" só se ainda estiver pendente/erro.
   const { data: trancado, error: erroTrinco } = await db
     .from('pedidos_fatura')

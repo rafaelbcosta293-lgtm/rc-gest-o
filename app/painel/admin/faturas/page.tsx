@@ -21,7 +21,7 @@ import {
 import { completarComConfig, normalizarNif, totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
 import FaturaEditor from './FaturaEditor'
 import FiltrosFaturas from './FiltrosFaturas'
-import { opcoesDeFiltro, passaFiltros, type DadosFiltro, type Filtros } from '@/lib/data/filtrosFaturas'
+import { filtrosDoEndereco, opcoesDeFiltro, passaFiltros, type DadosFiltro, type Filtros } from '@/lib/data/filtrosFaturas'
 import EmitirSelecionadas, { CaixaSelecao } from './EmitirSelecionadas'
 import SincronizarNifs from './SincronizarNifs'
 import {
@@ -68,7 +68,7 @@ const fmtEuro = (n: number) =>
 export default async function AdminFaturasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erroSenha?: string; estudio?: string; ver?: string; ok?: string; error?: string; metodo?: string; pack?: string; mes?: string; semnif?: string }>
+  searchParams: Promise<{ erroSenha?: string; estudio?: string; ver?: string; ok?: string; error?: string } & Record<string, string | string[] | undefined>>
 }) {
   const sp = await searchParams
   const supabase = await createClient()
@@ -122,8 +122,7 @@ export default async function AdminFaturasPage({
       semNif: !normalizarNif(r?.cliente.nif ?? null),
     }
   }
-  const filtros: Filtros =
-    separador.chave === 'pendentes' ? { metodo: sp.metodo || undefined, pack: sp.pack || undefined, mes: sp.mes || undefined, semNif: !!sp.semnif } : {}
+  const filtros: Filtros = separador.chave === 'pendentes' ? filtrosDoEndereco(sp) : {}
   const opcoes = opcoesDeFiltro(todosPedidos.map(dadosFiltro))
   const pedidos = todosPedidos.filter((p) => passaFiltros(dadosFiltro(p), filtros))
   const nPendentes = contagens?.length ?? 0
@@ -177,7 +176,7 @@ export default async function AdminFaturasPage({
           metodos={opcoes.metodos}
           packs={opcoes.packs}
           meses={opcoes.meses}
-          estudios={todosEstudios.map((e) => ({ slug: e.slug, nome: e.nome }))}
+          estudios={estudios.map((e) => ({ id: e.id, nome: e.nome }))}
           visiveis={pedidos.length}
           total={todosPedidos.length}
         />

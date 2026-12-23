@@ -146,11 +146,9 @@ export async function emitirSelecionadas(formData: FormData) {
   if (falhas.length) params.error = `Não emitidas (${falhas.length}): ${falhas.join(' · ')}`
   // Mantém os filtros com que se estava a ver a lista.
   const antes = new URLSearchParams(String(formData.get('filtros') ?? ''))
-  for (const k of ['ver', 'estudio', 'metodo', 'pack', 'mes', 'semnif']) {
-    const v = antes.get(k)
-    if (v) params[k] = v
-  }
-  redirect(`${PAGINA}?${new URLSearchParams(params).toString()}`)
+  const q = new URLSearchParams(params)
+  for (const k of ['ver', 'estudio', 'metodo', 'pack', 'est', 'mes', 'nif']) antes.getAll(k).forEach((v) => q.append(k, v))
+  redirect(`${PAGINA}?${q.toString()}`)
 }
 
 // Se a emissão ficou presa em "a emitir" (ex.: o servidor caiu a meio),

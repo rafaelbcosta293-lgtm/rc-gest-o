@@ -268,3 +268,7 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   `html:has(.contraste)::-webkit-scrollbar*` a põe clara, com 12px.
   O Chromium sem ecrã não desenha barras, por isso não dá para a ver
   em imagens de teste.
+- "Quem fez?" (`components/BotaoQuemFez.tsx`, 23 dez 2026): a lista de
+  nomes abre num portal no corpo da página (fixa, opaca, por cima de
+  tudo; sobe se não couber em baixo). Dentro do cartão dos Alertas era
+  cortada e só se via o primeiro nome. Os nomes submetem pelo `form=`.

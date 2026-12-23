@@ -31,6 +31,7 @@ import {
   rejeitarPedidoFatura,
   desbloquearPedidoFatura,
   emitirSelecionadas,
+  rejeitarSelecionadas,
 } from './actions'
 
 // A emissão (ação desta página) fala com o ZS Go: dá-lhe margem.
@@ -286,7 +287,8 @@ export default async function AdminFaturasPage({
               {p.nota_pedido && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Nota da equipa: {p.nota_pedido}</p>}
               {anulado && (
                 <p className="mt-2 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-xs text-red-700 dark:text-red-300">
-                  Atenção: {p.receita ? 'esta venda foi anulada' : 'este pagamento foi anulado'} depois do pedido.
+                  Atenção: {p.receita ? 'esta venda foi anulada' : 'este pagamento foi anulado'}
+                  {p.estado === 'emitida' ? ' depois de a fatura sair: emita uma nota de crédito no ZS Go.' : ' depois do pedido.'}
                 </p>
               )}
               {p.estado === 'erro' && p.ultimo_erro && (
@@ -341,7 +343,7 @@ export default async function AdminFaturasPage({
           )
         })}
       </div>
-      {separador.chave === 'pendentes' && pedidos.length > 0 && <EmitirSelecionadas action={emitirSelecionadas} />}
+      {separador.chave === 'pendentes' && pedidos.length > 0 && <EmitirSelecionadas action={emitirSelecionadas} rejeitarAction={rejeitarSelecionadas} />}
     </div>
   )
 }

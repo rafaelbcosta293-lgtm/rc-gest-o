@@ -44,7 +44,7 @@ function Multi({ chave, rotulo, opcoes }: { chave: string; rotulo: string; opcoe
   const resumo = nomes.length === 0 ? 'todos' : nomes.length <= 2 ? nomes.join(', ') : `${nomes.length} escolhidos`
 
   return (
-    <details ref={ref} className="relative">
+    <details ref={ref} className="relative open:z-40">
       <summary
         className={`flex cursor-pointer list-none items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold [&::-webkit-details-marker]:hidden ${
           nomes.length ? 'border-brand bg-brand/15' : 'border-border-subtle bg-surface'
@@ -54,9 +54,9 @@ function Multi({ chave, rotulo, opcoes }: { chave: string; rotulo: string; opcoe
         <span className="max-w-[14rem] truncate">{resumo}</span>
         <ChevronDown className="h-3.5 w-3.5 text-muted" />
       </summary>
-      <div className="absolute left-0 z-30 mt-1 max-h-80 min-w-[12rem] overflow-y-auto rounded-xl border border-border-subtle bg-surface p-1.5 shadow-card">
+      <div className="absolute left-0 z-40 mt-1 max-h-80 min-w-[12rem] overflow-y-auto rounded-xl border border-black/15 bg-white p-1.5 text-zinc-900 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)]">
         {opcoes.map((o) => (
-          <label key={o.valor} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-black/5">
+          <label key={o.valor} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-black/[0.06]">
             <input
               type="checkbox"
               checked={escolhidos.includes(o.valor)}
@@ -67,7 +67,7 @@ function Multi({ chave, rotulo, opcoes }: { chave: string; rotulo: string; opcoe
           </label>
         ))}
         {nomes.length > 0 && (
-          <button type="button" onClick={() => mudar([])} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs font-semibold text-muted hover:text-foreground">
+          <button type="button" onClick={() => mudar([])} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs font-semibold text-zinc-500 hover:text-zinc-900">
             Mostrar todos
           </button>
         )}
@@ -116,7 +116,9 @@ export default function FiltrosFaturas({
   }, [termo, sp])
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-1.5">
+    // relative z-30: a lista aberta de um filtro fica por cima das faturas
+    // (antes ficava por baixo e as letras delas viam-se através).
+    <div className="relative z-30 mt-4 flex flex-wrap items-center gap-1.5">
       <label className="relative flex items-center">
         <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted" />
         <input

@@ -164,3 +164,11 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   pack…" nos filtros. Procura no ecrã, sem recarregar (cada cartão tem
   `data-pesquisa`, texto sem acentos), para não perder a seleção; todas
   as palavras têm de bater. "Selecionar todas" só marca as que se veem.
+- "Rejeitar selecionadas" (23 dez 2026): na mesma barra, com um motivo
+  opcional para todas (`rejeitarSelecionadas`). Só mexe em pedidos ainda
+  pendentes ou com erro; mantém os filtros ao voltar.
+- Pagamento anulado → pedido de fatura rejeitado sozinho (23 dez 2026):
+  gatilho `rejeitar_fatura_de_anulado` em `pagamentos` e `receitas_outras`
+  (migração `20261223150000_…`). Só pedidos pendentes ou com erro; motivo
+  "Pagamento anulado: <motivo>". Fatura já emitida não se mexe: a página
+  avisa para fazer nota de crédito no ZS Go.

@@ -77,6 +77,40 @@ export async function rejeitarPedidoFatura(formData: FormData) {
   redirect(`${PAGINA}?ok=${encodeURIComponent('Pedido rejeitado — nenhuma fatura foi emitida.')}`)
 }
 
+// Rejeita de uma vez os pedidos escolhidos na lista (pedido do Rafael,
+// 23 dez 2026): nenhuma fatura é emitida; a equipa vê o motivo.
+export async function rejeitarSelecionadas(formData: FormData) {
+  await exigirAdmin()
+  const ids = [...new Set(formData.getAll('ids').map(String))].filter(Boolean)
+  const motivo = (formData.get('motivo') as string | null)?.trim() || null
+  const q = new URLSearchParams()
+  const antes = new URLSearchParams(String(formData.get('filtros') ?? ''))
+  for (const k of ['ver', 'estudio', 'metodo', 'pack', 'est', 'mes', 'nif']) antes.getAll(k).forEach((v) => q.append(k, v))
+  if (!ids.length) {
+    q.set('error', 'Nenhuma fatura selecionada.')
+    redirect(`${PAGINA}?${q.toString()}`)
+  }
+  const supabase = await createClient()
+  const { data: userData } = await supabase.auth.getUser()
+  const agora = new Date().toISOString()
+  const { data, error } = await supabase
+    .from('pedidos_fatura')
+    .update({ estado: 'rejeitada', motivo_rejeicao: motivo, resolvido_por: userData.user?.id ?? null, resolvido_em: agora, atualizado_em: agora })
+    .in('id', ids)
+    .in('estado', ['pendente', 'erro'])
+    .select('id')
+
+  revalidatePath(PAGINA)
+  revalidatePath('/painel/admin', 'layout')
+  if (error) q.set('error', error.message)
+  else {
+    const n = data?.length ?? 0
+    q.set('ok', `${n === 1 ? '1 pedido rejeitado' : `${n} pedidos rejeitados`}: nenhuma fatura foi emitida.`)
+    if (n < ids.length) q.set('error', `${ids.length - n} já não estavam por validar e ficaram como estavam.`)
+  }
+  redirect(`${PAGINA}?${q.toString()}`)
+}
+
 // Emite a fatura no ZS Go com os dados do rascunho (tal como estão no
 // formulário). Só corre depois de a Administração carregar em "Emitir".
 export async function emitirPedidoFatura(formData: FormData) {

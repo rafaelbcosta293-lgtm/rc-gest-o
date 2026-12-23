@@ -26,7 +26,13 @@ export function CaixaSelecao({ id, nome }: { id: string; nome: string }) {
 
 const escolhidas = () => Array.from(document.querySelectorAll<HTMLInputElement>(`input[form="${FORM}"]:checked`))
 
-export default function EmitirSelecionadas({ action }: { action: (formData: FormData) => void }) {
+export default function EmitirSelecionadas({
+  action,
+  rejeitarAction,
+}: {
+  action: (formData: FormData) => void
+  rejeitarAction: (formData: FormData) => void
+}) {
   const [n, setN] = useState(0)
   // Depois de emitir, volta-se à lista com os mesmos filtros.
   const sp = useSearchParams()
@@ -42,12 +48,15 @@ export default function EmitirSelecionadas({ action }: { action: (formData: Form
     <form
       id={FORM}
       action={action}
-      onSubmit={(e) =>
-        confirmarEnvio(
-          e,
-          `Emitir ${n === 1 ? '1 fatura' : `${n} faturas`} no ZS Go, pela ordem da lista? Sai o que está guardado em cada uma.`
-        )
-      }
+      onSubmit={(e) => {
+        const botao = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
+        const qtd = n === 1 ? '1 fatura' : `${n} faturas`
+        if (botao?.name === 'rejeitar') {
+          confirmarEnvio(e, `Rejeitar ${qtd}? Não é emitida nenhuma fatura; a equipa vê o motivo, se o escrever.`, { botao: 'Rejeitar', perigo: true })
+        } else {
+          confirmarEnvio(e, `Emitir ${qtd} no ZS Go, pela ordem da lista? Sai o que está guardado em cada uma.`)
+        }
+      }}
       className={
         n
           ? 'sticky bottom-24 z-20 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-surface/95 px-4 py-2.5 shadow-card backdrop-blur sm:bottom-4'
@@ -63,7 +72,21 @@ export default function EmitirSelecionadas({ action }: { action: (formData: Form
           </span>
         )}
       </span>
-      <span className="flex items-center gap-2">
+      <span className="flex flex-wrap items-center gap-2">
+        <input
+          name="motivo"
+          placeholder="Motivo (se rejeitar)"
+          aria-label="Motivo da rejeição"
+          className="w-44 rounded-full border border-border-subtle bg-surface px-3 py-1 text-xs outline-none focus:border-brand"
+        />
+        <button
+          type="submit"
+          name="rejeitar"
+          formAction={rejeitarAction}
+          className="rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+        >
+          Rejeitar selecionadas
+        </button>
         <button
           type="button"
           onClick={() => {

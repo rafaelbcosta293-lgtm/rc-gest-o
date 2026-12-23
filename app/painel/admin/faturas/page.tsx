@@ -20,6 +20,7 @@ import {
 } from '@/lib/zsgo'
 import { completarComConfig, normalizarNif, totalRascunho, type EstadoPedidoFatura, type RascunhoFatura } from '@/lib/data/faturas'
 import FaturaEditor from './FaturaEditor'
+import { normalizarTexto } from '@/lib/texto'
 import FiltrosFaturas from './FiltrosFaturas'
 import { filtrosDoEndereco, opcoesDeFiltro, passaFiltros, type DadosFiltro, type Filtros } from '@/lib/data/filtrosFaturas'
 import EmitirSelecionadas, { CaixaSelecao } from './EmitirSelecionadas'
@@ -258,8 +259,20 @@ export default async function AdminFaturasPage({
             )
           }
 
+          // Texto onde a pesquisa procura (nome, NIF, linhas, método,
+          // estúdio), sem acentos nem maiúsculas.
+          const textoPesquisa = normalizarTexto(
+            [r.cliente.nome, r.cliente.nif, metodoPago, nomeEstudio.get(p.estudio_id), p.receita?.categoria, ...r.linhas.map((l) => l.descricao)]
+              .filter(Boolean)
+              .join(' ')
+          )
           return (
-            <div key={p.id} id={`pedido-${p.id}`} className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
+            <div
+              key={p.id}
+              id={`pedido-${p.id}`}
+              data-pesquisa={textoPesquisa}
+              className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card"
+            >
               {p.estado === 'a_emitir' ? (
                 cabecalho
               ) : (

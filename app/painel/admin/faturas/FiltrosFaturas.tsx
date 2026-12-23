@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Search, X } from 'lucide-react'
+import { normalizarTexto } from '@/lib/texto'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { FORM_SELECAO } from './EmitirSelecionadas'
 
@@ -97,8 +98,41 @@ export default function FiltrosFaturas({
   const sp = useSearchParams()
   const filtrado = CHAVES.some((k) => sp.getAll(k).length > 0)
 
+  // Pesquisa por nome ou palavras: só esconde no ecrã as faturas que não
+  // batem, sem recarregar a página, por isso a seleção feita fica.
+  const [termo, setTermo] = useState('')
+  const [encontradas, setEncontradas] = useState<number | null>(null)
+  useEffect(() => {
+    const palavras = normalizarTexto(termo).split(/\s+/).filter(Boolean)
+    let n = 0
+    document.querySelectorAll<HTMLElement>('[data-pesquisa]').forEach((el) => {
+      const bate = palavras.every((w) => (el.dataset.pesquisa ?? '').includes(w))
+      el.hidden = !bate
+      if (bate) n++
+    })
+    // Fora do corpo do efeito (o contador acompanha a lista já filtrada).
+    const id = requestAnimationFrame(() => setEncontradas(palavras.length ? n : null))
+    return () => cancelAnimationFrame(id)
+  }, [termo, sp])
+
   return (
     <div className="mt-4 flex flex-wrap items-center gap-1.5">
+      <label className="relative flex items-center">
+        <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted" />
+        <input
+          type="search"
+          value={termo}
+          onChange={(e) => setTermo(e.target.value)}
+          placeholder="Procurar nome, NIF, pack…"
+          aria-label="Procurar nas faturas"
+          className="w-52 rounded-full border border-border-subtle bg-surface py-1 pl-7 pr-7 text-xs outline-none focus:border-brand [&::-webkit-search-cancel-button]:hidden"
+        />
+        {termo && (
+          <button type="button" onClick={() => setTermo('')} aria-label="Limpar pesquisa" className="absolute right-2 text-muted hover:text-foreground">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
+      </label>
       <Multi chave="metodo" rotulo="Pagamento" opcoes={metodos.map((m) => ({ valor: m, nome: m }))} />
       <Multi chave="pack" rotulo="Pack" opcoes={packs.map((p) => ({ valor: p, nome: p }))} />
       {estudios.length > 1 && <Multi chave="est" rotulo="Estúdio" opcoes={estudios.map((e) => ({ valor: String(e.id), nome: e.nome }))} />}
@@ -125,12 +159,15 @@ export default function FiltrosFaturas({
         </button>
       )}
       <span className="ml-auto flex items-center gap-2 text-xs text-muted">
-        {filtrado ? `${visiveis} de ${total}` : `${total}`}
-        {visiveis > 0 && (
+        {encontradas !== null ? `${encontradas} encontradas` : filtrado ? `${visiveis} de ${total}` : `${total}`}
+        {visiveis > 0 && encontradas !== 0 && (
           <button
             type="button"
             onClick={() => {
-              document.querySelectorAll<HTMLInputElement>(`input[form="${FORM_SELECAO}"]`).forEach((c) => (c.checked = true))
+              // Só as que estão à vista (fora da pesquisa ficam como estão).
+              document
+                .querySelectorAll<HTMLInputElement>(`[data-pesquisa]:not([hidden]) input[form="${FORM_SELECAO}"]`)
+                .forEach((c) => (c.checked = true))
               document.dispatchEvent(new Event('change'))
             }}
             className="rounded-full border border-border-subtle px-2.5 py-1 font-semibold text-foreground hover:border-brand"

@@ -160,3 +160,7 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   selecionadas, a lista volta com os mesmos filtros.
 - `emitirPedido` recusa pedidos cujo pagamento ou venda foi anulado
   depois do pedido (antes só havia o aviso e o lote deixava sair).
+- Pesquisa em "Por validar" (23 dez 2026): caixa "Procurar nome, NIF,
+  pack…" nos filtros. Procura no ecrã, sem recarregar (cada cartão tem
+  `data-pesquisa`, texto sem acentos), para não perder a seleção; todas
+  as palavras têm de bater. "Selecionar todas" só marca as que se veem.

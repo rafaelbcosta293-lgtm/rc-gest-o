@@ -34,7 +34,7 @@ import { NavLinkTopBar, NavLinkComSubpastas, NavLinkPastaHorarios, NavLinkBloque
 // Leads (ver NavLinkComSubpastas). No telemóvel aparecem todas seguidas.
 const SUBPASTAS: Record<string, string[]> = {
   clientes: ['treinos', 'avaliacoes', 'presencas', 'pagamentos'],
-  leads: ['objetivos'],
+  // Objetivos passou a "Resultados", com entrada própria (23 dez 2026).
   // Treino Acompanhado e Pilates passaram a separadores dentro de Aulas
   // (23 dez 2026); a Nutrição fica na pasta.
   aulas: ['nutricao'],

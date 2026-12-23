@@ -20,8 +20,8 @@ export const GRUPOS_ESTUDIO: Record<string, { caminho: string; rotulo: string }[
     { caminho: 'pilates', rotulo: 'Pilates' },
   ],
   resultados: [
-    { caminho: 'relatorio', rotulo: 'Relatório' },
     { caminho: 'objetivos', rotulo: 'Objetivos' },
+    { caminho: 'relatorio', rotulo: 'Relatório' },
     { caminho: 'clientes/retencao', rotulo: 'Retenção' },
     { caminho: 'leads/comercial', rotulo: 'Comercial' },
   ],

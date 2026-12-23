@@ -20,13 +20,15 @@ const ATIVO_TAMBEM: Record<string, string[]> = {
 }
 
 function estaAtivo(pathname: string, href: string) {
-  if (pathname === href || pathname.startsWith(`${href}/`)) return true
   const i = href.lastIndexOf('/')
+  const base = href.slice(0, i)
+  const dentro = (h: string) => pathname === h || pathname.startsWith(`${h}/`)
   const extra = ATIVO_TAMBEM[href.slice(i + 1)] ?? []
-  return extra.some((x) => {
-    const h = `${href.slice(0, i)}/${x}`
-    return pathname === h || pathname.startsWith(`${h}/`)
-  })
+  if (extra.some((x) => dentro(`${base}/${x}`))) return true
+  // Uma subpágina que é separador de outro módulo (ex.: Clientes →
+  // Retenção, agora em Resultados) acende esse módulo, não a pasta.
+  const deOutro = Object.values(ATIVO_TAMBEM).flat().some((x) => x.includes('/') && dentro(`${base}/${x}`))
+  return !deOutro && dentro(href)
 }
 
 // Atalhos que não são módulos mas vivem dentro de uma pasta da barra

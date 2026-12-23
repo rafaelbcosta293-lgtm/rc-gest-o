@@ -29,6 +29,7 @@ export default async function CoordenacaoFaturacaoPage({
       voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }}
       sp={sp}
       mostrarTotais={false}
+      podeEmitir={false}
       ehAdmin={podeAcederAdmin(sessao.email)}
     />
   )

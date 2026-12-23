@@ -296,3 +296,11 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   do nome no dia de anos. O fecho de caixa passou para dentro do cartão
   "Fecho" da Abertura / Fecho. A página dos Aniversários continua, como
   calendário, pelo botão em Clientes e pelo título do cartão do Início.
+- Coordenação (23 dez 2026, pontos 7 a 10): o menu passou a ter "A
+  tratar" (Tarefas + Pendências), "Comercial do dia" (Leads do dia +
+  Sessões experimentais) e "Equipa" (Horários + Horas da equipa), com
+  separadores em cima (`components/painel/SeparadoresCoordenacao.tsx`;
+  `tambem` em `PillNavLink` e `MenuTelemovel` acende a entrada). Na
+  Faturação da Coordenação só se confirmam recebimentos e se pedem
+  faturas: os botões de emitir saem (`podeEmitir={false}` em
+  `components/faturacao/Faturacao.tsx`); emitir é na Administração.

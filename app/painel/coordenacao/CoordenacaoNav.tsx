@@ -5,9 +5,6 @@ import {
   PhoneCall,
   Home,
   KeyRound,
-  CalendarCheck2,
-  Clock,
-  AlertTriangle,
   AlarmClock,
   Megaphone,
   History,
@@ -22,16 +19,18 @@ import MenuTelemovel from '@/components/MenuTelemovel'
 // nunca recebidos como prop vindos do layout (componente servidor) —
 // um componente de ícone é uma função, e uma função não pode atravessar
 // a fronteira servidor→cliente como prop, só dados simples podem.
+// Pontos 7 a 9 da reorganização (23 dez 2026): Tarefas + Pendências em
+// "A tratar", Leads do dia + Sessões experimentais em "Comercial do dia",
+// Horários + Horas da equipa em "Equipa". Cada uma abre a primeira página
+// do grupo e fica acesa nas outras ("tambem"); os separadores ficam por
+// cima da página (components/painel/SeparadoresCoordenacao.tsx).
 const PASTAS = [
   { href: '/painel/coordenacao', label: 'Resumo', icone: Home, exato: true },
-  { href: '/painel/coordenacao/tarefas', label: 'Tarefas', icone: ListTodo },
-  { href: '/painel/coordenacao/leads-do-dia', label: 'Leads do dia', icone: PhoneCall },
+  { href: '/painel/coordenacao/tarefas', label: 'A tratar', icone: ListTodo, tambem: ['/painel/coordenacao/pendencias'] },
+  { href: '/painel/coordenacao/leads-do-dia', label: 'Comercial do dia', icone: PhoneCall, tambem: ['/painel/coordenacao/sessoes-experimentais'] },
   { href: '/painel/coordenacao/checklist', label: 'Checklist', icone: KeyRound },
-  { href: '/painel/coordenacao/sessoes-experimentais', label: 'Sessões experimentais', icone: CalendarCheck2 },
-  { href: '/painel/coordenacao/horas-equipa', label: 'Horas da equipa', icone: Clock },
-  { href: '/painel/coordenacao/pendencias', label: 'Pendências', icone: AlertTriangle },
+  { href: '/painel/coordenacao/horarios', label: 'Equipa', icone: AlarmClock, tambem: ['/painel/coordenacao/horas-equipa'] },
   { href: '/painel/coordenacao/faturacao', label: 'Faturação', icone: Receipt },
-  { href: '/painel/coordenacao/horarios', label: 'Horários', icone: AlarmClock },
   { href: '/painel/coordenacao/aulas-virtuais', label: 'Aulas virtuais', icone: MonitorPlay },
   { href: '/painel/coordenacao/marketing', label: 'Marketing', icone: Megaphone },
   { href: '/painel/coordenacao/timeline', label: 'Timeline', icone: History },
@@ -45,7 +44,7 @@ export default function CoordenacaoNav({ tarefasUrgentes = 0 }: { tarefasUrgente
       <div className="hidden min-w-0 flex-1 md:flex">
         <BarraAjustavel className="min-w-0 flex-1" navClassName="flex items-center gap-2">
           {PASTAS.map((p) => (
-            <PillNavLink key={p.href} href={p.href} label={p.label} icone={p.icone} exato={p.exato} aviso={avisoDe(p.href)} />
+            <PillNavLink key={p.href} href={p.href} label={p.label} icone={p.icone} exato={p.exato} tambem={p.tambem} aviso={avisoDe(p.href)} />
           ))}
         </BarraAjustavel>
       </div>

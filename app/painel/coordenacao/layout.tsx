@@ -13,6 +13,7 @@ import BarraSmsGatewayOffline from '@/components/BarraSmsGatewayOffline'
 import AlertaContactosAgendados from '@/components/AlertaContactosAgendados'
 import AvisosHorario from '@/components/AvisosHorario'
 import CoordenacaoNav from './CoordenacaoNav'
+import SeparadoresCoordenacao from '@/components/painel/SeparadoresCoordenacao'
 import { contarTarefasUrgentes } from '@/lib/data/tarefas'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 
@@ -55,7 +56,10 @@ export default async function CoordenacaoLayout({ children }: { children: React.
           <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />
         </header>
       </div>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">
+        <SeparadoresCoordenacao />
+        {children}
+      </div>
     </div>
   )
 }

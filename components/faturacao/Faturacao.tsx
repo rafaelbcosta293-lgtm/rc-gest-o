@@ -61,6 +61,7 @@ export default async function Faturacao({
   mostrarTotais,
   ehAdmin,
   separadores,
+  podeEmitir = true,
 }: {
   supabase: SupabaseClient
   base: string
@@ -70,6 +71,9 @@ export default async function Faturacao({
   ehAdmin: boolean
   // Só na Administração: Do mês · Por validar · Emitidas · Rejeitadas.
   separadores?: ReactNode
+  // A Coordenação confere os recebimentos e pede faturas; emitir é da
+  // Administração (ponto 10 da reorganização, 23 dez 2026).
+  podeEmitir?: boolean
 }) {
   const mes = mesValido(sp.mes)
   const ver = VISTAS.find((v) => v.id === sp.ver)?.id ?? 'tudo'
@@ -136,7 +140,7 @@ export default async function Faturacao({
         <BarraOpcoes segmentado opcoes={VISTAS.map((v) => ({ href: link({ ver: v.id }), rotulo: v.rotulo, ativo: ver === v.id }))} />
       </Barra>
 
-      {outrosMeses.length > 0 && (
+      {podeEmitir && outrosMeses.length > 0 && (
         <p className="mt-3 text-sm text-muted">
           Também há faturas por emitir em{' '}
           {outrosMeses.map((p, i) => (
@@ -191,7 +195,7 @@ export default async function Faturacao({
                   <Linha key={`${l.origem}-${l.id}`} linha={l} ehAdmin={ehAdmin} />
                 ))}
               </ul>
-              {prontasDoDia.length > 0 && (
+              {podeEmitir && prontasDoDia.length > 0 && (
                 <div className="flex justify-end border-t border-border-subtle px-4 py-2.5">
                   <EmitirFaturas
                     discreto
@@ -205,7 +209,7 @@ export default async function Faturacao({
         })}
       </div>
 
-      {idsProntas.length > 0 && (
+      {podeEmitir && idsProntas.length > 0 && (
         <div className="sticky bottom-3 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface/95 px-4 py-3 shadow-pop backdrop-blur">
           <div>
             <p className="font-semibold text-foreground">

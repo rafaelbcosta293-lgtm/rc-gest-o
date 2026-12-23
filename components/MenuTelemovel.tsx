@@ -16,6 +16,8 @@ export type ItemMenu = {
   icone: LucideIcon
   exato?: boolean
   aviso?: number
+  // Outras páginas em que este item fica aceso (separadores).
+  tambem?: string[]
   // Atalhos ao lado do nome (ex.: "Fátima" / "Leiria").
   atalhos?: { href: string; label: string }[]
 }
@@ -25,7 +27,8 @@ export default function MenuTelemovel({ titulo, grupos, escuro = false, classNam
   const pathname = usePathname()
   const [aberto, setAberto] = useState(false)
   const todos = grupos.flatMap((g) => g.itens)
-  const atual = todos.find((i) => estaAtivoPill(pathname, i.href, i.exato)) ?? todos[0]
+  const aceso = (i: ItemMenu) => estaAtivoPill(pathname, i.href, i.exato) || (i.tambem ?? []).some((h) => estaAtivoPill(pathname, h, false))
+  const atual = todos.find(aceso) ?? todos[0]
   const avisos = todos.reduce((s, i) => s + (i.aviso ?? 0), 0)
   const IconeAtual = atual.icone
 
@@ -50,7 +53,7 @@ export default function MenuTelemovel({ titulo, grupos, escuro = false, classNam
             {g.label && <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{g.label}</p>}
             <ul>
               {g.itens.map((item) => {
-                const ativo = estaAtivoPill(pathname, item.href, item.exato)
+                const ativo = aceso(item)
                 const Icone = item.icone
                 return (
                   <li key={item.href} className="flex items-center gap-1.5">

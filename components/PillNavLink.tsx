@@ -20,6 +20,7 @@ export default function PillNavLink({
   icone: Icone,
   exato = false,
   aviso = 0,
+  tambem = [],
 }: {
   href: string
   label: string
@@ -27,8 +28,12 @@ export default function PillNavLink({
   exato?: boolean
   // Número a mostrar junto ao nome ("Calendário (3)"), como nos grupos.
   aviso?: number
+  // Outras páginas em que a pílula fica acesa (separadores da mesma
+  // entrada do menu).
+  tambem?: string[]
 }) {
-  const ativo = estaAtivoPill(usePathname(), href, exato)
+  const pathname = usePathname()
+  const ativo = estaAtivoPill(pathname, href, exato) || tambem.some((h) => estaAtivoPill(pathname, h, false))
   const modo = useModoBarra()
   const nome = aviso > 0 ? `${label} (${aviso})` : label
   return (

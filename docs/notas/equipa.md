@@ -65,8 +65,11 @@ férias uns dos outros.
   Horas: sai da pasta "Instrutores" e a página dá "não encontrado"
   (`lib/data/acessoHoras.ts`). Cada instrutor regista as suas horas com a
   conta pessoal, onde só vê as suas. A gestão vê todas, como antes.
-- Escalas: só para ver (já era assim).
-- Férias: quem não é gestão vê o mapa anual só com as férias aprovadas de
-  cada um (dias por mês e os intervalos). No calendário de pedir férias, os
-  colegas contam só com férias aprovadas. Os pedidos ficam visíveis ao
-  próprio e à gestão.
+- Escalas: só para ver. Na conta pessoal, cada instrutor vê só a sua
+  escala; a conta do estúdio e a gestão veem a equipa toda.
+- Férias: só a conta do estúdio vê o mapa anual com as férias aprovadas de
+  todos (dias por mês e os intervalos), sem os pedidos em curso. Na conta
+  pessoal, cada instrutor vê só as suas férias e os seus pedidos, nada dos
+  colegas (nem no calendário de pedir). A gestão vê tudo, como antes.
+- Regra do Rafael: na conta pessoal, nenhum dado dos colegas na pasta
+  Instrutores (Escalas, Registo de Horas, Férias).

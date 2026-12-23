@@ -6,6 +6,7 @@ import { getEstudioPorSlug, getEstudios } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { MESES } from '@/lib/data/presencas'
 import { hojeLisboa, intervaloDias, type BloqueioFerias } from '@/lib/data/assiduidade'
+import { ehContaFixa } from '@/lib/data/acessos'
 import {
   configDoPerfil,
   equipaAssiduidade,
@@ -69,6 +70,8 @@ export default async function FeriasPage({
   ])
   if (!estudio) notFound()
   const { ehGestao } = papeisDaSessao(sessao)
+  // Conta partilhada do estúdio (não gestão): vê o mapa das férias aprovadas.
+  const contaDoEstudio = !ehGestao && ehContaFixa(sessao.email)
   const instrutor = podeUsarComoInstrutor(sessao)
 
   const [{ data: pedidosData, error: erroPedidos }, { data: bloqueiosData }, equipa, config] = await Promise.all([
@@ -95,14 +98,8 @@ export default async function FeriasPage({
     for (const d of p.dias) meusDias[d] = p.estado
   }
   const outrosDeFerias: Record<string, number> = {}
-  if (config) {
-    for (const p of pedidos) {
-      // Dos colegas só contam as férias já aprovadas: os pedidos de cada um
-      // não são para os outros verem.
-      if (p.perfil_id === sessao.userId || p.estado !== 'Aprovado' || p.estudio_id !== config.estudio_id) continue
-      for (const d of p.dias) outrosDeFerias[d] = (outrosDeFerias[d] ?? 0) + 1
-    }
-  }
+  // Na conta pessoal o instrutor só vê as suas férias: nada dos colegas
+  // (pedido do Rafael, 23/12/2026). O mapa de todos fica na conta do estúdio.
   const slugFeriados = estudios.find((e) => e.id === config?.estudio_id)?.slug ?? slug
   const diasAprovados = meusPedidos.filter((p) => p.estado === 'Aprovado').reduce((s, p) => s + p.dias_uteis, 0)
   const diasPendentes = meusPedidos.filter((p) => p.estado === 'Pendente').reduce((s, p) => s + p.dias_uteis, 0)
@@ -128,8 +125,8 @@ export default async function FeriasPage({
       .filter((p) => !equipa.some((m) => m.id === p.perfil_id))
       .map((p) => ({ id: p.perfil_id, nome: p.perfil?.nome?.trim() ?? '—' })),
   ].filter((p, i, arr) => arr.findIndex((x) => x.id === p.id) === i)
-  // Mapa de quem não é gestão (conta do estúdio e contas pessoais): só as
-  // férias aprovadas, para ver; os pedidos em curso não aparecem.
+  // Mapa da conta do estúdio: só as férias aprovadas, para ver; os pedidos
+  // em curso não aparecem.
   const aprovadasPorPessoa = new Map<string, { nome: string; meses: number[]; pedidos: string[][] }>()
   for (const p of doEstudio) {
     if (p.estado !== 'Aprovado') continue
@@ -231,7 +228,7 @@ export default async function FeriasPage({
         </section>
       )}
 
-      {!ehGestao && (
+      {contaDoEstudio && (
         <section className="mt-8">
           <h2 className="text-lg font-semibold text-foreground">Férias aprovadas {ano}</h2>
           <div className="mt-3 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">

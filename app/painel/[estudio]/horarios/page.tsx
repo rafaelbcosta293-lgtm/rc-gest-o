@@ -2,8 +2,8 @@ import { Barra, BarraPeriodo } from '@/components/Barra'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug, getEstudios, getEquipaDoEstudio } from '@/lib/data/estudios'
-import { getSessaoAtual } from '@/lib/data/sessao'
-import { podeAcederEstudio } from '@/lib/data/acessos'
+import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
+import { ehContaFixa, podeAcederEstudio } from '@/lib/data/acessos'
 import { intervaloCurto } from '@/lib/data/presencas'
 import { diasDaSemana, inicioDaSemana, somarDias, chaveSlot } from '@/lib/data/horarios'
 import { coresInstrutores, corEstudio } from '@/lib/data/constantes'
@@ -49,17 +49,21 @@ export default async function HorariosPage({
     ...todosEstudios.filter((e) => e.id !== estudio.id && (podeAcederEstudio(sessao.email, e.slug) || ligados.has(e.id))),
   ]
 
+  // Conta pessoal de um instrutor: só a sua escala, nada dos colegas
+  // (pedido do Rafael, 23/12/2026). A conta do estúdio e a gestão veem todos.
+  const soAPropria = !ehContaFixa(sessao.email) && !papeisDaSessao(sessao).ehGestao && !!sessao.userId
+  let consultaTurnos = supabase
+    .from('escalas')
+    .select('estudio_id, data, hora, minuto, pt:perfis!pt_id(id, nome)')
+    .in(
+      'estudio_id',
+      estudios.map((e) => e.id)
+    )
+    .gte('data', inicio)
+    .lt('data', fimExclusivo)
+  if (soAPropria) consultaTurnos = consultaTurnos.eq('pt_id', sessao.userId!)
   const [{ data: turnosData, error: erroTurnos }, ...equipas] = await Promise.all([
-    supabase
-      .from('escalas')
-      .select('estudio_id, data, hora, minuto, pt:perfis!pt_id(id, nome)')
-      .in(
-        'estudio_id',
-        estudios.map((e) => e.id)
-      )
-      .gte('data', inicio)
-      .lt('data', fimExclusivo)
-      .order('criado_em'),
+    consultaTurnos.order('criado_em'),
     ...estudios.map((e) => getEquipaDoEstudio(supabase, e.id)),
   ])
 

@@ -1,6 +1,8 @@
 import { CabecalhoDefinicoes, ListaDefinicoes } from '@/components/ListaDefinicoes'
 import CampoZsgo from '@/components/faturacao/CampoZsgo'
 import { CHAVES_ZSGO } from '@/lib/data/configZsgo'
+import { chavePlano } from '@/lib/data/faturas'
+import { listarProdutos } from '@/lib/zsgo'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { criarPlano } from './actions'
@@ -58,6 +60,14 @@ export default async function ServicosPage({
 
   const planos = (planosData ?? []) as Plano[]
   const servicos = await carregarServicos(supabase)
+  // Artigos tal como estão no ZS Go, para escolher pelo nome (sem
+  // resposta, fica o campo de texto com o código).
+  const artigosZsgo = await listarProdutos()
+    .then((ps) => ps.map((p) => ({ id: p.referencia, nome: `${p.descricao} (${p.referencia})` })))
+    .catch(() => null)
+  const mensalidadesPorServico = servicos
+    .map((s) => ({ servico: s, planos: planos.filter((p) => p.servico_id === s.id && !p.taxa && p.ativo) }))
+    .filter((g) => g.planos.length > 0)
   const codigoZsgo = new Map((zsgoData ?? []).map((c) => [c.chave as string, ((c.valor as string | null) ?? '').trim()]))
 
   return (
@@ -124,16 +134,42 @@ export default async function ServicosPage({
       <section id="zsgo" className="scroll-mt-20">
         <TituloSeccao cor="roxo">Códigos nas faturas (ZS Go)</TituloSeccao>
         <Ajuda className="mt-1">
-          O código de cada artigo no ZS Go, o programa das faturas: é com ele que a fatura sai com o artigo certo. Um
-          código serve para todos os planos desse serviço. Copia-o da lista de artigos do ZS Go tal e qual. Enquanto um
+          O código de cada artigo no ZS Go, o programa das faturas: é com ele que a fatura sai com o artigo certo. Serve
+          para os planos desse serviço que não tenham artigo próprio (mais abaixo). Enquanto um
           código estiver por preencher, as faturas desse serviço ficam com &quot;Rever&quot; e não saem em lote. Os
           códigos das formas de pagamento estão em Acessos.
         </Ajuda>
         <ListaDefinicoes className="!mt-1.5">
           {CHAVES_ZSGO.filter((c) => c.grupo === 'artigos').map((c) => (
-            <CampoZsgo key={c.chave} chave={c.chave} label={c.label} valor={codigoZsgo.get(c.chave) ?? ''} destino="/painel/admin/servicos" />
+            <CampoZsgo key={c.chave} chave={c.chave} label={c.label} valor={codigoZsgo.get(c.chave) ?? ''} destino="/painel/admin/servicos" opcoes={artigosZsgo} />
           ))}
         </ListaDefinicoes>
+
+        {/* Artigo próprio de cada mensalidade (pedido do Rafael, 23 dez
+            2026): vazio = usa o do serviço, acima. */}
+        <h3 className="mt-4 text-sm font-semibold">Artigo de cada mensalidade</h3>
+        <Ajuda className="mt-1">
+          Cada mensalidade pode sair com o seu artigo. Se ficar vazia, usa o artigo do serviço, acima. Ao mudar aqui,
+          as faturas por emitir dessa mensalidade passam logo a usar o artigo novo.
+        </Ajuda>
+        {mensalidadesPorServico.map((g) => (
+          <div key={g.servico.id} className="mt-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">{g.servico.nome}</p>
+            <ListaDefinicoes className="!mt-1">
+              {g.planos.map((p) => (
+                <CampoZsgo
+                  key={p.id}
+                  chave={chavePlano(p.id)}
+                  label={p.nome.trim()}
+                  valor={codigoZsgo.get(chavePlano(p.id)) ?? ''}
+                  destino="/painel/admin/servicos"
+                  opcoes={artigosZsgo}
+                  semValor="Usa o do serviço"
+                />
+              ))}
+            </ListaDefinicoes>
+          </div>
+        ))}
       </section>
 
       <SeccaoProdutos categorias={categoriasProduto} produtos={produtos} />

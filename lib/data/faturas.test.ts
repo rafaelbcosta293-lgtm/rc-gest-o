@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  artigoDaConfig,
   completarComConfig,
   dataDaFatura,
   montarRascunho,
@@ -220,5 +221,21 @@ describe('método de pagamento da fatura', () => {
     }
     expect(completarComConfig(r, { zsgo_metodo_mb_way: 'codigo-mbway' }).documento.zsgo_metodo_id).toBe('codigo-mbway')
     expect(completarComConfig(r, {}).documento.zsgo_metodo_id).toBe('codigo-transferencia')
+  })
+})
+
+describe('artigo de cada mensalidade', () => {
+  const linha = { tipo: 'mensalidade' as const, descricao: 'Mensalidade Express 4 — dezembro 2026', produto_referencia: 'PTE8', quantidade: 1, preco_com_iva: 50, iva: 23, servico_chave: 'pt', plano_id: 'p1' }
+  const r = {
+    cliente: { nome: 'X', nif: null, morada: null, codigo_postal: null, cidade: null, email: null },
+    documento: { tipo: 'FR' as const, data: '2026-12-23', metodo: null, zsgo_metodo_id: null, notas: null, enviar_email: false },
+    linhas: [linha],
+  }
+  it('o artigo do plano manda, mesmo nos pendentes com outro guardado', () => {
+    expect(completarComConfig(r, { zsgo_produto_plano_p1: 'PTE4' }).linhas[0].produto_referencia).toBe('PTE4')
+  })
+  it('sem artigo do plano, fica o que estava, ou o do serviço', () => {
+    expect(completarComConfig(r, { zsgo_produto_mensalidade: 'PT' }).linhas[0].produto_referencia).toBe('PTE8')
+    expect(artigoDaConfig({ tipo: 'mensalidade', servico_chave: 'pt', plano_id: 'p1' }, { zsgo_produto_mensalidade: 'PT' })).toBe('PT')
   })
 })

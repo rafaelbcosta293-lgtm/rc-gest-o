@@ -34,7 +34,7 @@ export async function criarPedidoFatura(
   const { data: pagamento, error: erroPag } = await supabase
     .from('pagamentos')
     .select(
-      'id, cliente_id, valor, desconto, metodo, data_pagamento, valido_ate, inclui_inscricao, inclui_seguro, inclui_reativacao, valor_inscricao, valor_seguro, valor_reativacao, nota, anulado_em, mensalidade, voucher, plano:planos(nome, valor, servico:servicos(chave)), cliente:clientes(id, nome, nif, morada, morada_numero, codigo_postal, cidade, email, estudio_id)'
+      'id, cliente_id, valor, desconto, metodo, data_pagamento, valido_ate, inclui_inscricao, inclui_seguro, inclui_reativacao, valor_inscricao, valor_seguro, valor_reativacao, nota, anulado_em, mensalidade, voucher, plano:planos(id, nome, valor, servico:servicos(chave)), cliente:clientes(id, nome, nif, morada, morada_numero, codigo_postal, cidade, email, estudio_id)'
     )
     .eq('id', pagamentoId)
     .maybeSingle()
@@ -76,10 +76,10 @@ export async function criarPedidoFatura(
       mensalidade: pagamento.mensalidade,
     },
     plano: (() => {
-      const pl = pagamento.plano as unknown as { nome: string; valor: number; servico: { chave: string } | { chave: string }[] | null } | null
+      const pl = pagamento.plano as unknown as { id: string; nome: string; valor: number; servico: { chave: string } | { chave: string }[] | null } | null
       if (!pl) return null
       const sv = Array.isArray(pl.servico) ? pl.servico[0] : pl.servico
-      return { nome: pl.nome, valor: pl.valor, servicoChave: sv?.chave ?? null }
+      return { id: pl.id, nome: pl.nome, valor: pl.valor, servicoChave: sv?.chave ?? null }
     })(),
     // Na fatura a morada é uma linha só: a rua com o número.
     cliente: { ...cliente, morada: ruaComNumero(cliente.morada, cliente.morada_numero) },
@@ -142,7 +142,7 @@ export async function criarPedidoFaturaDeVenda(
       .maybeSingle(),
     supabase
       .from('vouchers')
-      .select('codigo, comprador_nome, plano:planos(nome, servico:servicos(chave))')
+      .select('codigo, comprador_nome, plano:planos(id, nome, servico:servicos(chave))')
       .eq('receita_id', receitaId)
       .maybeSingle(),
   ])
@@ -163,7 +163,7 @@ export async function criarPedidoFaturaDeVenda(
     }>
   )
   const planoDoVoucher = um(
-    (voucher?.plano ?? null) as unknown as UmOuVarios<{ nome: string; servico: UmOuVarios<{ chave: string }> }>
+    (voucher?.plano ?? null) as unknown as UmOuVarios<{ id: string; nome: string; servico: UmOuVarios<{ chave: string }> }>
   )
 
   const config = await lerConfigFatura(supabase)
@@ -180,6 +180,7 @@ export async function criarPedidoFaturaDeVenda(
           codigo: voucher.codigo as string,
           plano: planoDoVoucher?.nome ?? 'Plano',
           servicoChave: um(planoDoVoucher?.servico ?? null)?.chave ?? null,
+          planoId: planoDoVoucher?.id ?? null,
         }
       : null,
     comprador: cliente

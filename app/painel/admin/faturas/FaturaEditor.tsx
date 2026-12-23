@@ -239,6 +239,8 @@ export default function FaturaEditor({
               </div>
               {linhas.map((l, i) => (
                 <div key={i} className="grid grid-cols-2 gap-1.5 rounded-lg border border-border-subtle p-1.5 sm:grid-cols-12 sm:border-0 sm:p-0">
+                  <input type="hidden" name="linha_servico" value={l.servico_chave ?? ''} />
+                  <input type="hidden" name="linha_plano" value={l.plano_id ?? ''} />
                   <select
                     name="linha_tipo"
                     value={l.tipo}

@@ -4,6 +4,7 @@ import {
   dataDaFatura,
   problemasParaEmitir,
   precoSemIva,
+  chavePlano,
   chaveProduto,
   normalizarNif,
   ehConsumidorFinal,
@@ -127,7 +128,10 @@ export async function emitirPedido(
   // rascunhos já virem bem preenchidos.
   const lembrar: { chave: string; valor: string }[] = []
   for (const l of rascunho.linhas) {
-    if (l.produto_referencia && l.tipo !== 'outro') lembrar.push({ chave: chaveProduto(l.tipo, l.servico_chave), valor: l.produto_referencia })
+    if (!l.produto_referencia || l.tipo === 'outro') continue
+    // Mensalidade com plano: lembra-se no plano (Serviços / Produtos).
+    const chave = l.tipo === 'mensalidade' && l.plano_id ? chavePlano(l.plano_id) : chaveProduto(l.tipo, l.tipo === 'mensalidade' ? l.servico_chave : null)
+    lembrar.push({ chave, valor: l.produto_referencia })
   }
   // Os métodos de pagamento já não se lembram aqui: definem-se só em
   // Administração → Acessos (uma escolha numa fatura trocou o MB Way pela

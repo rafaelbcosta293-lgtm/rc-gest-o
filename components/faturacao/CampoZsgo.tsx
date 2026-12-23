@@ -12,12 +12,15 @@ export default function CampoZsgo({
   valor,
   destino,
   opcoes,
+  semValor = 'Por preencher',
 }: {
   chave: string
   label: string
   valor: string
   destino: string
   opcoes?: { id: string; nome: string }[] | null
+  // Texto quando está vazio (ex.: "Usa o do serviço").
+  semValor?: string
 }) {
   const desconhecido = !!opcoes && !!valor && !opcoes.some((o) => o.id === valor)
   return (
@@ -26,7 +29,7 @@ export default function CampoZsgo({
       <input type="hidden" name="destino" value={destino} />
       <LinhaDefinicao
         rotulo={<label htmlFor={`zsgo-${chave}`}>{label}</label>}
-        detalhe={!valor ? <span className="font-semibold text-amber-700 dark:text-amber-300">Por preencher</span> : undefined}
+        detalhe={!valor ? <span className="font-semibold text-amber-700 dark:text-amber-300">{semValor}</span> : undefined}
       >
         {opcoes ? (
           <select id={`zsgo-${chave}`} name="valor" defaultValue={valor} className={`${campoCompacto} w-56 max-sm:flex-1`}>

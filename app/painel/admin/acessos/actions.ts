@@ -29,7 +29,8 @@ export async function guardarConfigZsgo(formData: FormData) {
   const chave = String(formData.get('chave') ?? '')
   const pedido = String(formData.get('destino') ?? '')
   const destino = DESTINOS_ZSGO.includes(pedido) ? pedido : ROTA
-  if (!CHAVES_ZSGO.some((c) => c.chave === chave)) voltar('Definição desconhecida.', destino)
+  const doPlano = /^zsgo_produto_plano_[0-9a-f-]{36}$/.test(chave)
+  if (!doPlano && !CHAVES_ZSGO.some((c) => c.chave === chave)) voltar('Definição desconhecida.', destino)
   const supabase = await createClient()
   const { error } = await supabase.from('config').upsert({ chave, valor: campoOuNull(formData, 'valor') }, { onConflict: 'chave' })
   if (error) voltar(error.message, destino)

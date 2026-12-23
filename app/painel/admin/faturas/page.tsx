@@ -85,7 +85,7 @@ export default async function AdminFaturasPage({
   const idsEstudios = estudios.map((e) => e.id)
 
   const hoje = hojeEmLisboa()
-  const { data: linhasMetodos } = await supabase.from('config').select('chave, valor').like('chave', 'zsgo_metodo_%')
+  const { data: linhasMetodos } = await supabase.from('config').select('chave, valor').like('chave', 'zsgo_%')
   const configMetodos = Object.fromEntries((linhasMetodos ?? []).map((c) => [c.chave as string, (c.valor as string | null) ?? null]))
   const [{ data, error }, { data: contagens }] = await Promise.all([
     idsEstudios.length

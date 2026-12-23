@@ -120,3 +120,17 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
     pedidos pendentes que já tinham outro guardado.
 - 2 faturas MB Way já emitidas saíram como Transferência (corrigir no ZS
   Go, se o contabilista quiser).
+
+## Artigo do ZS Go por mensalidade (23 dez 2026)
+
+- Cada plano de mensalidade pode ter o seu artigo: Serviços / Produtos →
+  "Artigo de cada mensalidade" (config `zsgo_produto_plano_<id do plano>`,
+  `chavePlano`). Vazio = usa o artigo do serviço.
+- As linhas de mensalidade guardam `plano_id` (também nos vouchers). Os
+  117 pedidos pendentes de 23 dez receberam o `plano_id` por SQL (só essa
+  chave; os artigos não mudaram).
+- `completarComConfig`: o artigo do plano manda sempre, também nos
+  pendentes. Emitir pelo editor lembra o artigo no plano.
+- O editor passou a enviar `linha_servico` e `linha_plano` (antes perdia
+  o serviço e, ao emitir, gravava o artigo no do Treino Personalizado).
+- Artigos e métodos escolhem-se pelo nome, em listas do próprio ZS Go.

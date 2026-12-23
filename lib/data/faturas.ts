@@ -26,6 +26,9 @@ export type LinhaRascunho = {
   // Serviço da mensalidade (pt, acompanhado, pilates…) — cada serviço
   // tem o seu artigo no ZS Go, lembrado à parte.
   servico_chave?: string | null
+  // Plano da mensalidade: cada plano (Express 4, Premium 8…) pode ter o
+  // seu artigo no ZS Go, escolhido em Serviços / Produtos.
+  plano_id?: string | null
 }
 
 export type RascunhoFatura = {
@@ -91,6 +94,22 @@ export function chaveProduto(tipo: TipoLinhaFatura, servicoChave?: string | null
   return `zsgo_produto_${tipo}`
 }
 
+// Artigo do ZS Go de um plano (mensalidade), escolhido em Serviços /
+// Produtos. Vazio = usa o artigo do serviço.
+export function chavePlano(planoId: string): string {
+  return `zsgo_produto_plano_${planoId}`
+}
+
+// Artigo de uma linha pelo que está em config: o do plano, se houver;
+// senão o do tipo de linha (e serviço, na mensalidade).
+export function artigoDaConfig(
+  l: Pick<LinhaRascunho, 'tipo' | 'servico_chave' | 'plano_id'>,
+  config: Record<string, string | null>
+): string | null {
+  if (l.tipo === 'mensalidade' && l.plano_id && config[chavePlano(l.plano_id)]) return config[chavePlano(l.plano_id)] || null
+  return config[chaveProduto(l.tipo, l.tipo === 'mensalidade' ? l.servico_chave : null)] || null
+}
+
 // Chave de config para lembrar o método de pagamento do ZS Go por método da app.
 export function chaveMetodo(metodo: string): string {
   const slug = metodo
@@ -142,7 +161,7 @@ export type DadosParaRascunho = {
     // plano que lá está é só o do último pagamento, não foi pago agora.
     mensalidade?: boolean
   }
-  plano: { nome: string; valor: number; servicoChave?: string | null } | null
+  plano: { id?: string | null; nome: string; valor: number; servicoChave?: string | null } | null
   cliente: {
     nome: string
     nif: string | null
@@ -168,15 +187,16 @@ export function montarRascunho(d: DadosParaRascunho): RascunhoFatura {
   // A mensalidade usa o artigo do serviço do plano (sem cair no do PT:
   // se ainda não houver um escolhido para esse serviço, fica por escolher).
   const servicoChave = d.plano?.servicoChave ?? null
-  const produto = (t: TipoLinhaFatura) => config[chaveProduto(t, t === 'mensalidade' ? servicoChave : null)] || null
+  const planoId = d.plano?.id ?? null
   const linha = (tipo: TipoLinhaFatura, descricao: string, preco: number): LinhaRascunho => ({
     tipo,
     descricao,
-    produto_referencia: produto(tipo),
+    produto_referencia: artigoDaConfig({ tipo, servico_chave: servicoChave, plano_id: tipo === 'mensalidade' ? planoId : null }, config),
     quantidade: 1,
     preco_com_iva: arredondar(preco),
     iva: IVA_POR_OMISSAO,
     ...(tipo === 'mensalidade' && servicoChave ? { servico_chave: servicoChave } : {}),
+    ...(tipo === 'mensalidade' && planoId ? { plano_id: planoId } : {}),
   })
 
   const [ano, mes] = p.data_pagamento.split('-').map(Number)
@@ -260,11 +280,13 @@ export function completarComConfig(r: RascunhoFatura, config: Record<string, str
       // foi criado: corrigir lá corrige também os pedidos pendentes.
       zsgo_metodo_id: (r.documento.metodo ? config[chaveMetodo(r.documento.metodo)] || null : null) || r.documento.zsgo_metodo_id || null,
     },
-    linhas: r.linhas.map((l) =>
-      l.produto_referencia || l.tipo === 'outro'
-        ? l
-        : { ...l, produto_referencia: config[chaveProduto(l.tipo, l.tipo === 'mensalidade' ? l.servico_chave : null)] || null }
-    ),
+    linhas: r.linhas.map((l) => {
+      // O artigo escolhido para o plano manda sempre, também nos pedidos
+      // pendentes que já tinham outro guardado.
+      const doPlano = l.tipo === 'mensalidade' && l.plano_id ? config[chavePlano(l.plano_id)] || null : null
+      if (doPlano) return { ...l, produto_referencia: doPlano }
+      return l.produto_referencia || l.tipo === 'outro' ? l : { ...l, produto_referencia: artigoDaConfig(l, config) }
+    }),
   }
 }
 
@@ -272,7 +294,7 @@ export type DadosParaRascunhoDeVenda = {
   venda: { descricao: string; valor: number; quantidade: number; metodo: string | null; data: string }
   // Voucher: vende-se já o plano, por isso usa o artigo da mensalidade
   // desse serviço. Produto (bar, merchandising…): artigo a escolher.
-  voucher?: { codigo: string; plano: string; servicoChave: string | null } | null
+  voucher?: { codigo: string; plano: string; servicoChave: string | null; planoId?: string | null } | null
   comprador: {
     nome: string | null
     nif: string | null
@@ -296,11 +318,12 @@ export function montarRascunhoDeVenda(d: DadosParaRascunhoDeVenda): RascunhoFatu
     ? {
         tipo: 'mensalidade',
         descricao: `Voucher ${d.voucher.codigo} — ${d.voucher.plano}`,
-        produto_referencia: config[chaveProduto('mensalidade', d.voucher.servicoChave)] || null,
+        produto_referencia: artigoDaConfig({ tipo: 'mensalidade', servico_chave: d.voucher.servicoChave, plano_id: d.voucher.planoId ?? null }, config),
         quantidade: 1,
         preco_com_iva: total,
         iva: IVA_POR_OMISSAO,
         ...(d.voucher.servicoChave ? { servico_chave: d.voucher.servicoChave } : {}),
+        ...(d.voucher.planoId ? { plano_id: d.voucher.planoId } : {}),
       }
     : {
         tipo: 'outro',
@@ -365,6 +388,8 @@ export function rascunhoDoFormulario(fd: FormData): RascunhoFatura {
   const quantidades = lista('linha_quantidade')
   const precos = lista('linha_preco')
   const ivas = lista('linha_iva')
+  const servicos = lista('linha_servico')
+  const planos = lista('linha_plano')
 
   const linhas: LinhaRascunho[] = descricoes.map((descricao, i) => ({
     tipo: (Object.keys(ROTULO_TIPO_LINHA).includes(tipos[i]) ? tipos[i] : 'outro') as TipoLinhaFatura,
@@ -373,6 +398,8 @@ export function rascunhoDoFormulario(fd: FormData): RascunhoFatura {
     quantidade: Number((quantidades[i] || '1').replace(',', '.')) || 0,
     preco_com_iva: arredondar(Number((precos[i] || '0').replace(',', '.')) || 0),
     iva: Number((ivas[i] || String(IVA_POR_OMISSAO)).replace(',', '.')),
+    ...(servicos[i] ? { servico_chave: servicos[i] } : {}),
+    ...(planos[i] ? { plano_id: planos[i] } : {}),
   }))
 
   const tipoDoc = txt('documento_tipo')

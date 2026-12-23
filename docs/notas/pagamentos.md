@@ -172,3 +172,8 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   (migração `20261223150000_…`). Só pedidos pendentes ou com erro; motivo
   "Pagamento anulado: <motivo>". Fatura já emitida não se mexe: a página
   avisa para fazer nota de crédito no ZS Go.
+- Pagamento sem forma de pagamento (23 dez 2026): o cartão da fatura em
+  "Por validar" mostra "Escolher… / Gravar" (`definirMetodoPagamento`).
+  Grava no pagamento (só se estiver vazio; fica na auditoria) e na fatura,
+  com o método do ZS Go das Definições. Vinham do antigo botão de seguro
+  (nota "Pagamento do seguro"), que não pedia método; o registo atual pede.

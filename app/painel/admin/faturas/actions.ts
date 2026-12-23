@@ -113,6 +113,43 @@ export async function rejeitarSelecionadas(formData: FormData) {
 
 // Emite a fatura no ZS Go com os dados do rascunho (tal como estão no
 // formulário). Só corre depois de a Administração carregar em "Emitir".
+// Formas de pagamento que a app guarda num pagamento (as mesmas do registo).
+const METODOS_DO_PAGAMENTO = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
+
+// Pagamentos antigos (ex.: o botão de seguro que havia até 17 dez 2026)
+// ficaram sem forma de pagamento: escolhe-se aqui, grava-se no próprio
+// pagamento (fica na auditoria) e na fatura, com o método do ZS Go certo.
+export async function definirMetodoPagamento(formData: FormData) {
+  await exigirAdmin()
+  const id = String(formData.get('id') ?? '')
+  const metodo = String(formData.get('metodo') ?? '')
+  if (!METODOS_DO_PAGAMENTO.includes(metodo)) voltar(id, { error: 'Escolha a forma de pagamento.' })
+  const supabase = await createClient()
+  const { data: pedido } = await supabase
+    .from('pedidos_fatura')
+    .select('pagamento_id, receita_id, rascunho')
+    .eq('id', id)
+    .in('estado', ['pendente', 'erro'])
+    .maybeSingle()
+  if (!pedido) voltar(id, { error: 'Este pedido já não está por validar.' })
+
+  const origem = pedido.pagamento_id
+    ? supabase.from('pagamentos').update({ metodo }).eq('id', pedido.pagamento_id)
+    : supabase.from('receitas_outras').update({ metodo }).eq('id', pedido.receita_id as string)
+  const { data: mudou, error } = await origem.is('metodo', null).select('id')
+  if (error) voltar(id, { error: error.message })
+  if (!mudou?.length) voltar(id, { error: 'O pagamento já tem forma de pagamento.' })
+
+  const config = await lerConfigFatura(supabase)
+  const antes = pedido.rascunho as RascunhoFatura
+  const rascunho = completarComConfig({ ...antes, documento: { ...antes.documento, metodo } }, config)
+  const erroGuardar = await guardar(id, rascunho)
+  revalidatePath(PAGINA)
+  revalidatePath('/painel/admin', 'layout')
+  if (erroGuardar) voltar(id, { error: erroGuardar })
+  voltar(id, { ver: 'pendentes', ok: `Forma de pagamento gravada: ${metodo}.` })
+}
+
 export async function emitirPedidoFatura(formData: FormData) {
   await exigirAdmin()
   const id = formData.get('id') as string

@@ -32,6 +32,7 @@ import {
   desbloquearPedidoFatura,
   emitirSelecionadas,
   rejeitarSelecionadas,
+  definirMetodoPagamento,
 } from './actions'
 
 // A emissão (ação desta página) fala com o ZS Go: dá-lhe margem.
@@ -290,6 +291,19 @@ export default async function AdminFaturasPage({
                   Atenção: {p.receita ? 'esta venda foi anulada' : 'este pagamento foi anulado'}
                   {p.estado === 'emitida' ? ' depois de a fatura sair: emita uma nota de crédito no ZS Go.' : ' depois do pedido.'}
                 </p>
+              )}
+              {!metodoPago && p.estado !== 'a_emitir' && !anulado && (
+                <form action={definirMetodoPagamento} className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                  <input type="hidden" name="id" value={p.id} />
+                  <span className="font-semibold">Pagamento sem forma de pagamento.</span>
+                  <select name="metodo" required defaultValue="" aria-label="Forma de pagamento" className="rounded-md border border-amber-300 bg-white px-2 py-1 text-xs text-zinc-900">
+                    <option value="" disabled>Escolher…</option>
+                    {['Numerário', 'Multibanco', 'MB Way', 'Transferência'].map((m) => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
+                  <SubmitButton className="rounded-full bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700">Gravar</SubmitButton>
+                </form>
               )}
               {p.estado === 'erro' && p.ultimo_erro && (
                 <p className="mt-2 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-xs text-red-700 dark:text-red-300">Última tentativa falhou: {p.ultimo_erro}</p>

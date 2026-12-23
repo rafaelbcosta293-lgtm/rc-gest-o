@@ -4,7 +4,7 @@ import type { Avaliacao, Perfil } from '@/lib/supabase/database.types'
 import SubmitButton from '@/components/SubmitButton'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 import { hojeEmLisboa } from '@/lib/data/hoje'
-import { calcularDerivados } from '@/lib/data/avaliacoes'
+import { alturaEmCm, alturaEmMetros, calcularDerivados } from '@/lib/data/avaliacoes'
 import { idadeEm } from '@/lib/data/aniversarios'
 import { useState } from 'react'
 
@@ -152,7 +152,22 @@ export default function AvaliacaoForm({
             ))}
           </select>
         </div>
-        <Campo id="altura_cm" label="Altura (cm)" defaultValue={avaliacao?.altura_cm ?? alturaSugerida} aoMudar={setAltura} />
+        <div className="flex flex-col gap-1">
+          <label htmlFor="altura_cm" className={labelCls}>
+            Altura (m)
+          </label>
+          <input
+            id="altura_cm"
+            name="altura_cm"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="ex.: 1,65"
+            defaultValue={alturaEmMetros(avaliacao?.altura_cm ?? alturaSugerida)}
+            onInput={(e) => setAltura(alturaEmCm(e.currentTarget.value))}
+            className={inputCls}
+          />
+        </div>
         <Calculado
           label="Idade"
           valor={idade != null ? `${idade} anos` : '—'}

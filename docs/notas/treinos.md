@@ -48,6 +48,13 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - Avaliação física: idade do cliente no cabeçalho e no formulário (na data
   da avaliação) e "Evolução" com um gráfico por medida
   (`components/GraficoAvaliacao.tsx`), a partir de 2 avaliações.
+- Altura em metros (23 de dezembro de 2026): o campo aceita "1,63" ou
+  "1.63" e guarda em centímetros (`alturaEmCm` em `lib/data/avaliacoes.ts`);
+  quem escrever "163" também fica certo. Os outros números aceitam vírgula.
+- "Nova avaliação" (página `/nova`, usada na 1.ª avaliação e na Agenda)
+  guarda como a janela (`FormNovaAvaliacao.tsx`): erro ou demora de 20 s
+  mostram mensagem em vez de ficar em "A guardar…". O aviso de "alterações
+  por guardar" limpa-se ao enviar o formulário.
 
 ## Data de saída dos clientes (21 de dezembro de 2026)
 

@@ -2,8 +2,7 @@ import Link from '@/components/LinkRapido'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug, getEquipaDoEstudio } from '@/lib/data/estudios'
-import { criarAvaliacao } from '../../actions'
-import AvaliacaoForm from '../../AvaliacaoForm'
+import FormNovaAvaliacao from '../../FormNovaAvaliacao'
 import { ArrowLeft } from 'lucide-react'
 import { dadosQuemFez } from '@/lib/data/quemFez'
 
@@ -52,7 +51,7 @@ export default async function NovaAvaliacaoPage({
       </h1>
       <p className="mt-1 text-sm text-muted">{cliente.nome}</p>
 
-      <AvaliacaoForm
+      <FormNovaAvaliacao
         estudioSlug={slug}
         clienteId={clienteId}
         pts={pts}
@@ -60,7 +59,6 @@ export default async function NovaAvaliacaoPage({
         alturaSugerida={ultima?.altura_cm ?? null}
         dataSugerida={dataDoEvento && /^\d{4}-\d{2}-\d{2}$/.test(dataDoEvento) ? dataDoEvento : null}
         ptSugerido={ptDoEvento ?? euId}
-        action={criarAvaliacao}
         error={error}
       />
     </div>

@@ -76,11 +76,22 @@ export function useAvisoSairSemGuardar(opcoes: { aoTentarSair?: (href: string) =
       }
     }
 
+    // Ao enviar o formulário, o que lá está vai ser guardado: deixa de
+    // haver alterações por guardar. Sem isto, se o Next tiver de recarregar
+    // a página depois de guardar, o aviso de saída prende o botão em
+    // "A guardar…".
+    function aoEnviar() {
+      sujoRef.current = false
+      setSujo(false)
+    }
+
     window.addEventListener('beforeunload', aoFechar)
     document.addEventListener('click', aoClicar, true)
+    document.addEventListener('submit', aoEnviar, true)
     return () => {
       window.removeEventListener('beforeunload', aoFechar)
       document.removeEventListener('click', aoClicar, true)
+      document.removeEventListener('submit', aoEnviar, true)
     }
   }, [])
 

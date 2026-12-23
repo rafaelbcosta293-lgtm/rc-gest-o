@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getEquipaDoEstudio, getEstudioPorSlug } from '@/lib/data/estudios'
 import { semSair, type ResultadoSemSair } from '@/lib/acoes/semSair'
 import type { Avaliacao, Perfil } from '@/lib/supabase/database.types'
+import { alturaEmCm, lerNumero } from '@/lib/data/avaliacoes'
 
 function campoOuNull(formData: FormData, nome: string) {
   const v = formData.get(nome)
@@ -16,8 +17,7 @@ function campoOuNull(formData: FormData, nome: string) {
 function numeroOuNull(formData: FormData, nome: string) {
   const v = campoOuNull(formData, nome)
   if (v === null) return null
-  const n = Number(v)
-  return Number.isFinite(n) ? n : null
+  return lerNumero(v)
 }
 
 // error.message sozinho (ex.: "numeric field overflow") não diz qual
@@ -36,7 +36,7 @@ function camposComuns(formData: FormData) {
     data: formData.get('data') as string,
     pt_id: campoOuNull(formData, 'pt_id'),
     peso_kg: numeroOuNull(formData, 'peso_kg'),
-    altura_cm: numeroOuNull(formData, 'altura_cm'),
+    altura_cm: alturaEmCm(campoOuNull(formData, 'altura_cm')),
     massa_gorda_pct: numeroOuNull(formData, 'massa_gorda_pct'),
     massa_muscular_kg: numeroOuNull(formData, 'massa_muscular_kg'),
     gordura_visceral: numeroOuNull(formData, 'gordura_visceral'),

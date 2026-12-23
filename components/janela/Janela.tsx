@@ -101,7 +101,13 @@ export function ProvedorJanela<D>({
     setErro(null)
     const aCriar = aberta?.alvo == null
     iniciarGuarda(async () => {
-      const r = await guardar(formData)
+      let r: Awaited<ReturnType<typeof guardar>>
+      try {
+        r = await guardar(formData)
+      } catch {
+        setErro('Não foi possível guardar. Verifique a ligação e tente outra vez.')
+        return
+      }
       if (r.erro) setErro(r.erro)
       else {
         fechar()
@@ -236,7 +242,13 @@ export function JanelaServidor({
     const formData = botao instanceof HTMLElement ? new FormData(form, botao) : new FormData(form)
     setErro(null)
     iniciarGuarda(async () => {
-      const r = await guardar(formData)
+      let r: Awaited<ReturnType<typeof guardar>>
+      try {
+        r = await guardar(formData)
+      } catch {
+        setErro('Não foi possível guardar. Verifique a ligação e tente outra vez.')
+        return
+      }
       if (r.erro) setErro(r.erro)
       else {
         router.replace(fecharHref, { scroll: false })

@@ -272,3 +272,11 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   nomes abre num portal no corpo da página (fixa, opaca, por cima de
   tudo; sobe se não couber em baixo). Dentro do cartão dos Alertas era
   cortada e só se via o primeiro nome. Os nomes submetem pelo `form=`.
+- Filtros das listas (23 dez 2026): peça comum
+  `components/filtros/FiltrosEscolha.tsx` (pesquisa + listas com caixas,
+  várias escolhas por categoria; vazio = todas; filtra no ecrã). Listas
+  em componentes de cliente usam `Multi` + `passaFiltro`; listas feitas no
+  servidor usam `FiltrosDaLista` com `data-lista`, `data-linha`,
+  `data-pesquisa`, `data-f-<chave>` e `data-bloco` (esconde o bloco vazio).
+  Está em: Pagamentos e Vouchers (Administração), Clientes, Lista de leads,
+  Faturação (Emitidas e Rejeitadas) e Despesas.

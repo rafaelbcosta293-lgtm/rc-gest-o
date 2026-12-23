@@ -22,6 +22,7 @@ import { completarComConfig, normalizarNif, totalRascunho, type EstadoPedidoFatu
 import FaturaEditor from './FaturaEditor'
 import { normalizarTexto } from '@/lib/texto'
 import FiltrosFaturas from './FiltrosFaturas'
+import { FiltrosDaLista } from '@/components/filtros/FiltrosEscolha'
 import { filtrosDoEndereco, opcoesDeFiltro, passaFiltros, type DadosFiltro, type Filtros } from '@/lib/data/filtrosFaturas'
 import EmitirSelecionadas, { CaixaSelecao } from './EmitirSelecionadas'
 import SincronizarNifs from './SincronizarNifs'
@@ -129,6 +130,32 @@ export default async function AdminFaturasPage({
   const opcoes = opcoesDeFiltro(todosPedidos.map(dadosFiltro))
   const pedidos = todosPedidos.filter((p) => passaFiltros(dadosFiltro(p), filtros))
   const nPendentes = contagens?.length ?? 0
+  // Emitidas e Rejeitadas: filtros no ecrã (escolhas múltiplas), com os
+  // mesmos dados das "Por validar".
+  const nomeMesFiltro = (m: string | null) =>
+    m ? new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)) - 1, 1).toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' }) : 'Sem data'
+  const nomeEstudioFiltro = new Map(estudios.map((e) => [e.id, e.nome]))
+  const valoresFiltroDaLista = (p: PedidoRow) => {
+    const d = dadosFiltro(p)
+    return {
+      metodo: d.metodo ?? 'Sem método',
+      pack: d.pack ?? 'Sem pack',
+      mes: nomeMesFiltro(d.mes),
+      estudio: nomeEstudioFiltro.get(d.estudioId ?? -1) ?? '—',
+      nif: d.semNif ? 'Sem contribuinte' : 'Com contribuinte',
+    }
+  }
+  const gruposDaLista = (() => {
+    const v = todosPedidos.map(valoresFiltroDaLista)
+    const de = (k: keyof (typeof v)[number]) => [...new Set(v.map((x) => x[k]))].sort((a, b) => a.localeCompare(b, 'pt')).map((x) => ({ valor: x, nome: x }))
+    return [
+      { chave: 'metodo', rotulo: 'Pagamento', opcoes: de('metodo') },
+      { chave: 'pack', rotulo: 'Pack', opcoes: de('pack') },
+      ...(estudios.length > 1 ? [{ chave: 'estudio', rotulo: 'Estúdio', opcoes: de('estudio') }] : []),
+      { chave: 'mes', rotulo: 'Mês', opcoes: de('mes') },
+      { chave: 'nif', rotulo: 'Contribuinte', opcoes: de('nif') },
+    ]
+  })()
 
   // Artigos e métodos de pagamento vêm do ZS Go — só são precisos para
   // editar pedidos por validar. Se a ligação falhar, o editor continua a
@@ -185,6 +212,10 @@ export default async function AdminFaturasPage({
         />
       )}
 
+      {separador.chave !== 'pendentes' && todosPedidos.length > 0 && (
+        <FiltrosDaLista lista="faturas" grupos={gruposDaLista} procurar="Procurar nome, NIF, número…" />
+      )}
+
       {todosPedidos.length > 0 && pedidos.length === 0 && (
         <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">Nenhuma fatura com estes filtros.</div>
       )}
@@ -195,7 +226,7 @@ export default async function AdminFaturasPage({
         </div>
       )}
 
-      <div className="mt-6 flex flex-col gap-3">
+      <div data-lista="faturas" className="mt-6 flex flex-col gap-3">
         {pedidos.map((p) => {
           const r = p.rascunho ? completarComConfig(p.rascunho, configMetodos) : p.rascunho
           const valorPago = Number(p.pagamento?.valor ?? p.receita?.valor ?? 0)
@@ -272,7 +303,9 @@ export default async function AdminFaturasPage({
             <div
               key={p.id}
               id={`pedido-${p.id}`}
-              data-pesquisa={textoPesquisa}
+              data-pesquisa={`${textoPesquisa} ${p.zsgo_numero ?? ''}`}
+              data-linha
+              {...Object.fromEntries(Object.entries(valoresFiltroDaLista(p)).map(([k, v]) => [`data-f-${k}`, v]))}
               className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card"
             >
               {p.estado === 'a_emitir' ? (

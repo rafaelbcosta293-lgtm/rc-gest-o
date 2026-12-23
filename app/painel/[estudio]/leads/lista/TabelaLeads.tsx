@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { Multi, opcoesDe } from '@/components/filtros/FiltrosEscolha'
 import { useRouter } from 'next/navigation'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { ESTADOS_LEAD } from '@/lib/data/constantes'
@@ -90,22 +91,29 @@ export default function TabelaLeads({
   const router = useRouter()
   const hoje = hojeEmLisboa()
   const [busca, setBusca] = usePesquisaGuardada('pesquisa-lista-leads')
-  const [estado, setEstado] = useState(estadoInicial)
-  const [responsavel, setResponsavel] = useState('')
-  const [canal, setCanal] = useState('')
-  const [temperatura, setTemperatura] = useState('')
+  // Cada filtro aceita várias escolhas (vazio = todos). "abertas" no
+  // endereço = todos os estados menos Ganha e Perdida.
+  const [estado, setEstado] = useState<string[]>(() =>
+    estadoInicial === 'abertas' ? ESTADOS.filter((e) => e !== 'Ganha' && e !== 'Perdida') : estadoInicial ? [estadoInicial] : []
+  )
+  const [responsavel, setResponsavel] = useState<string[]>([])
+  const [canal, setCanal] = useState<string[]>([])
+  const [temperatura, setTemperatura] = useState<string[]>([])
+  const [interesse, setInteresse] = useState<string[]>([])
   const [ordem, setOrdem] = useState<{ chave: Chave; asc: boolean }>({ chave: 'entrada', asc: false })
 
-  const canais = useMemo(() => [...new Set(linhas.map((l) => l.canal).filter((c): c is string => !!c))].sort(), [linhas])
+  const canais = useMemo(() => opcoesDe(linhas.map((l) => l.canal), 'Sem origem'), [linhas])
+  const interesses = useMemo(() => opcoesDe(linhas.map((l) => l.modalidade_interesse), 'Sem interesse'), [linhas])
 
   const visiveis = useMemo(() => {
     const termo = busca.trim().toLowerCase()
     const digitos = termo.replace(/\D/g, '')
     const filtradas = linhas.filter((l) => {
-      if (estado === 'abertas' ? l.estado === 'Ganha' || l.estado === 'Perdida' : estado && l.estado !== estado) return false
-      if (responsavel && l.responsavel_id !== responsavel) return false
-      if (canal && l.canal !== canal) return false
-      if (temperatura && (l.temperatura ?? 'Morna') !== temperatura) return false
+      if (estado.length && !estado.includes(l.estado)) return false
+      if (responsavel.length && !responsavel.includes(l.responsavel_id ?? '')) return false
+      if (canal.length && !canal.includes(l.canal?.trim() || 'Sem origem')) return false
+      if (temperatura.length && !temperatura.includes(l.temperatura ?? 'Morna')) return false
+      if (interesse.length && !interesse.includes(l.modalidade_interesse?.trim() || 'Sem interesse')) return false
       if (!termo) return true
       return (
         l.nome.toLowerCase().includes(termo) ||
@@ -123,47 +131,44 @@ export default function TabelaLeads({
       const r = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), 'pt')
       return ordem.asc ? r : -r
     })
-  }, [linhas, busca, estado, responsavel, canal, temperatura, ordem])
+  }, [linhas, busca, estado, responsavel, canal, temperatura, interesse, ordem])
 
   function ordenar(chave: Chave) {
     setOrdem((o) => (o.chave === chave ? { chave, asc: !o.asc } : { chave, asc: chave === 'nome' }))
   }
 
-  const select = 'rounded-lg border border-border-subtle bg-surface px-2.5 py-2 text-sm outline-none focus:border-brand'
 
   return (
     <div className="mt-5">
       <div className="flex flex-wrap items-center gap-2">
         <CampoPesquisa valor={busca} aoMudar={setBusca} placeholder="Nome, telefone ou email…" className="min-w-[200px] flex-1" />
-        <select value={estado} onChange={(e) => setEstado(e.target.value)} className={select} aria-label="Estado">
-          <option value="">Todos os estados</option>
-          <option value="abertas">Só em aberto</option>
-          {ESTADOS.map((e) => (
-            <option key={e} value={e}>
-              {e}
-            </option>
-          ))}
-        </select>
-        <select value={temperatura} onChange={(e) => setTemperatura(e.target.value)} className={select} aria-label="Temperatura">
-          <option value="">Todas as temperaturas</option>
-          <option>Quente</option>
-          <option>Morna</option>
-          <option>Fria</option>
-        </select>
-        <select value={canal} onChange={(e) => setCanal(e.target.value)} className={select} aria-label="Origem">
-          <option value="">Todas as origens</option>
-          {canais.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <select value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className={select} aria-label="Responsável">
-          <option value="">Todos os responsáveis</option>
-          {pts.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.nome}
-            </option>
-          ))}
-        </select>
+        <div className="relative z-30 flex flex-wrap items-center gap-1.5">
+          <Multi rotulo="Estado" opcoes={ESTADOS.map((e) => ({ valor: e, nome: e }))} escolhidos={estado} mudar={setEstado} />
+          <Multi rotulo="Temperatura" opcoes={['Quente', 'Morna', 'Fria'].map((t) => ({ valor: t, nome: t }))} escolhidos={temperatura} mudar={setTemperatura} />
+          {canais.length > 1 && <Multi rotulo="Origem" opcoes={canais} escolhidos={canal} mudar={setCanal} />}
+          {interesses.length > 1 && <Multi rotulo="Interesse" opcoes={interesses} escolhidos={interesse} mudar={setInteresse} />}
+          <Multi
+            rotulo="Responsável"
+            opcoes={[...pts.map((p) => ({ valor: p.id, nome: p.nome })), { valor: '', nome: 'Sem responsável' }]}
+            escolhidos={responsavel}
+            mudar={setResponsavel}
+          />
+          {[estado, temperatura, canal, interesse, responsavel].some((x) => x.length) && (
+            <button
+              type="button"
+              onClick={() => {
+                setEstado([])
+                setTemperatura([])
+                setCanal([])
+                setInteresse([])
+                setResponsavel([])
+              }}
+              className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-foreground"
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
         <ExportarCsvButton
           className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm font-medium hover:bg-foreground/[.05] disabled:opacity-50"
           colunas={COLUNAS.map((c) => ({ chave: c.chave, label: c.label }))}

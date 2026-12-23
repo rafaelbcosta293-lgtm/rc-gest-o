@@ -15,6 +15,7 @@ import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/B
 import PortaSenha from '@/components/PortaSenha'
 import { desbloquearAdmin } from '../actions'
 import Ajuda from '@/components/Ajuda'
+import { FiltrosDaLista, opcoesDe } from '@/components/filtros/FiltrosEscolha'
 
 const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
 
@@ -43,6 +44,8 @@ type Linha = {
   cliente: { id: string; nome: string } | null
   quem: { nome: string } | null
 }
+
+const NOME_ESTADO: Record<string, string> = { por_usar: 'Por usar', usado: 'Usado', anulado: 'Anulado', expirado: 'Expirado' }
 
 const FILTROS = [
   ['todos', 'Todos'],
@@ -175,7 +178,19 @@ export default async function AdminVouchersPage({
             : 'Nenhum voucher neste filtro.'}
         </div>
       ) : (
-        <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle shadow-card">
+        <>
+        <FiltrosDaLista
+          lista="vouchers"
+          procurar="Procurar código, nome, telefone…"
+          className="mt-3"
+          grupos={[
+            { chave: 'vale', rotulo: 'Vale', opcoes: opcoesDe(daLista.map((v) => v.plano?.nome ?? '—')) },
+            { chave: 'metodo', rotulo: 'Pagamento', opcoes: opcoesDe(daLista.map((v) => v.metodo)) },
+            { chave: 'estado', rotulo: 'Estado', opcoes: opcoesDe(daLista.map((v) => NOME_ESTADO[v.estado] ?? v.estado)) },
+            ...(estudios.length > 1 ? [{ chave: 'estudio', rotulo: 'Estúdio', opcoes: opcoesDe(daLista.map((v) => estudioPorId.get(v.estudio_id)?.nome ?? '—')) }] : []),
+          ]}
+        />
+        <div data-lista="vouchers" className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle shadow-card">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
               <tr className="border-b border-border-subtle bg-border-subtle/40 text-left text-xs font-semibold uppercase tracking-wider text-muted">
@@ -192,7 +207,15 @@ export default async function AdminVouchersPage({
               {daLista.map((v) => {
                 const est = estudioPorId.get(v.estudio_id)
                 return (
-                  <tr key={v.id} className={`border-t border-border-subtle bg-surface first:border-t-0 ${v.estado === 'anulado' ? 'opacity-60' : ''}`}>
+                  <tr
+                    key={v.id}
+                    data-linha
+                    data-pesquisa={[v.codigo, v.plano?.nome, v.comprador_nome, v.comprador_telefone, v.beneficiario_nome, v.cliente?.nome, v.nota].filter(Boolean).join(' ')}
+                    data-f-vale={v.plano?.nome ?? '—'}
+                    data-f-metodo={v.metodo || 'Sem valor'}
+                    data-f-estado={NOME_ESTADO[v.estado] ?? v.estado}
+                    data-f-estudio={est?.nome ?? '—'}
+                    className={`border-t border-border-subtle bg-surface first:border-t-0 ${v.estado === 'anulado' ? 'opacity-60' : ''}`}>
                     <td className="px-4 py-3 font-mono font-semibold text-foreground">
                       {v.codigo}
                       {estudios.length > 1 && est && (
@@ -244,6 +267,7 @@ export default async function AdminVouchersPage({
             </tbody>
           </table>
         </div>
+        </>
       )}
 
       <Ajuda className="mt-4">

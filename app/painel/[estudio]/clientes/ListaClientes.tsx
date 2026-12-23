@@ -7,6 +7,18 @@ import { normalizarTexto } from '@/lib/texto'
 import EditarClienteModal, { type ClienteEdicao } from './EditarClienteModal'
 import type { EstadoCliente, GeneroCliente } from '@/lib/supabase/database.types'
 import { usePesquisaGuardada } from '@/lib/navegacao/usePesquisaGuardada'
+import { Multi, opcoesDe, passaFiltro, type ValoresFiltro } from '@/components/filtros/FiltrosEscolha'
+
+// Valores de cada cliente para os filtros de escolha múltipla.
+function valoresDoCliente(l: LinhaCliente) {
+  return {
+    estado: l.estadoLabel,
+    pagamento: l.pagamentoEmDia === null ? 'Sem pagamentos' : l.pagamentoEmDia ? 'Em dia' : 'Em atraso',
+    frequencia: l.frequenciaSemanal ? `${l.frequenciaSemanal}× por semana` : 'Sem frequência',
+    genero: l.genero ?? 'Sem género',
+    nif: l.nif?.trim() ? 'Com contribuinte' : 'Sem contribuinte',
+  }
+}
 
 export type LinhaCliente = {
   id: string
@@ -53,16 +65,29 @@ export default function ListaClientes({
 }) {
   const [filtro, setFiltro] = usePesquisaGuardada()
   const [editando, setEditando] = useState<ClienteEdicao | null>(null)
+  const [escolhas, setEscolhas] = useState<ValoresFiltro>({})
+  const grupos = useMemo(() => {
+    const v = linhas.map(valoresDoCliente)
+    return [
+      { chave: 'estado', rotulo: 'Estado', opcoes: opcoesDe(v.map((x) => x.estado)) },
+      { chave: 'pagamento', rotulo: 'Pagamento', opcoes: opcoesDe(v.map((x) => x.pagamento)) },
+      { chave: 'frequencia', rotulo: 'Frequência', opcoes: opcoesDe(v.map((x) => x.frequencia)) },
+      { chave: 'genero', rotulo: 'Género', opcoes: opcoesDe(v.map((x) => x.genero)) },
+      { chave: 'nif', rotulo: 'Contribuinte', opcoes: opcoesDe(v.map((x) => x.nif)) },
+    ].filter((g) => g.opcoes.length > 1)
+  }, [linhas])
+  const comEscolhas = Object.values(escolhas).some((x) => x.length > 0)
 
   const linhasFiltradas = useMemo(() => {
-    if (!filtro) return linhas
+    const base = linhas.filter((l) => passaFiltro(escolhas, [], valoresDoCliente(l), ''))
+    if (!filtro) return base
     const alvo = normalizarTexto(filtro)
-    return linhas.filter(
+    return base.filter(
       (l) =>
         normalizarTexto(l.nome).includes(alvo) ||
         (l.numeroSocio && normalizarTexto(l.numeroSocio).includes(alvo))
     )
-  }, [linhas, filtro])
+  }, [linhas, filtro, escolhas])
 
   return (
     <>
@@ -84,6 +109,27 @@ export default function ListaClientes({
           </div>
           {filtros}
         </div>
+        {grupos.length > 0 && (
+          <div className="barra-linha relative z-30 flex flex-wrap items-center gap-1.5">
+            {grupos.map((g) => (
+              <Multi
+                key={g.chave}
+                rotulo={g.rotulo}
+                opcoes={g.opcoes}
+                escolhidos={escolhas[g.chave] ?? []}
+                mudar={(n) => setEscolhas((a) => ({ ...a, [g.chave]: n }))}
+              />
+            ))}
+            {comEscolhas && (
+              <button type="button" onClick={() => setEscolhas({})} className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-foreground">
+                Limpar filtros
+              </button>
+            )}
+            <span className="ml-auto text-xs tabular-nums text-muted">
+              {linhasFiltradas.length} de {linhas.length}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="mt-3 flex flex-col overflow-hidden rounded-2xl border border-border-subtle shadow-card">

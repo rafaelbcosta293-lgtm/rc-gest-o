@@ -2,6 +2,7 @@ import { carregarCustosPorLead, custoPorLeadDoMes, explicarCustoPorLead, MIN_LEA
 import CampoServico from '@/components/CampoServico'
 import { carregarServicos } from '@/lib/data/servicos'
 import { IrComBotaoDireito, JanelaServidor } from '@/components/janela/Janela'
+import { FiltrosDaLista, opcoesDe } from '@/components/filtros/FiltrosEscolha'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraPeriodo } from '@/components/Barra'
 import { ReceiptText } from 'lucide-react'
@@ -16,6 +17,7 @@ import {
   balancoMes,
   dataNoMes,
   estadoDespesa,
+  ROTULO_ESTADO,
   gerarDespesasRecorrentes,
   hojeEmLisboa,
   listarAvisosDespesas,
@@ -255,9 +257,20 @@ export default async function DespesasPage({
 
       {/* Lista */}
       <TituloSeccao cor="azul">Despesas de {nomeMes(mes)}</TituloSeccao>
-      <div className="mt-2 flex flex-col gap-4">
+      <FiltrosDaLista
+        lista="despesas"
+        procurar="Procurar descrição, fornecedor…"
+        className="mt-2"
+        grupos={[
+          { chave: 'categoria', rotulo: 'Categoria', opcoes: opcoesDe(linhas.map((d) => d.categoria)) },
+          { chave: 'estado', rotulo: 'Estado', opcoes: opcoesDe(linhas.map((d) => (d.categoria === CATEGORIA_AJUSTE ? 'Acerto' : ROTULO_ESTADO[estadoDespesa(d, hoje)]))) },
+          { chave: 'tipo', rotulo: 'Tipo', opcoes: opcoesDe(linhas.map((d) => (d.recorrente_id ? 'Recorrente' : 'Pontual'))) },
+          ...(variosEstudios ? [{ chave: 'estudio', rotulo: 'Estúdio', opcoes: opcoesDe(linhas.map((d) => nomeEstudio.get(d.estudio_id) ?? '—')) }] : []),
+        ]}
+      />
+      <div data-lista="despesas" className="mt-2 flex flex-col gap-4">
         {balanco.porCategoria.map(({ categoria, total }) => (
-          <div key={categoria} className="rounded-xl border border-border-subtle bg-surface">
+          <div key={categoria} data-bloco className="rounded-xl border border-border-subtle bg-surface">
             <div className="flex items-center justify-between border-b border-border-subtle px-4 py-2">
               <p className="text-sm font-bold text-foreground">{categoria}</p>
               <p className="font-mono text-sm font-bold text-foreground">{eur(total)}</p>
@@ -271,6 +284,14 @@ export default async function DespesasPage({
                     key={d.id}
                     href={`${aqui}&editar=${d.id}`}
                     title={fixa ? '' : 'Botão direito do rato: editar'}
+                    dados={{
+                      'data-linha': '',
+                      'data-pesquisa': [d.categoria, d.subcategoria, d.descricao].filter(Boolean).join(' '),
+                      'data-f-categoria': d.categoria,
+                      'data-f-estado': fixa ? 'Acerto' : ROTULO_ESTADO[estado],
+                      'data-f-tipo': d.recorrente_id ? 'Recorrente' : 'Pontual',
+                      'data-f-estudio': nomeEstudio.get(d.estudio_id) ?? '—',
+                    }}
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border-subtle/60 px-4 py-2 text-sm last:border-0"
                   >
                     <span className="w-20 shrink-0 font-mono text-xs text-muted">{dataPt(vencimentoDe(d))}</span>

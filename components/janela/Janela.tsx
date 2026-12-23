@@ -275,9 +275,12 @@ export function IrComBotaoDireito({
   como: Elemento = 'li',
   className,
   title = 'Botão direito do rato: editar',
+  dados,
   children,
 }: {
   href: string
+  // Atributos data-* (ex.: para os filtros da lista).
+  dados?: Record<string, string>
   como?: 'div' | 'li' | 'span' | 'tr'
   className?: string
   title?: string
@@ -286,6 +289,7 @@ export function IrComBotaoDireito({
   const router = useRouter()
   return (
     <Elemento
+      {...dados}
       className={className}
       title={title}
       onContextMenu={(e: React.MouseEvent) => {

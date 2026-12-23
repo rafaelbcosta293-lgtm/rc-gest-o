@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Euro, Gift, ShieldCheck, UserPlus } from 'lucide-react'
 import StatCard from '@/components/StatCard'
+import { Multi, opcoesDe, passaFiltro, type ValoresFiltro } from '@/components/filtros/FiltrosEscolha'
 import BarrasPessoas from '@/components/painel/BarrasPessoas'
 import { fmt } from '@/lib/data/presencas'
 import { corEstudio } from '@/lib/data/constantes'
@@ -58,10 +59,32 @@ export default function ListaPagamentosMes({
   // passam a ser só das mensalidades pagas com um voucher (a 0 €: o
   // dinheiro contou no dia em que o voucher foi vendido).
   const [soVouchers, setSoVouchers] = useState(false)
+  // Escolhas múltiplas por forma de pagamento, pack, estúdio e taxas.
+  const [escolhas, setEscolhas] = useState<ValoresFiltro>({})
+  const valoresDe = (l: LinhaPagamentoMes) => ({
+    metodo: l.metodo ?? 'Sem método',
+    plano: l.plano?.trim() || 'Sem plano',
+    estudio: l.estudioNome ?? '—',
+    taxas: [l.incluiInscricao ? 'Com inscrição' : 'Sem inscrição', l.incluiSeguro ? 'Com seguro' : 'Sem seguro'],
+  })
+  const grupos = useMemo(
+    () =>
+      [
+        { chave: 'metodo', rotulo: 'Pagamento', opcoes: opcoesDe(linhas.map((l) => l.metodo ?? 'Sem método')) },
+        { chave: 'plano', rotulo: 'Pack', opcoes: opcoesDe(linhas.map((l) => l.plano?.trim() || 'Sem plano')) },
+        ...(mostrarEstudio ? [{ chave: 'estudio', rotulo: 'Estúdio', opcoes: opcoesDe(linhas.map((l) => l.estudioNome ?? '—')) }] : []),
+        {
+          chave: 'taxas',
+          rotulo: 'Taxas',
+          opcoes: ['Com inscrição', 'Sem inscrição', 'Com seguro', 'Sem seguro'].map((v) => ({ valor: v, nome: v })),
+        },
+      ].filter((g) => g.opcoes.length > 1),
+    [linhas, mostrarEstudio]
+  )
 
   const linhasFiltradas = useMemo(() => {
     const alvo = filtro ? normalizarTexto(filtro) : null
-    const base = soVouchers ? linhas.filter((l) => l.voucher) : linhas
+    const base = (soVouchers ? linhas.filter((l) => l.voucher) : linhas).filter((l) => passaFiltro(escolhas, [], valoresDe(l), ''))
     const filtradas = alvo ? base.filter((l) => normalizarTexto(l.nome).includes(alvo)) : base
     return [...filtradas].sort((a, b) => {
       const cmp =
@@ -70,7 +93,7 @@ export default function ListaPagamentosMes({
           : a.dataPagamento.localeCompare(b.dataPagamento)
       return direcao === 'asc' ? cmp : -cmp
     })
-  }, [linhas, filtro, campo, direcao, soVouchers])
+  }, [linhas, filtro, campo, direcao, soVouchers, escolhas])
 
   // Resumo do mês: sempre sobre o que está filtrado (procurar por um
   // nome também restringe o resumo a essa pessoa) — não sobre a lista
@@ -157,6 +180,27 @@ export default function ListaPagamentosMes({
               : 'Mais antigos'}
         </button>
       </div>
+      {grupos.length > 0 && (
+        <div className="relative z-30 mt-2 flex flex-wrap items-center gap-1.5">
+          {grupos.map((g) => (
+            <Multi
+              key={g.chave}
+              rotulo={g.rotulo}
+              opcoes={g.opcoes}
+              escolhidos={escolhas[g.chave] ?? []}
+              mudar={(n) => setEscolhas((a) => ({ ...a, [g.chave]: n }))}
+            />
+          ))}
+          {Object.values(escolhas).some((v) => v.length) && (
+            <button type="button" onClick={() => setEscolhas({})} className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-foreground">
+              Limpar filtros
+            </button>
+          )}
+          <span className="ml-auto text-xs tabular-nums text-muted">
+            {linhasFiltradas.length} de {linhas.length}
+          </span>
+        </div>
+      )}
 
       {linhasFiltradas.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">

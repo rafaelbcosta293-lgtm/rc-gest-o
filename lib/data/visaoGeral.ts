@@ -1,17 +1,16 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Estudio } from '@/lib/supabase/database.types'
 import { carregarReceitas } from '@/lib/data/receita'
-import { carregarDespesas } from '@/lib/data/cargaFinanceira'
 import { ultimosMeses } from '@/lib/data/financeiro'
 import { contarLeadsParaHoje, contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
 import { contarTarefasUrgentes } from '@/lib/data/tarefas'
-import { calcularMetricasFunil, type HistoricoEtapaLinha } from '@/lib/data/funil'
+import { type HistoricoEtapaLinha } from '@/lib/data/funil'
 
 // Visão geral da Administração (pedido do dono, 21 dez 2026, a partir do
 // seu guia visual): os números do estúdio escolhido comparados com o
-// período anterior, a receita e as despesas de 12 meses, o que pede
-// ação hoje, o funil das leads, a ocupação por hora e as mensalidades
-// em dia. Um estúdio de cada vez — Fátima e Leiria nunca se somam.
+// período anterior, o que pede ação hoje e as mensalidades em dia. Os
+// gráficos (receita e despesas, funil, ocupação) ficam só na Análise
+// (pedido de 24 dez 2026: não repetir nos dois sítios). Um estúdio de cada vez — Fátima e Leiria nunca se somam.
 
 export type Periodo = 'mes' | 'trimestre' | 'ano'
 export const PERIODOS: { id: Periodo; rotulo: string }[] = [
@@ -157,19 +156,10 @@ export type VisaoGeral = {
   clientesAtivos: Kpi
   leads: Kpi
   emAtraso: number
-  meses: string[]
-  receitaMensal: number[]
-  despesaMensal: number[]
   paraHoje: ItemHoje[]
-  funil: EtapaFunil[]
-  conversao: number | null
-  horasPrimeiroContacto: number | null
-  ocupacao: number[][]
   mensalidades: { emDia: number; total: number }
 }
 
-const JANELA_FUNIL = 90
-const JANELA_OCUPACAO = 28
 
 export async function carregarVisaoGeral(
   supabase: SupabaseClient,
@@ -181,13 +171,10 @@ export async function carregarVisaoGeral(
   const meses = ultimosMeses(hoje, 12)
   const inicioDados = [intervalo.deAnterior, `${meses[0]}-01`].sort()[0]
   const amanha = somarDiasISO(hoje, 1)
-  const inicioFunil = somarDiasISO(hoje, -JANELA_FUNIL)
-  const inicioOcupacao = somarDiasISO(hoje, -JANELA_OCUPACAO)
   const id = estudio.id
 
   const [
     receitas,
-    despesas,
     { count: ativosAgora },
     { data: fotos },
     { data: leadsData },
@@ -196,13 +183,10 @@ export async function carregarVisaoGeral(
     tarefas,
     { data: semInstrutorData },
     { data: alertasData },
-    { data: eventosData },
-    { data: aulasData },
     { count: naoInativos },
     { data: primeiraLeadData },
   ] = await Promise.all([
     carregarReceitas(supabase, { de: inicioDados, ateExclusivo: amanha, estudioIds: [id] }),
-    carregarDespesas(supabase, new Set([id])),
     supabase.from('clientes').select('id', { count: 'exact', head: true }).eq('estudio_id', id).eq('estado', 'Ativo').eq('cliente_pt', true).eq('teste', false),
     // Clientes ativos dia a dia (fotografia gravada todas as noites desde
     // 31 out 2026): dá a linha e o valor no início do período.
@@ -213,16 +197,6 @@ export async function carregarVisaoGeral(
     contarTarefasUrgentes(supabase, hoje, id),
     supabase.from('agenda_eventos').select('id, grupo_id').eq('estudio_id', id).eq('data', hoje).eq('tipo', 'Treino').neq('estado', 'Cancelado').is('pt_id', null),
     supabase.from('alerts').select('regra_chave, estado').eq('estudio_id', id).neq('estado', 'Resolvido').in('regra_chave', ['cliente_sem_treino_agendado', 'reavaliacao_atrasada', 'reavaliacao_proxima']),
-    supabase
-      .from('agenda_eventos')
-      .select('id, grupo_id, data, hora_inicio')
-      .eq('estudio_id', id)
-      .in('tipo', ['Treino', 'Avaliação', 'Sessão experimental'])
-      .neq('estado', 'Cancelado')
-      .gte('data', inicioOcupacao)
-      .lt('data', hoje)
-      .limit(5000),
-    supabase.from('aulas').select('data, hora_inicio').eq('estudio_id', id).neq('estado', 'Cancelada').gte('data', inicioOcupacao).lt('data', hoje),
     // Mesma base do contador de pagamentos em atraso: clientes que não
     // estão Inativos (os Pendentes com a mensalidade caducada contam).
     supabase.from('clientes').select('id', { count: 'exact', head: true }).eq('estudio_id', id).eq('cliente_pt', true).eq('teste', false).neq('estado', 'Inativo'),
@@ -233,7 +207,6 @@ export async function carregarVisaoGeral(
   const somaEntre = (de: string, ate: string) =>
     Math.round(receitas.filter((r) => dentro(r.data, de, ate)).reduce((s, r) => s + r.valor, 0) * 100) / 100
   const receitaMensal = somaPorMes(receitas, meses)
-  const despesaMensal = somaPorMes(despesas, meses)
 
   // Clientes ativos: o valor de agora; para comparar, a fotografia do
   // primeiro dia do período anterior que existir até ao início do
@@ -251,31 +224,10 @@ export async function carregarVisaoGeral(
   const leadsPorMes = somaPorMes(leads.map((l) => ({ data: l.entrada, valor: 1 })), meses)
   const primeiroMesComLeads = leadsPorMes.findIndex((v) => v > 0)
 
-  // Funil das leads dos últimos 90 dias.
-  const idsFunil = leads.filter((l) => l.entrada.slice(0, 10) >= inicioFunil).map((l) => l.id)
-  let historico: HistoricoEtapaLinha[] = []
-  if (idsFunil.length > 0) {
-    const { data } = await supabase.from('lead_stage_history').select('lead_id, estado_anterior, estado_novo, criado_em').in('lead_id', idsFunil)
-    historico = (data ?? []) as HistoricoEtapaLinha[]
-  }
-  const metricas = calcularMetricasFunil(idsFunil, historico, [])
-  const funil = funilCurto(idsFunil, historico)
-
   const alertas = (alertasData ?? []) as { regra_chave: string; estado: string }[]
   const semTreino = alertas.filter((a) => a.regra_chave === 'cliente_sem_treino_agendado' && a.estado !== 'Adiado').length
   const reavaliacoes = alertas.filter((a) => a.regra_chave.startsWith('reavaliacao')).length
   const semInstrutor = new Set(((semInstrutorData ?? []) as { id: string; grupo_id: string | null }[]).map((e) => e.grupo_id ?? e.id)).size
-
-  const eventos = (eventosData ?? []) as { id: string; grupo_id: string | null; data: string; hora_inicio: string }[]
-  const vistos = new Set<string>()
-  const marcacoes: { data: string; hora: string }[] = []
-  for (const e of eventos) {
-    const chave = e.grupo_id ?? e.id
-    if (vistos.has(chave)) continue
-    vistos.add(chave)
-    marcacoes.push({ data: e.data, hora: e.hora_inicio })
-  }
-  for (const a of (aulasData ?? []) as { data: string; hora_inicio: string }[]) marcacoes.push({ data: a.data, hora: a.hora_inicio })
 
   const slug = estudio.slug
 
@@ -294,9 +246,6 @@ export async function carregarVisaoGeral(
       serie: primeiroMesComLeads < 0 ? [] : leadsPorMes.slice(primeiroMesComLeads),
     },
     emAtraso,
-    meses,
-    receitaMensal,
-    despesaMensal,
     paraHoje: [
       { id: 'pagamentos', rotulo: 'Pagamentos em atraso', total: emAtraso, href: `/painel/${slug}/pagamentos`, urgente: true },
       { id: 'leads', rotulo: 'Leads para contactar', total: leadsHoje, href: `/painel/${slug}/leads` },
@@ -305,10 +254,6 @@ export async function carregarVisaoGeral(
       { id: 'reavaliacoes', rotulo: 'Reavaliações por marcar', total: reavaliacoes, href: `/painel/${slug}/alertas` },
       { id: 'sem-treino', rotulo: 'Clientes sem treino marcado', total: semTreino, href: `/painel/${slug}/alertas?tipo=cliente_sem_treino_agendado` },
     ],
-    funil,
-    conversao: idsFunil.length > 0 ? funil[funil.length - 1].total / idsFunil.length : null,
-    horasPrimeiroContacto: metricas.horasMediasPrimeiroContacto,
-    ocupacao: grelhaOcupacao(marcacoes),
     mensalidades: { emDia: Math.max(0, (naoInativos ?? 0) - emAtraso), total: naoInativos ?? 0 },
   }
 }

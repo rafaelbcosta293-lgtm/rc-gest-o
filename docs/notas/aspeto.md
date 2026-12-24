@@ -314,6 +314,20 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   sempre numa folha da app ("Sair sem guardar"), nunca com `confirm()`.
 - Há páginas próprias em português para erro (`app/painel/error.tsx`,
   com "Tentar outra vez") e para página inexistente (`app/not-found.tsx`).
-- Por decidir com o Rafael: na paleta reduzida o verde passa a cinzento e
-  o âmbar a vermelho, por isso "Paga" e "Outro" ficam iguais, e "Por
-  pagar" e "Em atraso" também (calendário anual, Despesas, Horas).
+- Cores dos estados (decisão do Rafael, 24 dez 2026, proposta B): no
+  Calendário da Administração, nas Despesas e nas Horas cada estado tem
+  forma e símbolo próprios e só o que está pago leva verde (hexadecimal,
+  porque a paleta reduzida troca os verdes por cinzentos). Paga/aprovado:
+  verde com visto; por pagar/a vencer/submetido: contorno dourado com
+  relógio; em atraso: vermelho cheio com "!"; tarefa: preto; pagamento:
+  dourado com €; outro: cinzento claro; recorrente por lançar: tracejado.
+  As classes estão em `lib/estiloEstado.ts`.
+- Resumo da Administração (24 dez 2026): sem os gráficos que a Análise já
+  tem (receita e despesas, funil das leads, ocupação por hora). Fica o
+  "Para hoje", os quatro números (receita, clientes ativos e leads abrem o
+  tema na Análise; pagamentos em atraso abre os Pagamentos), as
+  mensalidades em dia e os dois estúdios lado a lado.
+- Agenda (24 dez 2026): um só formulário, a janela da Agenda. "+ Evento"
+  abre-a (`BotaoNovoEvento.tsx`; na vista do mês vai para a semana com
+  `?novo=1`). `/agenda/novo` e `/agenda/<id>` já não têm página própria:
+  reencaminham para a Agenda com a janela aberta (`?evento=<id>`).

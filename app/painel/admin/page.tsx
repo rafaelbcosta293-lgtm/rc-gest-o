@@ -22,9 +22,7 @@ import NumeroQueConta from '@/components/NumeroQueConta'
 import CabecalhoDoDia from '@/components/CabecalhoDoDia'
 import AnelProgresso from '@/components/AnelProgresso'
 import { BarraOpcoes } from '@/components/Barra'
-import GraficoReceitaDespesas from './GraficoReceitaDespesas'
 import Tendencia from '@/components/painel/Tendencia'
-import MapaOcupacao from '@/components/painel/MapaOcupacao'
 
 // Visão geral da Administração (guia visual do dono, 21 dez 2026): os
 // números do estúdio escolhido, comparados com o mesmo pedaço do
@@ -95,9 +93,12 @@ export default async function AdminPage({
     return `/painel/admin?estudio=${e}${p !== 'mes' ? `&periodo=${p}` : ''}`
   }
 
-  const funilMax = Math.max(1, visao?.funil[0]?.total ?? 1)
   const pctMensalidades = visao && visao.mensalidades.total > 0 ? Math.round((visao.mensalidades.emDia / visao.mensalidades.total) * 100) : 0
-  const paraHoje = visao?.paraHoje.filter((i) => i.total > 0) ?? []
+  // Os pagamentos em atraso já têm o seu cartão em cima.
+  const paraHoje = visao?.paraHoje.filter((i) => i.total > 0 && i.id !== 'pagamentos') ?? []
+  // Cada número abre o tema dele na Análise, onde estão os gráficos.
+  const naAnalise = (ver: string) =>
+    estudio ? `/painel/admin/analise?estudio=${estudio.slug}${periodo !== 'mes' ? `&periodo=${periodo}` : ''}&ver=${ver}` : '/painel/admin/analise'
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
@@ -124,7 +125,7 @@ export default async function AdminPage({
         <>
           {/* Os quatro números do período. */}
           <div className="rc-cascata mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            <div className="relative overflow-hidden rounded-2xl p-4 text-zinc-900 shadow-card sm:p-5" style={{ background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' }}>
+            <Link href={naAnalise('financeiro')} className="cartao-ligacao relative block overflow-hidden rounded-2xl p-4 text-zinc-900 shadow-card sm:p-5" style={{ background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' }}>
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-900/70">
                 <Euro className="h-3.5 w-3.5" strokeWidth={2.25} /> Receita · {visao.intervalo.rotulo}
               </div>
@@ -133,9 +134,9 @@ export default async function AdminPage({
               </p>
               <Variacao kpi={visao.receita} rotuloAnterior={visao.intervalo.rotuloAnterior} escuro />
               <Tendencia valores={visao.receita.serie} escuro />
-            </div>
+            </Link>
 
-            <div className={cartao}>
+            <Link href={naAnalise('clientes')} className={`${cartao} cartao-ligacao block`}>
               <div className={`flex items-center gap-1.5 ${titulo}`}>
                 <Users className="h-3.5 w-3.5" strokeWidth={2.25} /> Clientes ativos
               </div>
@@ -144,9 +145,9 @@ export default async function AdminPage({
               </p>
               <Variacao kpi={visao.clientesAtivos} rotuloAnterior={`início de ${visao.intervalo.rotulo}`} emNumero />
               <Tendencia valores={visao.clientesAtivos.serie} />
-            </div>
+            </Link>
 
-            <div className={cartao}>
+            <Link href={naAnalise('comercial')} className={`${cartao} cartao-ligacao block`}>
               <div className={`flex items-center gap-1.5 ${titulo}`}>
                 <Target className="h-3.5 w-3.5" strokeWidth={2.25} /> Leads · {visao.intervalo.rotulo}
               </div>
@@ -155,7 +156,7 @@ export default async function AdminPage({
               </p>
               <Variacao kpi={visao.leads} rotuloAnterior={visao.intervalo.rotuloAnterior} />
               <Tendencia valores={visao.leads.serie} />
-            </div>
+            </Link>
 
             <Link href={`/painel/${estudio.slug}/pagamentos`} className={`${cartao} cartao-ligacao block`}>
               <div className={`flex items-center gap-1.5 ${titulo}`}>
@@ -171,21 +172,10 @@ export default async function AdminPage({
             </Link>
           </div>
 
-          {/* Receita e despesas + o que pede ação hoje. */}
+          {/* O que pede ação hoje + mensalidades em dia. Os gráficos
+              (receita e despesas, funil, ocupação) ficam só na Análise. */}
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
             <div className={`${cartao} lg:col-span-8`}>
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 className={titulo}>Receita e despesas · 12 meses</h2>
-                <Link href={`/painel/admin/financeiro?estudio=${estudio.slug}`} className="text-xs font-semibold text-accent">
-                  Financeiro
-                </Link>
-              </div>
-              <div className="mt-3">
-                <GraficoReceitaDespesas meses={visao.meses} receita={visao.receitaMensal} despesa={visao.despesaMensal} />
-              </div>
-            </div>
-
-            <div className={`${cartao} lg:col-span-4`}>
               <h2 className={titulo}>Para hoje · {estudio.nome}</h2>
               {paraHoje.length === 0 ? (
                 <p className="mt-4 text-sm text-muted">Nada pendente.</p>
@@ -209,60 +199,8 @@ export default async function AdminPage({
                 </ul>
               )}
             </div>
-          </div>
 
-          {/* Funil, ocupação e mensalidades. */}
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
             <div className={`${cartao} lg:col-span-4`}>
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 className={titulo}>Funil das leads · 90 dias</h2>
-                <Link href={`/painel/${estudio.slug}/leads`} className="text-xs font-semibold text-accent">
-                  Leads
-                </Link>
-              </div>
-              <ul className="mt-4 space-y-3">
-                {visao.funil.map((etapa, i) => (
-                  <li key={etapa.rotulo}>
-                    <div className="flex items-baseline justify-between text-sm">
-                      <span className="text-foreground">{etapa.rotulo}</span>
-                      <span className="font-semibold tabular-nums text-foreground">{etapa.total}</span>
-                    </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-900/[.06]">
-                      <div
-                        className="rc-cresce-x h-full rounded-full"
-                        style={{
-                          width: `${Math.max(etapa.total > 0 ? 3 : 0, (etapa.total / funilMax) * 100)}%`,
-                          background: i === visao.funil.length - 1 ? 'var(--brand-strong)' : 'var(--brand)',
-                          opacity: 1 - i * 0.12,
-                          ['--i' as string]: i,
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-4 flex gap-6 border-t border-border-subtle pt-3 text-xs text-muted">
-                <span>
-                  Conversão{' '}
-                  <strong className="text-sm font-semibold text-foreground">
-                    {visao.conversao === null ? '—' : `${Math.round(visao.conversao * 100)} %`}
-                  </strong>
-                </span>
-                <span>
-                  1.º contacto{' '}
-                  <strong className="text-sm font-semibold text-foreground">
-                    {visao.horasPrimeiroContacto === null ? '—' : visao.horasPrimeiroContacto < 48 ? `${Math.round(visao.horasPrimeiroContacto)} h` : `${Math.round(visao.horasPrimeiroContacto / 24)} dias`}
-                  </strong>
-                </span>
-              </div>
-            </div>
-
-            <div className={`${cartao} lg:col-span-5`}>
-              <h2 className={titulo}>Ocupação por hora · 4 semanas</h2>
-              <MapaOcupacao grelha={visao.ocupacao} vazio="Sem marcações nas últimas 4 semanas." />
-            </div>
-
-            <div className={`${cartao} md:col-span-2 lg:col-span-3`}>
               <h2 className={titulo}>Mensalidades em dia</h2>
               <div className="mt-4 flex items-center gap-4 lg:flex-col lg:items-start xl:flex-row xl:items-center">
                 <AnelProgresso percent={pctMensalidades} size={104} strokeWidth={10} color="var(--brand-strong)" trackColor="rgb(24 24 27 / .07)">

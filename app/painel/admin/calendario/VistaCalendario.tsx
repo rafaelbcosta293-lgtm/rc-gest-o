@@ -1,6 +1,7 @@
 import Link from '@/components/LinkRapido'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
-import { ArrowLeft, Check, Repeat } from 'lucide-react'
+import { ArrowLeft, Check, CircleAlert, Clock, Euro, Repeat, Square } from 'lucide-react'
+import { ESTILO_EM_ATRASO, ESTILO_PAGO, ESTILO_POR_PAGAR, PONTO_EM_ATRASO, PONTO_PAGO, PONTO_POR_PAGAR } from '@/lib/estiloEstado'
 import { dataNoMes, somarMesesISO, ROTULO_ESTADO } from '@/lib/data/despesas'
 import {
   DIAS_LEMBRETE_ATRASADO,
@@ -28,21 +29,59 @@ const MENSAGENS_OK: Record<string, string> = {
   'por-pagar': 'Despesa marcada como por pagar.',
 }
 
-// Cor de cada etiqueta no calendário: verde = tratado, âmbar = por pagar,
-// vermelho = em atraso, tracejado = despesa recorrente ainda por lançar;
-// os lembretes têm cor por tipo e ficam apagados depois de feitos.
+// Cor e símbolo de cada etiqueta no calendário (proposta B, 24/12/2026):
+// paga a verde com visto, por pagar com contorno dourado e relógio, em
+// atraso a vermelho com "!", recorrente por lançar tracejada; os
+// lembretes: tarefa a preto, pagamento a dourado (€), outro a cinzento,
+// e ficam apagados e riscados depois de feitos.
+type Estado = 'pago' | 'por_pagar' | 'atraso' | 'prevista' | 'feito' | 'tarefa' | 'pagamento' | 'outro'
+function estadoItem(item: ItemCalendario, hoje: string): Estado {
+  if (item.origem === 'despesa') return item.estado === 'paga' ? 'pago' : item.estado === 'em_atraso' ? 'atraso' : 'por_pagar'
+  if (item.origem === 'prevista') return 'prevista'
+  if (item.feito) return 'feito'
+  if (item.data < hoje) return 'atraso'
+  return item.tipo === 'pagamento' ? 'pagamento' : item.tipo === 'outro' ? 'outro' : 'tarefa'
+}
+const ESTILO: Record<Estado, string> = {
+  pago: ESTILO_PAGO,
+  por_pagar: ESTILO_POR_PAGAR,
+  atraso: ESTILO_EM_ATRASO,
+  prevista: 'border border-dashed border-border-strong text-muted',
+  feito: 'bg-foreground/[.06] text-muted line-through',
+  tarefa: 'bg-foreground text-background',
+  pagamento: 'bg-brand text-black',
+  outro: 'bg-foreground/[.09] text-foreground',
+}
+const PONTO: Record<Estado, string> = {
+  pago: PONTO_PAGO,
+  por_pagar: PONTO_POR_PAGAR,
+  atraso: PONTO_EM_ATRASO,
+  prevista: 'border border-dashed border-border-strong',
+  feito: 'bg-foreground/20',
+  tarefa: 'bg-foreground',
+  pagamento: 'bg-brand',
+  outro: 'bg-foreground/30',
+}
 function estiloItem(item: ItemCalendario, hoje: string): string {
-  if (item.origem === 'despesa') {
-    if (item.estado === 'paga') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-    if (item.estado === 'em_atraso') return 'bg-red-500/25 text-red-800 dark:text-red-200'
-    return 'bg-amber-500/20 text-amber-800 dark:text-amber-200'
+  return ESTILO[estadoItem(item, hoje)]
+}
+function SimboloItem({ item, hoje }: { item: ItemCalendario; hoje: string }) {
+  const c = 'h-2.5 w-2.5 shrink-0'
+  switch (estadoItem(item, hoje)) {
+    case 'pago':
+    case 'feito':
+      return <Check className={c} strokeWidth={3} />
+    case 'por_pagar':
+      return <Clock className={c} strokeWidth={2.5} />
+    case 'atraso':
+      return <CircleAlert className={c} strokeWidth={2.5} />
+    case 'tarefa':
+      return <Square className={c} strokeWidth={2.5} />
+    case 'pagamento':
+      return <Euro className={c} strokeWidth={2.5} />
+    default:
+      return null
   }
-  if (item.origem === 'prevista') return 'border border-dashed border-border-strong text-muted'
-  if (item.feito) return 'bg-foreground/[.06] text-muted line-through'
-  if (item.data < hoje) return 'bg-red-500/25 text-red-800 dark:text-red-200'
-  if (item.tipo === 'pagamento') return 'bg-brand/25 text-[#7a5f14] dark:text-brand'
-  if (item.tipo === 'outro') return 'bg-violet-500/20 text-violet-800 dark:text-violet-200'
-  return 'bg-cyan-500/20 text-cyan-800 dark:text-cyan-200'
 }
 
 function descricaoItem(item: ItemCalendario): string {
@@ -134,7 +173,7 @@ function Linha({
 }) {
   return (
     <li className="flex items-start gap-3 py-2">
-      <span className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${estiloItem(item, hoje).split(' ')[0]}`} />
+      <span className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${PONTO[estadoItem(item, hoje)]}`} />
       <div className="min-w-0 flex-1">
         <p className={`text-sm font-medium text-foreground ${item.origem === 'lembrete' && item.feito ? 'line-through opacity-60' : ''}`}>
           {comData && <span className="mr-1.5 font-mono text-xs text-muted">{dataPt(item.data).slice(0, 5)}</span>}
@@ -266,9 +305,7 @@ export default function VistaCalendario({
                         title={`${item.titulo}${item.valor ? ` · ${eur(item.valor)}` : ''} · ${descricaoItem(item)}`}
                         className={`flex items-center gap-1 truncate rounded px-1 py-px text-[10px] font-medium leading-tight ${estiloItem(item, hoje)}`}
                       >
-                        {((item.origem === 'despesa' && item.estado === 'paga') || (item.origem === 'lembrete' && item.feito)) && (
-                          <Check className="h-2.5 w-2.5 shrink-0" strokeWidth={3} />
-                        )}
+                        <SimboloItem item={item} hoje={hoje} />
                         {item.origem === 'lembrete' && item.repete && !item.feito && <Repeat className="h-2.5 w-2.5 shrink-0" />}
                         <span className="truncate">{item.titulo}</span>
                       </span>
@@ -281,13 +318,13 @@ export default function VistaCalendario({
           </div>
 
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-500/60" /> Despesa por pagar</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500/60" /> Paga</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-red-500/70" /> Em atraso</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full border border-dashed border-border-strong" /> Recorrente por lançar</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-cyan-500/60" /> Tarefa</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-brand/70" /> Pagamento</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-violet-500/60" /> Outro</span>
+<span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.por_pagar}`}><Clock className="h-2.5 w-2.5" strokeWidth={2.5} /></span> Despesa por pagar</span>
+            <span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.pago}`}><Check className="h-2.5 w-2.5" strokeWidth={2.5} /></span> Paga</span>
+            <span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.atraso}`}><CircleAlert className="h-2.5 w-2.5" strokeWidth={2.5} /></span> Em atraso</span>
+            <span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.prevista}`}></span> Recorrente por lançar</span>
+            <span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.tarefa}`}><Square className="h-2.5 w-2.5" strokeWidth={2.5} /></span> Tarefa</span>
+            <span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.pagamento}`}><Euro className="h-2.5 w-2.5" strokeWidth={2.5} /></span> Pagamento</span>
+            <span className="inline-flex items-center gap-1.5"><span className={`inline-flex h-4 min-w-4 items-center justify-center rounded px-0.5 ${ESTILO.outro}`}></span> Outro</span>
           </div>
         </section>
 

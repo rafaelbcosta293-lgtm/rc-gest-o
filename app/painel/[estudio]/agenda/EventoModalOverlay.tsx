@@ -140,8 +140,8 @@ export default function EventoModalOverlay({
   const [repete, setRepete] = useState(false)
   const [limiteModo, setLimiteModo] = useState<'vezes' | 'ate' | 'indefinido'>('vezes')
 
-  // Opção discreta para agendar aqui um cliente do outro estúdio (ver
-  // NovoEventoForm para a explicação completa) — desligada por omissão.
+  // Opção discreta para agendar aqui um cliente do outro estúdio (a
+  // explicação completa está em actions.ts, criarEventoRapido) — desligada por omissão.
   const [clienteDeFora, setClienteDeFora] = useState(false)
 
   // Duração controlada, para os botões rápidos (30, 40, 45… min) a
@@ -881,14 +881,6 @@ export default function EventoModalOverlay({
               )
           )}
 
-        {editar && evento && (
-          <Link
-            href={`/painel/${slug}/agenda/${evento.id}`}
-            className="mt-3 block text-center text-xs text-muted underline hover:text-foreground"
-          >
-            Ver ficha completa
-          </Link>
-        )}
       </div>
     </div>
   )

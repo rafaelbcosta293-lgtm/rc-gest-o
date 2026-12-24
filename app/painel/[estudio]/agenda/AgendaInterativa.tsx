@@ -32,6 +32,7 @@ import {
 import type { EventoAgenda, TipoEventoAgenda as TipoEvento } from '@/lib/supabase/database.types'
 import { useEdicaoAulas } from '../aulas/useEdicaoAulas'
 import { confirmar } from '@/components/confirmar'
+import { EVENTO_NOVO } from './BotaoNovoEvento'
 
 // Carregado só quando se abre mesmo o modal (criar/editar) — nunca faz
 // parte do bundle inicial da Agenda, a página mais visitada da app.
@@ -349,6 +350,15 @@ const hojeNoBrowser = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+// Um evento novo pedido pelo botão: no dia escolhido, à próxima hora
+// certa se for hoje (entre as 7h e as 21h), senão às 9h; 1 hora.
+function novoNoDia(data: string): { data: string; horaInicio: string; duracaoMin: number } {
+  const agora = new Date()
+  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`
+  const hora = data === hoje ? Math.min(21, Math.max(7, agora.getHours() + 1)) : 9
+  return { data, horaInicio: `${String(hora).padStart(2, '0')}:00`, duracaoMin: 60 }
+}
+
 export default function AgendaInterativa({
   slug,
   estudioId,
@@ -362,6 +372,8 @@ export default function AgendaInterativa({
   somenteLeitura,
   diasFechados = {},
   aulas = [],
+  abrirNovoEm = null,
+  abrirEventoId = null,
 }: {
   slug: string
   estudioId: number
@@ -377,11 +389,34 @@ export default function AgendaInterativa({
   diasFechados?: Record<string, string>
   // Aulas de grupo a mostrar na grelha (vazio = escondidas).
   aulas?: AulaNaAgenda[]
+  // A janela já aberta ao chegar à página: ?novo=1 (criar, no dia de
+  // ?data=) ou ?evento=<id> (editar esse evento — os links antigos para
+  // /agenda/novo e /agenda/<id> vêm parar aqui).
+  abrirNovoEm?: string | null
+  abrirEventoId?: string | null
 }) {
   const router = useRouter()
   // As aulas de grupo arrastam-se e esticam-se como os treinos.
   const edicaoAulas = useEdicaoAulas({ slug, aulas, diasFechados })
-  const [modal, setModal] = useState<EstadoModal>({ aberto: false })
+  const [modal, setModal] = useState<EstadoModal>(() => {
+    if (somenteLeitura) return { aberto: false }
+    const evento = abrirEventoId ? eventosDaPagina.find((e) => e.id === abrirEventoId) : undefined
+    if (evento) {
+      const grupo = evento.grupo_id ? eventosDaPagina.filter((e) => e.grupo_id === evento.grupo_id) : [evento]
+      return { aberto: true, modo: 'editar', evento, grupo }
+    }
+    if (abrirNovoEm) return { aberto: true, modo: 'criar', ...novoNoDia(abrirNovoEm) }
+    return { aberto: false }
+  })
+  // "+ Evento" (BotaoNovoEvento) pede a janela de criar sem mudar de página.
+  useEffect(() => {
+    function aoPedirNovo(e: Event) {
+      if (somenteLeitura) return
+      setModal({ aberto: true, modo: 'criar', ...novoNoDia((e as CustomEvent<string>).detail) })
+    }
+    window.addEventListener(EVENTO_NOVO, aoPedirNovo)
+    return () => window.removeEventListener(EVENTO_NOVO, aoPedirNovo)
+  }, [somenteLeitura])
   const [zoomIndice, setZoomIndice] = useState(ZOOM_INICIAL)
   const [aPendente, iniciarTransicao] = useTransition()
   const [erro, setErro] = useState<string | null>(null)
@@ -409,6 +444,13 @@ export default function AgendaInterativa({
   function fechar() {
     setModal({ aberto: false })
     setErro(null)
+    // Sem isto, recarregar a página voltava a abrir a janela.
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('evento') || url.searchParams.has('novo')) {
+      url.searchParams.delete('evento')
+      url.searchParams.delete('novo')
+      router.replace(url.pathname + url.search, { scroll: false })
+    }
   }
 
   function aposSucesso() {

@@ -8,7 +8,7 @@ export default async function AgendaPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ vista?: string; data?: string; pt?: string; error?: string }>
+  searchParams: Promise<{ vista?: string; data?: string; pt?: string; error?: string; novo?: string; evento?: string }>
 }) {
   const { estudio: slug } = await params
   const sp = await searchParams

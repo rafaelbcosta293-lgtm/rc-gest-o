@@ -1,4 +1,6 @@
 import Link from '@/components/LinkRapido'
+import { Check, CircleAlert, Clock } from 'lucide-react'
+import { ESTILO_EM_ATRASO, ESTILO_PAGO, ESTILO_POR_PAGAR } from '@/lib/estiloEstado'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { CATEGORIA_AJUSTE, type EstadoDespesa, ROTULO_ESTADO } from '@/lib/data/despesas'
 import type { CategoriaOpcao } from './CamposCategoria'
@@ -22,16 +24,21 @@ export const dataPt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/$
 const NOMES_MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 export const nomeMes = (mes: string) => `${NOMES_MES[Number(mes.slice(5, 7)) - 1]} de ${mes.slice(0, 4)}`
 
+// Cores dos estados (proposta B, 24/12/2026 — ver lib/estiloEstado.ts):
+// paga a verde, em atraso a vermelho, a vencer com contorno dourado.
 const COR_ESTADO: Record<EstadoDespesa, string> = {
-  paga: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  em_atraso: 'bg-red-500/15 text-red-700 dark:text-red-300',
-  a_vencer: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  por_pagar: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-300',
+  paga: ESTILO_PAGO,
+  em_atraso: ESTILO_EM_ATRASO,
+  a_vencer: ESTILO_POR_PAGAR,
+  por_pagar: 'bg-foreground/[.07] text-foreground',
 }
+const SIMBOLO_ESTADO: Record<EstadoDespesa, typeof Check | null> = { paga: Check, em_atraso: CircleAlert, a_vencer: Clock, por_pagar: null }
 
 export function EtiquetaEstado({ estado }: { estado: EstadoDespesa }) {
+  const Simbolo = SIMBOLO_ESTADO[estado]
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${COR_ESTADO[estado]}`}>
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${COR_ESTADO[estado]}`}>
+      {Simbolo && <Simbolo className="h-3 w-3" strokeWidth={2.75} />}
       {ROTULO_ESTADO[estado]}
     </span>
   )

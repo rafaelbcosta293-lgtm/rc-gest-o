@@ -1,4 +1,5 @@
 import SeparadoresEquipa from '@/components/SeparadoresEquipa'
+import { ESTILO_PAGO, ESTILO_POR_PAGAR } from '@/lib/estiloEstado'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
 import { Clock, FileCheck, FileDown, TreePalm, TrendingUp } from 'lucide-react'
@@ -31,9 +32,11 @@ const ROTULO_ESTADO: Record<EstadoFecho, string> = {
   Aprovado: 'Aprovado',
 }
 const COR_ESTADO: Record<EstadoFecho, string> = {
-  Rascunho: 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-300',
-  Submetido: 'bg-amber-500/20 text-amber-800 dark:text-amber-200',
-  Aprovado: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  // Proposta B (24/12/2026, lib/estiloEstado.ts): aprovado a verde, à
+  // espera de aprovação com contorno dourado.
+  Rascunho: 'bg-foreground/[.07] text-muted',
+  Submetido: ESTILO_POR_PAGAR,
+  Aprovado: ESTILO_PAGO,
 }
 const MENSAGENS_OK: Record<string, string> = {
   aprovado: 'Horas do mês aprovadas.',

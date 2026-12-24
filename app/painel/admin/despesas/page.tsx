@@ -172,11 +172,11 @@ export default async function DespesasPage({
 
       <div className="rc-cascata mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard destaque icone={ReceiptText} label="Total do mês" valor={eur(balanco.total)} />
-        <Numero label="Já pago" valor={eur(balanco.pago)} cor="text-emerald-700 dark:text-emerald-300" />
+        <Numero label="Já pago" valor={eur(balanco.pago)} cor="text-[#166534] dark:text-[#86efac]" />
         <Numero
           label="Por pagar"
           valor={eur(balanco.porPagar)}
-          cor={balanco.porPagar > 0 ? 'text-amber-700 dark:text-amber-300' : undefined}
+          cor={balanco.porPagar > 0 ? 'text-[#7a5f14] dark:text-brand' : undefined}
           nota={balanco.nPorPagar ? `${balanco.nPorPagar} despesa${balanco.nPorPagar === 1 ? '' : 's'}` : 'nada em falta'}
         />
         <Numero
@@ -239,7 +239,7 @@ export default async function DespesasPage({
                   <td className="px-4 py-2 text-foreground">{c.categoria}</td>
                   <td className="px-4 py-2 text-right font-mono text-foreground">{eur(c.total)}</td>
                   <td className="px-4 py-2 text-right font-mono text-muted">{eur(c.pago)}</td>
-                  <td className={`px-4 py-2 text-right font-mono ${c.porPagar > 0 ? 'font-bold text-amber-700 dark:text-amber-300' : 'text-muted'}`}>
+                  <td className={`px-4 py-2 text-right font-mono ${c.porPagar > 0 ? 'font-bold text-[#7a5f14] dark:text-brand' : 'text-muted'}`}>
                     {eur(c.porPagar)}
                   </td>
                 </tr>

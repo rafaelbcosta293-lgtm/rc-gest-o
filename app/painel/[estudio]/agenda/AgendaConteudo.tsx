@@ -1,6 +1,6 @@
 import Link from '@/components/LinkRapido'
 import { Barra, BarraEspaco, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/Barra'
-import { ArrowLeft, CalendarOff, ClipboardX, Plus, UserX } from 'lucide-react'
+import { ArrowLeft, CalendarOff, ClipboardX, UserX } from 'lucide-react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
@@ -13,6 +13,7 @@ import { feriadosDoEstudio } from '@/lib/data/assiduidade'
 import { carregarDiasFechados } from '@/lib/data/diasFechados'
 import FecharDia from './FecharDia'
 import AgendaInterativa from './AgendaInterativa'
+import BotaoNovoEvento from './BotaoNovoEvento'
 import BuscaAgenda from './BuscaAgenda'
 import BotaoAulasAgenda from './BotaoAulasAgenda'
 import { COOKIE_AULAS_AGENDA, carregarAulasNaAgenda } from '@/lib/data/aulasNaAgenda'
@@ -246,7 +247,7 @@ export default async function AgendaConteudo({
   avisos,
 }: {
   estudio: Pick<Estudio, 'id' | 'slug' | 'nome'>
-  searchParams: { vista?: string; data?: string; pt?: string; error?: string }
+  searchParams: { vista?: string; data?: string; pt?: string; error?: string; novo?: string; evento?: string }
   basePath: string
   mostrarVoltar: boolean
   // Botões de quem embute a Agenda (o Início do estúdio põe aqui
@@ -459,9 +460,10 @@ export default async function AgendaConteudo({
             <BuscaAgenda estudioId={estudio.id} basePath={basePath} somenteLeitura={somenteLeitura} />
           </div>
           {!somenteLeitura && (
-            <Link href={`/painel/${slug}/agenda/novo?data=${dataSel}`} className="barra-item barra-primario max-sm:order-6">
-              <Plus className="h-4 w-4" /> Evento
-            </Link>
+            <BotaoNovoEvento
+              data={dataSel}
+              hrefSemGrelha={vista === 'mes' ? `/painel/${slug}/agenda?vista=semana&data=${dataSel}${ptFiltro ? `&pt=${ptFiltro}` : ''}&novo=1` : undefined}
+            />
           )}
         </div>
       </Barra>
@@ -545,6 +547,8 @@ export default async function AgendaConteudo({
           somenteLeitura={somenteLeitura}
           diasFechados={diasFechados}
           aulas={aulasNaAgenda}
+          abrirNovoEm={searchParams.novo ? dataSel : null}
+          abrirEventoId={searchParams.evento ?? null}
         />
       )}
       {vista === 'mes' && (

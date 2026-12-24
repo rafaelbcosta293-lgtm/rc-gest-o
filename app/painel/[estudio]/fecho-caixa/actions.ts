@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { calcularFechoCaixa, somarNumerario, somarSaidas } from '@/lib/data/fechoCaixa'
 import { fmt } from '@/lib/data/presencas'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { diaPorFechar } from '@/lib/data/diaPorFechar'
 
 const REGRA_DIFERENCA_FECHO = 'fecho_caixa_diferenca'
 
@@ -30,13 +31,40 @@ async function obterSaldoAnterior(
   return data ? Number(data.valor_contado) : 0
 }
 
+// O dia a que um registo do fecho pertence: hoje ou, se ficou um dia por
+// fechar (ver lib/data/diaPorFechar.ts), esse dia — e só enquanto não
+// houver o fecho de hoje. Qualquer outro dia é recusado.
+async function diaDoRegisto(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  estudioId: number,
+  formData: FormData
+): Promise<{ dia: string; atrasado: boolean } | { erro: string }> {
+  const hoje = hojeEmLisboa()
+  const pedido = String(formData.get('data') ?? '') || hoje
+  if (pedido === hoje) return { dia: hoje, atrasado: false }
+  const falta = await diaPorFechar(supabase, estudioId, hoje)
+  if (!falta || falta.dia !== pedido) return { erro: 'Esse dia já não está por fechar. Atualize a página.' }
+  if (falta.fechoDeHoje) return { erro: 'Reabra primeiro o fecho de hoje para fazer o fecho em falta.' }
+  return { dia: pedido, atrasado: true }
+}
+
 export async function registarFechoCaixa(formData: FormData) {
   const estudioSlug = formData.get('estudio_slug') as string
   const estudioId = Number(formData.get('estudio_id'))
   const valorContado = Number(formData.get('valor_contado'))
   const nota = (formData.get('nota') as string)?.trim() || null
-  const hoje = hojeEmLisboa()
   const supabase = await createClient()
+  const registo = await diaDoRegisto(supabase, estudioId, formData)
+  if ('erro' in registo) redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent(registo.erro)}`)
+  const { dia: hoje, atrasado } = registo
+  if (!atrasado) {
+    // O fecho de hoje só depois do dia em falta (corrigir o de hoje, já
+    // feito, continua possível).
+    const falta = await diaPorFechar(supabase, estudioId, hoje)
+    if (falta && !falta.fechoDeHoje) {
+      redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent(`Faça primeiro o fecho de ${fmt(falta.dia)}, que ficou por fazer.`)}`)
+    }
+  }
 
   if (!Number.isFinite(valorContado)) {
     redirect(
@@ -137,10 +165,21 @@ export async function registarFechoCaixa(formData: FormData) {
   }
 
   await avisarGestaoSeDiferente(supabase, estudioId, estudio?.nome ?? estudioSlug, hoje, diferenca)
+  if (atrasado) {
+    const quem = await lerQuemFez(formData)
+    const { data: pessoa } = quem ? await supabase.from('perfis').select('nome').eq('id', quem).maybeSingle() : { data: null }
+    await supabase.from('alerts').insert({
+      estudio_id: estudioId,
+      regra_chave: 'fecho_caixa_atrasado',
+      severidade: 'Info' as const,
+      titulo: `Fecho de caixa (${estudio?.nome ?? estudioSlug}) de ${fmt(hoje)} feito com atraso`,
+      descricao: `Ficou por fazer no dia e foi feito a ${fmt(hojeEmLisboa())}${pessoa?.nome ? ` por ${pessoa.nome.trim()}` : ''}.`,
+    })
+  }
 
   revalidatePath(`/painel/${estudioSlug}/fecho-caixa`)
   revalidatePath(`/painel/${estudioSlug}/checklist`)
-  redirect(`/painel/${estudioSlug}/fecho-caixa`)
+  redirect(`/painel/${estudioSlug}/fecho-caixa${atrasado ? '?atrasado=1' : ''}`)
 }
 
 // Reabrir o fecho de hoje (pedido do Rafael, 18 de dezembro de 2026: um
@@ -236,8 +275,11 @@ export async function registarSaidaCaixa(formData: FormData) {
   const tipo = formData.get('tipo') as string
   const valor = Number(formData.get('valor'))
   const descricao = (formData.get('descricao') as string)?.trim() || null
-  const hoje = hojeEmLisboa()
   const supabase = await createClient()
+  const registo = await diaDoRegisto(supabase, estudioId, formData)
+  if ('erro' in registo) redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent(registo.erro)}`)
+  const hoje = registo.dia
+  const voltar = `/painel/${estudioSlug}/fecho-caixa${registo.atrasado ? `?dia=${hoje}` : ''}`
 
   if (!Number.isFinite(valor) || valor <= 0) {
     redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent('Indica o valor da saída.')}`)
@@ -259,7 +301,7 @@ export async function registarSaidaCaixa(formData: FormData) {
   }
 
   revalidatePath(`/painel/${estudioSlug}/fecho-caixa`)
-  redirect(`/painel/${estudioSlug}/fecho-caixa`)
+  redirect(voltar)
 }
 
 // "Outros" — qualquer entrada ou saída de caixa que não é pagamento de
@@ -272,8 +314,11 @@ export async function registarOutroCaixa(formData: FormData) {
   const valor = Number(formData.get('valor'))
   const documento = (formData.get('documento') as string)?.trim() || null
   const descricao = (formData.get('descricao') as string)?.trim() || null
-  const hoje = hojeEmLisboa()
   const supabase = await createClient()
+  const registo = await diaDoRegisto(supabase, estudioId, formData)
+  if ('erro' in registo) redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent(registo.erro)}`)
+  const hoje = registo.dia
+  const voltar = `/painel/${estudioSlug}/fecho-caixa${registo.atrasado ? `?dia=${hoje}` : ''}`
 
   if (!Number.isFinite(valor) || valor <= 0) {
     redirect(`/painel/${estudioSlug}/fecho-caixa?error=${encodeURIComponent('Indica o valor.')}`)
@@ -296,7 +341,7 @@ export async function registarOutroCaixa(formData: FormData) {
   }
 
   revalidatePath(`/painel/${estudioSlug}/fecho-caixa`)
-  redirect(`/painel/${estudioSlug}/fecho-caixa`)
+  redirect(voltar)
 }
 
 // Nunca apaga a sério — fica a linha, marcada como anulada (quem,

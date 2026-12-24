@@ -72,6 +72,19 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   Qualquer pessoa que faz o fecho pode reabrir, só o do próprio dia (até
   à meia-noite de Lisboa). A gestão recebe um alerta "reaberto" com quem
   foi, e o fecho apagado fica na Auditoria (`reabrirFechoCaixa`).
+- **Fecho esquecido** (pedido de 24 de dezembro de 2026: em Leiria um
+  pagamento de 45 € em numerário ficou num dia sem fecho e não aparecia no
+  fecho seguinte). O fecho faz-se sempre dia a dia. Se um dia com
+  movimentos (pagamento, venda, saída ou outro) ficou sem fecho depois do
+  último fecho, a página mostra um aviso e o botão "Fazer o fecho de
+  dd/mm" (`?dia=`); o fecho de hoje só fica disponível depois desse. O
+  fecho em atraso usa os registos desse dia e o saldo do fecho anterior;
+  pode-se registar sangrias e outros nesse dia. Se o fecho de hoje já
+  existir, é preciso reabri-lo primeiro. A gestão recebe o aviso "feito
+  com atraso" (`lib/data/diaPorFechar.ts`, `diaDoRegisto` em
+  `fecho-caixa/actions.ts`). Os tipos de aviso `fecho_caixa_reaberto` e
+  `fecho_caixa_atrasado` só existem desde 24/12 (antes o aviso de
+  reaberto não chegava à gestão).
 - Os instrutores só veem o que a Administração lhes der: normalmente
   horários e treinos, não o fecho de caixa. Quem abre o fecho com o papel
   `pt` (por exemplo as contas dos estúdios) só vê os totais do numerário. Os totais de MB Way, TPA, do dia e das vendas

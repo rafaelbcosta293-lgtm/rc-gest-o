@@ -28,6 +28,7 @@ import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import type { TipoSaidaCaixa, TipoMovimentoOutros } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { diaPorFechar } from '@/lib/data/diaPorFechar'
 
 const TIPOS_SAIDA: TipoSaidaCaixa[] = ['Sangria', 'Compra']
 const TIPOS_OUTROS: TipoMovimentoOutros[] = ['Entrada', 'Saída']
@@ -101,12 +102,11 @@ export default async function FechoCaixaPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ error?: string; reaberto?: string }>
+  searchParams: Promise<{ error?: string; reaberto?: string; dia?: string; atrasado?: string }>
 }) {
   const { estudio: slug } = await params
-  const { error, reaberto } = await searchParams
-  const hoje = hojeEmLisboa()
-  const diaSemana = DIAS_SEMANA[new Date(`${hoje}T00:00:00`).getDay()]
+  const { error, reaberto, dia: diaPedido, atrasado: feitoAtrasado } = await searchParams
+  const hojeReal = hojeEmLisboa()
 
   const supabase = await createClient()
   const [estudio, sessao, { pessoas, euId }] = await Promise.all([getEstudioPorSlug(supabase, slug), getSessaoAtual(), dadosQuemFez()])
@@ -114,6 +114,14 @@ export default async function FechoCaixaPage({
     notFound()
   }
   const { ehGestao } = papeisDaSessao(sessao)
+
+  // Um dia com movimentos que ficou sem fecho (lib/data/diaPorFechar.ts):
+  // faz-se o fecho desse dia, nesta mesma página com ?dia=, antes do de hoje.
+  const falta = await diaPorFechar(supabase, estudio.id, hojeReal)
+  const atrasado = !!falta && !falta.fechoDeHoje && diaPedido === falta.dia
+  const hoje = atrasado ? falta.dia : hojeReal
+  const diaSemana = DIAS_SEMANA[new Date(`${hoje}T00:00:00`).getDay()]
+  const nomeDiaFalta = falta ? `${DIAS_SEMANA[new Date(`${falta.dia}T00:00:00`).getDay()].toLowerCase()}, ${fmt(falta.dia)}` : ''
 
   const [
     { data: clientes, error: erroClientes },
@@ -352,8 +360,44 @@ export default async function FechoCaixaPage({
 
       <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Fecho de Caixa</h1>
       <p className="mt-1 text-sm text-muted">
-        {estudio.nome} · {diaSemana}, {fmt(hoje)}.
+        {estudio.nome} · {diaSemana}, {fmt(hoje)}{atrasado ? ' · ficou por fazer' : '.'}
       </p>
+
+      {atrasado && (
+        <div className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+          <p className="font-semibold">Fecho em atraso de {nomeDiaFalta}</p>
+          <p className="mt-0.5 leading-snug">
+            Só entra o que foi registado nesse dia. Em &quot;Valor contado&quot;, ponha o dinheiro que ficou na caixa no fim desse dia:
+            se hoje já entrou dinheiro em numerário, não o conte.
+          </p>
+          <Link href={`/painel/${slug}/fecho-caixa`} className="mt-2 inline-flex text-xs font-semibold underline">
+            Voltar ao fecho de hoje
+          </Link>
+        </div>
+      )}
+      {!atrasado && falta && (
+        <div className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+          <p className="font-semibold">O fecho de {nomeDiaFalta} ficou por fazer</p>
+          {falta.fechoDeHoje ? (
+            <p className="mt-0.5 leading-snug">
+              Para o fazer, reabra o fecho de hoje (em baixo), faça o de {fmt(falta.dia)} e volte a fechar hoje.
+            </p>
+          ) : (
+            <>
+              <p className="mt-0.5 leading-snug">Faça-o primeiro: o dinheiro desse dia fica no fecho certo e o de hoje começa com o saldo certo.</p>
+              <Link
+                href={`/painel/${slug}/fecho-caixa?dia=${falta.dia}`}
+                className="mt-2 inline-flex items-center rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+              >
+                Fazer o fecho de {fmt(falta.dia)}
+              </Link>
+            </>
+          )}
+        </div>
+      )}
+      {feitoAtrasado && !error && !falta && (
+        <p className="mt-4 rounded-md bg-foreground/5 px-3 py-2 text-sm text-foreground">Fecho em atraso feito. Já pode fazer o fecho de hoje.</p>
+      )}
 
       {error && (
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
@@ -400,6 +444,7 @@ export default async function FechoCaixaPage({
               <form action={registarFechoCaixa} className="mt-2 flex flex-wrap items-end gap-2 pb-1">
                 <input type="hidden" name="estudio_slug" value={slug} />
                 <input type="hidden" name="estudio_id" value={estudio.id} />
+                <input type="hidden" name="data" value={hoje} />
                 <input
                   type="number"
                   step="0.01"
@@ -444,12 +489,15 @@ export default async function FechoCaixaPage({
               </ConfirmarAcao>
             </details>
           </>
+        ) : !atrasado && falta ? (
+          <p className="px-4 pt-2 text-xs text-muted">O fecho de hoje fica disponível depois do fecho de {fmt(falta.dia)}.</p>
         ) : (
           <form action={registarFechoCaixa} className="mt-2 flex flex-wrap items-end gap-2 px-4 pt-1">
             <input type="hidden" name="estudio_slug" value={slug} />
             <input type="hidden" name="estudio_id" value={estudio.id} />
+                <input type="hidden" name="data" value={hoje} />
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-muted">Valor contado (€)</label>
+              <label className="text-xs text-muted">{atrasado ? `Valor na caixa no fim de ${fmt(hoje)} (€)` : 'Valor contado (€)'}</label>
               <input
                 type="number"
                 step="0.01"
@@ -484,6 +532,7 @@ export default async function FechoCaixaPage({
         <form action={registarSaidaCaixa} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="estudio_slug" value={slug} />
           <input type="hidden" name="estudio_id" value={estudio.id} />
+                <input type="hidden" name="data" value={hoje} />
           <select name="tipo" className={inputCls}>
             {TIPOS_SAIDA.map((t) => (
               <option key={t} value={t}>
@@ -504,6 +553,7 @@ export default async function FechoCaixaPage({
         <form action={registarOutroCaixa} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="estudio_slug" value={slug} />
           <input type="hidden" name="estudio_id" value={estudio.id} />
+                <input type="hidden" name="data" value={hoje} />
           <select name="tipo" className={inputCls}>
             {TIPOS_OUTROS.map((t) => (
               <option key={t} value={t}>

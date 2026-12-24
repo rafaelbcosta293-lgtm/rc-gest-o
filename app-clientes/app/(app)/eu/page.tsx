@@ -1,7 +1,8 @@
 import { LogOut } from 'lucide-react'
+import Notificacoes from '@/components/Notificacoes'
 import Progresso from '@/components/Progresso'
 import { Cartao, Seccao } from '@/components/ui'
-import { contaAtual } from '@/lib/dados'
+import { chaveNotificacoes, contaAtual } from '@/lib/dados'
 import { sair } from '../../entrar/actions'
 
 export const metadata = { title: 'Eu' }
@@ -9,7 +10,7 @@ export const metadata = { title: 'Eu' }
 // Eu: progresso (avaliações e presenças) e a conta. As aulas em vídeo
 // estão em Planos; convidar um amigo no Hoje; o voucher em Descobrir.
 export default async function EuPage() {
-  const conta = await contaAtual()
+  const [conta, chave] = await Promise.all([contaAtual(), chaveNotificacoes()])
 
   return (
     <div>
@@ -29,6 +30,7 @@ export default async function EuPage() {
 
       <Seccao titulo="Conta">
         <Cartao className="divide-y divide-border text-sm">
+          <Notificacoes chave={chave} modo="linha" />
           <p className="px-4 py-3.5">
             <span className="font-semibold">Mudar a password:</span> <span className="text-muted">peça à equipa um link por SMS.</span>
           </p>

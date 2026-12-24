@@ -366,7 +366,7 @@ export default async function FichaCompletaClientePage({
         slug={slug}
         clienteId={clienteId}
         podeConvidar={podeConvidarParaApp(sessao.email, slug, ehGestao)}
-        podeTirar={ehGestao}
+        podeTirar={podeConvidarParaApp(sessao.email, slug, ehGestao)}
         aviso={{ app: avisoApp, link: linkApp, motivo: motivoApp }}
       />
     </div>

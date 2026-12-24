@@ -21,7 +21,7 @@ export default async function CartaoAppCliente({
   clienteId: string
   // Enviar o convite / nova password: gestão e conta do estúdio.
   podeConvidar: boolean
-  // Tirar o acesso: só a gestão.
+  // Tirar o acesso: a gestão e a conta do estúdio (as mesmas que convidam).
   podeTirar: boolean
   aviso: { app?: string; link?: string; motivo?: string }
 }) {

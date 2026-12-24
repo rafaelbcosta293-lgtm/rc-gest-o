@@ -82,8 +82,17 @@ export async function convidarParaApp(formData: FormData) {
 export async function desativarAcessoApp(formData: FormData) {
   const slug = String(formData.get('estudio_slug'))
   const clienteId = String(formData.get('cliente_id'))
-  if (!papeisDaSessao(await getSessaoAtual()).ehGestao) voltar(slug, clienteId, { error: 'Só a gestão pode tirar o acesso à app.' })
+  // Quem pode convidar também pode tirar: a gestão e a conta partilhada do
+  // estúdio (decisão do Rafael, 24 dez 2026). A conta do estúdio só tira
+  // a clientes do seu estúdio.
+  const sessao = await getSessaoAtual()
+  if (!podeConvidarParaApp(sessao.email, slug, papeisDaSessao(sessao).ehGestao)) {
+    voltar(slug, clienteId, { error: 'Só a gestão ou a conta do estúdio podem tirar o acesso à app.' })
+  }
   const supabase = await createClient()
+  const estudio = await getEstudioPorSlug(supabase, slug)
+  const { data: cliente } = await supabase.from('clientes').select('estudio_id').eq('id', clienteId).maybeSingle()
+  if (!estudio || !cliente || cliente.estudio_id !== estudio.id) voltar(slug, clienteId, { error: 'Cliente não encontrado.' })
   const { data: conta } = await supabase.from('app_clientes_contas').select('conta_id').eq('cliente_id', clienteId).maybeSingle()
   if (!conta) voltar(slug, clienteId, { error: 'Este cliente não tem conta na app.' })
   const { app, token } = ligarAppClientes()

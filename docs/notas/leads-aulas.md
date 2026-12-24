@@ -34,3 +34,10 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   de "Por fazer" e vai para "Feitas hoje".
 - Se as regras do agente das 8:14 mudarem, mudar também `acaoDaLead`, para
   o relatório do Rafael e o ecrã da Carolina dizerem o mesmo.
+
+## Como se fala com as leads
+
+- Sempre na 3.ª pessoa, por "você" implícito (decisão do Rafael, 24 dez
+  2026): "Diga-nos", "consigo", "lhe ligamos". Nunca "tu"/"teu". As
+  mensagens prontas (`lib/data/leadsDoDia.ts`, `ContactoRapido.tsx`) e os
+  lembretes por SMS já seguem isto.

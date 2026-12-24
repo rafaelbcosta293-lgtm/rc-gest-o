@@ -196,16 +196,12 @@ da sessão pode não bater com o da base de dados: usar `now()` da base.
 
 - Aprovar o texto do SMS de recurso dos avisos de horário e ligar o envio
   (`config.app_avisos_sms`).
-- Notificações no telemóvel pela app (precisa da app no ecrã principal).
 
 - Apagar o balde de ficheiros `albuns` (vazio e privado) no painel do Supabase
   da gestão, em Storage. Sobrou de um álbum de fotos que ele não quis dentro
   da app; as tabelas já foram apagadas a 10 de dezembro de 2026. Por SQL não
   dá: o Supabase protege as tabelas de Storage.
 - Planos de treino ligados a uma aula específica, e não só ao cliente.
-- As contas partilhadas dos estúdios poderem "Tirar acesso" à app do cliente.
-  Hoje só a gestão pode.
-- Tratar as leads por "você" ou por "tu" nas mensagens.
 - Domínio próprio: em janeiro de 2027, depois de falar com quem fez o site.
 - Atualização de segurança do Next.js: foi mencionada, ele ainda não pediu.
 - Rever o consumo da Vercel: lembrete marcado para 14 de dezembro de 2026.

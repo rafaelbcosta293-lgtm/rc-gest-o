@@ -106,6 +106,14 @@ export async function totalAulasVirtuais(): Promise<number> {
   return Number(data?.valor) || 0
 }
 
+// Chave pública das notificações no telemóvel (criada pela função
+// "notificar" da base). Se falhar, a app só não oferece as notificações.
+export const chaveNotificacoes = cache(async (): Promise<string | null> => {
+  const supabase = await criarSupabase()
+  const { data } = await supabase.from('info').select('valor').eq('chave', 'vapid_publica').maybeSingle()
+  return data?.valor ?? null
+})
+
 export async function pedidosEmCurso(): Promise<Pedido[]> {
   const supabase = await criarSupabase()
   const data = ler(await supabase

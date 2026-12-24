@@ -36,6 +36,11 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - As funções `sync_…` da base da app estão abertas ao papel `anon` de
   propósito. Retirar essa permissão parte a sincronização.
 
+- **Dar e tirar acesso à app** (ficha do cliente, cartão "App do
+  cliente"): a gestão e a conta partilhada do estúdio, só para clientes do
+  seu estúdio (`podeConvidarParaApp`). Tirar acesso passou a ser possível
+  às contas dos estúdios a 24 dez 2026.
+
 ## Avisos, lista de espera, notas do plano e convites (17 de dezembro de 2026)
 
 - **Horário alterado.** Mudar o dia ou a hora de uma aula com inscritos, ou de
@@ -51,8 +56,25 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   entre as 8:00 e as 21:30, nunca ao domingo. Só sai com
   `config.app_avisos_sms = 'ligado'`, depois de o Rafael aprovar o texto
   (`lib/appClientes/avisos.ts`) e receber um teste no telemóvel.
-  Notificações no telemóvel pela própria app ficaram para depois: precisam
-  da app instalada no ecrã principal.
+- **Notificações no telemóvel** (decisão de 24 dez 2026). Avisam do
+  horário alterado, do lugar ganho na lista de espera, de um pedido
+  respondido pela equipa mais de 2 minutos depois de feito, e de um plano
+  de treino novo. O cliente liga-as num cartão no Hoje (que se pode
+  fechar) ou em Eu → Conta. No iPhone só funcionam com a app no ecrã
+  principal: o cartão explica como.
+  - Base da app: `notificacoes_subscricoes` (um telemóvel por linha,
+    gravado por `guardar_subscricao`); fila `privado.notificacoes`, cheia
+    pelos gatilhos `notificar_aviso`, `notificar_plano` e
+    `notificar_pedido`. `privado.notificacoes_feitas` impede repetir o
+    mesmo aviso, porque a sincronização apaga e volta a inserir avisos e
+    planos.
+  - Envio: Edge Function `notificar` (código em
+    `app-clientes/supabase/functions/notificar`), chamada pelo gatilho da
+    fila. Criou ela própria as chaves (`privado.vapid`; a pública em
+    `info.vapid_publica`). Telemóvel que deixa de aceitar é apagado.
+  - Na app: `public/sw.js` e `components/Notificacoes.tsx`.
+  - Por testar num telemóvel a sério (aqui não há acesso ao serviço da
+    Google); o envio até à Google foi testado.
 - **Lista de espera** (`aulas_lista_espera`): numa aula cheia o cliente pede
   para entrar na lista. Quando vaga um lugar, entra sozinho o primeiro com a
   mensalidade em dia, até 2 horas antes, e recebe o aviso "Ganhou lugar".

@@ -2,9 +2,10 @@ import Link from 'next/link'
 import { ArrowRight, CalendarPlus, ClipboardList, Clock, MapPin, UserRound } from 'lucide-react'
 import BotaoConvite from '@/components/BotaoConvite'
 import CartaoAviso from '@/components/CartaoAviso'
+import Notificacoes from '@/components/Notificacoes'
 import ConfirmarConsulta from '@/components/ConfirmarConsulta'
 import RegistarPresenca from '@/components/RegistarPresenca'
-import { avisosPorResponder, consultasMarcadas, contaAtual, haAulasParaReservar, marcacoesFuturas, pedidosEmCurso, presencaDeAgora, ultimoPlanoId } from '@/lib/dados'
+import { avisosPorResponder, chaveNotificacoes, consultasMarcadas, contaAtual, haAulasParaReservar, marcacoesFuturas, pedidosEmCurso, presencaDeAgora, ultimoPlanoId } from '@/lib/dados'
 import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual, saudacao, somarDias } from '@/lib/datas'
 import { pedeConfirmacao } from '@/lib/nutricao'
 
@@ -18,7 +19,7 @@ export default async function HojePage() {
   const hoje = hojeLisboa(agora)
   // Tudo ao mesmo tempo: só o atalho das aulas precisa da conta.
   const contaP = contaAtual()
-  const [conta, marcacoes, pedidos, planoId, haAulas, avisos, presenca, consultas] = await Promise.all([
+  const [conta, marcacoes, pedidos, planoId, haAulas, avisos, presenca, consultas, chave] = await Promise.all([
     contaP,
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
@@ -27,6 +28,7 @@ export default async function HojePage() {
     avisosPorResponder(),
     presencaDeAgora(hoje, agora),
     consultasMarcadas(hoje),
+    chaveNotificacoes(),
   ])
   const emCurso = (p: { estado: string }) => p.estado === 'pendente' || p.estado === 'em_analise'
   const avisosAResponder = new Set(pedidos.filter((p) => p.tipo === 'responder_aviso' && p.estado === 'pendente').map((p) => p.alvo))
@@ -55,6 +57,8 @@ export default async function HojePage() {
         .map((a) => (
           <CartaoAviso key={a.id} aviso={a} hoje={hoje} aResponder={avisosAResponder.has(a.id)} />
         ))}
+
+      <Notificacoes chave={chave} modo="cartao" />
 
       {aConfirmar.map((c) => (
         <ConfirmarConsulta key={c.id} consulta={c} hoje={hoje} aResponder={confirmarEmCurso.has(c.id)} />

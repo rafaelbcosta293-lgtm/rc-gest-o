@@ -17,6 +17,8 @@ import { ArrowLeft, Copy } from 'lucide-react'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import Ajuda from '@/components/Ajuda'
+import ConfirmacoesHorario from '@/components/ConfirmacoesHorario'
+import { confirmacoesDaSemana } from '@/lib/data/avisosHorario'
 
 const inputCls =
   'rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-sm outline-none focus:border-brand'
@@ -126,6 +128,7 @@ async function PainelHorariosEstudio({
     { data: escalaSemanaData, error: erroEscala },
     listaPts,
     { data: perfisData },
+    confirmacoes,
   ] = await Promise.all([
     supabase
       .from('escalas')
@@ -136,6 +139,7 @@ async function PainelHorariosEstudio({
       .order('criado_em'),
     getEquipaDoEstudio(supabase, estudio.id),
     supabase.from('perfis').select('id, nome, papel, ativo').is('eliminado_em', null).order('nome'),
+    confirmacoesDaSemana(supabase, estudio.id, inicioSemana),
   ])
 
   if (erroEscala) {
@@ -228,8 +232,10 @@ async function PainelHorariosEstudio({
         Escolhe um instrutor em &quot;Pintar com&quot; e arrasta pelos blocos para marcar vários de
         uma vez (ex.: a semana toda de manhã). Sem ninguém escolhido, clica num bloco para
         escolher um ou vários instrutores à mão. A equipa vê esta escala em
-        &quot;Horários&quot;, só para consulta.
+        &quot;Horários&quot; e cada instrutor confirma que viu o seu horário (ou indica um
+        erro); por cima da grelha vê-se quem já confirmou.
       </Ajuda>
+      <ConfirmacoesHorario lista={confirmacoes} />
       <div className="mt-4">
         <GrelhaHorarios
           key={`${slug}-${inicioSemana}-${sp[pk('v')] ?? ''}`}

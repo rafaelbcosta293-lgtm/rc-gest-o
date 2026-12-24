@@ -67,6 +67,18 @@ férias uns dos outros.
   conta pessoal, onde só vê as suas. A gestão vê todas, como antes.
 - Escalas: só para ver. Na conta pessoal, cada instrutor vê só a sua
   escala; a conta do estúdio e a gestão veem a equipa toda.
+- Confirmação do horário (pedido de 24/12/2026, "para garantirmos que
+  toda a gente viu o horário"): quando a coordenação guarda uma semana com
+  mudanças, cada pessoa da equipa desse estúdio (menos quem guardou e as
+  contas partilhadas) fica com a faixa dourada "Ver e confirmar" em todas
+  as páginas. A faixa só sai quando a pessoa carrega em "Confirmo que vi"
+  ou em "Há um erro" (escreve o que está errado) nos Horários. O erro vai
+  para os Alertas da gestão (`horario_com_erro`, Atenção). Guardar a semana
+  outra vez com mudanças volta a pedir a confirmação a todos. Na
+  Coordenação, por cima da grelha, "Confirmações · X de Y" com um nome por
+  pessoa: verde = confirmou, dourado = falta, vermelho = erro (com o texto).
+  Tudo na tabela `avisos_horario` (`confirmado_em`, `problema`,
+  `problema_em`). Semanas que já acabaram deixam de pedir confirmação.
 - Férias: só a conta do estúdio vê o mapa anual com as férias aprovadas de
   todos (dias por mês e os intervalos), sem os pedidos em curso. Na conta
   pessoal, cada instrutor vê só as suas férias e os seus pedidos, nada dos

@@ -5,7 +5,9 @@ import { hojeEmLisboa } from './hoje'
 
 // Aviso "o horário foi atualizado": sempre que a coordenação guarda a
 // escala de uma semana, cada pessoa da equipa desse estúdio fica com um
-// aviso na sua conta (tabela avisos_horario) até o fechar. Um aviso por
+// aviso na sua conta (tabela avisos_horario) até CONFIRMAR que viu o seu
+// horário ou dizer o que está errado (pedido do Rafael, 24 dez 2026: "para
+// garantirmos que toda a gente viu o horário"). Um aviso por
 // pessoa, estúdio e semana — guardar outra vez a mesma semana volta a
 // pôr o mesmo aviso "por ver", em vez de acumular vários.
 
@@ -39,6 +41,9 @@ export async function avisarEquipaDeHorarioNovo(
         semana,
         atualizado_em: agora,
         visto_em: null,
+        confirmado_em: null,
+        problema: null,
+        problema_em: null,
       })),
       { onConflict: 'perfil_id,estudio_id,semana' }
     )
@@ -54,7 +59,9 @@ export async function listarAvisosHorario(supabase: SupabaseClient, userId: stri
     .from('avisos_horario')
     .select('estudio_id, semana, estudio:estudios!estudio_id(slug, nome)')
     .eq('perfil_id', userId)
-    .is('visto_em', null)
+    .is('confirmado_em', null)
+    .is('problema', null)
+    .gte('semana', somarDias(hojeEmLisboa(), -6))
     .order('semana')
   // Um aviso é um extra: se a leitura falhar, a página abre sem faixa.
   if (error) return []
@@ -64,4 +71,42 @@ export async function listarAvisosHorario(supabase: SupabaseClient, userId: stri
       ? [{ estudioId: a.estudio_id as number, semana: a.semana as string, slug: estudio.slug, nomeEstudio: estudio.nome }]
       : []
   })
+}
+
+// Estado das confirmações de uma semana, para a coordenação.
+export type ConfirmacaoHorario = {
+  perfilId: string
+  nome: string
+  estado: 'confirmado' | 'erro' | 'por_confirmar'
+  quando: string | null
+  problema: string | null
+}
+
+export async function confirmacoesDaSemana(
+  supabase: SupabaseClient,
+  estudioId: number,
+  semana: string
+): Promise<ConfirmacaoHorario[]> {
+  const { data, error } = await supabase
+    .from('avisos_horario')
+    .select('perfil_id, confirmado_em, problema, problema_em, perfil:perfis!perfil_id(nome, ativo)')
+    .eq('estudio_id', estudioId)
+    .eq('semana', semana)
+  if (error) return []
+  return (data ?? [])
+    .flatMap((a) => {
+      const perfil = a.perfil as unknown as { nome: string; ativo: boolean } | null
+      if (!perfil?.ativo) return []
+      const estado: ConfirmacaoHorario['estado'] = a.problema ? 'erro' : a.confirmado_em ? 'confirmado' : 'por_confirmar'
+      return [
+        {
+          perfilId: a.perfil_id as string,
+          nome: perfil.nome.trim(),
+          estado,
+          quando: (a.problema ? a.problema_em : a.confirmado_em) as string | null,
+          problema: (a.problema as string | null) ?? null,
+        },
+      ]
+    })
+    .sort((x, y) => x.nome.localeCompare(y.nome, 'pt'))
 }

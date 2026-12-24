@@ -9,16 +9,18 @@ import { diasDaSemana, inicioDaSemana, somarDias, chaveSlot } from '@/lib/data/h
 import { coresInstrutores, corEstudio } from '@/lib/data/constantes'
 import GrelhaHorarios, { type SlotPt, type CorPt } from '@/components/GrelhaHorarios'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { ehContaPartilhada } from '@/lib/data/acessos'
+import ConfirmarHorario, { type EstadoConfirmacao } from '@/components/ConfirmarHorario'
 
 export default async function HorariosPage({
   params,
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ semana?: string; error?: string }>
+  searchParams: Promise<{ semana?: string; error?: string; erro_horario?: string }>
 }) {
   const { estudio: slug } = await params
-  const { semana: semanaParam, error } = await searchParams
+  const { semana: semanaParam, error, erro_horario } = await searchParams
   const hoje = hojeEmLisboa()
   const inicio = inicioDaSemana(semanaParam ?? hoje)
   const dias = diasDaSemana(inicio)
@@ -62,10 +64,27 @@ export default async function HorariosPage({
     .gte('data', inicio)
     .lt('data', fimExclusivo)
   if (soAPropria) consultaTurnos = consultaTurnos.eq('pt_id', sessao.userId!)
-  const [{ data: turnosData, error: erroTurnos }, ...equipas] = await Promise.all([
+  // Horário novo desta semana à espera da confirmação desta pessoa (ou já
+  // confirmado / com erro indicado). As contas partilhadas não confirmam.
+  const pessoal = !!sessao.userId && !ehContaPartilhada(sessao.email)
+  const [{ data: turnosData, error: erroTurnos }, { data: avisosSemana }, ...equipas] = await Promise.all([
     consultaTurnos.order('criado_em'),
+    pessoal
+      ? supabase
+          .from('avisos_horario')
+          .select('estudio_id, confirmado_em, problema')
+          .eq('perfil_id', sessao.userId!)
+          .eq('semana', inicio)
+          .in('estudio_id', estudios.map((e) => e.id))
+      : Promise.resolve({ data: [] as { estudio_id: number; confirmado_em: string | null; problema: string | null }[] }),
     ...estudios.map((e) => getEquipaDoEstudio(supabase, e.id)),
   ])
+  const confirmacoes: EstadoConfirmacao[] = estudios.flatMap((e) => {
+    const a = (avisosSemana ?? []).find((x) => x.estudio_id === e.id)
+    return a
+      ? [{ estudioId: e.id, slug: e.slug, semana: inicio, nomeEstudio: e.nome, confirmadoEm: a.confirmado_em, problema: a.problema }]
+      : []
+  })
 
   if (erroTurnos) {
     throw new Error(erroTurnos.message)
@@ -106,6 +125,14 @@ export default async function HorariosPage({
         <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {error}
         </p>
+      )}
+
+      {confirmacoes.length > 0 && (
+        <div id="confirmar-horario" className="mt-4 flex scroll-mt-24 flex-col gap-2">
+          {confirmacoes.map((c) => (
+            <ConfirmarHorario key={c.estudioId} c={c} abrirErro={erro_horario === '1'} />
+          ))}
+        </div>
       )}
 
       <Barra rotulo="Semana" className="mt-5 w-fit max-w-full">

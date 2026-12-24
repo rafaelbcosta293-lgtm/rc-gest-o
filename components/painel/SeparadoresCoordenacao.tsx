@@ -14,6 +14,7 @@ export const GRUPOS_COORDENACAO: { rotulo: string; href: string }[][] = [
   [
     { rotulo: 'Leads do dia', href: '/painel/coordenacao/leads-do-dia' },
     { rotulo: 'Sessões experimentais', href: '/painel/coordenacao/sessoes-experimentais' },
+    { rotulo: 'Recomendações', href: '/painel/coordenacao/recomendacoes' },
   ],
   [
     { rotulo: 'Horários', href: '/painel/coordenacao/horarios' },

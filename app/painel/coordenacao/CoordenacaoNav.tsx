@@ -27,7 +27,7 @@ import MenuTelemovel from '@/components/MenuTelemovel'
 const PASTAS = [
   { href: '/painel/coordenacao', label: 'Resumo', icone: Home, exato: true },
   { href: '/painel/coordenacao/tarefas', label: 'A tratar', icone: ListTodo, tambem: ['/painel/coordenacao/pendencias'] },
-  { href: '/painel/coordenacao/leads-do-dia', label: 'Comercial do dia', icone: PhoneCall, tambem: ['/painel/coordenacao/sessoes-experimentais'] },
+  { href: '/painel/coordenacao/leads-do-dia', label: 'Comercial do dia', icone: PhoneCall, tambem: ['/painel/coordenacao/sessoes-experimentais', '/painel/coordenacao/recomendacoes'] },
   { href: '/painel/coordenacao/checklist', label: 'Checklist', icone: KeyRound },
   { href: '/painel/coordenacao/horarios', label: 'Equipa', icone: AlarmClock, tambem: ['/painel/coordenacao/horas-equipa'] },
   { href: '/painel/coordenacao/faturacao', label: 'Faturação', icone: Receipt },

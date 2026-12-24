@@ -2,6 +2,18 @@
 
 Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 
+## Recomendações (24 de dezembro de 2026)
+
+- Os últimos clientes do Rafael vieram por recomendação. Ecrã na
+  Coordenação (`app/painel/coordenacao/recomendacoes`, regras em
+  `lib/data/recomendacoes.ts`): clientes ativos há 60 dias ou mais, com 4
+  ou mais treinos em 30 dias, e sem pedido nos últimos 90.
+- "Já pedi" e "Não pedir a esta pessoa" ficam em `activities` (tipo
+  WhatsApp, `metadados.recomendacao` = 'pedida' ou 'nao_pedir').
+- "Deu um contacto" cria uma lead quente "Member-get-member" para contactar
+  hoje, com quem recomendou na nota. Exige confirmar que a pessoa sabe.
+- Nada é enviado sozinho: a mensagem abre no WhatsApp de quem carrega.
+
 ## Leads e Aulas de grupo mais compactas (19 de dezembro de 2026)
 
 - Pedido do Rafael: a página das Leads "mais compacta e mais visual". Os

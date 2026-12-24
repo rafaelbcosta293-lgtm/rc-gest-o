@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { confirmar } from '@/components/confirmar'
 
 const MENSAGEM_AVISO = 'Tens alterações por guardar. Se saíres agora, vais perdê-las.'
 
@@ -26,13 +28,16 @@ const MENSAGEM_AVISO = 'Tens alterações por guardar. Se saíres agora, vais pe
 // vezes nesta sessão) — este hook só é chamado DENTRO de componentes já
 // marcados "use client", nunca recebido como prop, por isso não tem
 // esse risco.
-// Com `aoTentarSair`, um clique num link não usa o confirm() do browser:
-// a navegação é travada e o componente mostra a sua própria janela
-// (ex.: "Guardar / Descartar"), navegando depois para `href` se quiser.
+// Um clique num link trava a navegação e pergunta numa folha da app
+// (nunca o confirm() do browser). Com `aoTentarSair`, o componente mostra
+// a sua própria janela (ex.: "Guardar / Descartar") e navega depois para
+// `href` se quiser.
 export function useAvisoSairSemGuardar(opcoes: { aoTentarSair?: (href: string) => void } = {}) {
   const [sujo, setSujo] = useState(false)
   const sujoRef = useRef(false)
   const aoTentarSairRef = useRef(opcoes.aoTentarSair)
+  const router = useRouter()
+  const routerRef = useRef(router)
 
   useEffect(() => {
     sujoRef.current = sujo
@@ -40,6 +45,7 @@ export function useAvisoSairSemGuardar(opcoes: { aoTentarSair?: (href: string) =
 
   useEffect(() => {
     aoTentarSairRef.current = opcoes.aoTentarSair
+    routerRef.current = router
   })
 
   useEffect(() => {
@@ -63,17 +69,22 @@ export function useAvisoSairSemGuardar(opcoes: { aoTentarSair?: (href: string) =
       ) {
         return
       }
+      e.preventDefault()
+      e.stopImmediatePropagation()
       const aoTentarSair = aoTentarSairRef.current
       if (aoTentarSair) {
-        e.preventDefault()
-        e.stopImmediatePropagation()
         aoTentarSair(alvo.href)
         return
       }
-      if (!window.confirm(MENSAGEM_AVISO)) {
-        e.preventDefault()
-        e.stopImmediatePropagation()
-      }
+      const destino = alvo.href
+      void confirmar(MENSAGEM_AVISO, { botao: 'Sair sem guardar', perigo: true }).then((sair) => {
+        if (!sair) return
+        sujoRef.current = false
+        setSujo(false)
+        const url = new URL(destino, window.location.href)
+        if (url.origin === window.location.origin) routerRef.current.push(url.pathname + url.search + url.hash)
+        else window.location.href = destino
+      })
     }
 
     // Ao enviar o formulário, o que lá está vai ser guardado: deixa de

@@ -1,4 +1,6 @@
+import { cache } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { hojeEmLisboa } from './hoje'
 
 // Contacto que a própria lead pediu a uma hora certa (ex.: "liga-me às
 // 15h") — à parte do motor de alertas diário (lib/data/alertas.ts, que
@@ -47,11 +49,15 @@ type LinhaContactoAgendado = {
 
 // Nunca inclui leads já fechadas (Ganha/Perdida) — essas já não têm
 // seguimento, mesmo que tenham ficado com uma hora pedida de antes.
-export async function listarContactosAgendados(supabase: SupabaseClient): Promise<ContactoAgendado[]> {
+// Só até hoje: os dos dias seguintes ainda não dão alerta (o componente
+// volta a perguntar sozinho de poucos em poucos segundos). Uma vez por
+// pedido, mesmo que o layout e a Agenda o peçam os dois.
+export const listarContactosAgendados = cache(async (supabase: SupabaseClient): Promise<ContactoAgendado[]> => {
   const { data, error } = await supabase
     .from('leads')
     .select('id, nome, telefone, proximo_contacto, proximo_contacto_hora, estudio:estudios(slug, nome)')
     .not('proximo_contacto_hora', 'is', null)
+    .lte('proximo_contacto', hojeEmLisboa())
     .not('estado', 'in', '(Ganha,Perdida)')
     .order('proximo_contacto')
     .order('proximo_contacto_hora')
@@ -73,4 +79,4 @@ export async function listarContactosAgendados(supabase: SupabaseClient): Promis
       }
     })
     .filter((c): c is ContactoAgendado => c !== null)
-}
+})

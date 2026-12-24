@@ -26,8 +26,11 @@ export async function proxy(request: NextRequest) {
   const publica = PUBLICAS.some((p) => request.nextUrl.pathname === p || request.nextUrl.pathname.startsWith(`${p}/`))
   if (!session && !publica) {
     const url = request.nextUrl.clone()
+    // Guarda o sítio pedido (ex.: o link de presença) para voltar lá
+    // depois de entrar.
+    const depois = request.nextUrl.pathname === '/' ? '' : request.nextUrl.pathname + request.nextUrl.search
     url.pathname = '/entrar'
-    url.search = ''
+    url.search = depois ? `?depois=${encodeURIComponent(depois)}` : ''
     return NextResponse.redirect(url)
   }
   return resposta

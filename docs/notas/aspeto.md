@@ -304,3 +304,16 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   Faturação da Coordenação só se confirmam recebimentos e se pedem
   faturas: os botões de emitir saem (`podeEmitir={false}` em
   `components/faturacao/Faturacao.tsx`); emitir é na Administração.
+
+## Auditoria de 24 de dezembro de 2026 (gestão)
+
+- O anel de foco (teclado) e a transição geral estão em `@layer base`
+  em `app/globals.css`: as classes dos componentes ganham (antes o foco
+  deixava os botões redondos quadrados). O foco é um `outline`.
+- O aviso de sair sem guardar (`hooks/useAvisoSairSemGuardar.ts`) pergunta
+  sempre numa folha da app ("Sair sem guardar"), nunca com `confirm()`.
+- Há páginas próprias em português para erro (`app/painel/error.tsx`,
+  com "Tentar outra vez") e para página inexistente (`app/not-found.tsx`).
+- Por decidir com o Rafael: na paleta reduzida o verde passa a cinzento e
+  o âmbar a vermelho, por isso "Paga" e "Outro" ficam iguais, e "Por
+  pagar" e "Em atraso" também (calendário anual, Despesas, Horas).

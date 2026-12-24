@@ -316,33 +316,35 @@ export default async function AgendaConteudo({
   // O período que se está a ver inclui o dia de hoje?
   const periodoTemHoje = hoje >= inicio && hoje < fimExclusivo
 
+  // Conta pessoal (fora das 4 contas fixas do negócio — ver ehContaFixa)
+  // só pode VER a Agenda: sem botão de criar, sem arrastar para criar/
+  // mover/redimensionar (ver AgendaInterativa.tsx) — a escrita já fica
+  // bloqueada nas próprias ações (actions.ts), isto é só para a UI
+  // deixar de sugerir algo que ia ser recusado. Também não abre a janela
+  // do evento, por isso não recebe as listas de clientes e leads (nem os
+  // clientes do outro estúdio): menos dados e nada dos outros.
+  const sessao = await getSessaoAtual()
+  const somenteLeitura = !ehContaFixa(sessao.email) && !sessao.agendaEscrita
+  const semListas = { data: [] as never[], error: null }
+
   const [
     pts,
     { data: clientesData, error: erroClientes },
     { data: leadsData, error: erroLeads },
     { outroEstudio, clientesOutroEstudio },
     eventos,
-    sessao,
     diasFechados,
     aulasNaAgenda,
     treinosAMais,
     contactosAgendados,
   ] = await Promise.all([
     getEquipaDoEstudio(supabase, estudio.id),
-    supabase
-      .from('clientes')
-      .select('id, nome')
-      .eq('estudio_id', estudio.id)
-      .order('nome'),
-    supabase
-      .from('leads')
-      .select('id, nome, telefone')
-      .eq('estudio_id', estudio.id)
-      .neq('estado', 'Perdida')
-      .order('nome'),
-    obterOutroEstudioEClientes(supabase, estudio.id),
+    somenteLeitura ? semListas : supabase.from('clientes').select('id, nome').eq('estudio_id', estudio.id).order('nome'),
+    somenteLeitura
+      ? semListas
+      : supabase.from('leads').select('id, nome, telefone').eq('estudio_id', estudio.id).neq('estado', 'Perdida').order('nome'),
+    somenteLeitura ? Promise.resolve({ outroEstudio: null, clientesOutroEstudio: [] }) : obterOutroEstudioEClientes(supabase, estudio.id),
     buscarEventos(supabase, estudio.id, inicio, fimExclusivo, ptFiltro, vista !== 'mes'),
-    getSessaoAtual(),
     carregarDiasFechados(supabase, estudio.id, inicio, fimExclusivo),
     // Aulas de grupo na grelha (a sala é a mesma), salvo se escondidas.
     verAulas && vista !== 'mes'
@@ -355,12 +357,6 @@ export default async function AgendaConteudo({
     listarContactosAgendados(supabase),
   ])
   const avisosDoInicio = await avisos
-  // Conta pessoal (fora das 4 contas fixas do negócio — ver ehContaFixa)
-  // só pode VER a Agenda: sem botão de criar, sem arrastar para criar/
-  // mover/redimensionar (ver AgendaInterativa.tsx) — a escrita já fica
-  // bloqueada nas próprias ações (actions.ts), isto é só para a UI
-  // deixar de sugerir algo que ia ser recusado.
-  const somenteLeitura = !ehContaFixa(sessao.email) && !sessao.agendaEscrita
   if (erroClientes) {
     throw new Error(erroClientes.message)
   }

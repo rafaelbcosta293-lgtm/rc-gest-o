@@ -35,7 +35,9 @@ export default async function LeadsPage({
 
   const hoje = hojeEmLisboa()
 
-  const [{ data, error }, pts, sessao, { data: quadroData, error: erroQuadro }] = await Promise.all([
+  // Tudo de uma vez: o histórico das etapas filtra-se pelo estúdio na
+  // própria consulta (antes esperava pela lista e pedia-o lead a lead).
+  const [{ data, error }, pts, sessao, { data: quadroData, error: erroQuadro }, { data: historicoData, error: erroHistorico }] = await Promise.all([
     supabase
       .from('leads')
       .select(
@@ -46,6 +48,10 @@ export default async function LeadsPage({
     getEquipaDoEstudio(supabase, estudio.id),
     getSessaoAtual(),
     supabase.rpc('quadro_do_dia', { p_estudio: estudio.id, p_dia: hoje }),
+    supabase
+      .from('lead_stage_history')
+      .select('lead_id, estado_anterior, estado_novo, criado_em, leads!inner(estudio_id)')
+      .eq('leads.estudio_id', estudio.id),
   ])
 
   if (error) {
@@ -63,18 +69,10 @@ export default async function LeadsPage({
   const quadro = ((quadroData as QuadroDoDia[] | null) ?? [])[0] ?? null
   const leads = (data ?? []) as unknown as LeadResumo[]
 
-  const leadIds = leads.map((l) => l.id)
-  let historico: HistoricoEtapaLinha[] = []
-  if (leadIds.length > 0) {
-    const { data: historicoData, error: erroHistorico } = await supabase
-      .from('lead_stage_history')
-      .select('lead_id, estado_anterior, estado_novo, criado_em')
-      .in('lead_id', leadIds)
-    if (erroHistorico) {
-      throw new Error(erroHistorico.message)
-    }
-    historico = historicoData ?? []
+  if (erroHistorico) {
+    throw new Error(erroHistorico.message)
   }
+  const historico: HistoricoEtapaLinha[] = (historicoData ?? []).map(({ lead_id, estado_anterior, estado_novo, criado_em }) => ({ lead_id, estado_anterior, estado_novo, criado_em }))
 
   const limiteFunil = somarDias(hoje, -JANELA_FUNIL_DIAS)
   const leadsNoFunil = leads.filter((l) => l.entrada >= limiteFunil).map((l) => l.id)

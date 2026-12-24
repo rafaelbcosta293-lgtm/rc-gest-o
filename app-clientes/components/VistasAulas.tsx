@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import ListaDias, { type DiaDeAulas } from '@/components/ListaDias'
 import { diaDoMes, nomeMes, somarDias, tituloDia } from '@/lib/datas'
 
 // "Reservar aula" vista de três formas, à escolha de cada pessoa (pedido
@@ -39,12 +40,10 @@ const sigla = (servico: string) =>
 export default function VistasAulas({
   aulas,
   cartoes,
-  lista,
   hoje,
 }: {
   aulas: AulaResumo[]
   cartoes: Record<string, ReactNode>
-  lista: ReactNode
   hoje: string
 }) {
   const [vista, setVista] = useState<Vista>('lista')
@@ -75,10 +74,14 @@ export default function VistasAulas({
   const servicos = [...new Set(aulas.map((a) => a.servico))]
 
   const doDia = porDia.get(escolhido) ?? []
+  const dias = useMemo<DiaDeAulas[]>(
+    () => [...porDia].map(([dia, lista]) => ({ dia, ids: lista.map((a) => a.id), reservada: lista.some((a) => a.estado === 'reservada') })),
+    [porDia]
+  )
 
   return (
     <>
-      <div className="mt-2.5 flex rounded-xl bg-soft p-1" role="tablist" aria-label="Forma de ver as aulas">
+      <div className="mt-2.5 flex rounded-xl bg-soft p-1" role="group" aria-label="Forma de ver as aulas">
         {(
           [
             ['lista', 'Lista'],
@@ -89,8 +92,7 @@ export default function VistasAulas({
           <button
             key={v}
             type="button"
-            role="tab"
-            aria-selected={vista === v}
+            aria-pressed={vista === v}
             onClick={() => escolher(v)}
             className={`h-9 flex-1 rounded-lg text-sm font-semibold transition-colors ${
               vista === v ? 'bg-surface text-foreground shadow-card' : 'text-muted active:text-foreground'
@@ -101,7 +103,7 @@ export default function VistasAulas({
         ))}
       </div>
 
-      {vista === 'lista' && lista}
+      {vista === 'lista' && <ListaDias dias={dias} hoje={hoje} cartoes={cartoes} />}
 
       {vista !== 'lista' && (
         <>
@@ -164,11 +166,11 @@ function somarMes(mes: string, n: number): string {
 function Cabecalho({ titulo, podeAntes, podeDepois, mudar }: { titulo: string; podeAntes: boolean; podeDepois: boolean; mudar: (n: number) => void }) {
   return (
     <div className="mb-2 flex items-center justify-between px-1">
-      <button type="button" onClick={() => mudar(-1)} disabled={!podeAntes} aria-label="Anterior" className="grid h-9 w-9 place-items-center rounded-full text-foreground active:bg-soft disabled:opacity-25">
+      <button type="button" onClick={() => mudar(-1)} disabled={!podeAntes} aria-label="Anterior" className="grid h-11 w-11 place-items-center rounded-full text-foreground active:bg-soft disabled:opacity-25">
         <ChevronLeft className="h-5 w-5" />
       </button>
       <p className="text-[0.95rem] font-semibold capitalize">{titulo}</p>
-      <button type="button" onClick={() => mudar(1)} disabled={!podeDepois} aria-label="Seguinte" className="grid h-9 w-9 place-items-center rounded-full text-foreground active:bg-soft disabled:opacity-25">
+      <button type="button" onClick={() => mudar(1)} disabled={!podeDepois} aria-label="Seguinte" className="grid h-11 w-11 place-items-center rounded-full text-foreground active:bg-soft disabled:opacity-25">
         <ChevronRight className="h-5 w-5" />
       </button>
     </div>

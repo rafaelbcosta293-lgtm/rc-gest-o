@@ -10,6 +10,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { segurosPorPagar } from '@/lib/data/clientes'
+import { contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
 import { aniversariosDaSemana } from '@/lib/data/aniversarios'
 import AniversariosDaSemana from './AniversariosDaSemana'
 import AgendaConteudo from './agenda/AgendaConteudo'
@@ -65,17 +66,18 @@ export default async function EstudioPage({
 
   // Estas cinco só precisam do estúdio, não umas das outras — correm
   // todas ao mesmo tempo em vez de à vez.
+  // (as mensalidades em atraso contam-se como o número do menu.)
   const [
     { data: clientes },
-    { data: pagamentosEstadoData },
-    { data: leadsParadasData },
+    mensalidadesEmDivida,
+    { count: leadsParadasCount },
     { data: alertasData },
     { count: leadsNovasCount },
   ] = await Promise.all([
     supabase.from('clientes').select('id, nome, nascimento, estado, inicio_contrato, cliente_pt').eq('estudio_id', estudio.id).eq('teste', false),
-    supabase.from('v_estado_pagamento').select('em_dia').eq('estudio_id', estudio.id),
-    supabase.from('v_leads_paradas').select('id').eq('estudio_id', estudio.id),
-    supabase.from('alerts').select('*').eq('estudio_id', estudio.id).neq('estado', 'Resolvido'),
+    contarPagamentosEmAtraso(supabase, estudio.id),
+    supabase.from('v_leads_paradas').select('id', { count: 'exact', head: true }).eq('estudio_id', estudio.id),
+    supabase.from('alerts').select('id, regra_chave, estado, cliente_id, titulo, papel_destinatario').eq('estudio_id', estudio.id).neq('estado', 'Resolvido'),
     supabase
       .from('leads')
       .select('id', { count: 'exact', head: true })
@@ -94,12 +96,11 @@ export default async function EstudioPage({
   const todosClientes = clientes ?? []
   const clientesPt = todosClientes.filter((c) => c.cliente_pt !== false)
 
-  const mensalidadesEmDivida = (pagamentosEstadoData ?? []).filter((p) => !p.em_dia).length
-  const leadsContactoAtrasado = (leadsParadasData ?? []).length
+  const leadsContactoAtrasado = leadsParadasCount ?? 0
 
   // Mesmo critério de visibilidade da página de Alertas: quem não gere
   // o estúdio só vê os alertas destinados ao seu papel.
-  const todosAlertas = (alertasData ?? []) as AlertaRegistado[]
+  const todosAlertas = (alertasData ?? []) as Pick<AlertaRegistado, 'id' | 'regra_chave' | 'estado' | 'cliente_id' | 'titulo' | 'papel_destinatario'>[]
   const alertasVisiveis = ehGestao
     ? todosAlertas
     : todosAlertas.filter((a) => a.papel_destinatario && a.papel_destinatario === sessao.perfil?.papel)
@@ -126,44 +127,40 @@ export default async function EstudioPage({
   const hoje = new Date(`${hojeIso}T12:00:00`)
   const fimSemana = new Date(hoje.getTime() + 6 * 86400000).toISOString().slice(0, 10)
   const candidatos = aniversariosDaSemana(todosClientes, hoje, [])
-  const { data: treinosSemana } = candidatos.length
-    ? await supabase
-        .from('agenda_eventos')
-        .select('cliente_id, data, hora_inicio')
-        .eq('estudio_id', estudio.id)
-        .in('cliente_id', candidatos.map((a) => a.id))
-        .gte('data', hojeIso)
-        .lte('data', fimSemana)
-        .neq('estado', 'Cancelado')
-    : { data: [] }
+  // Os treinos dos aniversariantes e os seguros dos clientes ativos só
+  // precisam dos clientes: correm ao mesmo tempo (uma ronda, não duas).
+  const clientesAtivos = clientesPt.filter((c) => c.estado === 'Ativo')
+  const idsClientesAtivos = clientesAtivos.map((c) => c.id)
+  const [{ data: treinosSemana }, { data: taxasPagasData }] = await Promise.all([
+    candidatos.length
+      ? supabase
+          .from('agenda_eventos')
+          .select('cliente_id, data, hora_inicio')
+          .eq('estudio_id', estudio.id)
+          .in('cliente_id', candidatos.map((a) => a.id))
+          .gte('data', hojeIso)
+          .lte('data', fimSemana)
+          .neq('estado', 'Cancelado')
+      : Promise.resolve({ data: [] as { cliente_id: string; data: string; hora_inicio: string }[] }),
+    idsClientesAtivos.length
+      ? supabase
+          .from('pagamentos_ativos')
+          .select('cliente_id, data_pagamento, inclui_seguro, inclui_reativacao')
+          .in('cliente_id', idsClientesAtivos)
+          .or('inclui_seguro.eq.true,inclui_reativacao.eq.true')
+      : Promise.resolve({ data: [] as { cliente_id: string; data_pagamento: string; inclui_seguro: boolean; inclui_reativacao: boolean }[] }),
+  ])
   const estadoDe = new Map(todosClientes.map((c) => [c.id, c.estado]))
   const aniversarios = aniversariosDaSemana(todosClientes, hoje, treinosSemana ?? []).filter(
     (a) => estadoDe.get(a.id) !== 'Inativo' || a.treino
   )
-
-  // Estas duas só precisam dos ids dos clientes ativos — também correm
-  // em paralelo entre si.
-  const clientesAtivos = clientesPt.filter((c) => c.estado === 'Ativo')
-  const idsClientesAtivos = clientesAtivos.map((c) => c.id)
-  const [{ data: segurosPagosData }, { data: reativacoesData }] = idsClientesAtivos.length
-    ? await Promise.all([
-        supabase
-          .from('pagamentos_ativos')
-          .select('cliente_id, data_pagamento')
-          .in('cliente_id', idsClientesAtivos)
-          .eq('inclui_seguro', true),
-        supabase
-          .from('pagamentos_ativos')
-          .select('cliente_id, data_pagamento')
-          .in('cliente_id', idsClientesAtivos)
-          .eq('inclui_reativacao', true),
-      ])
-    : [{ data: [] }, { data: [] }]
+  const segurosPagosData = (taxasPagasData ?? []).filter((p) => p.inclui_seguro)
+  const reativacoesData = (taxasPagasData ?? []).filter((p) => p.inclui_reativacao)
   const segurosEmDivida = segurosPorPagar(
     clientesAtivos,
     new Date(),
-    segurosPagosData ?? [],
-    reativacoesData ?? []
+    segurosPagosData,
+    reativacoesData
   ).length
 
   const pendenciasTotais = mensalidadesEmDivida + segurosEmDivida + leadsContactoAtrasado

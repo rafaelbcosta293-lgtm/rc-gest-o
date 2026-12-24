@@ -1,8 +1,9 @@
 import { CalendarX2 } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
+import ListaDias, { type DiaDeAulas } from '@/components/ListaDias'
 import { Etiqueta, Vazio } from '@/components/ui'
 import type { Aula, Pedido } from '@/lib/dados'
-import { diaDoMes, diaSemanaCurto, quandoAbre, tituloDia } from '@/lib/datas'
+import { quandoAbre, tituloDia } from '@/lib/datas'
 import { estadoAula, vagas } from '@/lib/vistas'
 
 // As aulas que o cliente pode reservar (só dos seus serviços, e as que já
@@ -33,44 +34,15 @@ export default function ListaAulas({
       </div>
     )
   }
-  const porDia = new Map<string, Aula[]>()
-  for (const a of aulas) porDia.set(a.data, [...(porDia.get(a.data) ?? []), a])
-  const dias = [...porDia.keys()]
-
-  return (
-    <>
-      {/* Atalho para cada dia — fica preso ao topo enquanto se percorre a lista */}
-      {dias.length > 1 && (
-        <nav aria-label="Dias" className="sem-barra sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 -mx-4 mt-1 flex gap-2 overflow-x-auto border-b border-border/70 bg-background px-4 pt-2 pb-3">
-          {dias.map((d) => {
-            const tem = (porDia.get(d) ?? []).some((a) => inscrito.has(a.id) && a.estado === 'Aberta')
-            return (
-              <a
-                key={d}
-                href={`#dia-${d}`}
-                className={`relative flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-2xl ring-1 active:scale-95 ${d === hoje ? 'bg-ink text-on-ink ring-ink' : 'bg-surface text-foreground ring-border'}`}
-              >
-                <span className={`text-[0.65rem] leading-none font-semibold tracking-wide uppercase ${d === hoje ? 'text-brand dark:text-[#7a5f1a]' : 'text-muted'}`}>{d === hoje ? 'hoje' : diaSemanaCurto(d)}</span>
-                <span className="mt-1 text-lg leading-none font-bold tabular-nums">{diaDoMes(d)}</span>
-                {tem && <span aria-label="tem uma aula reservada" className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />}
-              </a>
-            )
-          })}
-        </nav>
-      )}
-
-      {dias.map((dia) => (
-        <section key={dia} id={`dia-${dia}`} className="scroll-mt-36 pt-5">
-          <h3 className="mb-2.5 px-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase">{tituloDia(dia, hoje)}</h3>
-          <ul className="space-y-3">
-            {(porDia.get(dia) ?? []).map((a) => (
-              <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />
-            ))}
-          </ul>
-        </section>
-      ))}
-    </>
-  )
+  const dias: DiaDeAulas[] = []
+  for (const a of aulas) {
+    let d = dias[dias.length - 1]
+    if (!d || d.dia !== a.data) dias.push((d = { dia: a.data, ids: [], reservada: false }))
+    d.ids.push(a.id)
+    if (inscrito.has(a.id) && a.estado === 'Aberta') d.reservada = true
+  }
+  const cartoes = Object.fromEntries(aulas.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />]))
+  return <ListaDias dias={dias} hoje={hoje} cartoes={cartoes} />
 }
 
 // Um cartão de aula (hora, serviço, vagas e o botão para reservar,

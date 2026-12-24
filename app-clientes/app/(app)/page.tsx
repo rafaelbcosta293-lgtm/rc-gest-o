@@ -4,24 +4,26 @@ import BotaoConvite from '@/components/BotaoConvite'
 import CartaoAviso from '@/components/CartaoAviso'
 import ConfirmarConsulta from '@/components/ConfirmarConsulta'
 import RegistarPresenca from '@/components/RegistarPresenca'
-import { aulasParaReservar, avisosPorResponder, consultasMarcadas, contaAtual, marcacoesFuturas, pedidosEmCurso, planosDeTreino, presencaDeAgora } from '@/lib/dados'
+import { avisosPorResponder, consultasMarcadas, contaAtual, haAulasParaReservar, marcacoesFuturas, pedidosEmCurso, presencaDeAgora, ultimoPlanoId } from '@/lib/dados'
 import { diaLongo, diaPorExtenso, hojeLisboa, horaLisboa, instanteAtual, saudacao, somarDias } from '@/lib/datas'
 import { pedeConfirmacao } from '@/lib/nutricao'
 
 // Hoje: só o que o cliente usa. Os avisos do estúdio por responder, a
-// próxima sessão, os dois botões principais (reservar o próximo treino e
+// próxima sessão, os dois botões principais (reservar uma aula e
 // abrir o plano) e o convite para um amigo. Os pedidos estão em
 // Marcações; os outros serviços e o voucher em Descobrir (pedido do
 // Rafael, 18 de dezembro de 2026: "informação limpa e clara").
 export default async function HojePage() {
-  const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, planos, { aulas }, avisos, presenca, consultas] = await Promise.all([
+  // Tudo ao mesmo tempo: só o atalho das aulas precisa da conta.
+  const contaP = contaAtual()
+  const [conta, marcacoes, pedidos, planoId, haAulas, avisos, presenca, consultas] = await Promise.all([
+    contaP,
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
-    planosDeTreino(),
-    aulasParaReservar(conta, hoje),
+    ultimoPlanoId(),
+    contaP.then((c) => haAulasParaReservar(c, hoje)),
     avisosPorResponder(),
     presencaDeAgora(hoje, agora),
     consultasMarcadas(hoje),
@@ -79,20 +81,20 @@ export default async function HojePage() {
         </div>
       )}
 
-      {/* Os dois botões principais: reservar o próximo treino (as aulas
+      {/* Os dois botões principais: reservar uma aula (as aulas
           estão em Marcações) e abrir o plano durante o treino. */}
-      {(aulas.length > 0 || planos.length > 0) && (
+      {(haAulas || planoId) && (
         <div className="mt-3 grid gap-2.5">
-          {aulas.length > 0 && (
+          {haAulas && (
             <Link href="/marcacoes#reservar" className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.95rem] font-bold text-zinc-900 active:bg-brand-strong">
-              <CalendarPlus className="h-[1.1rem] w-[1.1rem]" /> Reservar próximo treino
+              <CalendarPlus className="h-[1.1rem] w-[1.1rem]" /> Reservar aula
             </Link>
           )}
-          {planos.length > 0 && (
+          {planoId && (
             <Link
-              href={`/plano?p=${planos[0].id}`}
+              href={`/plano?p=${planoId}`}
               className={
-                aulas.length > 0
+                haAulas
                   ? 'flex h-12 items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-foreground ring-1 ring-zinc-300 active:bg-soft dark:ring-zinc-600'
                   : 'flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.95rem] font-bold text-zinc-900 active:bg-brand-strong'
               }

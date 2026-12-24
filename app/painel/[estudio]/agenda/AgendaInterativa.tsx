@@ -1553,9 +1553,11 @@ function ColunaDia({
   }, [])
   const disposicao = disporEventosDoDia(eventos, aulas)
   const dataAgora = new Date(agora)
-  const ehHoje = dia === dataAgora.toISOString().slice(0, 10)
   const minutoAgora = dataAgora.getHours() * 60 + dataAgora.getMinutes()
   const diaLocal = `${dataAgora.getFullYear()}-${String(dataAgora.getMonth() + 1).padStart(2, '0')}-${String(dataAgora.getDate()).padStart(2, '0')}`
+  // O dia de hoje no relógio do aparelho (a data UTC trocava de dia à
+  // meia-noite de Londres, não à de Lisboa, no horário de verão).
+  const ehHoje = dia === diaLocal
   // O plano de treino cobra-se até amanhã (ver controloInstrutores).
   const dataAmanha = new Date(dataAgora.getFullYear(), dataAgora.getMonth(), dataAgora.getDate() + 1)
   const amanhaLocal = `${dataAmanha.getFullYear()}-${String(dataAmanha.getMonth() + 1).padStart(2, '0')}-${String(dataAmanha.getDate()).padStart(2, '0')}`

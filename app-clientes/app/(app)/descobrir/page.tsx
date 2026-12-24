@@ -22,7 +22,7 @@ export default async function DescobrirPage() {
     <div>
       <TituloPagina titulo="Descobrir" subtitulo={conta.estudio_nome} />
       <ListaPedidos pedidos={pedidos} tipos={PEDIDOS_DE_DESCOBRIR} agora={agora} />
-      <OutrosServicos servicos={outros} contaId={conta.id} servicosVoucher={servicos.map((s) => s.nome)} emLista />
+      <OutrosServicos servicos={outros} contaId={conta.id} servicosVoucher={servicos.map((s) => s.nome)} />
     </div>
   )
 }

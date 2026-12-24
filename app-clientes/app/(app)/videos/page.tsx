@@ -16,7 +16,7 @@ export default async function VideosPage() {
     const total = await totalAulasVirtuais()
     return (
       <div>
-        <Link href="/descobrir" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+        <Link href="/descobrir" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
           <ChevronLeft className="h-4 w-4" /> Descobrir
         </Link>
         <TituloPagina titulo="Aulas virtuais" />
@@ -43,7 +43,7 @@ export default async function VideosPage() {
 
   return (
     <div>
-      <Link href="/plano" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+      <Link href="/plano" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
           <ChevronLeft className="h-4 w-4" /> Planos
         </Link>
         <TituloPagina titulo="Aulas virtuais" />

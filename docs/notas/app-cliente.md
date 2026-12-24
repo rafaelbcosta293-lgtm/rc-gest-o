@@ -173,3 +173,25 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   (`CartaoAula` em `ListaAulas.tsx`), com o botão de reservar.
 - O `<html>` tem `suppressHydrationWarning` por causa do `data-abertura`
   da abertura em vidro (aviso inofensivo que aparecia na consola).
+
+## Auditoria de 24 de dezembro de 2026 (app do cliente)
+
+- Leituras: `ler()` em `lib/dados.ts` lança o erro (aparece "Não foi
+  possível carregar" com "Tentar de novo", que usa `retry()`), em vez de
+  um ecrã vazio que parecia "não tem nada". `contaAtual` usa
+  `getClaims()` e só termina a sessão, e só neste aparelho, se a conta
+  já não existir ou estiver desativada (um erro de rede nunca a termina).
+- Hoje: tudo numa ronda; treinos e inscrições lidos uma vez por pedido
+  (`treinosDesde`, `inscricoesComAula`, com `cache`). O atalho chama-se
+  "Reservar aula" e só conta se há aulas abertas (`haAulasParaReservar`).
+  O menu e o Hoje só leem o id do plano mais recente (`ultimoPlanoId`).
+- Marcações: os cartões das aulas vão ao telemóvel uma vez só
+  (`components/ListaDias.tsx`, usado pela lista e pela vista Lista).
+- Pedidos: o telemóvel espera no servidor (`esperarPedido`, até 9 s por
+  pergunta; `lib/esperarResposta.ts`) em vez de perguntar a cada segundo.
+- Entrar: quem abre um link sem sessão volta a ele depois de entrar
+  (`?depois=`, só caminhos da app). Os formulários de entrar e do
+  convite já não apagam o que se escreveu quando dá erro.
+- Plano: o erro do "Concluir treino" aparece na folha; a nota escrita
+  guarda-se logo se a app for para segundo plano; espaço em baixo para o
+  botão do descanso não tapar "Concluir treino".

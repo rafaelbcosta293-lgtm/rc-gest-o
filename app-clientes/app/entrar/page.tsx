@@ -5,8 +5,8 @@ import { entrar } from './actions'
 
 export const metadata = { title: 'Entrar' }
 
-export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ ativada?: string }> }) {
-  const { ativada } = await searchParams
+export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ ativada?: string; depois?: string }> }) {
+  const { ativada, depois } = await searchParams
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-6 pt-[max(3.5rem,12vh)] pb-8">
       <div className="flex justify-center">
@@ -21,6 +21,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
         </p>
       )}
       <Formulario acao={entrar} botao="Entrar">
+        {depois && <input type="hidden" name="depois" value={depois} />}
         <Campo rotulo="Nº de cliente" name="numero" autoComplete="username" autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder="Ex.: L25022" required />
         <CampoPassword rotulo="Password" name="password" autoComplete="current-password" required />
       </Formulario>

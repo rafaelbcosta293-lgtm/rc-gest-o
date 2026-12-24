@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
-import { Campo } from '@/components/Formulario'
+import { Campo, enviarSemLimpar } from '@/components/Formulario'
 import { registarConvite } from './actions'
 
 export default function FormConvite({ codigo, servicos }: { codigo: string; servicos: string[] }) {
@@ -18,7 +18,7 @@ export default function FormConvite({ codigo, servicos }: { codigo: string; serv
     )
   }
   return (
-    <form action={executar} className="mt-6 space-y-4">
+    <form onSubmit={enviarSemLimpar(executar)} className="mt-6 space-y-4">
       <input type="hidden" name="codigo" value={codigo} />
       <Campo rotulo="O seu nome" name="nome" autoComplete="name" required minLength={2} maxLength={80} />
       <Campo rotulo="Telemóvel" name="telefone" type="tel" inputMode="tel" autoComplete="tel" required placeholder="9xx xxx xxx" />

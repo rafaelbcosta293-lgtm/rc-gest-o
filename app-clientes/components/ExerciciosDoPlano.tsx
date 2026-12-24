@@ -73,7 +73,10 @@ export default function ExerciciosDoPlano({
   const [notaFinal, setNotaFinal] = useState(registoHoje?.nota_final ?? '')
   const [folha, setFolha] = useState(false)
   const [aConcluir, setAConcluir] = useState(false)
+  const [erroConcluir, setErroConcluir] = useState<string | null>(null)
   const temporizador = useRef<number | null>(null)
+  // Notas escritas e ainda por guardar (para gravar se a app fechar).
+  const porGuardar = useRef<Record<number, string> | null>(null)
   const ultimaVez = useMemo(() => new Map((anterior?.notas ?? []).map((n) => [n.i, n.nota])), [anterior])
 
   const lista = (n: Record<number, string>): NotaExercicio[] =>
@@ -83,6 +86,7 @@ export default function ExerciciosDoPlano({
       .sort((a, b) => a.i - b.i)
 
   async function gravar(n: Record<number, string>) {
+    porGuardar.current = null
     setGravacao({ tipo: 'a_guardar' })
     const r = await guardarRegisto({ planoId, notas: lista(n) })
     setGravacao('erro' in r ? { tipo: 'erro', texto: r.erro } : { tipo: 'guardado' })
@@ -91,6 +95,7 @@ export default function ExerciciosDoPlano({
   function escreverNota(i: number, valor: string) {
     const novo = { ...notas, [i]: valor.slice(0, 500) }
     setNotas(novo)
+    porGuardar.current = novo
     if (temporizador.current) window.clearTimeout(temporizador.current)
     temporizador.current = window.setTimeout(() => void gravar(novo), 1200)
   }
@@ -101,18 +106,41 @@ export default function ExerciciosDoPlano({
     temporizador.current = null
     void gravar(notas)
   }
-  useEffect(() => () => {
-    if (temporizador.current) window.clearTimeout(temporizador.current)
+  // Se a app for para segundo plano ou o ecrã fechar antes de passar o
+  // tempo de espera, a nota escrita guarda-se logo (não se perde).
+  const gravarRef = useRef(gravar)
+  useEffect(() => {
+    gravarRef.current = gravar
+  })
+  useEffect(() => {
+    const guardarJa = () => {
+      if (temporizador.current) window.clearTimeout(temporizador.current)
+      temporizador.current = null
+      if (porGuardar.current) void gravarRef.current(porGuardar.current)
+    }
+    const aoEsconder = () => {
+      if (document.visibilityState === 'hidden') guardarJa()
+    }
+    document.addEventListener('visibilitychange', aoEsconder)
+    window.addEventListener('pagehide', guardarJa)
+    return () => {
+      document.removeEventListener('visibilitychange', aoEsconder)
+      window.removeEventListener('pagehide', guardarJa)
+      guardarJa()
+    }
   }, [])
 
   async function concluir() {
     if (temporizador.current) window.clearTimeout(temporizador.current)
     temporizador.current = null
+    porGuardar.current = null
     setAConcluir(true)
-    const r = await guardarRegisto({ planoId, notas: lista(notas), notaFinal, concluir: true })
+    setErroConcluir(null)
+    const r = await guardarRegisto({ planoId, notas: lista(notas), notaFinal, concluir: true }).catch(() => ({ erro: 'Sem ligação. Tente de novo.' }))
     setAConcluir(false)
     if ('erro' in r) {
-      setGravacao({ tipo: 'erro', texto: r.erro })
+      // O erro aparece dentro da folha (a página por trás fica tapada).
+      setErroConcluir(r.erro)
       return
     }
     setFolha(false)
@@ -162,7 +190,7 @@ export default function ExerciciosDoPlano({
           {nFeitos} de {total}
         </p>
         {nFeitos > 0 && (
-          <button type="button" onClick={() => escrever(chave, [])} className="-my-2 -mr-2 inline-flex h-9 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted active:bg-soft">
+          <button type="button" onClick={() => escrever(chave, [])} className="-my-2.5 -mr-2 inline-flex h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted active:bg-soft">
             <RotateCcw className="h-3.5 w-3.5" /> Recomeçar
           </button>
         )}
@@ -317,6 +345,12 @@ export default function ExerciciosDoPlano({
             className="mt-1.5 w-full resize-none rounded-xl border border-border bg-surface px-3.5 py-3 text-base outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
           />
         </label>
+        {erroConcluir && (
+          <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-sm leading-snug text-red-800 dark:bg-red-500/15 dark:text-red-300">
+            <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />
+            <span>{erroConcluir}</span>
+          </p>
+        )}
         <div className="mt-5 grid gap-2.5">
           <button
             type="button"

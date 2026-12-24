@@ -21,7 +21,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div>
-      <Link href="/videos" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+      <Link href="/videos" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
         <ChevronLeft className="h-5 w-5" /> Aulas virtuais
       </Link>
 

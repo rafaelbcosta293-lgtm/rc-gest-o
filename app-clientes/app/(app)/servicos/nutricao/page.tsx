@@ -29,8 +29,8 @@ export default async function NutricaoPage() {
 
   return (
     <div>
-      <Link href="/" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Hoje
+      <Link href="/descobrir" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+        <ChevronLeft className="h-4 w-4" /> Descobrir
       </Link>
 
       <section className="relative isolate mt-1 overflow-hidden rounded-3xl text-white shadow-[0_14px_30px_-14px_rgba(23,23,26,0.55)]" style={{ background: tema.fundo }}>

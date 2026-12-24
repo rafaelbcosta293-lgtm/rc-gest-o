@@ -1,8 +1,18 @@
 'use client'
 
-import { useActionState, useState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import { CircleAlert, Eye, EyeOff, LoaderCircle } from 'lucide-react'
 import type { EstadoFormulario } from '@/app/entrar/actions'
+
+// Envia sem limpar os campos: com <form action> o React apaga o que se
+// escreveu a cada envio, e um erro obrigava a escrever tudo de novo.
+export function enviarSemLimpar(executar: (fd: FormData) => void) {
+  return (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const fd = new FormData(e.currentTarget)
+    startTransition(() => executar(fd))
+  }
+}
 
 // Formulário de entrada/ativação com mensagem de erro e botão a "pensar".
 export default function Formulario({
@@ -16,7 +26,7 @@ export default function Formulario({
 }) {
   const [estado, executar, pendente] = useActionState(acao, undefined)
   return (
-    <form action={executar} className="mt-6 space-y-4">
+    <form onSubmit={enviarSemLimpar(executar)} className="mt-6 space-y-4">
       {children}
       {estado?.erro && (
         <p role="alert" className="flex items-start gap-2 rounded-xl bg-red-50 dark:bg-red-500/15 px-3.5 py-3 text-sm leading-snug text-red-800 dark:text-red-300">

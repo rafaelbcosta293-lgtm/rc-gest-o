@@ -28,13 +28,16 @@ function Variacao({ valor, unidade, bom }: { valor: number | null; unidade: stri
 export default async function Progresso() {
   const hoje = hojeLisboa()
   const supabase = await criarSupabase()
-  const [{ data: presData }, { data: avData }] = await Promise.all([
-    supabase.from('presencas').select('id, data, estado, tipo').order('data', { ascending: false }),
+  // Dois anos chegam para os gráficos (6 meses) e para o objetivo do mês.
+  const desde = `${Number(hoje.slice(0, 4)) - 2}${hoje.slice(4)}`
+  const [{ data: presData, error: e1 }, { data: avData, error: e2 }] = await Promise.all([
+    supabase.from('presencas').select('id, data, estado, tipo').gte('data', desde).order('data', { ascending: false }),
     supabase
       .from('avaliacoes')
       .select('id, data, peso_kg, massa_gorda_pct, massa_muscular_kg, gordura_visceral, hidratacao_pct, imc, idade_metabolica, proxima_reavaliacao')
       .order('data', { ascending: false }),
   ])
+  if (e1 || e2) throw new Error((e1 ?? e2)!.message)
   const presencas = (presData ?? []) as Presenca[]
   const avaliacoes = (avData ?? []) as Avaliacao[]
   const todosMeses = presencasPorMes(presencas)

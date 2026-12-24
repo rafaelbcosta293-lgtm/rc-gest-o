@@ -31,6 +31,18 @@ export async function estadoPedido(id: string): Promise<{ estado: string; respos
   return data ?? null
 }
 
+// Espera no servidor (até `ms`, no máximo 9 s) que o estúdio responda ao
+// pedido: o telemóvel faz uma ou duas perguntas em vez de uma por segundo.
+export async function esperarPedido(id: string, ms: number): Promise<{ estado: string; resposta: string | null } | null> {
+  const supabase = await criarSupabase()
+  const ate = Date.now() + Math.min(Math.max(ms, 0), 9_000)
+  for (;;) {
+    const { data } = await supabase.from('pedidos').select('estado, resposta').eq('id', id).maybeSingle()
+    if (!data || data.estado !== 'pendente' || Date.now() + 700 > ate) return data ?? null
+    await new Promise((ok) => setTimeout(ok, 700))
+  }
+}
+
 export async function atualizar() {
   revalidatePath('/', 'layout')
 }

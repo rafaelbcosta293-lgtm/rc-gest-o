@@ -22,8 +22,9 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
   if (plano) {
     const registos = await registosDoPlano(plano.id, hoje)
     return (
-      <div>
-        <Link href="/plano" className="-ml-1 inline-flex h-10 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
+      // Espaço em baixo para o botão do descanso não tapar "Concluir treino".
+      <div className="pb-16">
+        <Link href="/plano" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
           <ChevronLeft className="h-4 w-4" /> Planos
         </Link>
         <TituloPagina titulo={plano.titulo} subtitulo={`${plano.autor ? `Preparado por ${plano.autor} · ` : ''}${dataCurta(plano.data, hoje)}`} />
@@ -67,13 +68,13 @@ export default async function PlanoPage({ searchParams }: { searchParams: Promis
       )}
 
       {conta.aulas_virtuais && (
-        <Seccao titulo="Aulas em vídeo">
+        <Seccao titulo="Aulas virtuais">
           <Link href="/videos" className="flex items-center gap-3.5 rounded-2xl bg-surface p-4 shadow-card ring-1 ring-border active:bg-soft">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-brand dark:bg-soft">
               <MonitorPlay className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">Aulas em vídeo</span>
+              <span className="block font-semibold">Aulas virtuais</span>
               {totalVideos > 0 && <span className="mt-0.5 block text-sm leading-snug text-muted">{plural(totalVideos, 'aula', 'aulas')}</span>}
             </span>
             <ChevronRight className="h-5 w-5 shrink-0 text-faint" />

@@ -201,6 +201,10 @@ export async function atualizarLead(formData: FormData) {
   // esta mudança de estúdio usa o cliente admin (ignora RLS); tudo o
   // resto do formulário continua a passar pela sessão normal.
   if (estudioIdDestino) {
+    // Só move uma lead que esta sessão consegue ver (a RLS decide).
+    if (!(await podeVerLead(supabase, id))) {
+      redirect(`/painel/${estudioSlug}/leads/${id}?error=${encodeURIComponent('Sem acesso a esta lead.')}`)
+    }
     const admin = createAdminClient()
     const { error: erroMover } = await admin
       .from('leads')
@@ -448,6 +452,15 @@ export async function adicionarContacto(formData: FormData) {
 // estudio_id: o estado no funil, o histórico e os contactos já
 // registados mantêm-se tal como estavam, só vistos a partir do outro
 // estúdio a partir de agora.
+// A sessão vê esta lead? (com a chave normal: a RLS só mostra as leads
+// dos estúdios a que a conta tem acesso). Antes de usar a chave de
+// administrador para a mudar de estúdio.
+async function podeVerLead(supabase: Awaited<ReturnType<typeof createClient>>, id: string): Promise<boolean> {
+  if (!id) return false
+  const { data } = await supabase.from('leads').select('id').eq('id', id).maybeSingle()
+  return !!data
+}
+
 export async function moverLeadEstudio(formData: FormData) {
   const estudioSlugAtual = formData.get('estudio_slug_atual') as string
   const estudioSlugDestino = formData.get('estudio_slug_destino') as string
@@ -465,6 +478,10 @@ export async function moverLeadEstudio(formData: FormData) {
     redirect(
       `/painel/${estudioSlugAtual}/leads/${leadId}?error=${encodeURIComponent('Estúdio de destino não encontrado.')}`
     )
+  }
+
+  if (!(await podeVerLead(supabase, leadId))) {
+    redirect(`/painel/${estudioSlugAtual}/leads/${leadId}?error=${encodeURIComponent('Sem acesso a esta lead.')}`)
   }
 
   // RLS só deixa escrever numa lead cujo estúdio (velho ou novo) a

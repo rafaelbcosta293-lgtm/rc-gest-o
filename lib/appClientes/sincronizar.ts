@@ -72,6 +72,8 @@ type Conta = {
   ativa: boolean
   hash_dados: string | null
   sincronizado_em: string | null
+  ativada_em?: string | null
+  ultimo_acesso?: string | null
 }
 
 export type RelatorioSync = {
@@ -116,7 +118,7 @@ export async function sincronizarAppClientes(
 
   const { data: contasData, error: erroContas } = await admin
     .from('app_clientes_contas')
-    .select('cliente_id, conta_id, numero, estudio_id, ativa, hash_dados, sincronizado_em')
+    .select('cliente_id, conta_id, numero, estudio_id, ativa, hash_dados, sincronizado_em, ativada_em, ultimo_acesso')
   if (erroContas) throw new Error(erroContas.message)
   const contas = (contasData ?? []) as Conta[]
   const ativas = contas.filter((c) => c.ativa)
@@ -474,12 +476,19 @@ export async function sincronizarAppClientes(
   await responder()
   if (soPedidos) return rel
 
-  // 6) Estado das contas na app (ativada? último acesso?).
+  // 6) Estado das contas na app (ativada? último acesso?). Só se grava o
+  // que mudou, tudo ao mesmo tempo (antes gravava-se cada conta, uma a
+  // uma, todos os minutos).
   const { data: estadoContas } = await app.rpc('sync_contas', { p_token: token })
-  for (const e of (estadoContas ?? []) as { id: string; ativada_em: string | null; ultimo_acesso: string | null }[]) {
+  const mesmoInstante = (a: string | null | undefined, b: string | null | undefined) => (a ? Date.parse(a) : null) === (b ? Date.parse(b) : null)
+  const alteradas = ((estadoContas ?? []) as { id: string; ativada_em: string | null; ultimo_acesso: string | null }[]).flatMap((e) => {
     const c = porConta.get(e.id)
-    if (!c) continue
-    await admin.from('app_clientes_contas').update({ ativada_em: e.ativada_em, ultimo_acesso: e.ultimo_acesso }).eq('cliente_id', c.cliente_id)
+    return c && !(mesmoInstante(c.ativada_em, e.ativada_em) && mesmoInstante(c.ultimo_acesso, e.ultimo_acesso)) ? [{ c, e }] : []
+  })
+  for (const lote of chunks(alteradas, 15)) {
+    await Promise.all(
+      lote.map(({ c, e }) => admin.from('app_clientes_contas').update({ ativada_em: e.ativada_em, ultimo_acesso: e.ultimo_acesso }).eq('cliente_id', c.cliente_id))
+    )
   }
   return rel
   } finally {

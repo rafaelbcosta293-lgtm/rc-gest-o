@@ -2,9 +2,7 @@ import Link from 'next/link'
 import { Sparkles } from 'lucide-react'
 import BotaoPedido from './BotaoPedido'
 import OferecerVoucher from './OferecerVoucher'
-import Carrossel from './Carrossel'
 import IlustracaoServico, { temIlustracao } from './IlustracaoServico'
-import { Seccao } from './ui'
 import type { ServicoEstudio } from '@/lib/dados'
 
 // Cada serviço com a sua cor viva, frase e ilustração (IlustracaoServico),
@@ -43,14 +41,11 @@ export default function OutrosServicos({
   servicos,
   contaId,
   servicosVoucher,
-  emLista = false,
 }: {
   servicos: ServicoEstudio[]
   contaId: string
   // Os serviços do estúdio que se podem oferecer num voucher.
   servicosVoucher: string[]
-  // Na página Descobrir os cartões ficam uns por baixo dos outros.
-  emLista?: boolean
 }) {
   if (servicos.length === 0) return null
   const voucher = TEMAS['Voucher de oferta']
@@ -124,10 +119,5 @@ export default function OutrosServicos({
           </div>
         </article>,
   ]
-  if (emLista) return <div className="mt-4 grid gap-4">{cartoes}</div>
-  return (
-    <Seccao titulo="Descubra mais no estúdio">
-      <Carrossel rotulo="Outros serviços do estúdio">{cartoes}</Carrossel>
-    </Seccao>
-  )
+  return <div className="mt-4 grid gap-4">{cartoes}</div>
 }

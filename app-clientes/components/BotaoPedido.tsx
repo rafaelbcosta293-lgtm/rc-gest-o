@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CircleAlert, CircleCheck, LoaderCircle } from 'lucide-react'
 import Folha from './Folha'
-import { atualizar, criarPedido, estadoPedido, type TipoPedido } from '@/app/(app)/pedidosActions'
+import { atualizar, criarPedido, type TipoPedido } from '@/app/(app)/pedidosActions'
+import { esperarResposta } from '@/lib/esperarResposta'
 
 type Fase = { tipo: 'parado'; erro?: string } | { tipo: 'a_enviar' } | { tipo: 'a_confirmar' } | { tipo: 'fim'; ok: boolean; texto: string }
 
@@ -80,24 +81,14 @@ export default function BotaoPedido({
       return
     }
     setFase({ tipo: 'a_confirmar' })
-    // O estúdio é avisado na hora e costuma responder em 2 a 3 segundos;
-    // se o aviso falhar, responde na volta do minuto. Por isso pergunta-se
-    // depressa ao princípio e mais devagar depois — cada pergunta é um
-    // pedido ao servidor.
-    const inicio = Date.now()
-    const ate = inicio + 90_000
-    while (vivo.current && Date.now() < ate) {
-      const passou = Date.now() - inicio
-      await new Promise((ok) => setTimeout(ok, passou < 12_000 ? 1200 : passou < 30_000 ? 3000 : 5000))
-      const e = await estadoPedido(r.id)
-      if (e && e.estado !== 'pendente') {
-        // Recusado: o botão volta, com o motivo por baixo (pode tentar de novo).
-        if (e.estado === 'recusado') setFase({ tipo: 'parado', erro: e.resposta ?? 'Não foi possível. Fale com a equipa do estúdio.' })
-        else setFase({ tipo: 'fim', ok: true, texto: e.resposta ?? 'Feito.' })
-        await atualizar()
-        router.refresh()
-        return
-      }
+    const e = await esperarResposta(r.id, 90_000, () => vivo.current)
+    if (e) {
+      // Recusado: o botão volta, com o motivo por baixo (pode tentar de novo).
+      if (e.estado === 'recusado') setFase({ tipo: 'parado', erro: e.resposta ?? 'Não foi possível. Fale com a equipa do estúdio.' })
+      else setFase({ tipo: 'fim', ok: true, texto: e.resposta ?? 'Feito.' })
+      // A ação volta já com a página atualizada (não é preciso refresh).
+      await atualizar()
+      return
     }
     if (vivo.current) {
       setFase({ tipo: 'fim', ok: true, texto: 'Pedido enviado. A confirmação aparece aqui dentro de momentos.' })
@@ -120,7 +111,7 @@ export default function BotaoPedido({
   const ocupado = fase.tipo !== 'parado'
   const base =
     variante === 'discreto'
-      ? `-mx-2 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold ${ESTILOS.discreto}`
+      ? `-mx-2 inline-flex h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold ${ESTILOS.discreto}`
       : `inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-[0.95rem] font-semibold transition active:scale-[.985] ${largo ? 'w-full' : ''} ${ESTILOS[variante]}`
 
   return (

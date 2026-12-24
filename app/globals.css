@@ -740,27 +740,33 @@ button:disabled,
   cursor: not-allowed;
 }
 
-/* Transição suave em qualquer elemento interativo — sem ter de repetir
-   "transition-colors" em cada botão, input ou link da app. */
-a,
-button,
-input,
-select,
-textarea {
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    opacity 150ms ease;
-}
+/* As duas regras seguintes ficam na camada "base": assim as classes de
+   cada componente (transição própria, cantos redondos, sombra) ganham
+   sempre. Fora da camada, passavam por cima delas — o anel de foco
+   deixava os botões redondos quadrados e tirava-lhes a sombra. */
+@layer base {
+  /* Transição suave em qualquer elemento interativo — sem ter de repetir
+     "transition-colors" em cada botão, input ou link da app. */
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 150ms ease,
+      opacity 150ms ease;
+  }
 
-/* Anel de foco da marca (dourado), consistente em toda a app — só
-   aparece com navegação por teclado, nunca ao clicar com o rato. */
-:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--brand-ring);
-  border-radius: 4px;
+  /* Anel de foco da marca (dourado), consistente em toda a app — só
+     aparece com navegação por teclado, nunca ao clicar com o rato. É um
+     contorno (segue os cantos do próprio elemento, sem lhe mexer). */
+  :focus-visible {
+    outline: 3px solid var(--brand-ring);
+    outline-offset: 0;
+  }
 }
 
 ::selection {
@@ -1298,7 +1304,7 @@ html {
 
   /* Janelas: o fundo aparece e a janela sobe um pouco ao entrar. */
   :where(.fixed.inset-0)[class*='bg-black/'] {
-    animation: aparecer 0.18s ease-out both;
+    animation: aparecer 0.18s ease-out;
   }
   :where(.fixed.inset-0)[class*='bg-black/'] > :where(div, form) {
     /* Sem "both"/"forwards": enquanto uma animação de "transform" fica

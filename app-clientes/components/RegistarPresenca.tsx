@@ -1,11 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { CircleAlert, CircleCheck, LoaderCircle, QrCode } from 'lucide-react'
 import Folha from './Folha'
 import LeitorQR from './LeitorQR'
-import { atualizar, criarPedido, estadoPedido } from '@/app/(app)/pedidosActions'
+import { atualizar, criarPedido } from '@/app/(app)/pedidosActions'
+import { esperarResposta } from '@/lib/esperarResposta'
 import { codigoDoQr } from '@/lib/presenca'
 
 export type Resultado = { ok: boolean; texto: string }
@@ -15,15 +15,11 @@ export type Resultado = { ok: boolean; texto: string }
 export async function enviarPresenca(contaId: string, codigo: string, vivo: () => boolean = () => true): Promise<Resultado> {
   const r = await criarPedido('checkin', contaId, codigo)
   if ('erro' in r) return { ok: false, texto: r.erro }
-  const ate = Date.now() + 20_000
-  while (vivo() && Date.now() < ate) {
-    await new Promise((ok) => setTimeout(ok, 1000))
-    const e = await estadoPedido(r.id)
-    if (e && e.estado !== 'pendente') {
-      const ok = e.estado === 'aceite'
-      if (ok) await atualizar()
-      return { ok, texto: e.resposta ?? (ok ? 'Presença registada.' : 'Presença não registada. Fale com o seu instrutor.') }
-    }
+  const e = await esperarResposta(r.id, 20_000, vivo)
+  if (e) {
+    const ok = e.estado === 'aceite'
+    if (ok) await atualizar()
+    return { ok, texto: e.resposta ?? (ok ? 'Presença registada.' : 'Presença não registada. Fale com o seu instrutor.') }
   }
   return { ok: false, texto: 'O estúdio não respondeu a tempo. Use o seu nº de cliente no tablet.' }
 }
@@ -47,7 +43,6 @@ export function MensagemResultado({ resultado }: { resultado: Resultado }) {
 // tablet da receção. Quem não quiser usar o telemóvel continua a usar o
 // nº de cliente no tablet.
 export default function RegistarPresenca({ contaId, registada }: { contaId: string; registada: boolean }) {
-  const router = useRouter()
   const [aberta, setAberta] = useState(false)
   const [fase, setFase] = useState<Fase>({ tipo: 'a_ler' })
   // Cada leitura falhada volta a ligar a câmara.
@@ -73,10 +68,9 @@ export default function RegistarPresenca({ contaId, registada }: { contaId: stri
       if (!vivo.current) return
       if (r.ok) {
         setFase({ tipo: 'fim', texto: r.texto })
-        router.refresh()
       } else setFase({ tipo: 'a_ler', erro: r.texto })
     },
-    [contaId, router]
+    [contaId]
   )
 
   if (registada) {

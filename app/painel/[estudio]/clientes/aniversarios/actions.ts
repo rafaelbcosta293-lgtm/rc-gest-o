@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { processarAniversariosSmsDoEstudio } from '@/lib/data/aniversariosSms'
+import { getEstudioPorSlug } from '@/lib/data/estudios'
+import { podeAcederEstudio, podeAcederEstudioAprovado } from '@/lib/data/acessos'
 
 export async function marcarEnviado(formData: FormData) {
   const estudioSlug = formData.get('estudio_slug') as string
@@ -46,7 +48,16 @@ export async function desfazerEnvio(formData: FormData) {
 // chamada manualmente para este estúdio (ex.: assim que o telemóvel
 // volta a ficar online).
 export async function reenviarAniversariosPendentes(formData: FormData) {
-  const estudioSlug = formData.get('estudio_slug') as string
+  const estudioSlug = String(formData.get('estudio_slug') ?? '')
+  // Envia SMS com a chave de administrador: primeiro confirma-se que quem
+  // carrega tem acesso a este estúdio (como em Mensagens).
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  const estudio = await getEstudioPorSlug(supabase, estudioSlug)
+  const user = data.user
+  const autorizado =
+    !!user && !!estudio && (podeAcederEstudio(user.email ?? null, estudioSlug) || (await podeAcederEstudioAprovado(supabase, user.id, estudio.id)))
+  if (!autorizado) redirect(`/painel/${estudioSlug}/clientes/aniversarios?error=${encodeURIComponent('Sem acesso a este estúdio.')}`)
   const admin = createAdminClient()
   const resultado = await processarAniversariosSmsDoEstudio(admin, estudioSlug)
 

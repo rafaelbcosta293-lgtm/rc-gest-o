@@ -5,9 +5,10 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { somarDias } from '@/lib/data/horarios'
 import { tentarDesbloquear } from '@/lib/data/gate'
-import { getSessaoAtual } from '@/lib/data/sessao'
+import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import { avisarEquipaDeHorarioNovo } from '@/lib/data/avisosHorario'
 import { redirect } from 'next/navigation'
+import { caminhoSeguro } from '@/lib/caminhoSeguro'
 
 function campoOuNull(formData: FormData, nome: string) {
   const v = formData.get(nome)
@@ -16,7 +17,7 @@ function campoOuNull(formData: FormData, nome: string) {
 }
 
 export async function desbloquearCoordenacao(formData: FormData) {
-  const destino = (formData.get('destino') as string) || '/painel/coordenacao'
+  const destino = caminhoSeguro(formData.get('destino'), '/painel/coordenacao')
   const senha = formData.get('senha') as string
   const supabase = await createClient()
 
@@ -176,6 +177,12 @@ export async function criarInstrutor(formData: FormData) {
   const nome = formData.get('nome') as string
   const email = formData.get('email') as string
   const telefone = campoOuNull(formData, 'telefone')
+
+  // Criar contas usa a chave de administrador: só a gestão (admin ou
+  // gestor de estúdio) o pode pedir.
+  if (!papeisDaSessao(await getSessaoAtual()).ehGestao) {
+    redirect(`/painel/coordenacao/horarios?error=${encodeURIComponent('Sem permissão para criar instrutores.')}`)
+  }
 
   let admin
   try {

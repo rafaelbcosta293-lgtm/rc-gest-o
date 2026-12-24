@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CircleAlert, CircleCheck, Gift, LoaderCircle } from 'lucide-react'
 import Folha from './Folha'
-import { atualizar, criarPedido, estadoPedido } from '@/app/(app)/pedidosActions'
+import { atualizar, criarPedido } from '@/app/(app)/pedidosActions'
+import { esperarResposta } from '@/lib/esperarResposta'
 
 const SUGESTAO = 'Sugestão da equipa'
 const PAGAMENTOS = ['No estúdio', 'MB Way'] as const
@@ -82,23 +83,18 @@ export default function OferecerVoucher({
       return
     }
     // O estúdio responde em segundos; se não, a resposta aparece nos pedidos.
-    const ate = Date.now() + 20_000
-    while (vivo.current && Date.now() < ate) {
-      await new Promise((ok) => setTimeout(ok, 1200))
-      const e = await estadoPedido(r.id)
-      if (e && e.estado !== 'pendente') {
-        if (e.estado === 'recusado') {
-          setFase({ tipo: 'parado', erro: e.resposta ?? 'Não foi possível. Fale com a equipa do estúdio.' })
-          return
-        }
-        setFase({ tipo: 'fim', texto: e.resposta ?? 'Pedido recebido.' })
-        await atualizar()
-        router.refresh()
+    const e = await esperarResposta(r.id, 20_000, () => vivo.current)
+    if (e) {
+      if (e.estado === 'recusado') {
+        setFase({ tipo: 'parado', erro: e.resposta ?? 'Não foi possível. Fale com a equipa do estúdio.' })
         return
       }
+      setFase({ tipo: 'fim', texto: e.resposta ?? 'Pedido recebido.' })
+      await atualizar()
+      return
     }
     if (vivo.current) {
-      setFase({ tipo: 'fim', texto: 'Pedido enviado. A resposta aparece nos seus pedidos, no Hoje.' })
+      setFase({ tipo: 'fim', texto: 'Pedido enviado. A resposta aparece nos seus pedidos, em Descobrir.' })
       router.refresh()
     }
   }

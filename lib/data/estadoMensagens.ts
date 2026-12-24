@@ -104,20 +104,16 @@ export function separarParabens(aniversariantes: Aniversariante[], jaEnviados: S
 
 async function carregarParabens(supabase: SupabaseClient, estudioId: number) {
   const hoje = dataDeHojeEmLisboa()
-  // Corre em cada página do estúdio (número do menu): primeiro só o id e a
-  // data, e o nome e o telefone apenas de quem faz anos hoje.
-  const { data, error } = await supabase
-    .from('clientes')
-    .select('id, nascimento')
-    .eq('estudio_id', estudioId)
-    .eq('teste', false)
-    .not('nascimento', 'is', null)
+  // Corre em cada página do estúdio (número do menu): só os clientes que
+  // fazem anos este mês (a mesma função do calendário de aniversários) e,
+  // desses, os de hoje.
+  const { data, error } = await supabase.rpc('aniversarios_do_mes', { p_estudio: estudioId, p_mes: Number(hoje.slice(5, 7)) })
   if (error) throw new Error(error.message)
-  const ids = ((data ?? []) as { id: string; nascimento: string }[]).filter((c) => c.nascimento.slice(5, 10) === hoje.slice(5, 10)).map((c) => c.id)
-  if (ids.length === 0) return { naoEnviadas: [], aEsperar: 0 }
-  const { data: dados, error: erroDados } = await supabase.from('clientes').select('id, nome, telefone').in('id', ids)
-  if (erroDados) throw new Error(erroDados.message)
-  const aniversariantes = (dados ?? []) as Aniversariante[]
+  const dia = Number(hoje.slice(8, 10))
+  const aniversariantes: Aniversariante[] = ((data ?? []) as { cliente_id: string; nome: string; telefone: string | null; dia: number }[])
+    .filter((c) => c.dia === dia)
+    .map((c) => ({ id: c.cliente_id, nome: c.nome, telefone: c.telefone }))
+  if (aniversariantes.length === 0) return { naoEnviadas: [], aEsperar: 0 }
   const { data: envios, error: erroEnvios } = await supabase
     .from('envios_aniversario')
     .select('cliente_id')

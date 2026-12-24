@@ -92,28 +92,10 @@ export default async function EstudioLayout({ children, painel, params }: Layout
   const tema = await temaAtual()
 
   const supabase = await createClient()
-  const [sessao, estadosBanner, contactosAgendados, estudio, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever, mensagensNaoEnviadas] = await Promise.all([
-    getSessaoAtual(),
-    obterEstadosBanner(supabase),
-    listarContactosAgendados(supabase),
-    getEstudioPorSlug(supabase, slug),
-    // Tarefas com o prazo passado ou para hoje — o número no menu.
-    // (só as deste estúdio e as da empresa toda).
-    getEstudioPorSlug(supabase, slug).then((e) => contarTarefasUrgentes(supabase, hojeEmLisboa(), e?.id)),
-    // Alertas por resolver deste estúdio — o número no menu.
-    Promise.all([getSessaoAtual(), getEstudioPorSlug(supabase, slug)]).then(([s, e]) =>
-      e ? contarAlertasAbertos(supabase, e.id, s.perfil?.papel ?? null) : 0
-    ),
-    // Leads para contactar hoje e clientes com a mensalidade em atraso —
-    // os números no menu.
-    getEstudioPorSlug(supabase, slug).then((e) => (e ? contarLeadsParaHoje(supabase, e.id, hojeEmLisboa()) : 0)),
-    getEstudioPorSlug(supabase, slug).then((e) => (e ? contarPagamentosEmAtraso(supabase, e.id) : 0)),
-    // Consultas de nutrição marcadas na app por rever.
-    getEstudioPorSlug(supabase, slug).then((e) => (e ? contarConsultasPorRever(supabase, e.id, hojeEmLisboa()) : 0)),
-    // Lembretes por SMS que não saíram (Alertas → Mensagens).
-    getEstudioPorSlug(supabase, slug).then((e) => (e ? contarMensagensNaoEnviadas(supabase, e).catch(() => 0) : 0)),
-  ])
-
+  // A sessão e o estúdio ficam guardados uns segundos/minutos (quase
+  // sempre não vão à base de dados): primeiro estes, para só contar os
+  // números do menu dos módulos que esta conta pode abrir.
+  const [sessao, estudio] = await Promise.all([getSessaoAtual(), getEstudioPorSlug(supabase, slug)])
   // Entra-se num estúdio de duas formas: a conta partilhada fixa desse
   // estúdio (lib/data/acessos.ts), ou uma conta pessoal criada pela
   // Administração e já aprovada pelo dono em Equipa ("Dar acesso" — grava em
@@ -139,6 +121,27 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     if (contaIndividual) return sessao.modulos.includes(m.id)
     return !m.restrito || (m.restrito === 'admin' ? ehAdmin : ehGestao)
   }
+  const temModulo = (id: string) => {
+    const m = MODULOS.find((x) => x.id === id)
+    return !!m && podeAceder(m)
+  }
+  const hoje = hojeEmLisboa()
+  const contar = (id: string, f: (e: NonNullable<typeof estudio>) => Promise<number>) => (estudio && temModulo(id) ? f(estudio).catch(() => 0) : Promise.resolve(0))
+  const [estadosBanner, contactosAgendados, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever, mensagensNaoEnviadas] = await Promise.all([
+    obterEstadosBanner(supabase),
+    listarContactosAgendados(supabase),
+    // Tarefas com o prazo passado ou para hoje (deste estúdio e da empresa toda).
+    contar('tarefas', (e) => contarTarefasUrgentes(supabase, hoje, e.id)),
+    // Alertas por resolver deste estúdio.
+    contar('alertas', (e) => contarAlertasAbertos(supabase, e.id, sessao.perfil?.papel ?? null)),
+    // Leads para contactar hoje e clientes com a mensalidade em atraso.
+    contar('leads', (e) => contarLeadsParaHoje(supabase, e.id, hoje)),
+    contar('pagamentos', (e) => contarPagamentosEmAtraso(supabase, e.id)),
+    // Consultas de nutrição marcadas na app por rever.
+    contar('nutricao', (e) => contarConsultasPorRever(supabase, e.id, hoje)),
+    // Lembretes por SMS que não saíram (A tratar → Mensagens).
+    contar('mensagens', (e) => contarMensagensNaoEnviadas(supabase, e)),
+  ])
   const tituloBloqueado = (m: (typeof MODULOS)[number]) => {
     if (!m.pronto) return `${m.nome} — brevemente`
     if (contaIndividual) return `${m.nome} — sem acesso para esta conta`

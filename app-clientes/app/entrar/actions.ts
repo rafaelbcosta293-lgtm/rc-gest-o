@@ -5,6 +5,12 @@ import { criarSupabase, emailDaConta, limparNumeroCliente } from '@/lib/supabase
 
 export type EstadoFormulario = { erro?: string } | undefined
 
+// Só caminhos desta app ("/…", nunca "//outro-site").
+function destinoSeguro(valor: FormDataEntryValue | null): string {
+  const d = String(valor ?? '')
+  return d.startsWith('/') && !d.startsWith('//') && !d.startsWith('/\\') ? d : '/'
+}
+
 export async function entrar(_: EstadoFormulario, formData: FormData): Promise<EstadoFormulario> {
   const numero = limparNumeroCliente(String(formData.get('numero') ?? ''))
   const password = String(formData.get('password') ?? '')
@@ -19,12 +25,12 @@ export async function entrar(_: EstadoFormulario, formData: FormData): Promise<E
         : 'Nº de cliente ou password errados.',
     }
   }
-  redirect('/')
+  redirect(destinoSeguro(formData.get('depois')))
 }
 
 export async function sair() {
   const supabase = await criarSupabase()
-  await supabase.auth.signOut()
+  await supabase.auth.signOut({ scope: 'local' })
   redirect('/entrar')
 }
 

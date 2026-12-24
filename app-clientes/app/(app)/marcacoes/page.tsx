@@ -5,7 +5,7 @@ import ListaAulas, { CartaoAula } from '@/components/ListaAulas'
 import VistasAulas, { type AulaResumo, type EstadoResumo } from '@/components/VistasAulas'
 import ListaPedidos, { PEDIDOS_DAS_MARCACOES } from '@/components/ListaPedidos'
 import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
-import { aulasParaReservar, aulasPorId, contaAtual, listaDeEspera, marcacoesFuturas, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
+import { aulasParaReservar, contaAtual, listaDeEspera, marcacoesFuturas, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
 import { diaPorExtenso, hojeLisboa, instanteAtual, somarDias } from '@/lib/datas'
 import { HORAS_DESMARCAR_CONSULTA, pedeConfirmacao, podeDesmarcar } from '@/lib/nutricao'
 import { estadoAula, ultimoPedidoPorAlvo, type Marcacao } from '@/lib/vistas'
@@ -24,14 +24,15 @@ export default async function MarcacoesPage() {
   const conta = await contaAtual()
   const agora = instanteAtual()
   const hoje = hojeLisboa(agora)
-  const [marcacoes, pedidos, { aulas, inscrito }, espera, nutricao] = await Promise.all([
+  const [marcacoes, pedidos, { aulas, inscrito, todas }, espera, nutricao] = await Promise.all([
     marcacoesFuturas(hoje, agora),
     pedidosEmCurso(),
     aulasParaReservar(conta, hoje),
     listaDeEspera(),
     nutricaoInfo(),
   ])
-  const emEspera = (await aulasPorId([...espera.keys()])).filter((a) => a.estado === 'Aberta' && a.data >= hoje)
+  // As aulas das listas de espera já vêm nas aulas do estúdio (de hoje em diante).
+  const emEspera = todas.filter((a) => espera.has(a.id) && a.estado === 'Aberta')
   const pedidoDe = ultimoPedidoPorAlvo(pedidos)
   // Aulas que já terminaram hoje saem da lista para reservar.
   const aulasVisiveis = aulas.filter((a) => estadoAula(a, inscrito.has(a.id), undefined, agora).tipo !== 'terminada')
@@ -239,7 +240,6 @@ export default async function MarcacoesPage() {
               cartoes={Object.fromEntries(
                 aulasVisiveis.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />])
               )}
-              lista={<ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />}
             />
           ) : (
             <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />

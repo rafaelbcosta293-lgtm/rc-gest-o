@@ -15,7 +15,8 @@ import { Barra, BarraOpcoes, BarraPeriodo, BarraSeparador } from '@/components/B
 import PortaSenha from '@/components/PortaSenha'
 import { desbloquearAdmin } from '../actions'
 import Ajuda from '@/components/Ajuda'
-import { FiltrosDaLista, opcoesDe } from '@/components/filtros/FiltrosEscolha'
+import { FiltrosDaLista } from '@/components/filtros/FiltrosEscolha'
+import { opcoesDe } from '@/components/filtros/opcoes'
 
 const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
 

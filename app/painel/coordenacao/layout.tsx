@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import BotaoTema from '@/components/BotaoTema'
-import { classeDoTema, temaAtual } from '@/lib/tema'
+import { classeCabecalho, classeDoTema, logotipoDoTema, temaAtual } from '@/lib/tema'
 import Link from '@/components/LinkRapido'
 import Image from 'next/image'
 import { redirect } from 'next/navigation'
@@ -48,9 +48,9 @@ export default async function CoordenacaoLayout({ children }: { children: React.
         <Suspense fallback={null}>
           <AvisosHorario supabase={supabase} userId={sessao.userId} email={sessao.email} />
         </Suspense>
-        <header className="dark tema-proprio shadow-deep flex items-center gap-3 border-b border-border-subtle bg-surface/80 px-4 py-2.5 backdrop-blur-xl">
+        <header className={`${classeCabecalho(tema)} tema-proprio shadow-deep flex items-center gap-3 border-b border-border-subtle bg-surface/80 px-4 py-2.5 backdrop-blur-xl`}>
           <Link href="/painel" className="flex shrink-0 items-center">
-            <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
+            <Image src={logotipoDoTema(tema)} alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
           </Link>
           <CoordenacaoNav tarefasUrgentes={tarefasUrgentes} />
           <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />

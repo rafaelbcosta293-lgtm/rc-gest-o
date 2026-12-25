@@ -39,7 +39,7 @@ export default function CabecalhoDoDia({
           {contexto && <span aria-hidden>·</span>}
           {contexto}
         </p>
-        <h1 className={`mt-0.5 font-bold tracking-tight text-foreground ${compacto ? 'text-2xl' : 'text-3xl'}`}>
+        <h1 className={`mt-0.5 font-normal tracking-tight text-foreground ${compacto ? 'text-2xl' : 'text-[34px] leading-tight'}`}>
           {saudacao(horaEmLisboa())}
           {nome ? `, ${nome}` : ''}
         </h1>

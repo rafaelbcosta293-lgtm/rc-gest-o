@@ -20,3 +20,13 @@ export async function temaAtual(): Promise<Tema> {
 export function classeDoTema(tema: Tema): string {
   return tema === 'escuro' ? 'contraste' : 'claro'
 }
+
+// A barra de cima segue o tema (pedido do Rafael, 25 dez 2026: aspeto
+// "clean", claro e leve): no claro é clara, com o logótipo preto; no
+// escuro continua escura, com o logótipo dourado.
+export function classeCabecalho(tema: Tema): string {
+  return tema === 'escuro' ? 'dark' : 'cabecalho-claro'
+}
+export function logotipoDoTema(tema: Tema): string {
+  return tema === 'escuro' ? '/logo.png' : '/logo-preto.png'
+}

@@ -331,3 +331,21 @@ contactar ficam numa única faixa fina, que abre a lista ao tocar.
   abre-a (`BotaoNovoEvento.tsx`; na vista do mês vai para a semana com
   `?novo=1`). `/agenda/novo` e `/agenda/<id>` já não têm página própria:
   reencaminham para a Agenda com a janela aberta (`?evento=<id>`).
+
+## Aspeto "clean" no tema claro (25 dez 2026)
+
+Pedido do Rafael, com imagens de um painel creme e dourado ("gostava que a
+app tivesse mais este aspeto clean"). Feito só no tema claro, na base
+(`app/globals.css`, bloco "Aspeto clean"), por isso vale para todas as
+páginas da gestão; o tema escuro não mudou.
+
+- Fundo creme quente (`#eeeae2`) com brilho dourado suave no canto de
+  baixo à direita; cartões quase brancos (`#fbfaf7`), linhas e sombras
+  quentes e muito leves; `rounded-2xl` passa a 1,375rem no tema claro.
+- Barra de cima clara no tema claro, com o logótipo preto
+  (`public/logo-preto.png`); no escuro continua escura com o dourado
+  (`classeCabecalho` e `logotipoDoTema` em `lib/tema.ts`). Na barra clara
+  o separador ativo da Administração é uma pílula escura.
+- Saudação do dia ("Boa noite, Rafael") em letra normal, não negrito.
+- Visão geral: "Para hoje" num cartão escuro, números em círculo dourado
+  (vermelho se urgente).

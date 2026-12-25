@@ -257,7 +257,54 @@ body:has(.contraste) {
   color: var(--foreground);
 }
 body:has(.claro) {
-  background: #f2f2f7;
+  background: #eeeae2;
+}
+
+/* ── Aspeto "clean" do tema claro (pedido do Rafael, 25 dez 2026, com
+   exemplos de um painel creme e dourado) ─────────────────────────────
+   Fundo creme quente com um brilho dourado suave no canto, cartões quase
+   brancos com cantos mais redondos e sombras quase invisíveis, linhas
+   finas e quentes, e a barra de cima clara com o logótipo preto. As cores
+   da marca e a letra ficam iguais; o tema escuro não muda. */
+.claro {
+  --background: #eeeae2;
+  --surface: #fbfaf7;
+  /* 5,6:1 sobre o fundo creme e 6,4:1 sobre os cartões. */
+  --muted: #5c5953;
+  --border-subtle: rgba(92, 74, 40, 0.1);
+  --border-strong: rgba(92, 74, 40, 0.24);
+
+  --shadow-card-value: 0 1px 1px rgba(70, 52, 20, 0.03), 0 12px 32px -20px rgba(70, 52, 20, 0.2);
+  --shadow-card-hover-value: 0 2px 3px rgba(70, 52, 20, 0.04), 0 18px 38px -20px rgba(70, 52, 20, 0.26);
+  --shadow-pop-value: 0 1px 2px rgba(70, 52, 20, 0.05), 0 8px 20px -10px rgba(70, 52, 20, 0.18);
+  --shadow-deep-value: 0 1px 0 rgba(92, 74, 40, 0.06);
+
+  --bg-glow:
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(236, 205, 118, 0.42), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 0%, rgba(255, 255, 255, 0.75), transparent 70%);
+
+  background: var(--bg-glow), var(--background);
+  background-attachment: fixed;
+}
+/* Cartões e caixas grandes: cantos mais redondos, como nos exemplos. */
+.claro .rounded-2xl {
+  border-radius: 1.375rem;
+}
+.claro .rounded-3xl {
+  border-radius: 1.75rem;
+}
+/* Barra de cima clara: vidro creme, só uma linha fina por baixo. */
+.cabecalho-claro.tema-proprio[class*='backdrop-blur'] {
+  background: color-mix(in srgb, #fbfaf7 70%, transparent);
+}
+/* Na barra clara o dourado como letra lê-se mal: o separador ativo da
+   Administração passa a pílula escura (como "Overview" nos exemplos). */
+.cabecalho-claro .text-brand {
+  color: var(--foreground);
+}
+.cabecalho-claro .bg-brand\/20 {
+  background-color: #1c1c1e;
+  color: #fbfaf7;
 }
 
 .contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {

@@ -175,7 +175,10 @@ export default async function AdminPage({
           {/* O que pede ação hoje + mensalidades em dia. Os gráficos
               (receita e despesas, funil, ocupação) ficam só na Análise. */}
           <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className={`${cartao} lg:col-span-8`}>
+            {/* Cartão escuro: o que pede ação salta à vista no meio dos
+                cartões claros (como a lista de tarefas dos exemplos que o
+                Rafael mostrou a 25/12/2026). "dark" troca as cores de dentro. */}
+            <div className="dark rounded-2xl border border-border-subtle bg-[#1c1c1e] p-4 text-foreground sm:p-5 lg:col-span-8">
               <h2 className={titulo}>Para hoje · {estudio.nome}</h2>
               {paraHoje.length === 0 ? (
                 <p className="mt-4 text-sm text-muted">Nada pendente.</p>
@@ -183,10 +186,10 @@ export default async function AdminPage({
                 <ul className="rc-cascata mt-2 divide-y divide-border-subtle">
                   {paraHoje.map((item) => (
                     <li key={item.id}>
-                      <Link href={item.href} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-zinc-900/[.03]">
+                      <Link href={item.href} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-foreground/[.06]">
                         <span
                           className={`grid h-7 min-w-7 place-items-center rounded-full px-1.5 text-xs font-bold tabular-nums ${
-                            item.urgente ? 'bg-red-600 text-white' : 'bg-zinc-900/[.06] text-foreground'
+                            item.urgente ? 'bg-red-600 text-white' : 'border border-brand/70 text-brand'
                           }`}
                         >
                           {item.total}

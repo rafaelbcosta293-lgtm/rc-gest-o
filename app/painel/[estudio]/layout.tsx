@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { classeDoTema, temaAtual } from '@/lib/tema'
+import { classeCabecalho, classeDoTema, logotipoDoTema, temaAtual } from '@/lib/tema'
 import BotaoTema from '@/components/BotaoTema'
 import type { Metadata } from 'next'
 import Link from '@/components/LinkRapido'
@@ -252,13 +252,13 @@ export default async function EstudioLayout({ children, painel, params }: Layout
             da página continua no modelo claro, ao contrário da
             Administração, onde o escuro é a área toda. */}
         <header
-          className="dark tema-proprio shadow-deep hidden items-center gap-3 border-b-[3px] bg-surface/80 px-4 py-2.5 backdrop-blur-xl lg:flex"
+          className={`${classeCabecalho(tema)} tema-proprio shadow-deep hidden items-center gap-3 border-b-[3px] bg-surface/80 px-4 py-2.5 backdrop-blur-xl lg:flex`}
           style={{ borderBottomColor: corEstudio.fio }}
         >
           {/* O logótipo volta ao quadro inicial (estúdios, Coordenação,
               Administração); o botão "Início" volta ao início deste estúdio. */}
           <Link href="/painel" title="Quadro inicial — estúdios, Coordenação e Administração" className="flex shrink-0 items-center">
-            <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
+            <Image src={logotipoDoTema(tema)} alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
           </Link>
           {estudio && <EtiquetaEstudio nome={estudio.nome} cor={corEstudio.etiqueta} />}
           <NavLinkInicio slug={slug} comTexto />

@@ -15,8 +15,8 @@ import {
   type AlertaCandidato,
 } from '@/lib/data/alertas'
 
-// Corre agendado (ver .github/workflows/alertas.yml), mesmo padrão dos
-// outros crons desta app. Protegido por CRON_SECRET.
+// Corre de hora a hora, chamada pelo pg_cron da BD (job "alertas", ver
+// supabase/migrations/20261227160000_tarefas_no_pg_cron.sql).
 export const dynamic = 'force-dynamic'
 
 // Regras que, por área, só interessam a um papel específico — as
@@ -40,9 +40,11 @@ const PAPEL_POR_REGRA: Record<string, string> = {
 const JANELA_DESMARCACOES_DIAS = 60
 
 export async function GET(request: Request) {
-  const esperado = process.env.CRON_SECRET
+  // Chamada pelo pg_cron da BD (com o segredo da sincronização da app do
+  // cliente, guardado no Vault) ou à mão com CRON_SECRET.
+  const segredos = [process.env.CRON_SECRET, process.env.APP_CLIENTES_CRON_SECRET].filter(Boolean)
   const recebido = request.headers.get('authorization')
-  if (!esperado || recebido !== `Bearer ${esperado}`) {
+  if (!segredos.some((s) => recebido === `Bearer ${s}`)) {
     return new Response('unauthorized', { status: 401 })
   }
 

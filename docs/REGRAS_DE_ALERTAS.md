@@ -1,7 +1,7 @@
 # Motor de alertas: regras e como alterar os limites
 
 O motor avalia estas regras uma vez por hora
-(`.github/workflows/alertas.yml` → `app/api/cron/alertas`), compara
+(job `alertas` do pg_cron → `app/api/cron/alertas`), compara
 com o que já está na tabela `alerts`, cria o que é novo, resolve
 automaticamente o que deixou de se verificar e nunca duplica um
 alerta já em aberto. A lógica de cada regra e da reconciliação está

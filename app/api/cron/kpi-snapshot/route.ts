@@ -10,9 +10,11 @@ import { getEstudios } from '@/lib/data/estudios'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  const esperado = process.env.CRON_SECRET
+  // Chamada pelo pg_cron da BD (com o segredo da sincronização da app do
+  // cliente, guardado no Vault) ou à mão com CRON_SECRET.
+  const segredos = [process.env.CRON_SECRET, process.env.APP_CLIENTES_CRON_SECRET].filter(Boolean)
   const recebido = request.headers.get('authorization')
-  if (!esperado || recebido !== `Bearer ${esperado}`) {
+  if (!segredos.some((s) => recebido === `Bearer ${s}`)) {
     return new Response('unauthorized', { status: 401 })
   }
 

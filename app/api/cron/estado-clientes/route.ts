@@ -5,7 +5,8 @@ import { calcularTransicaoAutomatica, melhorEstado } from '@/lib/data/estadoClie
 import { pagoPorConsulta } from '@/lib/data/servicos'
 import type { Cliente, EstadoCliente } from '@/lib/supabase/database.types'
 
-// Corre uma vez por dia (ver .github/workflows/estado-clientes.yml).
+// Corre uma vez por dia, chamada pelo pg_cron da BD (job "estado-clientes",
+// ver supabase/migrations/20261227160000_tarefas_no_pg_cron.sql).
 // Transição automática de estado por falta de pagamento: logo no
 // primeiro dia sem pagamento válido -> Pendente, 2 meses (60 dias) ou
 // mais -> Inativo. Nunca mexe num cliente Suspenso (essa saída é
@@ -16,9 +17,11 @@ import type { Cliente, EstadoCliente } from '@/lib/supabase/database.types'
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  const esperado = process.env.CRON_SECRET
+  // Chamada pelo pg_cron da BD (com o segredo da sincronização da app do
+  // cliente, guardado no Vault) ou à mão com CRON_SECRET.
+  const segredos = [process.env.CRON_SECRET, process.env.APP_CLIENTES_CRON_SECRET].filter(Boolean)
   const recebido = request.headers.get('authorization')
-  if (!esperado || recebido !== `Bearer ${esperado}`) {
+  if (!segredos.some((s) => recebido === `Bearer ${s}`)) {
     return new Response('unauthorized', { status: 401 })
   }
 

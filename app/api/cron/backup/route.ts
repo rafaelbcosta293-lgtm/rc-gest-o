@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib'
 import { put } from '@vercel/blob'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
@@ -8,7 +9,10 @@ export const maxDuration = 300
 
 // Rede de segurança própria enquanto o projeto Supabase estiver no
 // plano gratuito, que não inclui nenhuma cópia de segurança
-// automática — ver .github/workflows/backup.yml (uma vez por dia).
+// automática — chamada uma vez por dia pelo pg_cron da BD (job "backup",
+// ver supabase/migrations/20261227170000_backup_no_pg_cron.sql).
+// Desde 27/12/2026 grava comprimido (backups/AAAA-MM-DD.json.gz, ~7× mais
+// pequeno); as cópias anteriores ficam como estavam (.json).
 // Guarda-se no Vercel Blob (serviço à parte da Supabase, com o seu
 // próprio token — "rc-gestao-backups", acesso privado) para a cópia
 // continuar a existir mesmo que a conta/projeto Supabase seja
@@ -92,9 +96,11 @@ const TABELAS: Record<string, string[]> = {
 }
 
 export async function GET(request: Request) {
-  const esperado = process.env.CRON_SECRET
+  // Chamada pelo pg_cron da BD (com o segredo da sincronização da app do
+  // cliente, guardado no Vault) ou à mão com CRON_SECRET.
+  const segredos = [process.env.CRON_SECRET, process.env.APP_CLIENTES_CRON_SECRET].filter(Boolean)
   const recebido = request.headers.get('authorization')
-  if (!esperado || recebido !== `Bearer ${esperado}`) {
+  if (!segredos.some((s) => recebido === `Bearer ${s}`)) {
     return new Response('unauthorized', { status: 401 })
   }
 
@@ -119,15 +125,26 @@ export async function GET(request: Request) {
   const hoje = new Date().toISOString().slice(0, 10)
   const conteudo = JSON.stringify({ geradoEm: new Date().toISOString(), tabelas })
 
-  const resultado = await put(`backups/${hoje}.json`, conteudo, {
+  // Comprimido: o JSON repete muito os nomes das colunas (~35 MB → ~5 MB).
+  // Para abrir: gunzip, ou duplo clique (Mac) / 7-Zip (Windows).
+  const comprimido = gzipSync(conteudo, { level: 9 })
+
+  const resultado = await put(`backups/${hoje}.json.gz`, comprimido, {
     // O armazenamento "rc-gestao-backups" é privado: a cópia tem dados
     // pessoais dos clientes e nunca pode ficar num URL público.
     access: 'private',
-    contentType: 'application/json',
+    contentType: 'application/gzip',
     addRandomSuffix: false,
     allowOverwrite: true,
   })
 
   const linhas = Object.values(tabelas).reduce((n, t) => n + t.length, 0)
-  return Response.json({ ok: true, ficheiro: resultado.pathname, tabelas: Object.keys(TABELAS).length, linhas })
+  return Response.json({
+    ok: true,
+    ficheiro: resultado.pathname,
+    tabelas: Object.keys(TABELAS).length,
+    linhas,
+    bytes: comprimido.length,
+    bytesSemCompressao: Buffer.byteLength(conteudo),
+  })
 }

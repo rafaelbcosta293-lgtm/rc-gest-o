@@ -1,0 +1,30 @@
+--- a/next.config.ts
++++ b/next.config.ts
+@@ -1,6 +1,7 @@
+ import type { NextConfig } from "next";
+ 
+ const nextConfig: NextConfig = {
++  output: "standalone",
+   experimental: {
+     // Só importa do pacote de ícones o que cada ficheiro usa, em vez de
+     // o ficheiro todo do lucide-react (usado em ~50 sítios na app).
+--- a/app-clientes/next.config.ts
++++ b/app-clientes/next.config.ts
+@@ -3,6 +3,7 @@
+ // App do cliente — projeto separado da gestão (outra base de dados,
+ // outro projeto Vercel, outro domínio). Não tem nenhuma chave da gestão.
+ const nextConfig: NextConfig = {
++  output: "standalone",
+   poweredByHeader: false,
+   experimental: {
+     optimizePackageImports: ['lucide-react'],
+--- a/fatijardins/next.config.ts
++++ b/fatijardins/next.config.ts
+@@ -2,6 +2,7 @@
+ import type { NextConfig } from "next"
+ 
+ const nextConfig: NextConfig = {
++  output: "standalone",
+   cacheComponents: true,
+   partialPrefetching: true,
+   // A app vive numa subpasta de outro repositório: fixar a raiz aqui para o

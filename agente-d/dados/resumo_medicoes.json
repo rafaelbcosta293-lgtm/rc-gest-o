@@ -1,0 +1,35 @@
+{
+  "periodo": "2026-11-29T00:00Z a 2026-12-27T00:00Z (4 semanas, Dom-Sab; Europe/Lisbon = UTC no inverno)",
+  "fonte": "Vercel MCP query_observability_metrics (vercel.function_invocation.*, vercel.middleware_invocation.*, vercel.cdn_request.count) e list_billing_charges; consultas feitas a 2026-12-27",
+  "rc-gest-o": {
+    "funcoes": {"invocacoes": 427967, "cpu_s": 11468, "duracao_soma_s": 84373, "gb_h": 44.57, "memoria_provisionada_mb": 2048, "regiao": "fra1"},
+    "middleware_proxy_ts": {"invocacoes": 430531, "cpu_s": 4615, "gb_h": 3.11},
+    "cdn": {"pedidos_funcao": 427952, "estaticos": 30510, "redirects": 2584},
+    "saida_respostas_funcoes_bytes": 1647897666,
+    "fundo": {
+      "definicao": "route /api/cron/* + /api/webhooks/* + /api/app-clientes/aviso",
+      "invocacoes": 40797, "cpu_s": 3850, "duracao_soma_s": 50436, "middleware_invocacoes": 40807, "middleware_cpu_s": 447,
+      "so_api_cron_app_clientes": {"invocacoes": 40318, "cpu_s": 3657, "duracao_soma_s": 48648, "duracao_media_ms": 1207, "percent_da_duracao_total": 57.4}
+    },
+    "pessoas": {"invocacoes": 387170, "cpu_s": 7618, "duracao_soma_s": 33937,
+      "sondagem_com_app_aberta": {"rotas": ["/api/agenda/checkins (60 s)", "/api/leads/contactos-agendados (120 s)", "/api/estado-sms-gateway (300 s)"], "invocacoes": 21511, "duracao_soma_s": 4214}},
+    "arranques_a_frio": {"cold": 2668, "prewarmed": 2102, "p50_cold_ms": 604}
+  },
+  "rc-clientes": {
+    "funcoes": {"invocacoes": 2427, "cpu_s": 123, "duracao_soma_s": 379, "gb_h": 0.21, "regiao": "fra1"},
+    "middleware": {"invocacoes": 2731, "cpu_s": 44, "gb_h": 0.07},
+    "cdn": {"pedidos_funcao": 2427, "estaticos": 3496, "redirects": 304}
+  },
+  "medias_por_dia_rc_gest_o": {
+    "util_17_dias": {"invocacoes": 22812, "pessoas_invocacoes": 21354, "pessoas_duracao_s": 1869, "fundo_duracao_s": 1820},
+    "fim_de_semana_8_dias": {"invocacoes": 4269, "pessoas_invocacoes": 2812, "pessoas_duracao_s": 250, "fundo_duracao_s": 1742},
+    "feriados_3_dias_1_8_25_dez": {"invocacoes": 2000, "pessoas_invocacoes": 546, "pessoas_duracao_s": 50},
+    "dia_maximo": {"dia": "2026-12-23", "invocacoes": 36191, "pessoas_duracao_s": 3312}
+  },
+  "faturacao_vercel": {
+    "28_dias_2026-11-28_a_2026-12-26_custo_efetivo_usd": {"Pro": 18.67, "Observability Events": 2.92, "Build CPU Minutes": 3.58, "Fluid Active CPU": 1.04, "Fluid Provisioned Memory": 0.73, "Function Invocations": 0.52, "Function Storage": 0.28, "Fast Origin Transfer": 0.28, "Blob": 0.013},
+    "dia_2026-12-22T08Z_a_23T08Z_rc_gest_o": {"active_cpu_h": 0.3658, "provisioned_memory_gb_h": 2.4814, "invocacoes_faturadas": 51534, "cdn_requests": 29175, "fast_data_transfer_gb": 0.2266, "build_min": 52, "observability_events": 168538},
+    "nota": "invocacoes faturadas ~ funcoes + middleware"
+  },
+  "deploys_producao": {"ultimos_100": "2026-12-18 a 2026-12-25 (41 rc-gest-o, 40 rc-clientes, 19 nome truncado)", "ritmo_estimado_por_mes": 375}
+}

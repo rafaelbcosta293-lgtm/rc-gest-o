@@ -1,0 +1,15 @@
+arranque_ate_1a_resposta_ms=2120
+rss_apos_1o_pedido: 98.4297 MB
+/login tentativa1: http=200 tempo=0.027959s bytes=18234
+/login tentativa2: http=200 tempo=0.004834s bytes=18234
+/login tentativa3: http=200 tempo=0.004755s bytes=18234
+/ tentativa1: http=307 tempo=0.003333s bytes=6
+/ tentativa2: http=307 tempo=0.002240s bytes=6
+/ tentativa3: http=307 tempo=0.002297s bytes=6
+/manifest.webmanifest tentativa1: http=200 tempo=0.013680s bytes=691
+/manifest.webmanifest tentativa2: http=200 tempo=0.004011s bytes=691
+/manifest.webmanifest tentativa3: http=200 tempo=0.002826s bytes=691
+rss_apos_pedidos: 108.156 MB
+carga 200 pedidos x10: p50=0.015010s p95=0.020538s max=0.023561s
+rss_apos_carga: 124.16 MB
+VmHWM:	  127140 kB

@@ -1,0 +1,18 @@
+porta_aberta_ms=951 primeiro_pedido[/login]: http=200 tempo=1.956526s total_frio_ms=2914 rss=129 MB
+porta_aberta_ms=146 primeiro_pedido[/login]: http=200 tempo=0.409095s total_frio_ms=563 rss=128 MB
+porta_aberta_ms=145 primeiro_pedido[/login]: http=200 tempo=0.430253s total_frio_ms=583 rss=121 MB
+arranque_ate_1a_resposta_ms=584
+rss_apos_1o_pedido: 120.887 MB
+/login tentativa1: http=200 tempo=0.019532s bytes=14547
+/login tentativa2: http=200 tempo=0.011094s bytes=14547
+/login tentativa3: http=200 tempo=0.011980s bytes=14547
+/ tentativa1: http=200 tempo=0.009610s bytes=10040
+/ tentativa2: http=200 tempo=0.007963s bytes=10040
+/ tentativa3: http=200 tempo=0.007013s bytes=10040
+/manifest.webmanifest tentativa1: http=200 tempo=0.013587s bytes=339
+/manifest.webmanifest tentativa2: http=200 tempo=0.003129s bytes=339
+/manifest.webmanifest tentativa3: http=200 tempo=0.002621s bytes=339
+rss_apos_pedidos: 133.266 MB
+carga 200 pedidos x10: p50=0.051643s p95=0.063260s max=0.091085s
+rss_apos_carga: 164.844 MB
+VmHWM:	  168800 kB

@@ -1,0 +1,156 @@
+# .github/workflows/deploy-cloud-run.yml  (PROPOSTA — não está no repositório)
+#
+# Substitui o deploy automático da Vercel para RC Gestão e RC Clientes:
+#   - push no ramo de produção  -> nova versão em produção (100% do tráfego)
+#   - pull request              -> versão de pré-visualização com link próprio, sem tráfego
+#                                  de produção (comentado no PR). ATENÇÃO: usa as mesmas
+#                                  variáveis/BD do serviço de produção.
+#
+# Pré-requisitos (uma vez; ver configurar-gcp.sh):
+#   Variáveis do repositório (Settings > Secrets and variables > Actions > Variables):
+#     GCP_PROJECT_ID, GCP_REGION (europe-west1), GCP_WIF_PROVIDER, GCP_DEPLOY_SA
+#   Segredos do repositório (são públicos no browser, mas ficam como segredos por arrumação):
+#     RC_NEXT_PUBLIC_SUPABASE_URL, RC_NEXT_PUBLIC_SUPABASE_ANON_KEY,
+#     CLI_NEXT_PUBLIC_SUPABASE_URL, CLI_NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+#   Os segredos de servidor (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET, ZSGO_*, META_*,
+#   APP_CLIENTES_*, LEADS_WEBHOOK_SECRET) são postos UMA vez em cada serviço Cloud Run
+#   (consola > serviço > Editar > Variáveis). `gcloud run deploy --image` mantém-nos.
+
+name: Deploy Cloud Run
+
+on:
+  push:
+    branches: [rc-atual]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write        # autenticação sem chaves (Workload Identity Federation)
+  pull-requests: write   # comentar o link de pré-visualização
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  alteracoes:
+    runs-on: ubuntu-latest
+    outputs:
+      gestao: ${{ steps.f.outputs.gestao }}
+      clientes: ${{ steps.f.outputs.clientes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        uses: dorny/paths-filter@v3
+        with:
+          predicate-quantifier: every   # todas as regras têm de bater (para os "!" funcionarem)
+          filters: |
+            gestao:
+              - '**'
+              - '!app-clientes/**'
+              - '!fatijardins/**'
+              - '!supabase/**'
+              - '!docs/**'
+              - '!**/*.md'
+              - '!.github/**'
+            clientes:
+              - 'app-clientes/**'
+              - '!app-clientes/supabase/**'
+              - '!**/*.md'
+
+  deploy:
+    needs: alteracoes
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: gestao
+            servico: rc-gestao
+            dir: .
+            memoria: 1Gi
+          - app: clientes
+            servico: rc-clientes
+            dir: app-clientes
+            memoria: 512Mi
+    steps:
+      - name: Saltar se esta app não mudou
+        id: salta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ matrix.app }}" = "gestao" ] && [ "${{ needs.alteracoes.outputs.gestao }}" = "true" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ matrix.app }}" = "clientes" ] && [ "${{ needs.alteracoes.outputs.clientes }}" = "true" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+
+      - if: steps.salta.outputs.ok == '1'
+        uses: actions/checkout@v4
+
+      - if: steps.salta.outputs.ok == '1'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - if: steps.salta.outputs.ok == '1'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Construir e enviar a imagem
+        if: steps.salta.outputs.ok == '1'
+        env:
+          IMG: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/apps/${{ matrix.servico }}:${{ github.sha }}
+          RC_URL: ${{ secrets.RC_NEXT_PUBLIC_SUPABASE_URL }}
+          RC_ANON: ${{ secrets.RC_NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          CLI_URL: ${{ secrets.CLI_NEXT_PUBLIC_SUPABASE_URL }}
+          CLI_PUB: ${{ secrets.CLI_NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          gcloud auth configure-docker ${{ vars.GCP_REGION }}-docker.pkg.dev --quiet
+          if [ "${{ matrix.app }}" = "gestao" ]; then
+            URL="$RC_URL"; ANON="$RC_ANON"; PUB=''
+          else
+            URL="$CLI_URL"; ANON=''; PUB="$CLI_PUB"
+          fi
+          docker build -f Dockerfile \
+            --build-arg APP_DIR=${{ matrix.dir }} \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="$URL" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON" \
+            --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUB" \
+            -t "$IMG" .
+          docker push "$IMG"
+          echo "IMG=$IMG" >> "$GITHUB_ENV"
+
+      - name: Publicar em produção
+        if: steps.salta.outputs.ok == '1' && github.event_name != 'pull_request'
+        run: |
+          gcloud run deploy ${{ matrix.servico }} \
+            --image "$IMG" --region ${{ vars.GCP_REGION }} \
+            --allow-unauthenticated \
+            --cpu 1 --memory ${{ matrix.memoria }} --cpu-boost \
+            --cpu-throttling \
+            --min-instances 0 --max-instances 2 --concurrency 80 \
+            --timeout 300 --quiet
+
+      - name: Publicar pré-visualização (sem tráfego)
+        if: steps.salta.outputs.ok == '1' && github.event_name == 'pull_request'
+        id: preview
+        run: |
+          TAG=pr-${{ github.event.number }}
+          gcloud run deploy ${{ matrix.servico }} \
+            --image "$IMG" --region ${{ vars.GCP_REGION }} \
+            --no-traffic --tag "$TAG" \
+            --cpu 1 --memory ${{ matrix.memoria }} --cpu-throttling \
+            --min-instances 0 --max-instances 2 --concurrency 80 --timeout 300 --quiet
+          URL=$(gcloud run services describe ${{ matrix.servico }} --region ${{ vars.GCP_REGION }} \
+                --format="value(status.traffic.filter(tag='$TAG').url)" 2>/dev/null || true)
+          [ -z "$URL" ] && URL=$(gcloud run services describe ${{ matrix.servico }} --region ${{ vars.GCP_REGION }} --format=json \
+                | python3 -c "import json,sys;t=[x for x in json.load(sys.stdin)['status']['traffic'] if x.get('tag')=='$TAG'];print(t[0]['url'] if t else '')")
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Comentar o link no PR
+        if: steps.salta.outputs.ok == '1' && github.event_name == 'pull_request' && steps.preview.outputs.url != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
+              body: `Pré-visualização **${{ matrix.servico }}**: ${{ steps.preview.outputs.url }}\n(usa a mesma base de dados de produção)`
+            })

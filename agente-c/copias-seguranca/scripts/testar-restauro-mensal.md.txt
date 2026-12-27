@@ -1,0 +1,6 @@
+Ensaio de restauro (1x por trimestre, ~20 min) — sem ele, uma cópia não está provada.
+1. Descarregar a última release "mensal-AAAA-MM-01" do repositório privado.
+2. Criar um projeto Supabase temporário NUMA ORGANIZAÇÃO SEM PROJETOS ATIVOS EM EXCESSO
+   (ou pausar temporariamente a app pessoal) e correr scripts/restaurar.sh.
+3. Conferir contagens (clientes, pagamentos, agenda_eventos) com a produção.
+4. Apagar o projeto temporário.

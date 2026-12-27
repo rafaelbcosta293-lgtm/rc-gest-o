@@ -1,0 +1,7 @@
+# Acrescentar ao supabase/config.toml do projeto rc-gestao (raiz do repo).
+# A função valida o seu próprio segredo (Authorization: Bearer ...), por
+# isso não exige o JWT do Supabase — tal como a função "notificar" da
+# rc-clientes (verify_jwt=false, confirmado com list_edge_functions).
+[functions.tarefas-rc]
+verify_jwt = false
+entrypoint = "./functions/tarefas-rc/index.ts"

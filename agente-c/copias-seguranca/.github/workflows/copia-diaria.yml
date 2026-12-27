@@ -1,0 +1,69 @@
+# Cópia de segurança diária das BDs RC (rc-gestao e rc-clientes), cifrada.
+# Vive num repositório PRIVADO só para isto (ex.: rc-copias), nunca no da app.
+#
+# Segredos do repositório (Settings → Secrets and variables → Actions):
+#   DB_URL_GESTAO    Session pooler da rc-gestao  (painel Supabase → Connect → Session pooler)
+#   DB_URL_CLIENTES  Session pooler da rc-clientes
+#     (o GitHub Actions não tem IPv6, por isso NÃO serve a "Direct connection")
+# Variável (não é segredo):
+#   AGE_RECIPIENT    chave PÚBLICA age (age1...). A chave privada fica só com o dono
+#                    (gestor de palavras-passe + cópia em papel). Sem ela ninguém abre as cópias
+#                    — nem quem tenha acesso ao GitHub.
+#
+# Guarda: artefacto de 35 dias (cópia diária) + no dia 1 de cada mês uma "release"
+# permanente (cópia mensal). Custo: ~2–3 min/dia ≈ 90 min/mês de 2 000 incluídos
+# num repositório privado do GitHub Free (a confirmar no plano da conta).
+name: Cópia de segurança diária (cifrada)
+
+on:
+  schedule:
+    # 02:17 UTC. O GitHub atrasa os agendamentos (medido: 6–9 h); para uma cópia
+    # diária isso não faz mal. O passo "Verificar" falha se a cópia de ontem não existir.
+    - cron: '17 2 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write   # só para criar a release mensal
+
+concurrency:
+  group: copia-diaria
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.8.0   # fixa a versão: as opções do "db dump" mudaram entre versões
+
+      - name: Instalar age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Copiar e cifrar
+        env:
+          DB_URL_GESTAO: ${{ secrets.DB_URL_GESTAO }}
+          DB_URL_CLIENTES: ${{ secrets.DB_URL_CLIENTES }}
+          AGE_RECIPIENT: ${{ vars.AGE_RECIPIENT }}
+        run: bash scripts/copia.sh saida
+
+      - name: Guardar (35 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ github.run_id }}
+          path: saida/*.age
+          retention-days: 35
+          compression-level: 0   # já vai comprimido e cifrado
+
+      - name: Cópia mensal permanente (dia 1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(date -u +%d)" = "01" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            etiqueta="mensal-$(date -u +%Y-%m-%d)"
+            gh release create "$etiqueta" saida/*.age --title "$etiqueta" --notes "Cópia cifrada (age)." || \
+              gh release upload "$etiqueta" saida/*.age --clobber
+          fi

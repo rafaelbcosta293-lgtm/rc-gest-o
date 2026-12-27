@@ -1,0 +1,18 @@
+Segredos da Edge Function "tarefas-rc" (projeto rc-gestao) — só NOMES.
+Os valores são os mesmos que hoje estão nas variáveis do projeto rc-gest-o na
+Vercel (copiar de lá; nunca os escrever em ficheiros do repositório).
+
+  supabase secrets set --project-ref ttlrwfdxslbuhaaxwhev \
+    TAREFAS_SECRET=...                (= valor atual de APP_CLIENTES_CRON_SECRET, o mesmo do Vault app_clientes_cron_secret)
+    APP_CLIENTES_AVISO_SECRET=...     (o mesmo de hoje: a BD rc-clientes já o usa)
+    APP_CLIENTES_SUPABASE_URL=...  APP_CLIENTES_SUPABASE_KEY=...  APP_CLIENTES_SYNC_TOKEN=...
+    SMS_GATEWAY_URL_FATIMA=...  SMS_GATEWAY_USERNAME_FATIMA=...  SMS_GATEWAY_PASSWORD_FATIMA=...
+    SMS_GATEWAY_URL_LEIRIA=...  SMS_GATEWAY_USERNAME_LEIRIA=...  SMS_GATEWAY_PASSWORD_LEIRIA=...
+
+SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY são injetadas pelo Supabase em todas as
+Edge Functions (a confirmar no painel: Edge Functions → Secrets; se o projeto só
+tiver as chaves novas sb_secret_, criar também SUPABASE_SERVICE_ROLE_KEY com a
+chave secreta).
+
+Publicar:  cp edge/tarefas-rc/index.ts <repo>/supabase/functions/tarefas-rc/index.ts
+           supabase functions deploy tarefas-rc --project-ref ttlrwfdxslbuhaaxwhev --no-verify-jwt

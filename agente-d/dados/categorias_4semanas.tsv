@@ -1,0 +1,7 @@
+categoria	invocacoes_4sem	cpu_s	duracao_s	%duracao	duracao_media
+1 fundo: sync app-clientes (pg_cron ao minuto)	40318	3657	48648	57.4%	1207 ms
+2 fundo: outros crons (vercel.json + GitHub + sms-avulsos)	440	189	1742	2.1%	3959 ms
+3 fundo: campainha + webhooks	39	4	46	0.1%	1179 ms
+4 pessoas: sondagem automatica com app aberta	21511	643	4214	5.0%	196 ms
+5 pessoas: paginas + Server Actions da gestao	365659	6975	29723	35.1%	81 ms
+6 pessoas: app do cliente (paginas)	2427	123	379	0.4%	156 ms

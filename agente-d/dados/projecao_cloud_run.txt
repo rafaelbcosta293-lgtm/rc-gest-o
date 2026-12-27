@@ -1,0 +1,9 @@
+== Medido em 4 semanas (s): pessoas dur=39476 cpu=11953 req=426491 | fundo dur=51005 req=40797
+== Por mes (x1.087): pessoas dur=42916 s, cpu=12995 s, pedidos=463657
+A) Sem fundo, utilizadores atuais: tempo de instancia ~61,790 s/mes | vCPU-s (1 vCPU) 61,790 = 34% de 180k | GiB-s @512MiB 30,895 = 9% | @1GiB 61,790 = 17% de 360k | pedidos 463,657 = 23% de 2M
+B) Sem fundo, dobro de utilizadores: tempo de instancia ~115,435 s/mes | vCPU-s (1 vCPU) 115,435 = 64% de 180k | GiB-s @512MiB 57,717 = 16% | @1GiB 115,435 = 32% de 360k | pedidos 927,313 = 46% de 2M
+C) Com fundo tal como hoje (sync ao minuto na app): tempo de instancia ~131,102 s/mes | vCPU-s (1 vCPU) 131,102 = 73% de 180k | GiB-s @512MiB 65,551 = 18% | @1GiB 131,102 = 36% de 360k | pedidos 508,009 = 25% de 2M
+D) Com fundo + dobro de utilizadores: ~184,747 vCPU-s = 103%
+E) Mes 'pesado' (todos os dias uteis como 23/12): ~117,936 vCPU-s = 66%; x2 = 131%
+Netlify Free: computacao 11.9 GB-h = 119 cred + pedidos 93 cred = 212 de 300 (sem contar largura de banda nem deploys a 15 cred cada; 375 deploys/mes medidos => impossivel)
+Saida de dados das funcoes ~1.80 GB/mes (+ ficheiros estaticos; FDT no dia 22/12: 0,23 GB)

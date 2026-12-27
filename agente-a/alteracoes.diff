@@ -1,0 +1,1030 @@
+diff --git a/.gitignore b/.gitignore
+index 147bed2..daed7d0 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -43,3 +43,4 @@ yarn-error.log*
+ # typescript
+ *.tsbuildinfo
+ next-env.d.ts
++supabase/functions/*/dist/
+diff --git a/app-clientes/README.md b/app-clientes/README.md
+index e6d5378..7a89622 100644
+--- a/app-clientes/README.md
++++ b/app-clientes/README.md
+@@ -9,22 +9,29 @@ Projeto **separado** da gestão:
+ | Chaves | as da gestão | **só** a chave pública do `rc-clientes` |
+ 
+ A app do cliente não tem nenhuma chave nem permissão sobre os dados da
+-gestão, e não lhe consegue ler nada. A ponte é só a sincronização que
+-corre no servidor da gestão (`/api/cron/app-clientes`, chamada pelo
+-pg_cron de minuto a minuto):
++gestão, e não lhe consegue ler nada. A ponte é só a sincronização, que
++corre do lado da gestão, na Edge Function `app-clientes-sync` do projeto
++Supabase `rc-gestao` (código em `lib/appClientes/`, empacotado a partir de
++`supabase/functions/app-clientes-sync/`):
+ 
+-1. lê os **pedidos** (reservar/cancelar aula, pedir desmarcação de treino),
++1. lê os **pedidos** (reservar/cancelar aula, pedir desmarcação de treino…),
+    valida-os com as regras da gestão e responde;
+ 2. copia para cá, de cada cliente com conta, **só** os seus dados
+    (aulas do estúdio com vagas, os seus treinos, presenças e avaliações).
+ 
+-Para o cliente não esperar por essa volta, a base `rc-clientes` tem uma
+-"campainha": quando entra um pedido, um gatilho toca em
+-`/api/app-clientes/aviso` da gestão, que corre logo uma volta só para os
+-pedidos. O toque não leva o pedido nem recebe dados (resposta vazia); o
+-endereço e o segredo estão no Vault da base (não no código nem no Vercel
+-da app), e o segredo (`APP_CLIENTES_AVISO_SECRET`) só serve para essa
+-rota. Se o toque falhar, o pedido é tratado na volta do minuto.
++Ninguém fica a perguntar de minuto a minuto. A função é acordada:
++
++* pela **base da gestão**, quando muda algo que o cliente vê (treinos,
++  aulas e vagas, presenças, avaliações, planos, avisos, nutrição…): um
++  gatilho deixa uma marca em `app_clientes_marcas` e chama a função (uma
++  vez por transação, depois do commit). Chega à app em 1–3 segundos;
++* pela **campainha** desta base, quando entra um pedido ou um convite
++  (gatilho → `gestao_aviso_url` no Vault). O toque não leva o pedido nem
++  recebe dados (resposta vazia); o segredo (`gestao_aviso_segredo`) só
++  serve para isso;
++* pela **volta de segurança** do pg_cron da gestão, de 5 em 5 minutos
++  (SMS de avisos sem resposta, pedidos que fecham com o tempo, e o que
++  alguma chamada tenha perdido).
+ 
+ Na base `rc-clientes` cada pessoa só lê as suas linhas (RLS), só pode
+ criar pedidos, e não há registo público (as contas são criadas pela
+diff --git a/app-clientes/supabase/migrations/20270105100000_campainha_convites.sql b/app-clientes/supabase/migrations/20270105100000_campainha_convites.sql
+new file mode 100644
+index 0000000..e45416a
+--- /dev/null
++++ b/app-clientes/supabase/migrations/20270105100000_campainha_convites.sql
+@@ -0,0 +1,13 @@
++-- Convites a amigos também tocam a campainha da gestão (como os pedidos e
++-- os treinos concluídos). Antes chegavam na volta do minuto; essa volta
++-- passa a ser só de 5 em 5 minutos (rede de segurança), por isso a lead
++-- do amigo entraria até 5 minutos depois.
++--
++-- A campainha é a mesma (privado.avisar_gestao): só um toque, sem dados.
++-- Para onde toca está no Vault desta base (gestao_aviso_url); na mudança
++-- para a Edge Function da gestão só muda esse valor:
++--   gestao_aviso_url → https://<projeto-da-gestao>.supabase.co/functions/v1/app-clientes-sync?modo=pedidos
++-- (o segredo gestao_aviso_segredo fica o mesmo).
++drop trigger if exists avisar_gestao_convite on public.convites;
++create trigger avisar_gestao_convite after insert on public.convites
++  for each statement execute function privado.avisar_gestao();
+diff --git a/lib/appClientes/avisos.ts b/lib/appClientes/avisos.ts
+index 538adf4..9d1df89 100644
+--- a/lib/appClientes/avisos.ts
++++ b/lib/appClientes/avisos.ts
+@@ -1,6 +1,6 @@
+ import type { SupabaseClient } from '@supabase/supabase-js'
+ import { primeiroNomeExibicao } from '@/lib/data/clientes'
+-import { agoraEmLisboa, JANELA_ENVIO_IMEDIATO, nomeDiaSemana } from '@/lib/data/lembretesSms'
++import { agoraEmLisboa, JANELA_ENVIO_IMEDIATO, nomeDiaSemana } from '@/lib/data/lisboa'
+ import { instanteLisboa } from './tempo'
+ 
+ // Avisos ao cliente (horário alterado, ganhou lugar na lista de espera).
+diff --git a/lib/appClientes/correr.ts b/lib/appClientes/correr.ts
+index 759f756..1f10495 100644
+--- a/lib/appClientes/correr.ts
++++ b/lib/appClientes/correr.ts
+@@ -1,29 +1,38 @@
+ import type { SupabaseClient } from '@supabase/supabase-js'
+-import { sincronizarAppClientes, type RelatorioSync } from './sincronizar'
++import { sincronizarAppClientes, type ModoSync, type RelatorioSync } from './sincronizar'
+ 
+-// Corre uma volta da sincronização com a app do cliente, com o trinco que
+-// impede duas voltas ao mesmo tempo (app_clientes_reclamar_sync). Usado
+-// pela volta de minuto a minuto (pg_cron) e pela volta rápida (aviso de
+-// pedido novo).
++// Corre a sincronização com a app do cliente, com o trinco que impede duas
++// voltas ao mesmo tempo (app_clientes_reclamar_sync). Usado pela Edge
++// Function "app-clientes-sync" (gatilhos da gestão, campainha da app e
++// volta de segurança do pg_cron) e, enquanto existirem, pelas rotas
++// /api/cron/app-clientes e /api/app-clientes/aviso.
+ //
+ // `esperarMs`: se já houver uma volta em curso, espera por ela até este
+ // tempo em vez de desistir — a volta em curso pode ter lido os pedidos
+-// antes de o novo entrar, e sem esperar ele só seria tratado um minuto
+-// depois.
++// antes de o novo entrar, e sem esperar ele só seria tratado na volta
++// seguinte.
++//
++// Depois de cada volta o trinco é LIBERTADO e só então se vê se ficaram
++// marcas por tratar (algo mudou na gestão enquanto a volta corria). Por
++// esta ordem nada se perde: se a mudança entrou antes de se ver, esta
++// chamada trata dela numa nova ronda; se entrou depois, o gatilho dela
++// acorda a função já com o trinco livre.
+ export type ResultadoVolta =
+-  | { correu: true; rel: RelatorioSync }
++  | { correu: true; rel: RelatorioSync; rondas: number }
+   | { correu: false; motivo: 'em_curso' }
+   | { correu: false; motivo: 'erro'; erro: string }
+ 
++export const MAX_RONDAS = 4
++
+ const pausa = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
+ 
+-export async function correrSincronizacao(
++async function umaVolta(
+   admin: SupabaseClient,
+-  opcoes: { soPedidos?: boolean; esperarMs?: number; segundosTrinco?: number } = {}
+-): Promise<ResultadoVolta> {
+-  const ate = Date.now() + (opcoes.esperarMs ?? 0)
++  opcoes: { modo: ModoSync; esperarMs: number; segundosTrinco: number }
++): Promise<{ correu: true; rel: RelatorioSync } | Exclude<ResultadoVolta, { correu: true }>> {
++  const ate = Date.now() + opcoes.esperarMs
+   for (;;) {
+-    const { data, error } = await admin.rpc('app_clientes_reclamar_sync', { p_segundos: opcoes.segundosTrinco ?? 55 })
++    const { data, error } = await admin.rpc('app_clientes_reclamar_sync', { p_segundos: opcoes.segundosTrinco })
+     if (error) return { correu: false, motivo: 'erro', erro: error.message }
+     if (data) break
+     if (Date.now() >= ate) return { correu: false, motivo: 'em_curso' }
+@@ -31,7 +40,7 @@ export async function correrSincronizacao(
+   }
+ 
+   try {
+-    const rel = await sincronizarAppClientes(admin, new Date(), { soPedidos: opcoes.soPedidos })
++    const rel = await sincronizarAppClientes(admin, new Date(), { modo: opcoes.modo })
+     await admin
+       .from('app_clientes_sync')
+       .update({ em_curso_ate: null, ultimo_fim: new Date().toISOString(), ultimo_erro: rel.erros.length ? rel.erros.join(' | ').slice(0, 1000) : null })
+@@ -44,3 +53,30 @@ export async function correrSincronizacao(
+     return { correu: false, motivo: 'erro', erro }
+   }
+ }
++
++async function haMarcas(admin: SupabaseClient): Promise<boolean> {
++  const { data, error } = await admin.from('app_clientes_marcas').select('id').limit(1)
++  return !error && (data?.length ?? 0) > 0
++}
++
++export async function correrSincronizacao(
++  admin: SupabaseClient,
++  opcoes: { soPedidos?: boolean; modo?: ModoSync; esperarMs?: number; segundosTrinco?: number } = {}
++): Promise<ResultadoVolta> {
++  const modo: ModoSync = opcoes.modo ?? (opcoes.soPedidos ? 'pedidos' : 'volta')
++  const segundosTrinco = opcoes.segundosTrinco ?? (modo === 'volta' ? 110 : 55)
++  const primeira = await umaVolta(admin, { modo, esperarMs: opcoes.esperarMs ?? 0, segundosTrinco })
++  if (!primeira.correu) return primeira
++
++  let rel = primeira.rel
++  let rondas = 1
++  // Uma ronda que deu erro e deixou marcas não se repete aqui (repetia o
++  // mesmo erro): fica para o próximo gatilho ou para a volta de segurança.
++  while (rondas < MAX_RONDAS && rel.erros.length === 0 && (await haMarcas(admin))) {
++    const r = await umaVolta(admin, { modo: 'mudou', esperarMs: 0, segundosTrinco: 55 })
++    if (!r.correu) break // outra chamada ficou com o trinco: ela trata do resto
++    rel = r.rel
++    rondas++
++  }
++  return { correu: true, rel, rondas }
++}
+diff --git a/lib/appClientes/sincronizar.ts b/lib/appClientes/sincronizar.ts
+index 417fae4..6145c37 100644
+--- a/lib/appClientes/sincronizar.ts
++++ b/lib/appClientes/sincronizar.ts
+@@ -50,11 +50,23 @@ import {
+   type RespostaPedido,
+ } from './pedidos'
+ 
+-// Sincronização gestão ⇄ app do cliente. Corre SÓ no servidor da
+-// gestão (rota /api/cron/app-clientes, chamada pelo pg_cron). Recebe o
+-// cliente "admin" da gestão e liga-se à base da app com o token de sync.
++// Sincronização gestão ⇄ app do cliente. Corre SÓ do lado da gestão:
++// na Edge Function "app-clientes-sync" do projeto rc-gestao (acordada
++// pelos gatilhos da base quando algo muda, pela campainha da app quando
++// entra um pedido, e de 5 em 5 minutos pelo pg_cron como rede de
++// segurança) ou, enquanto existir, na rota /api/cron/app-clientes.
++// Recebe o cliente "admin" da gestão e liga-se à base da app com o token.
++//
++// Modos:
++//  * 'pedidos' — a campainha da app: responde aos pedidos e copia as
++//    contas que eles tocam (mais as marcadas).
++//  * 'mudou'   — um gatilho da gestão marcou contas (ou as aulas, os
++//    serviços…): copia só o que está marcado. Sem SMS nem cópia periódica.
++//  * 'volta'   — a volta de segurança: tudo, como a antiga volta do minuto.
+ 
+-const MINUTOS_ENTRE_COPIAS = 5
++// Com os gatilhos a marcar o que muda, a cópia periódica de cada conta só
++// apanha o que depende da hora (avisos que passaram, a janela de dias).
++const MINUTOS_ENTRE_COPIAS = 30
+ const CONTAS_POR_VOLTA = 60
+ const DIAS_AULAS_ANTES = 7
+ // Um mês para a frente: as reservas podem abrir até 1 mês antes (744 horas).
+@@ -76,7 +88,11 @@ type Conta = {
+   ultimo_acesso?: string | null
+ }
+ 
++export type ModoSync = 'pedidos' | 'mudou' | 'volta'
++
+ export type RelatorioSync = {
++  modo: ModoSync
++  marcas: number
+   pedidos: number
+   registos: number
+   convites: number
+@@ -91,20 +107,25 @@ export type RelatorioSync = {
+ 
+ const chunks = <T,>(xs: T[], n: number): T[][] => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n))
+ 
+-// `soPedidos`: volta rápida, chamada quando a app avisa que entrou um
+-// pedido — responde aos pedidos e copia só os dados das contas que eles
+-// tocam (mais as aulas, por causa das vagas). O resto fica para a volta
+-// de minuto a minuto.
++// `soPedidos` (antigo, = modo 'pedidos'): volta rápida, chamada quando a
++// app avisa que entrou um pedido — responde aos pedidos e copia só os
++// dados das contas que eles tocam (mais as aulas, por causa das vagas).
+ export async function sincronizarAppClientes(
+   admin: SupabaseClient,
+   agora = new Date(),
+-  opcoes: { soPedidos?: boolean } = {}
++  opcoes: { soPedidos?: boolean; modo?: ModoSync } = {}
+ ): Promise<RelatorioSync> {
+-  const soPedidos = opcoes.soPedidos === true
++  const modo: ModoSync = opcoes.modo ?? (opcoes.soPedidos ? 'pedidos' : 'volta')
+   const { app, token } = ligarAppClientes()
+-  const rel: RelatorioSync = { pedidos: 0, registos: 0, convites: 0, sms: 0, aulas: 0, aulasVirtuais: 0, contasCopiadas: 0, contasVistas: 0, removidas: 0, erros: [] }
++  const rel: RelatorioSync = { modo, marcas: 0, pedidos: 0, registos: 0, convites: 0, sms: 0, aulas: 0, aulasVirtuais: 0, contasCopiadas: 0, contasVistas: 0, removidas: 0, erros: [] }
+   const hoje = hojeEmLisboa(agora)
+ 
++  // 0) O que os gatilhos da gestão marcaram como mudado (app_clientes_marcas).
++  //    Lê-se antes de tudo: o que for marcado depois fica para a ronda
++  //    seguinte (ver correr.ts), e só se apagam as marcas até `marcas.ate`.
++  const marcas = await lerMarcas(admin)
++  rel.marcas = marcas.n
++
+   // 1) Contas de clientes apagados na gestão → desligar na app.
+   const { data: aRemover } = await admin.from('app_clientes_contas_a_remover').select('conta_id')
+   for (const r of aRemover ?? []) {
+@@ -122,7 +143,10 @@ export async function sincronizarAppClientes(
+   if (erroContas) throw new Error(erroContas.message)
+   const contas = (contasData ?? []) as Conta[]
+   const ativas = contas.filter((c) => c.ativa)
+-  if (ativas.length === 0) return rel
++  if (ativas.length === 0) {
++    if (marcas.n) await limparMarcas(admin, marcas.ate, [], true, rel)
++    return rel
++  }
+   const porConta = new Map(ativas.map((c) => [c.conta_id, c]))
+ 
+   const [{ data: estudiosData }, { data: servicosData }, { data: perfisData }] = await Promise.all([
+@@ -226,7 +250,14 @@ export async function sincronizarAppClientes(
+     for (const e of [reg.erro, conv.erro]) if (e) rel.erros.push(e)
+   }
+ 
+-  if (soPedidos && respostas.length === 0) return rel
++  const marcadas = ativas.filter((c) => marcas.clientes.has(c.cliente_id))
++  // Nada para responder nem marcado: a chamada não tem trabalho (acontece
++  // quando dois gatilhos acordam a função para a mesma mudança).
++  if (modo !== 'volta' && respostas.length === 0 && marcadas.length === 0 && !marcas.global) {
++    // Só havia marcas de clientes que já não têm conta ativa: saem.
++    if (marcas.n) await limparMarcas(admin, marcas.ate, [], false, rel)
++    return rel
++  }
+ 
+   // As respostas só seguem para a app DEPOIS de os dados das contas
+   // tocadas lá estarem (passos 4 e 5): assim, quando o cliente vê
+@@ -278,8 +309,10 @@ export async function sincronizarAppClientes(
+ 
+   // 4b) Aulas virtuais: os vídeos publicados e as contas com acesso (as
+   //     de clientes com o serviço "Aulas Virtuais" em dia). Vai sempre
+-  //     tudo — a app só escreve o que mudou.
+-  if (!soPedidos) {
++  //     tudo — a app só escreve o que mudou. Fora da volta, só quando há
++  //     uma marca geral (vídeos, serviços ou clientes_servicos mudaram).
++  const globais = modo === 'volta' || (modo === 'mudou' && marcas.global)
++  if (globais) {
+     const { data: servicoVirtuais } = await admin.from('servicos').select('id').eq('chave', CHAVE_SERVICO_VIRTUAIS).maybeSingle()
+     const [{ data: videos, error: erroVideos }, { data: comServico, error: erroServico }] = await Promise.all([
+       admin.from('aulas_virtuais').select('*').eq('publicada', true),
+@@ -301,14 +334,17 @@ export async function sincronizarAppClientes(
+   }
+ 
+   // 4c) Serviços do estúdio ("Outros serviços" e página do convite), e
+-  //     SMS dos avisos que ficaram sem resposta.
+-  if (!soPedidos) {
++  //     SMS dos avisos que ficaram sem resposta (estes só na volta: dependem
++  //     da hora, não de uma mudança).
++  if (globais) {
+     const { error } = await app.rpc('sync_guardar_info', {
+       p_token: token,
+       p_chave: 'servicos',
+       p_valor: JSON.stringify(montarServicosInfo((servicosData ?? []) as { chave: string; nome: string; ativo: boolean }[])),
+     })
+     if (error) rel.erros.push(`serviços: ${error.message}`)
++  }
++  if (modo === 'volta') {
+     try {
+       rel.sms = await enviarSmsDosAvisos(admin, agora)
+     } catch (e) {
+@@ -340,13 +376,19 @@ export async function sincronizarAppClientes(
+     }
+   }
+ 
+-  // 5) Cópia dos dados de cada conta (as afetadas já, as outras de 5 em 5 min).
++  // 5) Cópia dos dados de cada conta: as tocadas pelos pedidos e as
++  //    marcadas pelos gatilhos já; na volta, também as que não são
++  //    copiadas há MINUTOS_ENTRE_COPIAS (ou nunca foram).
+   const limite = agora.getTime() - MINUTOS_ENTRE_COPIAS * 60_000
++  const urgente = (c: Conta) => afetados.has(c.conta_id) || marcas.clientes.has(c.cliente_id)
+   const devidas = ativas
+-    .filter((c) => afetados.has(c.conta_id) || (!soPedidos && (!c.sincronizado_em || new Date(c.sincronizado_em).getTime() < limite)))
+-    .sort((a, b) => Number(afetados.has(b.conta_id)) - Number(afetados.has(a.conta_id)) || (a.sincronizado_em ?? '').localeCompare(b.sincronizado_em ?? ''))
++    .filter((c) => urgente(c) || (modo === 'volta' && (!c.sincronizado_em || new Date(c.sincronizado_em).getTime() < limite)))
++    .sort((a, b) => Number(urgente(b)) - Number(urgente(a)) || (a.sincronizado_em ?? '').localeCompare(b.sincronizado_em ?? ''))
+     .slice(0, CONTAS_POR_VOLTA)
+-  if (devidas.length === 0) return rel
++  if (devidas.length === 0) {
++    await limparMarcas(admin, marcas.ate, [], modo !== 'pedidos', rel)
++    return rel
++  }
+ 
+   const ids = devidas.map((c) => c.cliente_id)
+   const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR] = await Promise.all([
+@@ -458,6 +500,9 @@ export async function sincronizarAppClientes(
+   }
+ 
+   const agoraIso = agora.toISOString()
++  // Só se apagam as marcas das contas que ficaram mesmo em dia (se a
++  // cópia de um lote falhar, ficam marcadas e tenta-se outra vez).
++  const emDia: string[] = iguais.map((c) => c.cliente_id)
+   for (const lote of chunks(mudaram, 15)) {
+     const { error } = await app.rpc('sync_substituir_dados', { p_token: token, p_dados: lote.map((l) => l.dados) })
+     if (error) {
+@@ -468,13 +513,15 @@ export async function sincronizarAppClientes(
+       lote.map((l) => admin.from('app_clientes_contas').update({ hash_dados: l.hash, sincronizado_em: agoraIso }).eq('cliente_id', l.conta.cliente_id))
+     )
+     rel.contasCopiadas += lote.length
++    for (const l of lote) emDia.push(l.conta.cliente_id)
+   }
+   if (iguais.length) {
+     await admin.from('app_clientes_contas').update({ sincronizado_em: agoraIso }).in('cliente_id', iguais.map((c) => c.cliente_id))
+   }
+   rel.contasVistas = devidas.length
+   await responder()
+-  if (soPedidos) return rel
++  await limparMarcas(admin, marcas.ate, emDia, modo !== 'pedidos' && !rel.erros.some((e) => e.startsWith('aulas')), rel)
++  if (modo !== 'volta') return rel
+ 
+   // 6) Estado das contas na app (ativada? último acesso?). Só se grava o
+   // que mudou, tudo ao mesmo tempo (antes gravava-se cada conta, uma a
+@@ -496,6 +543,30 @@ export async function sincronizarAppClientes(
+   }
+ }
+ 
++// Marcas deixadas pelos gatilhos da gestão (ver a migração
++// *_app_clientes_sync_imediata.sql). `global`: mudou algo que toca todas
++// as contas (aulas e vagas, serviços, vídeos, nutrição).
++export type Marcas = { n: number; ate: number; clientes: Set<string>; global: boolean }
++
++export async function lerMarcas(admin: SupabaseClient): Promise<Marcas> {
++  const { data, error } = await admin.from('app_clientes_marcas').select('id, cliente_id').order('id').limit(5000)
++  // Sem a tabela (migração ainda não aplicada) ou com erro: segue como antes.
++  if (error) return { n: 0, ate: 0, clientes: new Set(), global: false }
++  const linhas = (data ?? []) as { id: number; cliente_id: string | null }[]
++  return {
++    n: linhas.length,
++    ate: linhas.reduce((m, l) => Math.max(m, Number(l.id)), 0),
++    clientes: new Set(linhas.flatMap((l) => (l.cliente_id ? [l.cliente_id] : []))),
++    global: linhas.some((l) => l.cliente_id === null),
++  }
++}
++
++async function limparMarcas(admin: SupabaseClient, ate: number, clientes: string[], global: boolean, rel: RelatorioSync) {
++  if (!ate) return
++  const { error } = await admin.rpc('app_clientes_limpar_marcas', { p_ate: ate, p_clientes: clientes, p_global: global })
++  if (error) rel.erros.push(`marcas: ${error.message}`)
++}
++
+ type Decisao = RespostaPedido & { guardarComo?: { tipo: 'desmarcar_treino'; alvo: string } }
+ 
+ async function tratarPedido(
+diff --git a/lib/data/lembretesSms.ts b/lib/data/lembretesSms.ts
+index a390392..b756ff6 100644
+--- a/lib/data/lembretesSms.ts
++++ b/lib/data/lembretesSms.ts
+@@ -6,6 +6,11 @@ import { obterEstadoGateway, registarFalhaGateway, registarSucessoGateway } from
+ import { enviarSms, normalizarTelefoneSms, prioridadePorOrdem } from '@/lib/sms/gateway'
+ import type { Estudio } from '@/lib/supabase/database.types'
+ import type { ResultadoEstudio } from './smsGateway'
++import { agoraEmLisboa, JANELA_ENVIO_IMEDIATO, nomeDiaSemana } from './lisboa'
++
++// Passaram para ./lisboa (sem dependências), para a sincronização com a
++// app do cliente poder correr fora do Next.js (Edge Function).
++export { agoraEmLisboa, JANELA_ENVIO_IMEDIATO, nomeDiaSemana }
+ 
+ // Quando o telemóvel não responde, a mesma passagem tenta mais vezes
+ // antes de desistir (3 tentativas no total, com ~1 minuto entre elas).
+@@ -37,21 +42,6 @@ export const VARIAVEIS_TEMPLATE_LEMBRETE = [
+   { variavel: '{hora}', descricao: 'Hora de início do treino (ex: 10:00)' },
+ ] as const
+ 
+-const NOMES_DIA_SEMANA = [
+-  'segunda-feira',
+-  'terça-feira',
+-  'quarta-feira',
+-  'quinta-feira',
+-  'sexta-feira',
+-  'sábado',
+-  'domingo',
+-]
+-
+-export function nomeDiaSemana(dataISO: string): string {
+-  const diaSemanaJs = new Date(`${dataISO}T00:00:00Z`).getUTCDay() // 0=Dom…6=Sáb
+-  const indice = (diaSemanaJs + 6) % 7 // 0=Seg…6=Dom
+-  return NOMES_DIA_SEMANA[indice]
+-}
+ 
+ // O que o lembrete anuncia quando não é um treino: a mensagem é a mesma
+ // (o modelo escrito na Administração), só que "o seu treino" passa a "a
+@@ -145,25 +135,12 @@ export function templateDeHoje(template: string): string {
+     .replace(/amanhã/iu, (tudo) => (tudo[0] === 'A' ? 'Hoje' : 'hoje'))
+ }
+ 
+-// Dia e hora (em minutos desde a meia-noite) em Lisboa.
+-export function agoraEmLisboa(agora: Date = new Date()): { dia: string; minutos: number } {
+-  const dia = agora.toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' })
+-  const [h, m] = agora
+-    .toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' })
+-    .split(':')
+-    .map(Number)
+-  return { dia, minutos: h * 60 + m }
+-}
+ 
+ const hhmm = (minutos: number) => `${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`
+ 
+ // Lembrete de uma marcação para hoje: só se ainda faltar pelo menos uma
+ // hora para começar (em cima da hora já não serve de lembrete).
+ export const ANTECEDENCIA_MINIMA_HOJE_MIN = 60
+-// Envio imediato (ao marcar ou mudar na Agenda): só entre as 8:00 e as
+-// 21:30, para não mandar mensagens a meio da noite. Fora disso, a
+-// passagem das 10h do dia seguinte trata do que ficou por enviar.
+-export const JANELA_ENVIO_IMEDIATO = { inicio: 8 * 60, fim: 21 * 60 + 30 }
+ 
+ // Dias da semana em que os estúdios estão fechados (0 = domingo … 6 =
+ // sábado, como Date.getDay()) — o domingo, em todos. Nesse dia nunca
+diff --git a/lib/data/lisboa.ts b/lib/data/lisboa.ts
+new file mode 100644
+index 0000000..5b77034
+--- /dev/null
++++ b/lib/data/lisboa.ts
+@@ -0,0 +1,33 @@
++// Datas e horas em Lisboa, sem dependências (usado pela gestão e pela
++// sincronização com a app do cliente, que corre numa Edge Function).
++
++const NOMES_DIA_SEMANA = [
++  'segunda-feira',
++  'terça-feira',
++  'quarta-feira',
++  'quinta-feira',
++  'sexta-feira',
++  'sábado',
++  'domingo',
++]
++
++export function nomeDiaSemana(dataISO: string): string {
++  const diaSemanaJs = new Date(`${dataISO}T00:00:00Z`).getUTCDay() // 0=Dom…6=Sáb
++  const indice = (diaSemanaJs + 6) % 7 // 0=Seg…6=Dom
++  return NOMES_DIA_SEMANA[indice]
++}
++
++// Dia e hora (em minutos desde a meia-noite) em Lisboa.
++export function agoraEmLisboa(agora: Date = new Date()): { dia: string; minutos: number } {
++  const dia = agora.toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' })
++  const [h, m] = agora
++    .toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' })
++    .split(':')
++    .map(Number)
++  return { dia, minutos: h * 60 + m }
++}
++
++// Envio imediato (ao marcar ou mudar na Agenda): só entre as 8:00 e as
++// 21:30, para não mandar mensagens a meio da noite. Fora disso, a
++// passagem das 10h do dia seguinte trata do que ficou por enviar.
++export const JANELA_ENVIO_IMEDIATO = { inicio: 8 * 60, fim: 21 * 60 + 30 }
+diff --git a/supabase/functions/app-clientes-sync/LEIA-ME.md b/supabase/functions/app-clientes-sync/LEIA-ME.md
+new file mode 100644
+index 0000000..c8c819f
+--- /dev/null
++++ b/supabase/functions/app-clientes-sync/LEIA-ME.md
+@@ -0,0 +1,24 @@
++# Edge Function `app-clientes-sync` (projeto Supabase rc-gestao)
++
++Sincronização gestão ⇄ app do cliente, fora do servidor de alojamento.
++O código é o da gestão (`lib/appClientes/`); `index.ts` só o embrulha.
++
++## Publicar (1.ª vez e sempre que `lib/appClientes` mudar)
++
++1. `./empacotar.sh` → `dist/index.js` (um só ficheiro, ~0,8 MB).
++2. Publicar esse ficheiro como `index.ts` da função `app-clientes-sync`,
++   **sem verificação de JWT** (a autorização é o segredo):
++   `supabase functions deploy app-clientes-sync --project-ref <ref> --no-verify-jwt`
++   (com `dist/index.js` copiado para uma pasta só com `index.ts`), ou pelo
++   painel da Supabase (Edge Functions → Deploy new function → colar), ou
++   pela ferramenta MCP `deploy_edge_function` com `verify_jwt: false`.
++3. Segredos da função (Edge Functions → Secrets), os mesmos valores que o
++   Vercel da gestão já tem:
++   `APP_CLIENTES_CRON_SECRET`, `APP_CLIENTES_AVISO_SECRET`,
++   `APP_CLIENTES_SUPABASE_URL`, `APP_CLIENTES_SUPABASE_KEY`,
++   `APP_CLIENTES_SYNC_TOKEN`.
++   (`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` já lá estão.)
++
++## Testar sem produção
++
++`deno test -A prototipo/testes/edge_e2e.test.ts` (bases falsas em memória).
+diff --git a/supabase/functions/app-clientes-sync/deno.json b/supabase/functions/app-clientes-sync/deno.json
+new file mode 100644
+index 0000000..dd630a9
+--- /dev/null
++++ b/supabase/functions/app-clientes-sync/deno.json
+@@ -0,0 +1,8 @@
++{
++  "imports": {
++    "@/": "../../../",
++    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.116.0"
++  },
++  "unstable": ["sloppy-imports"],
++  "compilerOptions": { "strict": true, "lib": ["deno.ns", "dom", "dom.iterable", "esnext"] }
++}
+diff --git a/supabase/functions/app-clientes-sync/empacotar.sh b/supabase/functions/app-clientes-sync/empacotar.sh
+new file mode 100755
+index 0000000..926138b
+--- /dev/null
++++ b/supabase/functions/app-clientes-sync/empacotar.sh
+@@ -0,0 +1,8 @@
++#!/usr/bin/env bash
++# Junta a função e o código partilhado (lib/appClientes, lib/data) num só
++# ficheiro, pronto a publicar. Precisa do Deno 2 (https://deno.com).
++set -euo pipefail
++cd "$(dirname "$0")"
++deno check --config deno.json index.ts
++deno bundle --config deno.json --platform deno -o dist/index.js index.ts
++echo "Pronto: $(pwd)/dist/index.js"
+diff --git a/supabase/functions/app-clientes-sync/index.ts b/supabase/functions/app-clientes-sync/index.ts
+new file mode 100644
+index 0000000..a13d2d9
+--- /dev/null
++++ b/supabase/functions/app-clientes-sync/index.ts
+@@ -0,0 +1,86 @@
++// Edge Function "app-clientes-sync" (projeto Supabase rc-gestao).
++//
++// É aqui que passa a correr a sincronização gestão ⇄ app do cliente, em vez
++// de no servidor de alojamento (Vercel). O código é o MESMO da gestão
++// (lib/appClientes/*): esta função só o embrulha. Corre quando:
++//   * ?modo=mudou   — um gatilho da base da gestão marcou algo que o
++//                     cliente vê (agenda, aulas, presenças, avaliações,
++//                     planos…). Chamada por pg_net, uma vez por transação.
++//   * ?modo=pedidos — a "campainha" da base rc-clientes: entrou um pedido.
++//   * ?modo=volta   — a volta de segurança do pg_cron (de 5 em 5 minutos):
++//                     SMS dos avisos sem resposta, pedidos que fecham com o
++//                     tempo, e o que alguma chamada tenha perdido.
++//
++// Segredos (Edge Function secrets, nunca no código):
++//   APP_CLIENTES_CRON_SECRET  — o mesmo do Vault da gestão
++//                               (app_clientes_cron_secret): gatilhos e pg_cron.
++//   APP_CLIENTES_AVISO_SECRET — o mesmo do Vault da rc-clientes
++//                               (gestao_aviso_segredo): só dá para ?modo=pedidos.
++//   APP_CLIENTES_SUPABASE_URL, APP_CLIENTES_SUPABASE_KEY,
++//   APP_CLIENTES_SYNC_TOKEN   — a ligação à base da app (como no Vercel).
++// SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY são postos pela própria Supabase.
++//
++// Não devolve dados nenhuns, só contagens. Publicar com verify_jwt = false
++// (a autorização é o segredo acima; ver deploy.md).
++import process from 'node:process'
++import { timingSafeEqual } from 'node:crypto'
++import { createClient } from '@supabase/supabase-js'
++import { appClientesConfigurada } from '@/lib/appClientes/ligacao'
++import { correrSincronizacao } from '@/lib/appClientes/correr'
++import type { ModoSync } from '@/lib/appClientes/sincronizar'
++
++// O código partilhado lê process.env (como no Next.js).
++;(globalThis as { process?: typeof process }).process ??= process
++
++function igual(recebido: string | null, segredo: string | undefined): boolean {
++  if (!segredo || !recebido) return false
++  const a = new TextEncoder().encode(recebido)
++  const b = new TextEncoder().encode(`Bearer ${segredo}`)
++  return a.length === b.length && timingSafeEqual(a, b)
++}
++
++export type Quem = 'gestao' | 'app' | null
++
++export function quemChama(autorizacao: string | null, env: { cron?: string; aviso?: string }): Quem {
++  if (igual(autorizacao, env.cron)) return 'gestao'
++  if (igual(autorizacao, env.aviso)) return 'app'
++  return null
++}
++
++export function modoPedido(quem: Exclude<Quem, null>, pedido: string | null): ModoSync | null {
++  // A campainha da app só pode pedir "trata os pedidos" (como hoje).
++  if (quem === 'app') return 'pedidos'
++  if (pedido === 'mudou' || pedido === 'pedidos' || pedido === 'volta') return pedido
++  return null
++}
++
++export async function tratar(req: Request): Promise<Response> {
++  if (req.method !== 'POST' && req.method !== 'GET') return new Response(null, { status: 405 })
++  const quem = quemChama(req.headers.get('authorization'), {
++    cron: process.env.APP_CLIENTES_CRON_SECRET,
++    aviso: process.env.APP_CLIENTES_AVISO_SECRET,
++  })
++  if (!quem) return new Response(null, { status: 401 })
++  const modo = modoPedido(quem, new URL(req.url).searchParams.get('modo'))
++  if (!modo) return Response.json({ ok: false, erro: 'modo' }, { status: 400 })
++  if (!appClientesConfigurada()) return Response.json({ ok: true, configurada: false })
++
++  const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
++    auth: { persistSession: false, autoRefreshToken: false },
++  })
++  // Pedidos: se houver uma volta a meio, espera por ela (pode ter lido os
++  // pedidos antes de este entrar) e corre a seguir — como a rota antiga.
++  // Mudanças: não espera — a volta em curso vê as marcas novas ao acabar.
++  const r = await correrSincronizacao(admin, {
++    modo,
++    esperarMs: modo === 'pedidos' ? 15_000 : 0,
++    segundosTrinco: modo === 'volta' ? 110 : 30,
++  })
++  // A campainha não recebe nada de volta (resposta vazia), como antes.
++  if (quem === 'app') return new Response(null, { status: r.correu || r.motivo === 'em_curso' ? 204 : 500 })
++  if (r.correu) return Response.json({ ok: r.rel.erros.length === 0, rondas: r.rondas, ...r.rel })
++  if (r.motivo === 'em_curso') return Response.json({ ok: true, emCurso: true })
++  return Response.json({ ok: false, erro: r.erro }, { status: 500 })
++}
++
++if (import.meta.main) Deno.serve(tratar)
+diff --git a/supabase/migrations/20270105100000_app_clientes_sync_imediata.sql b/supabase/migrations/20270105100000_app_clientes_sync_imediata.sql
+new file mode 100644
+index 0000000..182d996
+--- /dev/null
++++ b/supabase/migrations/20270105100000_app_clientes_sync_imediata.sql
+@@ -0,0 +1,341 @@
++-- Sincronização com a app do cliente "no momento", sem servidor a correr
++-- de minuto a minuto.
++--
++-- Até aqui: o pg_cron chamava a rota /api/cron/app-clientes do Vercel a
++-- cada minuto (1 440 chamadas por dia, quase todas sem nada para fazer), e
++-- o que mudava na gestão (treinos, presenças, avaliações…) só chegava à app
++-- nessa volta — ou até 5 minutos depois, na cópia periódica de cada conta.
++--
++-- Agora:
++--  1. Cada alteração que o cliente vê deixa uma MARCA (app_clientes_marcas)
++--     na mesma transação, e acorda a Edge Function "app-clientes-sync"
++--     deste projeto (pg_net, uma chamada por transação, só depois do
++--     commit). A função copia as contas marcadas e apaga as marcas.
++--  2. Os pedidos continuam a chegar pela campainha da base rc-clientes,
++--     que passa a tocar na Edge Function em vez do Vercel (só muda o
++--     endereço no Vault de lá).
++--  3. Fica uma volta de segurança de 5 em 5 minutos no pg_cron (também na
++--     Edge Function): SMS dos avisos, pedidos que fecham com o tempo e o
++--     que alguma chamada tenha perdido.
++-- Nada disto passa pelo servidor de alojamento (Vercel ou outro).
++--
++-- Segurança: a separação das bases fica igual. A base rc-clientes não
++-- recebe nenhuma chave nova; quem lê, valida e copia continua a ser a
++-- gestão (agora a Edge Function do projeto da gestão, com as credenciais
++-- dela). Os gatilhos só escrevem marcas (ids de clientes) nesta base e
++-- mandam um "acorda" sem dados.
++--
++-- Este ficheiro é seguro de aplicar com o sistema antigo a correr: nada
++-- é chamado enquanto app_clientes_sync.acordar = false e enquanto não
++-- existir o segredo 'app_clientes_ef_url' no Vault (ver o plano de mudança).
++
++-- ---------------------------------------------------------------------
++-- 1) Marcas
++-- ---------------------------------------------------------------------
++-- Só se acrescentam linhas (nunca se atualizam): os gatilhos não ficam à
++-- espera uns dos outros nem de uma volta a meio. cliente_id null = mudou
++-- algo de todos (aulas e vagas, serviços, vídeos, horários da nutrição).
++create table if not exists public.app_clientes_marcas (
++  id bigint generated always as identity primary key,
++  cliente_id uuid,
++  criado_em timestamptz not null default now()
++);
++create index if not exists app_clientes_marcas_cliente_idx on public.app_clientes_marcas (cliente_id);
++alter table public.app_clientes_marcas enable row level security;
++revoke all on public.app_clientes_marcas from anon, authenticated;
++
++-- Interruptor: enquanto estiver desligado, as marcas ficam (a rota antiga
++-- do Vercel ignora-as e a Edge Function apaga-as quando correr) mas
++-- ninguém é acordado.
++alter table public.app_clientes_sync add column if not exists acordar boolean not null default false;
++
++-- ---------------------------------------------------------------------
++-- 2) Acordar a Edge Function
++-- ---------------------------------------------------------------------
++-- Endereço e segredo no Vault (inseridos à parte, não aqui):
++--   app_clientes_ef_url      → https://<projeto>.supabase.co/functions/v1/app-clientes-sync
++--   app_clientes_cron_secret → já existe (= APP_CLIENTES_CRON_SECRET da Edge Function)
++create or replace function public.app_clientes_acordar(p_modo text default 'mudou')
++returns void language plpgsql security definer set search_path = public as $$
++declare
++  v_url text;
++  v_segredo text;
++begin
++  -- Uma chamada por transação chega: o pedido HTTP só sai depois do commit
++  -- e a função lê tudo o que foi marcado até lá.
++  if current_setting('app_clientes.acordado', true) = txid_current()::text then return; end if;
++  if not coalesce((select s.acordar from public.app_clientes_sync s where s.id = 1), false) then return; end if;
++  select decrypted_secret into v_url from vault.decrypted_secrets where name = 'app_clientes_ef_url';
++  select decrypted_secret into v_segredo from vault.decrypted_secrets where name = 'app_clientes_cron_secret';
++  if v_url is null or v_segredo is null then return; end if;
++  perform set_config('app_clientes.acordado', txid_current()::text, true);
++  perform net.http_post(
++    url := v_url || '?modo=' || coalesce(p_modo, 'mudou'),
++    body := '{}'::jsonb,
++    headers := jsonb_build_object('Authorization', 'Bearer ' || v_segredo, 'Content-Type', 'application/json'),
++    timeout_milliseconds := 60000
++  );
++end $$;
++revoke all on function public.app_clientes_acordar(text) from public, anon, authenticated;
++
++-- Marca clientes (só os que têm conta ativa na app) ou, com p_clientes
++-- null, uma mudança geral. p_todas: marca todas as contas (ex.: mudou o
++-- nome de um serviço ou de um instrutor, que aparece nos treinos).
++-- Nunca faz falhar a gravação na gestão: um erro aqui só atrasa a cópia
++-- até à volta de segurança.
++create or replace function public.app_clientes_marcar(p_clientes uuid[], p_todas boolean default false)
++returns void language plpgsql security definer set search_path = public as $$
++begin
++  begin
++    if p_todas then
++      insert into public.app_clientes_marcas (cliente_id)
++      select c.cliente_id from public.app_clientes_contas c where c.ativa;
++      if not found then return; end if;
++      insert into public.app_clientes_marcas (cliente_id) values (null);
++    elsif p_clientes is null then
++      if not exists (select 1 from public.app_clientes_contas c where c.ativa) then return; end if;
++      -- Uma marca geral por transação chega.
++      if current_setting('app_clientes.geral', true) is distinct from txid_current()::text then
++        insert into public.app_clientes_marcas (cliente_id) values (null);
++        perform set_config('app_clientes.geral', txid_current()::text, true);
++      end if;
++    else
++      insert into public.app_clientes_marcas (cliente_id)
++      select distinct c.cliente_id from public.app_clientes_contas c
++       where c.cliente_id = any (p_clientes) and c.ativa;
++      if not found then return; end if;
++    end if;
++    perform public.app_clientes_acordar('mudou');
++  exception when others then
++    raise warning 'app_clientes_marcar: %', sqlerrm;
++  end;
++end $$;
++revoke all on function public.app_clientes_marcar(uuid[], boolean) from public, anon, authenticated;
++
++-- A Edge Function apaga as marcas que tratou: as de p_clientes e (com
++-- p_global) as gerais, até à marca p_ate (as que entraram depois de ela as
++-- ler ficam para a ronda seguinte). As de clientes sem conta ativa saem.
++create or replace function public.app_clientes_limpar_marcas(p_ate bigint, p_clientes uuid[], p_global boolean)
++returns int language plpgsql security definer set search_path = public as $$
++declare v_n int;
++begin
++  delete from public.app_clientes_marcas m
++   where m.id <= p_ate
++     and (m.cliente_id = any (coalesce(p_clientes, '{}'))
++          or (p_global and m.cliente_id is null)
++          or (m.cliente_id is not null and not exists (
++                select 1 from public.app_clientes_contas c where c.cliente_id = m.cliente_id and c.ativa)));
++  get diagnostics v_n = row_count;
++  return v_n;
++end $$;
++revoke all on function public.app_clientes_limpar_marcas(bigint, uuid[], boolean) from public, anon, authenticated;
++grant execute on function public.app_clientes_limpar_marcas(bigint, uuid[], boolean) to service_role;
++
++-- ---------------------------------------------------------------------
++-- 3) O que o cliente vê na app → marca
++-- ---------------------------------------------------------------------
++-- Mesmas tabelas e campos que lib/appClientes/sincronizar.ts copia.
++create or replace function public.app_clientes_mudou()
++returns trigger language plpgsql security definer set search_path = public as $$
++declare
++  v_velho jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end;
++  v_novo jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) end;
++  v_clientes uuid[];
++  v_aula uuid;
++begin
++  -- Os clientes da linha antiga e da nova (um treino pode mudar de cliente).
++  v_clientes := array_remove(array[(v_velho->>'cliente_id')::uuid, (v_novo->>'cliente_id')::uuid], null);
++
++  case tg_table_name
++    when 'agenda_eventos' then
++      -- Só treinos e avaliações vão para a app (antes ou depois da mudança).
++      v_clientes := array_remove(array[
++        case when v_velho->>'tipo' in ('Treino', 'Avaliação') then (v_velho->>'cliente_id')::uuid end,
++        case when v_novo->>'tipo' in ('Treino', 'Avaliação') then (v_novo->>'cliente_id')::uuid end], null);
++      if cardinality(v_clientes) > 0 then perform public.app_clientes_marcar(v_clientes); end if;
++
++    when 'presencas', 'avaliacoes', 'app_clientes_avisos', 'app_clientes_pedidos' then
++      if cardinality(v_clientes) > 0 then perform public.app_clientes_marcar(v_clientes); end if;
++
++    when 'aulas_inscricoes' then
++      -- A conta do cliente (inscrições, presenças) e as vagas da aula (todas).
++      if cardinality(v_clientes) > 0 then perform public.app_clientes_marcar(v_clientes); end if;
++      perform public.app_clientes_marcar(null);
++
++    when 'aulas_lista_espera' then
++      -- A posição de todos os que esperam por essa aula muda.
++      v_aula := coalesce((v_novo->>'aula_id')::uuid, (v_velho->>'aula_id')::uuid);
++      perform public.app_clientes_marcar(v_clientes || array(
++        select l.cliente_id from public.aulas_lista_espera l where l.aula_id = v_aula and l.estado = 'em_espera'));
++
++    when 'nutricao_consultas' then
++      -- A consulta do cliente e os horários livres (todos).
++      if cardinality(v_clientes) > 0 then perform public.app_clientes_marcar(v_clientes); end if;
++      perform public.app_clientes_marcar(null);
++
++    when 'clientes' then
++      perform public.app_clientes_marcar(array[(v_novo->>'id')::uuid]);
++
++    when 'clientes_servicos' then
++      -- Serviços da conta e o acesso às aulas virtuais (lista geral).
++      if cardinality(v_clientes) > 0 then perform public.app_clientes_marcar(v_clientes); end if;
++      perform public.app_clientes_marcar(null);
++
++    when 'servicos', 'perfis' then
++      -- Nomes que aparecem nos treinos e aulas de todas as contas.
++      perform public.app_clientes_marcar(null, true);
++
++    when 'app_clientes_contas' then
++      -- Conta nova, reativada ou desativada: copiar já.
++      perform public.app_clientes_marcar(v_clientes);
++
++    when 'app_clientes_contas_a_remover' then
++      -- Pode já não haver contas ativas: acorda na mesma (desligar na app).
++      begin
++        insert into public.app_clientes_marcas (cliente_id) values (null);
++        perform public.app_clientes_acordar('mudou');
++      exception when others then
++        raise warning 'app_clientes_mudou: %', sqlerrm;
++      end;
++
++    else
++      -- aulas, aulas_virtuais, nutricao_disponibilidade, planos, estudios.
++      perform public.app_clientes_marcar(null);
++  end case;
++  return null;
++end $$;
++revoke all on function public.app_clientes_mudou() from public, anon, authenticated;
++
++-- Só nas colunas que vão para a app (ex.: marcar o lembrete como enviado
++-- numa marcação não acorda nada).
++drop trigger if exists app_clientes_mudou on public.agenda_eventos;
++create trigger app_clientes_mudou after insert or delete or update of cliente_id, tipo, data, hora_inicio, duracao_min, estado, pt_id, servico_id
++  on public.agenda_eventos for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.presencas;
++create trigger app_clientes_mudou after insert or delete or update of cliente_id, data, estado
++  on public.presencas for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.avaliacoes;
++create trigger app_clientes_mudou after insert or delete or update
++  on public.avaliacoes for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.aulas_inscricoes;
++create trigger app_clientes_mudou after insert or delete or update of aula_id, cliente_id, estado
++  on public.aulas_inscricoes for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.aulas;
++create trigger app_clientes_mudou after insert or delete or update of estudio_id, servico_id, data, hora_inicio, duracao_min, instrutor_id, lotacao, estado
++  on public.aulas for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.aulas_lista_espera;
++create trigger app_clientes_mudou after insert or delete or update of estado
++  on public.aulas_lista_espera for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.app_clientes_avisos;
++create trigger app_clientes_mudou after insert or delete or update
++  on public.app_clientes_avisos for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.nutricao_consultas;
++create trigger app_clientes_mudou after insert or delete or update of cliente_id, estudio_id, data, hora_inicio, duracao_min, modo, primeira, estado, confirmacao, ajustada_em
++  on public.nutricao_consultas for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.nutricao_disponibilidade;
++create trigger app_clientes_mudou after insert or delete or update
++  on public.nutricao_disponibilidade for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.clientes;
++create trigger app_clientes_mudou after update of nome, nome_preferido
++  on public.clientes for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.clientes_servicos;
++create trigger app_clientes_mudou after insert or delete or update
++  on public.clientes_servicos for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.servicos;
++create trigger app_clientes_mudou after insert or delete or update of nome, chave, ativo, reserva_abre_horas
++  on public.servicos for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.perfis;
++create trigger app_clientes_mudou after update of nome
++  on public.perfis for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.aulas_virtuais;
++create trigger app_clientes_mudou after insert or delete or update
++  on public.aulas_virtuais for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.planos;
++create trigger app_clientes_mudou after insert or delete or update of valor, ativo, servico_id, taxa
++  on public.planos for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.estudios;
++create trigger app_clientes_mudou after update of slug, nome
++  on public.estudios for each row execute function public.app_clientes_mudou();
++
++-- A equipa decide um pedido (desmarcação, voucher): a resposta segue já.
++drop trigger if exists app_clientes_mudou on public.app_clientes_pedidos;
++create trigger app_clientes_mudou after update of estado
++  on public.app_clientes_pedidos for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.app_clientes_contas;
++create trigger app_clientes_mudou after insert or update of ativa
++  on public.app_clientes_contas for each row execute function public.app_clientes_mudou();
++
++drop trigger if exists app_clientes_mudou on public.app_clientes_contas_a_remover;
++create trigger app_clientes_mudou after insert
++  on public.app_clientes_contas_a_remover for each row execute function public.app_clientes_mudou();
++
++-- Os "copiar já" que já existiam (avisos, lista de espera, planos) passam
++-- também a marcar e a acordar. Continuam a pôr sincronizado_em = null,
++-- para a rota antiga do Vercel (enquanto existir) fazer o mesmo de antes.
++create or replace function public.copiar_ja_para_app(p_clientes uuid[])
++returns void language plpgsql security definer set search_path = public as $$
++begin
++  update public.app_clientes_contas set sincronizado_em = null
++   where cliente_id = any (p_clientes) and ativa and sincronizado_em is not null;
++  perform public.app_clientes_marcar(p_clientes);
++end $$;
++revoke all on function public.copiar_ja_para_app(uuid[]) from public, anon, authenticated;
++
++create or replace function public.plano_na_app_mudou()
++returns trigger language plpgsql security definer set search_path = public as $$
++declare
++  v_cliente uuid;
++begin
++  if tg_table_name = 'sessoes' then
++    if tg_op = 'DELETE' then
++      if old.na_app then v_cliente := old.cliente_id; end if;
++    elsif tg_op = 'INSERT' then
++      if new.na_app then v_cliente := new.cliente_id; end if;
++    elsif new.na_app or old.na_app then
++      v_cliente := new.cliente_id;
++    end if;
++  elsif tg_op = 'DELETE' then
++    select s.cliente_id into v_cliente from public.sessoes s where s.id = old.sessao_id and s.na_app;
++  else
++    select s.cliente_id into v_cliente from public.sessoes s where s.id = new.sessao_id and s.na_app;
++  end if;
++  if v_cliente is not null then perform public.copiar_ja_para_app(array[v_cliente]); end if;
++  return null;
++end $$;
++revoke all on function public.plano_na_app_mudou() from public, anon, authenticated;
++-- (servicos_do_cliente_mudaram fica como está: o gatilho novo em
++-- clientes_servicos já marca.)
++
++-- ---------------------------------------------------------------------
++-- 4) Volta de segurança (de 5 em 5 minutos, só com contas na app)
++-- ---------------------------------------------------------------------
++select cron.unschedule(jobid) from cron.job where jobname = 'app-clientes-volta';
++select cron.schedule('app-clientes-volta', '*/5 * * * *', $cron$
++  select net.http_post(
++    url := (select decrypted_secret from vault.decrypted_secrets where name = 'app_clientes_ef_url') || '?modo=volta',
++    body := '{}'::jsonb,
++    headers := jsonb_build_object('Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'app_clientes_cron_secret'),
++                                  'Content-Type', 'application/json'),
++    timeout_milliseconds := 140000
++  )
++  where (select acordar from public.app_clientes_sync where id = 1)
++    and exists (select 1 from vault.decrypted_secrets where name = 'app_clientes_ef_url')
++    and (exists (select 1 from public.app_clientes_contas where ativa)
++         or exists (select 1 from public.app_clientes_contas_a_remover));
++$cron$);
+diff --git a/supabase/migrations/20270105110000_app_clientes_desligar_volta_do_minuto.sql b/supabase/migrations/20270105110000_app_clientes_desligar_volta_do_minuto.sql
+new file mode 100644
+index 0000000..32b73e9
+--- /dev/null
++++ b/supabase/migrations/20270105110000_app_clientes_desligar_volta_do_minuto.sql
+@@ -0,0 +1,12 @@
++-- ÚLTIMO PASSO da mudança para a Edge Function (aplicar só depois de
++-- uns dias com os gatilhos ligados e sem erros — ver o plano de mudança).
++--
++-- A volta de minuto a minuto (pg_cron → rota /api/cron/app-clientes do
++-- Vercel, 1 440 chamadas por dia) deixa de correr. O que muda na gestão
++-- já chega à app pelos gatilhos (app_clientes_marcas → Edge Function
++-- app-clientes-sync), os pedidos pela campainha, e o resto pela volta de
++-- segurança de 5 em 5 minutos (job app-clientes-volta, na Edge Function).
++--
++-- Reverter: voltar a criar o job como em 20261126100000 (ver
++-- prototipo/reverter.sql) — o código antigo continua a funcionar.
++select cron.unschedule(jobid) from cron.job where jobname = 'app-clientes-sync';
+diff --git a/tsconfig.json b/tsconfig.json
+index 304bdde..d3ad05c 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -30,5 +30,5 @@
+     ".next/dev/types/**/*.ts",
+     "**/*.mts"
+   ],
+-  "exclude": ["node_modules", "app-clientes"]
++  "exclude": ["node_modules", "app-clientes", "supabase/functions"]
+ }

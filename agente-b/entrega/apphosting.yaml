@@ -1,0 +1,26 @@
+# apphosting.yaml — RESERVA: Firebase App Hosting (mesma conta/faturação Google, sem Dockerfile).
+# Um ficheiro por app, na pasta da app (raiz, app-clientes/, fatijardins/). Na consola Firebase:
+# App Hosting > Criar backend > ligar o repositório GitHub > pasta da app > ramo de produção
+# > região europe-west4 (Países Baixos; única da UE na lista encontrada — a confirmar).
+# Cada push nesse ramo publica sozinho. Domínio próprio + HTTPS na própria consola.
+runConfig:
+  minInstances: 0        # 0 = sem custo parado (arranque a frio no 1.º pedido)
+  maxInstances: 2        # teto de instâncias = teto de custo
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 1024        # 512 chega para RC Clientes e Fatijardins
+env:
+  # Públicas (precisam de estar no build e em execução)
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://SUBSTITUIR.supabase.co
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_SUPABASE_ANON_KEY
+    value: SUBSTITUIR_CHAVE_PUBLICA
+    availability: [BUILD, RUNTIME]
+  # Segredos: guardados no Secret Manager (`firebase apphosting:secrets:set NOME`), nunca aqui.
+  # Nota de custo: o Secret Manager só tem 6 versões grátis/mês (a confirmar); a RC Gestão usa ~16
+  # segredos → poucos cêntimos/mês. Alternativa: juntar os segredos menos usados num só JSON.
+  - variable: SUPABASE_SERVICE_ROLE_KEY
+    secret: supabase-service-role-key
+  - variable: CRON_SECRET
+    secret: cron-secret

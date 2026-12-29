@@ -75,7 +75,14 @@ export default async function PresencasClientePage({
   const fimExclusivo = selecionado.fimExclusivo > fimTabela ? selecionado.fimExclusivo : fimTabela
 
   const supabase = await createClient()
-  const [estudio, { data: cliente }, { data: presencasData, error: erroPresencas }, { data: treinosData, error: erroTreinos }, { data: pagamentosData }] =
+  const [
+    estudio,
+    { data: cliente },
+    { data: presencasData, error: erroPresencas },
+    { data: treinosData, error: erroTreinos },
+    { data: pagamentosData },
+    { data: marcadosData },
+  ] =
     await Promise.all([
       getEstudioPorSlug(supabase, slug),
       supabase.from('clientes').select('id, nome, frequencia_semanal, estudio_id').eq('id', clienteId).maybeSingle(),
@@ -100,6 +107,19 @@ export default async function PresencasClientePage({
         .eq('mensalidade', true)
         .is('anulado_em', null)
         .lt('data_pagamento', fimExclusivo),
+      // Treinos já marcados na Agenda, de hoje em diante (para o calendário
+      // e para a lista dos próximos): saber se o cliente tem treino sem ir
+      // à Agenda procurar pelo nome.
+      supabase
+        .from('agenda_eventos')
+        .select('data, hora_inicio, pt:perfis!pt_id(nome)')
+        .eq('cliente_id', clienteId)
+        .eq('tipo', 'Treino')
+        .eq('estado', 'Agendado')
+        .gte('data', hoje)
+        .order('data')
+        .order('hora_inicio')
+        .limit(120),
     ])
 
   if (!estudio || !cliente || cliente.estudio_id !== estudio.id) {
@@ -145,6 +165,20 @@ export default async function PresencasClientePage({
   for (const f of [...resumo.faltas].reverse()) faltaNoDia.set(f.data, f)
   const dias = diasDoMes(ano, mes)
   const offset = offsetPrimeiroDia(ano, mes)
+
+  // Treinos marcados: "10:00 com Ana" por dia (pode haver mais de um).
+  const marcados = ((marcadosData ?? []) as unknown as { data: string; hora_inicio: string | null; pt: { nome: string } | null }[]).map(
+    (t) => ({
+      data: t.data,
+      texto: `${t.hora_inicio ? String(t.hora_inicio).slice(0, 5) : 'sem hora'}${t.pt?.nome ? ` com ${t.pt.nome.split(' ')[0]}` : ''}`,
+    })
+  )
+  const marcadoNoDia = new Map<string, string[]>()
+  for (const t of marcados) marcadoNoDia.set(t.data, [...(marcadoNoDia.get(t.data) ?? []), t.texto])
+  const diaCurto = (iso: string) =>
+    new Intl.DateTimeFormat('pt-PT', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+      .format(new Date(`${iso}T00:00:00Z`))
+      .replace(/\./g, '')
 
   // Registos do mês: presenças (que se podem apagar aqui) e faltas da
   // Agenda (mudam-se na Agenda).
@@ -236,17 +270,22 @@ export default async function PresencasClientePage({
             const falta = faltaNoDia.get(iso)
             const estado = presente === 'Presente' ? 'Presente' : (falta?.estado ?? presente)
             const st = estado ? (PRESENCAS[estado as keyof typeof PRESENCAS] ?? null) : null
+            const marcado = !st ? marcadoNoDia.get(iso) : undefined
             const titulo = estado
               ? `${estado}${falta?.motivo && estado !== 'Presente' ? ' · ' + falta.motivo : ''}${falta?.contaComoFeito && estado !== 'Presente' ? ' · conta como feito' : ''}`
-              : undefined
+              : marcado
+                ? `Treino marcado: ${marcado.join(' · ')}`
+                : undefined
             return (
               <div
                 key={iso}
                 title={titulo}
-                className={`flex h-9 items-center justify-center rounded-lg text-[13px] font-medium tabular-nums sm:h-10 ${iso === hoje ? 'ring-2 ring-brand' : ''}`}
+                className={`flex h-9 items-center justify-center rounded-lg text-[13px] font-medium tabular-nums sm:h-10 ${iso === hoje ? 'ring-2 ring-brand' : ''} ${
+                  marcado ? 'border border-dashed border-brand bg-brand/10 text-foreground' : ''
+                }`}
                 style={st ? { background: st.bg, color: st.tx } : undefined}
               >
-                <span className={!st ? 'text-muted' : undefined}>{Number(iso.slice(8, 10))}</span>
+                <span className={!st && !marcado ? 'text-muted' : undefined}>{Number(iso.slice(8, 10))}</span>
               </div>
             )
           })}
@@ -258,8 +297,32 @@ export default async function PresencasClientePage({
               {k}
             </span>
           ))}
+          <span className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded-full border border-dashed border-brand bg-brand/10" />
+            Treino marcado
+          </span>
         </div>
       </div>
+
+      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Próximos treinos marcados</h2>
+      {marcados.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">Sem treinos marcados na Agenda.</p>
+      ) : (
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {marcados.slice(0, 8).map((t, i) => (
+            <li key={`${t.data}-${i}`}>
+              <Link
+                href={`/painel/${slug}/agenda?data=${t.data}`}
+                className="inline-flex items-center gap-1.5 rounded-full bg-foreground/[.06] px-3 py-1 text-sm text-foreground hover:bg-foreground/[.1]"
+              >
+                <span className="font-medium">{diaCurto(t.data)}</span>
+                <span className="text-muted">{t.texto}</span>
+              </Link>
+            </li>
+          ))}
+          {marcados.length > 8 && <li className="self-center text-sm text-muted">e mais {marcados.length - 8}</li>}
+        </ul>
+      )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Por mês</h2>
       <div className="mt-3 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">

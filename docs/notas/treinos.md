@@ -77,3 +77,12 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   exercícios em `exercicios` jsonb). Não é uma `sessoes`: não conta como
   treino, não vai para a app do cliente, não aparece nas fichas nem nos
   controlos de planos. Apagar o evento apaga o plano.
+
+## Treinos marcados à vista (pedido de 29 dez 2026)
+
+- Alertas: cada alerta de um cliente mostra por baixo os próximos 3 treinos
+  marcados na Agenda (estado Agendado, de hoje em diante), ou "Sem treinos
+  marcados na Agenda".
+- Presenças do cliente: os dias com treino marcado aparecem no calendário
+  com contorno tracejado (ao passar o rato, a hora e o instrutor) e há a
+  lista "Próximos treinos marcados", que abre a Agenda nesse dia.

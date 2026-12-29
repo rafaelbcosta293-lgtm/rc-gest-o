@@ -81,6 +81,33 @@ export default async function AlertasPage({
   const tipo = tipos.some((t) => t.chave === tipoPedido) ? tipoPedido : undefined
   const alertas = tipo ? alertasVisiveis.filter((a) => chaveDe(a) === tipo) : alertasVisiveis
 
+  // Treinos já marcados de cada cliente com alerta (de hoje em diante), para
+  // se ver logo, sem sair daqui, se o assunto já ficou resolvido na Agenda.
+  const hoje = hojeEmLisboa()
+  const idsClientes = [...new Set(alertas.map((a) => a.cliente_id).filter((id): id is string => !!id))]
+  const proximos = new Map<string, { data: string; hora: string | null }[]>()
+  if (idsClientes.length) {
+    const { data: marcados } = await supabase
+      .from('agenda_eventos')
+      .select('cliente_id, data, hora_inicio')
+      .in('cliente_id', idsClientes)
+      .eq('tipo', 'Treino')
+      .eq('estado', 'Agendado')
+      .gte('data', hoje)
+      .order('data')
+      .order('hora_inicio')
+      .limit(1000)
+    for (const t of marcados ?? []) {
+      const lista = proximos.get(t.cliente_id as string) ?? []
+      if (lista.length < 3) lista.push({ data: t.data as string, hora: t.hora_inicio ? String(t.hora_inicio).slice(0, 5) : null })
+      proximos.set(t.cliente_id as string, lista)
+    }
+  }
+  const diaCurto = (iso: string) =>
+    new Intl.DateTimeFormat('pt-PT', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+      .format(new Date(`${iso}T00:00:00Z`))
+      .replace(/\./g, '')
+
   const porSeveridade = new Map<SeveridadeAlerta, AlertaRegistado[]>()
   for (const a of alertas) {
     const lista = porSeveridade.get(a.severidade) ?? []
@@ -160,6 +187,16 @@ export default async function AlertasPage({
                           </Link>
                         ) : (
                           <p className="text-sm font-medium text-foreground">{a.titulo}</p>
+                        )}
+                        {a.cliente_id && (
+                          <p className="text-xs text-muted">
+                            {proximos.get(a.cliente_id)?.length
+                              ? `Treinos marcados: ${proximos
+                                  .get(a.cliente_id)!
+                                  .map((t) => `${diaCurto(t.data)}${t.hora ? ` ${t.hora}` : ''}`)
+                                  .join(' · ')}`
+                              : 'Sem treinos marcados na Agenda'}
+                          </p>
                         )}
                         {a.estado === 'Adiado' && a.adiado_ate && <p className="text-xs text-muted">adiado até {a.adiado_ate}</p>}
                       </div>

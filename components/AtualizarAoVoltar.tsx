@@ -7,7 +7,18 @@ import { useRouter } from 'next/navigation'
 // app à frente) e se volta a ela, a página continuava com os dados de
 // quando foi aberta. Ao voltar, se passaram mais de 15 segundos, pede os
 // dados de novo ao servidor. O que se está a escrever não se perde.
+//
+// Os números do menu (A tratar, Pagamentos, pendências…) são calculados no
+// layout, que o Next não volta a calcular ao mudar de página. Por isso,
+// com a app à vista, pede os dados de novo de minuto a minuto — menos
+// quando se está a escrever num campo, para não interromper.
 const ESPERA_MS = 15_000
+const INTERVALO_MS = 60_000
+
+function aEscrever(): boolean {
+  const el = document.activeElement
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || (el as HTMLElement).isContentEditable)
+}
 
 export default function AtualizarAoVoltar() {
   const router = useRouter()
@@ -29,9 +40,14 @@ export default function AtualizarAoVoltar() {
       if (e.persisted) router.refresh()
     }
 
+    const relogio = setInterval(() => {
+      if (document.visibilityState === 'visible' && !aEscrever()) router.refresh()
+    }, INTERVALO_MS)
+
     document.addEventListener('visibilitychange', aoMudar)
     window.addEventListener('pageshow', aoMostrar)
     return () => {
+      clearInterval(relogio)
       document.removeEventListener('visibilitychange', aoMudar)
       window.removeEventListener('pageshow', aoMostrar)
     }

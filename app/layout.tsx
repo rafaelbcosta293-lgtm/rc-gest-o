@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import MemoriaDaNavegacao from "@/components/MemoriaDaNavegacao";
 import TemaDoSistema from "@/components/TemaDoSistema";
+import AtualizarAoVoltar from "@/components/AtualizarAoVoltar";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <MemoriaDaNavegacao />
         <TemaDoSistema />
+        <AtualizarAoVoltar />
         {children}
       </body>
     </html>

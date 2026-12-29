@@ -128,6 +128,11 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 
 ## Presença por QR (17 de dezembro de 2026)
 
+- Botão "Abrir o check-in" (pedido de 29 dez 2026): na página Presenças →
+  Tablet de check-in, a conta partilhada do próprio estúdio, num equipamento
+  autorizado (Administração → Acessos → "Autorizar este computador", feito
+  nesse tablet), abre o check-in com um toque. O link vem do servidor
+  (cliente admin), porque essa conta não lê `checkin_postos`.
 - O tablet de presenças (`/checkin/<token>`) mostra o teclado e, ao lado
   (por baixo com o tablet em pé), um QR que muda a cada 30 segundos
   (`app/checkin/[token]/QrPresenca.tsx`). O código são os 12 primeiros

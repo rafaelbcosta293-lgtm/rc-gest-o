@@ -8,6 +8,9 @@ import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
 import CopiarTexto from '@/components/CopiarTexto'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import { hojeEmLisboa } from '@/lib/data/hoje'
+import { slugEstudioDoEmailPartilhado } from '@/lib/data/acessos'
+import { dispositivoAutorizado } from '@/lib/data/dispositivo'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { criarPostoCheckin, desativarPostoCheckin } from './actions'
 
 type Posto = { id: string; nome: string; token: string; criado_em: string }
@@ -46,6 +49,28 @@ export default async function TabletCheckinPage({
 
   const postos = (postosData ?? []) as Posto[]
 
+  // A conta do próprio estúdio, num equipamento que o dono autorizou
+  // (Administração → Acessos), abre o check-in com um botão, sem precisar
+  // do link. Essa conta não lê a tabela dos links (só a gestão), por isso
+  // o link vem do servidor, e só depois destas duas verificações.
+  let linkDoEstudio: string | null = null
+  let equipamentoAutorizado = false
+  const contaDoEstudio = !ehGestao && slugEstudioDoEmailPartilhado(sessao.email) === slug
+  if (contaDoEstudio) {
+    equipamentoAutorizado = await dispositivoAutorizado(slug)
+    if (equipamentoAutorizado) {
+      const { data } = await createAdminClient()
+        .from('checkin_postos')
+        .select('token')
+        .eq('estudio_id', estudio.id)
+        .is('revogado_em', null)
+        .order('criado_em')
+        .limit(1)
+        .maybeSingle()
+      if (data?.token) linkDoEstudio = `/checkin/${data.token}`
+    }
+  }
+
   return (
     // "data-sem-ponte": os botões do tablet ficam com o aspeto de antes.
     <div data-sem-ponte className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
@@ -62,7 +87,25 @@ export default async function TabletCheckinPage({
 
       {error && <p role="alert" className="aviso aviso-erro mt-4">{error}</p>}
 
-      {!ehGestao ? (
+      {contaDoEstudio ? (
+        linkDoEstudio ? (
+          <section className="mt-6 rounded-xl border border-border-subtle bg-surface p-5 shadow-card">
+            <a href={linkDoEstudio} className="botao botao-primario w-full py-4 text-base sm:w-auto sm:px-8">
+              <Tablet className="h-5 w-5" /> Abrir o check-in
+            </a>
+            <p className="mt-3 text-sm text-muted">
+              Depois de abrir, prenda o ecrã nessa página (Android: &quot;Fixar app&quot;; iPad: &quot;Acesso guiado&quot;) para os clientes
+              não chegarem à app da equipa.
+            </p>
+          </section>
+        ) : (
+          <p className="mt-6 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-muted">
+            {equipamentoAutorizado
+              ? 'Ainda não há link do tablet neste estúdio. Peça à gestão para o criar.'
+              : 'Este equipamento não está autorizado para o estúdio. A autorização faz-se em Administração → Acessos.'}
+          </p>
+        )
+      ) : !ehGestao ? (
         <p className="mt-6 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-muted">
           Só a gestão pode criar ou ver o link do tablet.
         </p>

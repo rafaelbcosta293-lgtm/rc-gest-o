@@ -4,6 +4,7 @@ import Navegacao from '@/components/Navegacao'
 import PuxarParaAtualizar from '@/components/PuxarParaAtualizar'
 import TransicaoDePagina from '@/components/TransicaoDePagina'
 import { contaAtual, ultimoPlanoId } from '@/lib/dados'
+import AtualizarAoVoltar from '@/components/AtualizarAoVoltar'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const [conta, planoId] = await Promise.all([contaAtual(), ultimoPlanoId()])
@@ -24,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </header>
       <main className="fim-com-barra flex-1 px-4">
+        <AtualizarAoVoltar />
         <TransicaoDePagina>{children}</TransicaoDePagina>
       </main>
       <PuxarParaAtualizar />

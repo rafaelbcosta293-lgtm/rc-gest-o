@@ -67,3 +67,13 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - Os 273 clientes que já estavam Inativos antes disto não têm data de
   saída. Pôr-lhes uma data estimada (por exemplo, o fim do último
   pagamento) só com o OK dele.
+
+## Plano da Sessão experimental (pedido de 29 dez 2026)
+
+- Na janela de uma Sessão experimental há o botão "Plano de treino" (um
+  por pessoa, numa experimental a dois). Abre
+  `/painel/[estudio]/agenda/experimental/[eventoId]`.
+- Guarda-se na tabela `planos_experimentais` (uma linha por evento, com os
+  exercícios em `exercicios` jsonb). Não é uma `sessoes`: não conta como
+  treino, não vai para a app do cliente, não aparece nas fichas nem nos
+  controlos de planos. Apagar o evento apaga o plano.

@@ -595,6 +595,24 @@ export default function EventoModalOverlay({
             </div>
           )}
 
+          {/* Sessão experimental: plano de treino só desta sessão (um por
+              pessoa), guardado no próprio evento e em mais lado nenhum. */}
+          {modal.modo === 'editar' && modal.evento.tipo === 'Sessão experimental' && modal.evento.estado !== 'Cancelado' && (
+            <div className="flex flex-col gap-1.5">
+              {modal.grupo.map((g) => (
+                <Link
+                  key={g.id}
+                  href={`/painel/${slug}/agenda/experimental/${g.id}`}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-foreground/[.06] px-4 py-2.5 text-[15px] font-semibold text-foreground hover:bg-foreground/[.1] pointer-coarse:py-3"
+                >
+                  <ClipboardCheck className="h-4 w-4" />
+                  Plano de treino
+                  {modal.grupo.length > 1 && g.titulo ? ` · ${g.titulo.split(' ')[0]}` : ''}
+                </Link>
+              ))}
+            </div>
+          )}
+
           {/* Evento de avaliação: um toque abre a avaliação nova do cliente,
               já com o dia e o instrutor deste evento. */}
           {modal.modo === 'editar' && modal.evento.tipo === 'Avaliação' && modal.evento.estado !== 'Cancelado' && (

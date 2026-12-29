@@ -56,8 +56,8 @@ export default async function AvisosFerias({
             role="status"
             className={`flex items-center gap-3 px-4 py-2 text-sm ${
               aprovado
-                ? 'bg-emerald-600 text-white'
-                : 'border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]'
+                ? 'bg-green-700 text-white'
+                : 'border-b border-erro-borda bg-erro-fundo text-erro'
             }`}
           >
             <p className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export default async function AvisosFerias({
       {!!pendentes && (
         <Link
           href={`/painel/${slug}/ferias`}
-          className="px-4 py-2 text-sm font-semibold hover:bg-[#261614] border-b border-white/10 bg-[#1b1110] text-[#ffa3a5]"
+          className="border-b border-atencao-borda bg-atencao-fundo px-4 py-2 text-sm font-semibold text-atencao hover:underline"
         >
           {pendentes === 1 ? '1 pedido de férias aguarda' : `${pendentes} pedidos de férias aguardam`} a tua aprovação →
         </Link>

@@ -90,9 +90,9 @@ export function FunilVisual({
               <div key={etapa} className="grid grid-cols-[6.5rem_1fr_4.5rem] items-center gap-2 text-xs">
                 <span className="truncate text-foreground">{etapa === 'Nova' ? 'Entraram' : nomeCurtoEstado(etapa)}</span>
                 <div className="flex h-4 justify-center rounded bg-foreground/[0.04]">
-                  <div className={`h-full rounded ${etapa === 'Ganha' ? 'bg-brand' : 'bg-brand/60'}`} style={{ width: `${largura}%` }} />
+                  <div className={`rc-cresce-x h-full rounded ${etapa === 'Ganha' ? 'bg-brand' : 'bg-brand/60'}`} style={{ width: `${largura}%` }} />
                 </div>
-                <span className="text-right font-mono tabular-nums text-muted">
+                <span className="text-right tabular-nums text-muted">
                   <b className="text-foreground">{n}</b> · {pct(n)}%
                 </span>
               </div>
@@ -109,7 +109,7 @@ export function FunilVisual({
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Agora</h2>
           <span className="text-[11px] text-muted">
-            <b className="font-mono text-foreground">{emAberto}</b> em aberto
+            <b className="tabular-nums text-foreground">{emAberto}</b> em aberto
           </span>
         </div>
         {/* Uma linha por estado, com uma barra do tamanho de quantas lá estão. */}
@@ -117,14 +117,14 @@ export function FunilVisual({
           {ordem.map((e) => {
             const n = agora[e] ?? 0
             const fechada = e === 'Ganha' || e === 'Perdida'
-            const cor = e === 'Falhou a experimental' ? 'bg-red-500/70' : fechada ? 'bg-foreground/20' : 'bg-brand/60'
+            const cor = e === 'Falhou a experimental' ? 'bg-erro-cheio/70' : fechada ? 'bg-foreground/20' : 'bg-brand/60'
             return (
               <li key={e} className="grid grid-cols-[6.5rem_1fr_2rem] items-center gap-2">
                 <span className={`truncate ${fechada ? 'text-muted' : 'text-foreground'}`}>{nomeCurtoEstado(e)}</span>
                 <div className="h-2 rounded-full bg-foreground/[0.04]">
-                  <div className={`h-full rounded-full ${cor}`} style={{ width: `${maximo > 0 ? Math.min(100, Math.max((n / maximo) * 100, n > 0 ? 3 : 0)) : 0}%` }} />
+                  <div className={`rc-cresce-x h-full rounded-full ${cor}`} style={{ width: `${maximo > 0 ? Math.min(100, Math.max((n / maximo) * 100, n > 0 ? 3 : 0)) : 0}%` }} />
                 </div>
-                <span className="text-right font-mono tabular-nums text-foreground">{n}</span>
+                <span className="text-right tabular-nums text-foreground">{n}</span>
               </li>
             )
           })}

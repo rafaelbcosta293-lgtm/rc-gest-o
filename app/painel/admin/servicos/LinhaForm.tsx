@@ -25,7 +25,7 @@ export default function LinhaForm({
       {children}
       <SubmitButton
         pendingText="…"
-        className={`rounded-full bg-brand px-3 py-1 text-xs font-bold text-black hover:bg-brand-strong ${
+        className={`botao botao-primario botao-pequeno ${
           alterada ? '' : 'invisible'
         }`}
       >

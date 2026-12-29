@@ -22,7 +22,7 @@ export default function BotaoAulasAgenda({ ativo }: { ativo: boolean }) {
       }}
       className="barra-item"
     >
-      <Users className={`h-4 w-4 ${ativo ? 'text-sky-600 dark:text-sky-400' : ''}`} /> Aulas
+      <Users className={`h-4 w-4 ${ativo ? 'text-info' : ''}`} /> Aulas
     </button>
   )
 }

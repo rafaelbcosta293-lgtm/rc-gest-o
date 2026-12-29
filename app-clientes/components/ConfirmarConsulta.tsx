@@ -8,20 +8,20 @@ import { ondeConsulta, type Consulta } from '@/lib/nutricao'
 export default function ConfirmarConsulta({ consulta, hoje, aResponder }: { consulta: Consulta; hoje: string; aResponder: boolean }) {
   const quando = diaPorExtenso(consulta.data, hoje)
   return (
-    <div className="mt-5 rounded-3xl bg-teal-50 p-5 ring-1 ring-teal-300 dark:bg-teal-500/15 dark:ring-teal-500/40">
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-teal-900 uppercase dark:text-teal-200">
+    <div className="mt-5 rounded-[22px] bg-ok-fundo p-4 ring-1 ring-ok/30">
+      <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-ok-texto uppercase">
         <Salad className="h-4 w-4" /> Consulta de nutrição
       </p>
-      <p className="mt-3 text-lg leading-snug font-semibold">Confirma que vem?</p>
+      <p className="mt-2.5 text-[1.05rem] leading-snug font-semibold">Confirma que vem?</p>
       <p className="mt-1 text-[0.95rem] text-label first-letter:uppercase">
         {quando} às <span className="font-semibold text-foreground tabular-nums">{consulta.hora_inicio}</span> · {ondeConsulta(consulta)}
       </p>
       {aResponder ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-teal-900 dark:text-teal-200">
+        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-ok-texto">
           <LoaderCircle className="h-4 w-4 animate-spin" /> A confirmar com o estúdio…
         </p>
       ) : (
-        <div className="mt-4 grid gap-2.5">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <BotaoPedido tipo="confirmar_nutricao" alvo={consulta.id} notaFixa="vem" rotulo="Confirmo, vou" largo />
           <BotaoPedido
             tipo="confirmar_nutricao"
@@ -33,7 +33,7 @@ export default function ConfirmarConsulta({ consulta, hoje, aResponder }: { cons
             confirmar={{
               titulo: 'Desmarcar a consulta?',
               texto: `Consulta de nutrição, ${quando.toLowerCase()} às ${consulta.hora_inicio}. Pode marcar outra na página da Nutrição.`,
-              botao: 'Sim, desmarcar',
+              botao: 'Sim, desmarcar', perigo: true,
             }}
           />
         </div>

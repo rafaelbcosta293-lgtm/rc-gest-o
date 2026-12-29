@@ -1,7 +1,7 @@
 import QuemFez from '@/components/QuemFez'
 import { dadosQuemFez } from '@/lib/data/quemFez'
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
@@ -33,8 +33,9 @@ import { diaPorFechar } from '@/lib/data/diaPorFechar'
 const TIPOS_SAIDA: TipoSaidaCaixa[] = ['Sangria', 'Compra']
 const TIPOS_OUTROS: TipoMovimentoOutros[] = ['Entrada', 'Saída']
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
-const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-brand'
+const inputCls = 'campo campo-denso'
+// Campo sem largura própria numa linha de vários campos.
+const soltoCls = 'campo campo-denso w-auto'
 
 type FechoResumo = {
   id: string
@@ -74,8 +75,8 @@ type MovimentoLinha = {
 }
 
 function corDiferenca(diferenca: number): string {
-  if (diferenca === 0) return 'text-emerald-700 dark:text-emerald-400'
-  return diferenca > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400'
+  if (diferenca === 0) return 'text-sucesso'
+  return diferenca > 0 ? 'text-atencao' : 'text-erro'
 }
 
 function labelDiferenca(diferenca: number): string {
@@ -350,7 +351,7 @@ export default async function FechoCaixaPage({
   const diferencaHoje = fechoHoje ? fechoHoje.valor_contado - valorEsperado : null
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/checklist`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -358,13 +359,13 @@ export default async function FechoCaixaPage({
         <ArrowLeft className="h-4 w-4" /> Voltar
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Fecho de Caixa</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Fecho de Caixa</h1>
       <p className="mt-1 text-sm text-muted">
         {estudio.nome} · {diaSemana}, {fmt(hoje)}{atrasado ? ' · ficou por fazer' : '.'}
       </p>
 
       {atrasado && (
-        <div className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <div role="status" className="aviso aviso-atencao mt-4 block">
           <p className="font-semibold">Fecho em atraso de {nomeDiaFalta}</p>
           <p className="mt-0.5 leading-snug">
             Só entra o que foi registado nesse dia. Em &quot;Valor contado&quot;, ponha o dinheiro que ficou na caixa no fim desse dia:
@@ -376,7 +377,7 @@ export default async function FechoCaixaPage({
         </div>
       )}
       {!atrasado && falta && (
-        <div className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <div role="status" className="aviso aviso-atencao mt-4 block">
           <p className="font-semibold">O fecho de {nomeDiaFalta} ficou por fazer</p>
           {falta.fechoDeHoje ? (
             <p className="mt-0.5 leading-snug">
@@ -387,7 +388,7 @@ export default async function FechoCaixaPage({
               <p className="mt-0.5 leading-snug">Faça-o primeiro: o dinheiro desse dia fica no fecho certo e o de hoje começa com o saldo certo.</p>
               <Link
                 href={`/painel/${slug}/fecho-caixa?dia=${falta.dia}`}
-                className="mt-2 inline-flex items-center rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+                className="botao botao-primario botao-pequeno mt-2"
               >
                 Fazer o fecho de {fmt(falta.dia)}
               </Link>
@@ -396,16 +397,16 @@ export default async function FechoCaixaPage({
         </div>
       )}
       {feitoAtrasado && !error && !falta && (
-        <p className="mt-4 rounded-md bg-foreground/5 px-3 py-2 text-sm text-foreground">Fecho em atraso feito. Já pode fazer o fecho de hoje.</p>
+        <p role="status" className="aviso aviso-sucesso mt-4">Fecho em atraso feito. Já pode fazer o fecho de hoje.</p>
       )}
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
       {reaberto && !error && (
-        <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <p role="status" className="mt-4 aviso aviso-atencao">
           Fecho reaberto. Regista o que falta e volta a fazer o fecho antes da meia-noite.
         </p>
       )}
@@ -437,8 +438,8 @@ export default async function FechoCaixaPage({
             {fechoHoje.quem_fez && pessoas.some((x) => x.id === fechoHoje.quem_fez) && (
               <p className="px-4 pt-1 text-xs text-muted">Fecho feito por {pessoas.find((x) => x.id === fechoHoje.quem_fez)!.nome}</p>
             )}
-            <details className="px-4 pt-2">
-              <summary className="cursor-pointer text-xs text-muted hover:text-foreground">
+            <details className="abre-suave px-4 pt-2">
+              <summary className="w-fit cursor-pointer rounded text-xs text-muted hover:text-foreground">
                 Corrigir valor contado
               </summary>
               <form action={registarFechoCaixa} className="mt-2 flex flex-wrap items-end gap-2 pb-1">
@@ -452,7 +453,7 @@ export default async function FechoCaixaPage({
                   required
                   name="valor_contado"
                   defaultValue={fechoHoje.valor_contado}
-                  className={inputCls}
+                  className={soltoCls}
                 />
                 <input
                   name="nota"
@@ -460,17 +461,14 @@ export default async function FechoCaixaPage({
                   placeholder="Nota (opcional)"
                   className={`${inputCls} flex-1 basis-40`}
                 />
-                <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem corrige" className="flex flex-col gap-1 text-xs text-muted" campoCls={inputCls} />
-                <SubmitButton
-                  pendingText="…"
-                  className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
-                >
+                <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem corrige" className="flex flex-col gap-1 text-xs text-muted" campoCls={soltoCls} />
+                <SubmitButton pendingText="A guardar…" className="botao botao-secundario botao-pequeno">
                   Guardar
                 </SubmitButton>
               </form>
             </details>
-            <details className="px-4 pt-1">
-              <summary className="cursor-pointer text-xs text-muted hover:text-foreground">Reabrir o fecho de hoje</summary>
+            <details className="abre-suave px-4 pt-1">
+              <summary className="w-fit cursor-pointer rounded text-xs text-muted hover:text-foreground">Reabrir o fecho de hoje</summary>
               <ConfirmarAcao
                 action={reabrirFechoCaixa}
                 confirmacao="Reabrir o fecho de hoje? O fecho é apagado para poderes registar o que falta e fechar outra vez. A gestão recebe um aviso. Só é possível até à meia-noite."
@@ -479,11 +477,8 @@ export default async function FechoCaixaPage({
                 <input type="hidden" name="estudio_slug" value={slug} />
                 <input type="hidden" name="estudio_id" value={estudio.id} />
                 <input type="hidden" name="data" value={hoje} />
-                <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem reabre" className="flex flex-col gap-1 text-xs text-muted" campoCls={inputCls} />
-                <SubmitButton
-                  pendingText="…"
-                  className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
-                >
+                <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem reabre" className="flex flex-col gap-1 text-xs text-muted" campoCls={soltoCls} />
+                <SubmitButton pendingText="A reabrir…" className="botao botao-secundario botao-pequeno">
                   Reabrir fecho
                 </SubmitButton>
               </ConfirmarAcao>
@@ -505,17 +500,17 @@ export default async function FechoCaixaPage({
                 required
                 name="valor_contado"
                 defaultValue={valorEsperado}
-                className={inputCls}
+                className={soltoCls}
               />
             </div>
             <div className="flex flex-1 basis-40 flex-col gap-1">
               <label className="text-xs text-muted">Nota (opcional)</label>
-              <input name="nota" placeholder="Ex.: faltam 5€" className={`${inputCls} w-full`} />
+              <input name="nota" placeholder="Ex.: faltam 5€" className="campo campo-denso" />
             </div>
-            <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem faz o fecho" className="flex flex-col gap-1 text-xs text-muted" campoCls={inputCls} />
+            <QuemFez pessoas={pessoas} euId={euId} rotulo="Quem faz o fecho" className="flex flex-col gap-1 text-xs text-muted" campoCls={soltoCls} />
             <SubmitButton
               pendingText="A guardar…"
-              className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black shadow-pop hover:bg-brand-strong"
+              className="botao botao-primario botao-pequeno"
             >
               Registar fecho
             </SubmitButton>
@@ -525,7 +520,7 @@ export default async function FechoCaixaPage({
 
       <EntradasPorMetodo grupos={gruposEntradas} verTotais={ehGestao} />
 
-      <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2 className="rotulo-seccao mt-6">
         Movimentos de caixa
       </h2>
       <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
@@ -533,7 +528,7 @@ export default async function FechoCaixaPage({
           <input type="hidden" name="estudio_slug" value={slug} />
           <input type="hidden" name="estudio_id" value={estudio.id} />
                 <input type="hidden" name="data" value={hoje} />
-          <select name="tipo" className={inputCls}>
+          <select name="tipo" className={soltoCls}>
             {TIPOS_SAIDA.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -542,10 +537,7 @@ export default async function FechoCaixaPage({
           </select>
           <input name="valor" type="number" step="0.01" min="0.01" required placeholder="Valor (€)" className={`${inputCls} w-24`} />
           <input name="descricao" placeholder="Descrição" className={`${inputCls} w-36`} />
-          <SubmitButton
-            pendingText="…"
-            className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
-          >
+          <SubmitButton pendingText="A registar…" className="botao botao-secundario botao-pequeno">
             Registar
           </SubmitButton>
         </form>
@@ -554,7 +546,7 @@ export default async function FechoCaixaPage({
           <input type="hidden" name="estudio_slug" value={slug} />
           <input type="hidden" name="estudio_id" value={estudio.id} />
                 <input type="hidden" name="data" value={hoje} />
-          <select name="tipo" className={inputCls}>
+          <select name="tipo" className={soltoCls}>
             {TIPOS_OUTROS.map((t) => (
               <option key={t} value={t}>
                 Outra {t.toLowerCase()}
@@ -564,10 +556,7 @@ export default async function FechoCaixaPage({
           <input name="valor" type="number" step="0.01" min="0.01" required placeholder="Valor (€)" className={`${inputCls} w-24`} />
           <input name="documento" placeholder="Documento" className={`${inputCls} w-24`} />
           <input name="descricao" placeholder="Descrição" className={`${inputCls} w-36`} />
-          <SubmitButton
-            pendingText="…"
-            className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
-          >
+          <SubmitButton pendingText="A registar…" className="botao botao-secundario botao-pequeno">
             Registar
           </SubmitButton>
         </form>
@@ -578,11 +567,11 @@ export default async function FechoCaixaPage({
           <table className="w-full text-xs">
             <tbody>
               {movimentosHoje.map((m, i) => (
-                <tr key={m.id} className={`bg-surface ${i === 0 ? '' : 'border-t border-border-subtle'} ${m.anulado_em ? 'opacity-50' : ''}`}>
+                <tr key={m.id} className={`linha-lista bg-surface ${i === 0 ? '' : 'border-t border-border-subtle'} ${m.anulado_em ? 'opacity-50' : ''}`}>
                   <td className="px-3 py-1.5 text-muted">{m.tipo}</td>
                   <td className={`px-3 py-1.5 ${m.descricao ? 'text-muted' : ''}`}>
                     {m.anulado_em ? (
-                      <span className="font-medium text-red-600">
+                      <span className="font-medium text-erro">
                         Anulado{m.anulado ? ` por ${m.anulado.nome}` : ''}
                         {m.motivo_anulacao ? ` · ${m.motivo_anulacao}` : ''}
                       </span>
@@ -590,7 +579,7 @@ export default async function FechoCaixaPage({
                       m.descricao
                     )}
                   </td>
-                  <td className={`px-3 py-1.5 text-right font-semibold ${m.anulado_em ? 'text-foreground line-through' : m.sinal < 0 ? 'text-red-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                  <td className={`px-3 py-1.5 text-right font-semibold ${m.anulado_em ? 'text-foreground line-through' : m.sinal < 0 ? 'text-erro' : 'text-sucesso'} tabular-nums`}>
                     {m.sinal < 0 ? '-' : '+'}
                     {m.valor.toFixed(2).replace('.', ',')} €
                   </td>
@@ -605,11 +594,11 @@ export default async function FechoCaixaPage({
                         <input type="hidden" name="id" value={m.id} />
                         <input type="hidden" name="motivo" value="" />
                         <SubmitButton
-                          pendingText="…"
+                          pendingText="A anular…"
                           aria-label="Anular"
-                          className="text-base text-zinc-400 hover:text-red-600"
+                          className="botao-icone botao-icone-perigo h-8 w-8"
                         >
-                          ×
+                          <X className="h-4 w-4" aria-hidden />
                         </SubmitButton>
                       </ConfirmarAcao>
                     )}
@@ -621,7 +610,7 @@ export default async function FechoCaixaPage({
         </div>
       )}
 
-      <h2 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2 className="rotulo-seccao mt-6">
         Histórico recente
       </h2>
       {recentes.length === 0 ? (
@@ -635,7 +624,7 @@ export default async function FechoCaixaPage({
                   f.valor_contado -
                   (f.saldo_anterior + f.valor_numerario_dia + f.outros_entrada_dia - f.saidas_caixa_dia - f.outros_saida_dia)
                 return (
-                  <tr key={f.id} className={`bg-surface ${i === 0 ? '' : 'border-t border-border-subtle'}`}>
+                  <tr key={f.id} className={`linha-lista bg-surface ${i === 0 ? '' : 'border-t border-border-subtle'}`}>
                     <td className="px-3 py-1.5 text-foreground">{fmt(f.data)}</td>
                     <td className="px-3 py-1.5 text-right text-muted">contado {f.valor_contado.toFixed(2).replace('.', ',')} €</td>
                     <td className={`px-3 py-1.5 text-right font-semibold ${corDiferenca(diferenca)}`}>

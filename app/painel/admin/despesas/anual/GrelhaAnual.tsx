@@ -128,16 +128,16 @@ export default function GrelhaAnual({
         )}
       />
 
-      <div className="sticky top-[60px] z-20 flex flex-wrap items-center gap-3 ilha rounded-xl border border-border-subtle bg-surface/95 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[60px] z-20 flex flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-surface/95 px-4 py-2 backdrop-blur">
         <label className="flex items-center gap-2 text-xs text-muted">
           <input type="checkbox" checked={esconderVazias} onChange={(e) => setEsconderVazias(e.target.checked)} className="h-3.5 w-3.5 accent-[var(--accent)]" />
           Esconder linhas sem valores
         </label>
         <span className="ml-auto text-xs text-muted">
           {invalidas ? (
-            <span className="font-semibold text-red-700 dark:text-red-300">Há valores que não são números.</span>
+            <span className="font-semibold text-erro">Há valores que não são números.</span>
           ) : alteracoes.length ? (
-            <span className="font-semibold text-amber-700 dark:text-amber-300">
+            <span className="font-semibold text-atencao">
               {alteracoes.length} célula{alteracoes.length === 1 ? '' : 's'} por guardar
             </span>
           ) : (
@@ -147,7 +147,7 @@ export default function GrelhaAnual({
         <SubmitButton
           pendingText="A guardar…"
           disabled={alteracoes.length === 0 || invalidas}
-          className="rounded-full bg-brand px-5 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+          className="botao botao-primario botao-pequeno"
         >
           Guardar alterações
         </SubmitButton>
@@ -182,11 +182,11 @@ export default function GrelhaAnual({
                       {b.categoria}
                     </td>
                     {totalBloco.map((v, i) => (
-                      <td key={i} className={`border-b border-border-subtle px-2 py-1.5 text-right font-mono ${colMes(i)}`}>
+                      <td key={i} className={`border-b border-border-subtle px-2 py-1.5 text-right tabular-nums ${colMes(i)}`}>
                         {fmt(v)}
                       </td>
                     ))}
-                    <td className="border-b border-l border-border-subtle px-2 py-1.5 text-right font-mono">{fmt(totalBloco.reduce((s, v) => s + v, 0))}</td>
+                    <td className="border-b border-l border-border-subtle px-2 py-1.5 text-right tabular-nums">{fmt(totalBloco.reduce((s, v) => s + v, 0))}</td>
                   </tr>
                   {linhas.map((l) => {
                     const total = MESES.reduce((s, _, i) => s + valorDe(chave(b.categoria, l.sub, i)), 0)
@@ -203,7 +203,7 @@ export default function GrelhaAnual({
                           return (
                             <td key={i} className={`${celCls} ${colMes(i)}`}>
                               {b.soLeitura ? (
-                                <span className="block px-1 py-1 font-mono text-muted">{fmt(l.valores[i])}</span>
+                                <span className="block px-1 py-1 tabular-nums text-muted">{fmt(l.valores[i])}</span>
                               ) : (
                                 <input
                                   data-mes={i}
@@ -220,24 +220,25 @@ export default function GrelhaAnual({
                                   onChange={(e) => alterar(k, e.target.value)}
                                   onFocus={(e) => e.currentTarget.select()}
                                   onKeyDown={aoTeclar}
-                                  // Caixa branca com texto escuro, para se
-                                  // destacar do fundo preto da Administração.
-                                  // Em linha: o tema da Administração dá cor
-                                  // própria aos campos e ganhava às classes.
+                                  // Cores dos tokens do tema (Areia ou Gala):
+                                  // rubi se não é número, dourado se mudou,
+                                  // mel se está por pagar. Em linha: o tema
+                                  // da Administração dá cor própria aos
+                                  // campos e ganhava às classes.
                                   style={
                                     invalido
-                                      ? { background: '#fee2e2', borderColor: '#ef4444', color: '#b91c1c' }
+                                      ? { background: 'var(--erro-fundo)', borderColor: 'var(--erro)', color: 'var(--erro)' }
                                       : mudou
-                                        ? { background: '#f6ecd0', borderColor: '#c4a04e', color: '#18181b' }
-                                        : { background: '#ffffff', borderColor: '#d4d4d8', color: l.porPagar[i] ? '#b45309' : '#18181b' }
+                                        ? { background: 'var(--accent-soft)', borderColor: 'var(--brand-strong)', color: 'var(--foreground)' }
+                                        : { background: 'var(--surface)', borderColor: 'var(--border-strong)', color: l.porPagar[i] ? 'var(--atencao)' : 'var(--foreground)' }
                                   }
-                                  className="w-full min-w-[68px] rounded border px-1 py-1 text-right font-mono outline-none focus:ring-2 focus:ring-brand"
+                                  className="w-full min-w-[68px] rounded border px-1 py-1 text-right tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--anel-foco)]"
                                 />
                               )}
                             </td>
                           )
                         })}
-                        <td className="border-b border-l border-border-subtle/60 px-2 py-1 text-right font-mono text-muted">{fmt(total)}</td>
+                        <td className="border-b border-l border-border-subtle/60 px-2 py-1 text-right tabular-nums text-muted">{fmt(total)}</td>
                       </tr>
                     )
                   })}
@@ -249,11 +250,11 @@ export default function GrelhaAnual({
                 Total de gastos
               </td>
               {totaisMes.map((v, i) => (
-                <td key={i} className="px-2 py-2 text-right font-mono">
+                <td key={i} className="px-2 py-2 text-right tabular-nums">
                   {fmt(v)}
                 </td>
               ))}
-              <td className="border-l border-border-subtle px-2 py-2 text-right font-mono">{fmt(totaisMes.reduce((s, v) => s + v, 0))}</td>
+              <td className="border-l border-border-subtle px-2 py-2 text-right tabular-nums">{fmt(totaisMes.reduce((s, v) => s + v, 0))}</td>
             </tr>
           </tbody>
         </table>

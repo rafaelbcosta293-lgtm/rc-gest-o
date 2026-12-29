@@ -96,12 +96,12 @@ export default async function RelatorioMensalPage({
   const TIPO_FLUXO = new Set(['leads', 'vendas'])
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 print:py-0">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8 print:py-0">
       <div className="flex items-center justify-between print:hidden">
         <ImprimirButton />
       </div>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Relatório mensal</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Relatório mensal</h1>
       <p className="mt-1 text-sm text-muted">
         {estudio.nome} · {MESES[mes - 1]} {ano} · gerado em {fmt(hoje)}
       </p>
@@ -145,7 +145,7 @@ export default async function RelatorioMensalPage({
               >
                 <span className="text-foreground">{g.metrica}</span>
                 <span className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-muted">
+                  <span className="text-xs tabular-nums text-muted">
                     {Math.round(realizado * 10) / 10} / {g.meta}
                   </span>
                   <span

@@ -30,21 +30,21 @@ export default function EntradasPorMetodo({ grupos, verTotais }: { grupos: Grupo
   return (
     <section className="mt-8">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+        <h2 className="rotulo-seccao">
           Pagamentos de hoje ({nLinhas})
         </h2>
         {verTotais && <span className="text-sm font-semibold text-foreground">{euros(totalDia)}</span>}
       </div>
 
       {/* Os três totais lado a lado: a primeira coisa a conferir. */}
-      <div className="mt-2 grid grid-cols-3 gap-2">
+      <div className="rc-cascata mt-2 grid grid-cols-3 gap-2">
         {grupos.map((g) => {
           const Icone = ICONE[g.grupo]
           return (
             <a
               key={g.grupo}
               href={`#${ANCORA[g.grupo]}`}
-              className="rounded-2xl border border-border-subtle bg-surface shadow-card px-3 py-2.5 hover:bg-foreground/[.04]"
+              className="cartao-ligacao rounded-2xl border border-border-subtle bg-surface px-3 py-2.5 shadow-card hover:bg-foreground/[.04]"
             >
               <span className="flex items-center gap-1.5 text-[12px] text-muted">
                 <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden />

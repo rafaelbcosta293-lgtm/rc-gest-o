@@ -15,7 +15,7 @@ import type { ProdutoVenda } from '../VendaProdutoForm'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import type { Pagamento, Plano } from '@/lib/supabase/database.types'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
 import { hojeEmLisboa, horaDoRegisto } from '@/lib/data/hoje'
 import { nomeDasTaxas } from '@/lib/data/taxas'
 
@@ -112,7 +112,7 @@ export default async function PagamentosClientePage({
   const valorPago = pago && /^\d+(\.\d{1,2})?$/.test(pago) ? Number(pago) : null
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/pagamentos`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -121,11 +121,11 @@ export default async function PagamentosClientePage({
       </Link>
       <AtalhosDoCliente slug={slug} clienteId={clienteId} atual="pagamentos" />
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         {cliente.nome}
       </h1>
       <p
-        className={`mt-1 text-sm font-medium ${emDia ? 'text-teal-700 dark:text-teal-400' : 'text-red-600'}`}
+        className={`mt-1 text-sm font-medium ${emDia ? 'text-sucesso' : 'text-erro'}`}
       >
         {validoAte
           ? emDia
@@ -135,18 +135,18 @@ export default async function PagamentosClientePage({
       </p>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
 
       {valorPago !== null && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p role="status" className="mt-4 aviso aviso-sucesso">
           Pagamento de {valorPago.toFixed(2).replace('.', ',')} € registado.
         </p>
       )}
       {(venda === 'ok' || venda === 'fatura') && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p role="status" className="mt-4 aviso aviso-sucesso">
           Venda registada.
         </p>
       )}
@@ -174,11 +174,11 @@ export default async function PagamentosClientePage({
         registarVenda={registarVendaProduto}
       />
 
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2 className="rotulo-seccao mt-8">
         Histórico ({pagamentos.length})
       </h2>
       {pagamentos.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Ainda não há pagamentos registados.
         </div>
       )}
@@ -186,14 +186,14 @@ export default async function PagamentosClientePage({
         {pagamentos.map((p) => (
           <div
             key={p.id}
-            className={`flex flex-wrap items-center gap-2 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm ${p.anulado_em ? 'opacity-50' : ''}`}
+            className={`cartao cartao-compacto flex flex-wrap items-center gap-2 text-sm ${p.anulado_em ? 'opacity-50' : ''}`}
           >
             <span className={`font-medium text-foreground ${p.anulado_em ? 'line-through' : ''}`}>
               {soTaxas(p) ? nomeDasTaxas(p) : (p.plano?.nome ?? 'sem plano')}
             </span>
-            <span className="font-mono text-xs font-semibold text-foreground">{Number(p.valor).toFixed(2).replace('.', ',')} €</span>
+            <span className="text-xs font-semibold tabular-nums text-foreground">{Number(p.valor).toFixed(2).replace('.', ',')} €</span>
             {p.voucher && (
-              <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+              <span className="etiqueta etiqueta-nogueira">
                 Voucher{p.voucher_oferecido_por ? ` · oferecido por ${p.voucher_oferecido_por}` : ''}
               </span>
             )}
@@ -220,7 +220,7 @@ export default async function PagamentosClientePage({
                 <input type="hidden" name="id" value={p.id} />
                 <SubmitButton
                   pendingText="A pedir…"
-                  className="rounded-full border border-border-strong bg-surface px-2.5 py-0.5 text-[11px] font-bold hover:bg-foreground/[.08]"
+                  className="botao botao-secundario botao-pequeno h-8 px-3 text-xs"
                 >
                   Pedir fatura
                 </SubmitButton>
@@ -230,7 +230,7 @@ export default async function PagamentosClientePage({
               <span className="w-full text-xs text-muted">{p.nota}</span>
             )}
             {p.anulado_em ? (
-              <span className="w-full text-xs font-medium text-red-600">
+              <span className="w-full text-xs font-medium text-erro">
                 Anulado{p.anulado ? ` por ${p.anulado.nome}` : ''} em {fmt(p.anulado_em.slice(0, 10))}
                 {p.motivo_anulacao ? ` · ${p.motivo_anulacao}` : ''}
               </span>
@@ -247,14 +247,15 @@ export default async function PagamentosClientePage({
                   name="motivo"
                   required
                   placeholder="Motivo da anulação"
-                  className="w-40 rounded-md border border-border-strong bg-white px-2 py-1 text-xs outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900"
+                  aria-label="Motivo da anulação"
+                  className="campo campo-denso w-40"
                 />
                 <SubmitButton
-                  pendingText="…"
+                  pendingText="A anular…"
                   aria-label="Anular"
-                  className="text-lg text-zinc-400 hover:text-red-600"
+                  className="botao-icone botao-icone-perigo"
                 >
-                  ×
+                  <Trash2 className="h-4 w-4" aria-hidden />
                 </SubmitButton>
               </ConfirmarAcao>
             )}

@@ -7,8 +7,7 @@ import { CATEGORIAS_DOCUMENTO } from '@/lib/data/equipaRH'
 import { registarDocumento } from './actions'
 import { enviarFicheiro } from './ficheiros'
 
-const campo =
-  'mt-1 block w-full rounded-xl border border-border-subtle bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand'
+const campo = 'campo mt-1 block w-full'
 const rotulo = 'text-xs font-medium text-muted'
 
 const semExtensao = (n: string) => n.replace(/\.[^.]+$/, '')
@@ -88,7 +87,7 @@ export default function NovoDocumento({ perfilId }: { perfilId: string }) {
               <input value={nome} maxLength={120} onChange={(e) => setNome(e.target.value)} className={campo} />
             </label>
           </div>
-          {erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>}
+          {erro && <p role="alert" className="aviso aviso-erro">{erro}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={cancelar} className="rounded-full px-3 py-1.5 text-sm font-semibold text-muted hover:text-foreground">
               Cancelar
@@ -96,7 +95,7 @@ export default function NovoDocumento({ perfilId }: { perfilId: string }) {
             <button
               type="submit"
               disabled={aEnviar}
-              className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-50"
+              className="botao botao-primario"
             >
               {aEnviar ? 'A enviar…' : 'Guardar'}
             </button>

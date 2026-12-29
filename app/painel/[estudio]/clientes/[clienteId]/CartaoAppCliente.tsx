@@ -48,10 +48,10 @@ export default async function CartaoAppCliente({
       </div>
       <p className="mt-2 text-sm text-foreground">{estado}</p>
 
-      {aviso.app === 'convidado' && <p className="mt-2 text-sm text-teal-700 dark:text-teal-400">Convite enviado por SMS.</p>}
-      {aviso.app === 'desativado' && <p className="mt-2 text-sm text-teal-700 dark:text-teal-400">Acesso desativado.</p>}
+      {aviso.app === 'convidado' && <p role="status" className="aviso aviso-sucesso mt-2">Convite enviado por SMS.</p>}
+      {aviso.app === 'desativado' && <p role="status" className="aviso aviso-sucesso mt-2">Acesso desativado.</p>}
       {aviso.app === 'sms-falhou' && aviso.link && (
-        <div className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <div className="aviso aviso-atencao mt-2 flex-col">
           A conta ficou criada, mas o SMS não saiu{aviso.motivo ? ` (${aviso.motivo})` : ''}. Pode enviar este link ao cliente:
           <div className="mt-1">
             <CopiarTexto texto={aviso.link} rotulo="Copiar link" />
@@ -72,7 +72,7 @@ export default async function CartaoAppCliente({
             <form action={desativarAcessoApp}>
               <input type="hidden" name="estudio_slug" value={slug} />
               <input type="hidden" name="cliente_id" value={clienteId} />
-              <button className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]">
+              <button className="botao botao-secundario">
                 Tirar acesso
               </button>
             </form>

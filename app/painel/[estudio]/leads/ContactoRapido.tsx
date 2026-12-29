@@ -33,27 +33,28 @@ export default function ContactoRapido({
       <div className="flex flex-wrap items-center gap-2">
         <a
           href={`tel:${telefone.replace(/\s/g, '')}`}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+          className="botao botao-secundario"
         >
           <Phone className="h-4 w-4" /> Ligar
         </a>
 
-        <details className="group">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-zinc-400 bg-surface px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-100">
+        <details className="abre-suave group">
+          <summary className="botao botao-secundario cursor-pointer list-none [&::-webkit-details-marker]:hidden">
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </summary>
-          <div className="mt-2 flex flex-col gap-2 rounded-xl border border-border-subtle p-3">
+          <div className="cartao cartao-compacto mt-2 flex flex-col gap-2">
             <textarea
               value={mensagem}
               onChange={(e) => setMensagem(e.target.value)}
               rows={2}
-              className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+              aria-label="Mensagem de WhatsApp"
+              className="campo"
             />
             <a
               href={linkWhatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="self-start rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+              className="botao botao-primario botao-pequeno self-start"
             >
               Abrir conversa
             </a>

@@ -153,9 +153,9 @@ export default async function PresencasPage({
   })
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         Presenças
       </h1>
       <p className="mt-1 text-sm text-muted">{estudio.nome}</p>

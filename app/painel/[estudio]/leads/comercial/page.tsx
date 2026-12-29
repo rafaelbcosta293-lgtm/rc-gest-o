@@ -127,7 +127,7 @@ export default async function PainelComercialPage({
   )
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/leads`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -135,13 +135,13 @@ export default async function PainelComercialPage({
         <ArrowLeft className="h-4 w-4" /> Leads
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Painel comercial</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Painel comercial</h1>
       <p className="mt-1 text-sm text-muted">{estudio.nome}</p>
 
       {/* O funil do trabalho no CRM, ao dia, ao mês e no ano. */}
       <div className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Relatório comercial</h2>
+          <h2 className="rotulo-seccao">Relatório comercial</h2>
           <Barra rotulo="Dia">
             <BarraPeriodo
               anterior={linkDia(somarDias(dia, -1))}
@@ -163,7 +163,7 @@ export default async function PainelComercialPage({
       </div>
 
       <div className="mt-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+        <h2 className="rotulo-seccao">
           Evolução semanal · últimas {SEMANAS} semanas
         </h2>
         <div className="mt-2 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
@@ -179,7 +179,7 @@ export default async function PainelComercialPage({
       </div>
 
       <div className="mt-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Leads por origem</h2>
+        <h2 className="rotulo-seccao">Leads por origem</h2>
         <div className="mt-2 flex flex-col gap-2.5 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
           {origens.length === 0 && <p className="text-sm text-muted">Sem leads registadas.</p>}
           {origens.map((o) => (
@@ -194,7 +194,7 @@ export default async function PainelComercialPage({
       </div>
 
       <div className="mt-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Ranking de comerciais</h2>
+        <h2 className="rotulo-seccao">Ranking de comerciais</h2>
         <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
           <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase tracking-wider text-muted">
@@ -209,7 +209,7 @@ export default async function PainelComercialPage({
             </thead>
             <tbody>
               {ranking.map((r) => (
-                <tr key={r.responsavelId} className="border-t border-border-subtle">
+                <tr key={r.responsavelId} className="linha-lista border-t border-border-subtle">
                   <td className="px-3 py-2 font-medium text-foreground">{r.nome}</td>
                   <td className="px-3 py-2 text-muted">{r.contactos}</td>
                   <td className="px-3 py-2 text-muted">{r.agendamentos}</td>
@@ -234,7 +234,7 @@ export default async function PainelComercialPage({
 
       <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="rotulo-seccao">
             Melhor hora · entradas de leads
           </h2>
           <div className="mt-2 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
@@ -242,7 +242,7 @@ export default async function PainelComercialPage({
           </div>
         </div>
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="rotulo-seccao">
             Melhor hora · contactos com sucesso
           </h2>
           <div className="mt-2 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">

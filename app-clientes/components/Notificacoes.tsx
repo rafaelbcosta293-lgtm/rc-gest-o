@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Bell, BellOff, LoaderCircle, Share, X } from 'lucide-react'
+import { Bell, LoaderCircle, Share, X } from 'lucide-react'
 import { apagarSubscricao, guardarSubscricao } from '@/app/(app)/eu/notificacoesActions'
 
 // Notificações no telemóvel (decisão do Rafael, 24 dez 2026): horário
@@ -128,12 +128,12 @@ export default function Notificacoes({ chave, modo }: { chave: string | null; mo
   if (modo === 'cartao') {
     if (dispensado || (estado !== 'desligadas' && estado !== 'iphone_fora')) return null
     return (
-      <div className="relative mt-4 rounded-2xl bg-surface p-4 pr-11 ring-1 ring-border">
-        <button type="button" onClick={dispensar} aria-label="Agora não" className="absolute top-2 right-2 flex h-9 w-9 items-center justify-center rounded-full text-muted active:bg-soft">
+      <div className="cartao relative mt-4 rounded-[18px] p-4 pr-11">
+        <button type="button" onClick={dispensar} aria-label="Agora não" className="botao-icone absolute top-0.5 right-0.5 text-muted active:bg-soft">
           <X className="h-4 w-4" />
         </button>
         <p className="flex items-center gap-2 font-semibold">
-          <Bell className="h-[1.1rem] w-[1.1rem] text-brand" /> Receber avisos no telemóvel
+          <Bell className="h-[1.1rem] w-[1.1rem] text-brand-ink" /> Receber avisos no telemóvel
         </p>
         <p className="mt-1 text-sm text-muted">Quando um horário mudar, ganhar lugar numa aula ou a equipa responder a um pedido.</p>
         {estado === 'iphone_fora' ? (
@@ -145,12 +145,13 @@ export default function Notificacoes({ chave, modo }: { chave: string | null; mo
             type="button"
             onClick={ligar}
             disabled={aTratar}
-            className="mt-3 flex h-11 items-center gap-2 rounded-xl bg-zinc-900 px-4 text-[0.95rem] font-semibold text-white disabled:opacity-60 dark:bg-brand dark:text-black"
+            aria-busy={aTratar}
+            className="botao botao-principal mt-3 min-h-11 px-4"
           >
             {aTratar ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />} Ligar notificações
           </button>
         )}
-        {erro && <p className="mt-2 text-sm text-red-700 dark:text-red-400">{erro}</p>}
+        {erro && <p className="mt-2 text-sm text-erro-texto">{erro}</p>}
       </div>
     )
   }
@@ -165,26 +166,32 @@ export default function Notificacoes({ chave, modo }: { chave: string | null; mo
     ligadas: 'ligadas neste telemóvel.',
   }
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3">
-      <p>
-        <span className="font-semibold">Notificações:</span> <span className="text-muted">{texto[estado]}</span>
-        {erro && <span className="mt-1 block text-red-700 dark:text-red-400">{erro}</span>}
-      </p>
+    // Linha como nos Ajustes do iPhone: nome e estado à esquerda, interruptor
+    // à direita (51 × 31, numa zona de toque de 44 px).
+    <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5">
+      <div className="min-w-0">
+        <p className="font-semibold">Notificações</p>
+        <p className="text-[0.8rem] leading-snug text-muted first-letter:uppercase">{texto[estado]}</p>
+        {erro && <p className="mt-0.5 text-[0.8rem] text-erro-texto">{erro}</p>}
+      </div>
       {(estado === 'desligadas' || estado === 'ligadas') && (
         <button
           type="button"
+          role="switch"
+          aria-checked={estado === 'ligadas'}
+          aria-label="Notificações neste telemóvel"
+          aria-busy={aTratar}
           onClick={estado === 'ligadas' ? desligar : ligar}
           disabled={aTratar}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-soft px-3.5 text-sm font-semibold disabled:opacity-60"
+          className="interruptor -mr-1.5 flex h-11 w-[60px] shrink-0 items-center justify-center rounded-full disabled:opacity-60"
         >
-          {aTratar ? (
-            <LoaderCircle className="h-4 w-4 animate-spin" />
-          ) : estado === 'ligadas' ? (
-            <BellOff className="h-4 w-4" />
-          ) : (
-            <Bell className="h-4 w-4" />
-          )}
-          {estado === 'ligadas' ? 'Desligar' : 'Ligar'}
+          <span aria-hidden className={`relative block h-[31px] w-[51px] rounded-full transition-colors duration-200 ${estado === 'ligadas' ? 'bg-ok' : 'bg-track'}`}>
+            <span
+              className={`absolute top-[2px] left-[2px] grid h-[27px] w-[27px] place-items-center rounded-full bg-white text-muted shadow-[0_2px_6px_rgba(0,0,0,0.18),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-300 ease-[var(--mola)] ${estado === 'ligadas' ? 'translate-x-5' : ''}`}
+            >
+              {aTratar && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
+            </span>
+          </span>
         </button>
       )}
     </div>

@@ -54,9 +54,9 @@ function Multi({ chave, rotulo, opcoes }: { chave: string; rotulo: string; opcoe
         <span className="max-w-[14rem] truncate">{resumo}</span>
         <ChevronDown className="h-3.5 w-3.5 text-muted" />
       </summary>
-      <div className="absolute left-0 z-40 mt-1 max-h-80 min-w-[12rem] overflow-y-auto rounded-xl border border-black/15 bg-white p-1.5 text-zinc-900 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.55)]">
+      <div className="vidro-popover menu-entra absolute left-0 z-40 mt-1 max-h-80 min-w-[12rem] overflow-y-auto rounded-xl border p-1.5 text-foreground">
         {opcoes.map((o) => (
-          <label key={o.valor} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-black/[0.06]">
+          <label key={o.valor} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-foreground/[.06]">
             <input
               type="checkbox"
               checked={escolhidos.includes(o.valor)}
@@ -67,7 +67,7 @@ function Multi({ chave, rotulo, opcoes }: { chave: string; rotulo: string; opcoe
           </label>
         ))}
         {nomes.length > 0 && (
-          <button type="button" onClick={() => mudar([])} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs font-semibold text-zinc-500 hover:text-zinc-900">
+          <button type="button" onClick={() => mudar([])} className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs font-semibold text-muted hover:text-foreground">
             Mostrar todos
           </button>
         )}
@@ -127,7 +127,7 @@ export default function FiltrosFaturas({
           onChange={(e) => setTermo(e.target.value)}
           placeholder="Procurar nome, NIF, pack…"
           aria-label="Procurar nas faturas"
-          className="w-52 rounded-full border border-border-subtle bg-surface py-1 pl-7 pr-7 text-xs outline-none focus:border-brand [&::-webkit-search-cancel-button]:hidden"
+          className="w-52 rounded-full border border-border-subtle bg-surface py-1 pl-7 pr-7 text-xs focus:border-brand [&::-webkit-search-cancel-button]:hidden"
         />
         {termo && (
           <button type="button" onClick={() => setTermo('')} aria-label="Limpar pesquisa" className="absolute right-2 text-muted hover:text-foreground">

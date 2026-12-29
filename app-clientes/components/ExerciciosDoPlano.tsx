@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Check, CircleAlert, CircleCheck, LoaderCircle, PencilLine, RotateCcw, Timer } from 'lucide-react'
 import Folha from './Folha'
+import { Visto } from './ui'
 import { guardarRegisto } from '@/app/(app)/plano/actions'
 import type { ExercicioPlano, NotaExercicio, RegistoPlano } from '@/lib/dados'
 import { resumoExercicio } from '@/lib/vistas'
@@ -50,6 +51,15 @@ type Gravacao = { tipo: 'parado' } | { tipo: 'a_guardar' } | { tipo: 'guardado' 
 const horaCurta = (iso: string) =>
   new Intl.DateTimeFormat('pt-PT', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso))
 
+// Marcar um exercício: o círculo assenta com uma pequena mola e o ✓
+// desenha-se (só com movimento; o estado muda na mesma).
+function marcarComMola(botao: HTMLElement) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const circulo = botao.querySelector<HTMLElement>('[data-tick]')
+  circulo?.animate([{ transform: 'scale(.8)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' })
+  circulo?.querySelector('path')?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 200, delay: 60, easing: 'ease-out', fill: 'backwards' })
+}
+
 export default function ExerciciosDoPlano({
   planoId,
   hoje,
@@ -70,6 +80,8 @@ export default function ExerciciosDoPlano({
   const [abertas, setAbertas] = useState<Set<number>>(() => new Set())
   const [gravacao, setGravacao] = useState<Gravacao>({ tipo: 'parado' })
   const [concluido, setConcluido] = useState<string | null>(registoHoje?.concluido_em ?? null)
+  // Acabou de concluir agora (e não ao voltar à página): só aí há celebração.
+  const [celebrar, setCelebrar] = useState(false)
   const [notaFinal, setNotaFinal] = useState(registoHoje?.nota_final ?? '')
   const [folha, setFolha] = useState(false)
   const [aConcluir, setAConcluir] = useState(false)
@@ -146,6 +158,7 @@ export default function ExerciciosDoPlano({
     setFolha(false)
     setGravacao({ tipo: 'guardado' })
     setConcluido(r.concluido_em ?? new Date().toISOString())
+    setCelebrar(true)
   }
   // No servidor (e no primeiro desenho) nada está marcado; as marcas de
   // hoje só se conhecem no telemóvel.
@@ -182,16 +195,30 @@ export default function ExerciciosDoPlano({
 
   return (
     <div>
+      {/* O painel do treino: um anel dourado que se vai fechando, e o "3 de 12". */}
       <div className="mt-4 flex items-center gap-3">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${nFeitos} de ${total} exercícios feitos`}>
-          <div className="h-full rounded-full bg-ink transition-[width]" style={{ width: `${total ? (nFeitos / total) * 100 : 0}%` }} />
-        </div>
-        <p className="shrink-0 text-xs font-medium text-muted tabular-nums">
-          {nFeitos} de {total}
+        <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0 -rotate-90" role="img" aria-label={`${nFeitos} de ${total} exercícios feitos`}>
+          <circle cx="22" cy="22" r="18" fill="none" stroke="var(--track)" strokeWidth="5" />
+          <circle
+            cx="22"
+            cy="22"
+            r="18"
+            fill="none"
+            stroke="var(--brand)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray="1"
+            className="anel-progresso"
+            style={{ strokeDashoffset: total ? 1 - nFeitos / total : 1, opacity: nFeitos ? 1 : 0 }}
+          />
+        </svg>
+        <p className="flex-1 text-[1.05rem] font-semibold tabular-nums">
+          {nFeitos} <span className="font-medium text-muted">de {total}</span>
         </p>
         {nFeitos > 0 && (
-          <button type="button" onClick={() => escrever(chave, [])} className="-my-2.5 -mr-2 inline-flex h-11 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-muted active:bg-soft">
-            <RotateCcw className="h-3.5 w-3.5" /> Recomeçar
+          <button type="button" onClick={() => escrever(chave, [])} className="-mr-2 inline-flex h-11 items-center gap-1 rounded-full px-3 text-[0.85rem] font-semibold text-brand-ink transition-opacity active:opacity-60">
+            <RotateCcw className="h-4 w-4" /> Recomeçar
           </button>
         )}
       </div>
@@ -202,12 +229,12 @@ export default function ExerciciosDoPlano({
           </span>
         )}
         {gravacao.tipo === 'guardado' && (
-          <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 text-ok-texto">
             <CircleCheck className="h-3.5 w-3.5" /> Notas guardadas
           </span>
         )}
         {gravacao.tipo === 'erro' && (
-          <span role="alert" className="inline-flex items-center gap-1 text-red-800 dark:text-red-300">
+          <span role="alert" className="inline-flex items-center gap-1 text-erro-texto">
             <CircleAlert className="h-3.5 w-3.5" /> {gravacao.texto}
           </span>
         )}
@@ -215,8 +242,8 @@ export default function ExerciciosDoPlano({
 
       {blocos.map((b, bi) => (
         <section key={`${b.nome}-${bi}`} className="mt-4">
-          <h2 className="mb-1.5 px-1 text-[0.75rem] font-semibold tracking-[0.08em] text-muted uppercase">{b.nome}</h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-border">
+          <h2 className="mb-2 px-1 text-[0.8rem] font-semibold tracking-[0.1em] text-label uppercase">{b.nome}</h2>
+          <ul className="cartao divide-y divide-border/60 overflow-hidden rounded-[18px]">
             {b.itens.map(({ i, e }) => {
               const feito = feitos.has(i)
               const nota = notas[i] ?? ''
@@ -230,24 +257,30 @@ export default function ExerciciosDoPlano({
                 setAbertas(novo)
               }
               return (
-                <li key={i} className={feito ? 'bg-soft' : undefined}>
+                <li key={i} className={`transition-colors duration-200 ${feito ? 'bg-brand/[.08]' : ''}`}>
                   <div className="flex items-center">
                     <button
                       type="button"
-                      onClick={() => alternar(i)}
+                      onClick={(ev) => {
+                        if (!feito) marcarComMola(ev.currentTarget)
+                        alternar(i)
+                      }}
                       aria-pressed={feito}
                       className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-3.5 text-left transition-colors active:bg-soft"
                     >
                       <span
                         aria-hidden
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                          feito ? 'border-zinc-900 bg-zinc-900 text-brand dark:border-brand dark:bg-brand dark:text-zinc-900' : 'border-zinc-300 text-transparent dark:border-zinc-600'
+                        data-tick
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-200 ${
+                          feito ? 'border-brand bg-brand text-[#1e1408]' : 'border-faint text-transparent'
                         }`}
                       >
-                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                          <path d="M20 6 9 17l-5-5" pathLength={1} strokeDasharray={1} />
+                        </svg>
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-[0.95rem] leading-snug font-semibold ${feito ? 'text-muted line-through' : ''}`}>{e.nome}</span>
+                        <span className={`block text-[0.95rem] leading-snug font-semibold transition-colors duration-200 ${feito ? 'text-muted' : ''}`}>{e.nome}</span>
                         {(resumo || e.descanso) && (
                           <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[0.82rem] leading-snug text-muted tabular-nums">
                             {resumo && <span className="font-medium text-label">{resumo}</span>}
@@ -285,6 +318,8 @@ export default function ExerciciosDoPlano({
                         </p>
                       )}
                       {aEscrever ? (
+                        <div className="rc-abre -m-[3px] grid">
+                          <div className="min-h-0 overflow-hidden p-[3px]">
                         <textarea
                           value={nota}
                           onChange={(ev) => escreverNota(i, ev.target.value)}
@@ -294,8 +329,10 @@ export default function ExerciciosDoPlano({
                           maxLength={500}
                           aria-label={`Nota sobre ${e.nome}`}
                           placeholder="Carga, repetições, como correu…"
-                          className="mt-1 w-full resize-none rounded-xl border border-border bg-surface px-3 py-2 text-base leading-snug outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+                          className="campo mt-1 resize-none leading-snug"
                         />
+                          </div>
+                        </div>
                       ) : (
                         nota && (
                           <button type="button" onClick={() => setAbertas(new Set(abertas).add(i))} className="block w-full text-left font-medium text-label transition-opacity active:opacity-60">
@@ -315,18 +352,25 @@ export default function ExerciciosDoPlano({
       {/* Fim do treino: nota final opcional para os treinadores. */}
       <div className="mt-6">
         {concluido ? (
-          <div className="rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 p-4 ring-1 ring-emerald-200 dark:ring-emerald-500/30">
-            <p className="flex items-center gap-2 font-semibold text-emerald-900 dark:text-emerald-300">
-              <CircleCheck className="h-5 w-5" /> Treino concluído às {horaCurta(concluido)}
+          // Momento de chegada: cartão escuro com o ✓ grande em ouro que se
+          // desenha e o reflexo dourado (só quando se acaba de concluir).
+          <div className={`vidro-escuro rounded-3xl p-5 text-center ${celebrar ? 'rc-reflexo rc-materializa' : ''}`}>
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-brand/15 text-brand">
+              <Visto className="h-14 w-14" animar={celebrar} />
+            </span>
+            <p className="mt-3 text-[1.4rem] leading-tight font-semibold tracking-tight">Treino concluído</p>
+            <p className="mt-1 text-sm text-white/75 tabular-nums">
+              {nFeitos} de {total} exercícios · {horaCurta(concluido)}
             </p>
-            <p className="mt-1 text-sm leading-snug text-emerald-900/80 dark:text-emerald-200/80">O seu treinador vai ver as notas.</p>
-            {notaFinal.trim() && <p className="mt-2 rounded-xl bg-white/70 px-3 py-2 dark:bg-black/30 text-sm leading-snug">“{notaFinal.trim()}”</p>}
+            <p className="mt-1 text-sm leading-snug text-white/60">O seu treinador vai ver as notas.</p>
+            {notaFinal.trim() && <p className="mt-3 text-[0.95rem] leading-snug text-white/85 italic">“{notaFinal.trim()}”</p>}
           </div>
         ) : (
+          // Com tudo feito, o botão passa a dourado e um reflexo passa uma vez.
           <button
             type="button"
             onClick={() => setFolha(true)}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press"
+            className={`botao w-full ${total > 0 && nFeitos === total ? 'botao-marca rc-reflexo' : 'botao-principal'}`}
           >
             <Check className="h-[1.1rem] w-[1.1rem]" /> Concluir treino
           </button>
@@ -335,18 +379,18 @@ export default function ExerciciosDoPlano({
 
       <Folha titulo="Concluir o treino" aberta={folha} aoFechar={() => setFolha(false)}>
         <label className="mt-3 block">
-          <span className="text-sm font-medium text-label">Nota para o seu treinador (opcional)</span>
+          <span className="rotulo-campo">Nota para o seu treinador (opcional)</span>
           <textarea
             value={notaFinal}
             onChange={(ev) => setNotaFinal(ev.target.value.slice(0, 1000))}
             rows={4}
             maxLength={1000}
             placeholder="Como se sentiu, o que custou mais, dores…"
-            className="mt-1.5 w-full resize-none rounded-xl border border-border bg-surface px-3.5 py-3 text-base outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40"
+            className="campo mt-1.5 resize-none"
           />
         </label>
         {erroConcluir && (
-          <p role="alert" className="mt-3 flex items-start gap-2 rounded-xl bg-red-50 px-3.5 py-3 text-sm leading-snug text-red-800 dark:bg-red-500/15 dark:text-red-300">
+          <p role="alert" className="rc-abana mt-3 flex items-start gap-2 rounded-2xl bg-erro-fundo px-3.5 py-3 text-sm leading-snug text-erro-texto">
             <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />
             <span>{erroConcluir}</span>
           </p>
@@ -356,12 +400,13 @@ export default function ExerciciosDoPlano({
             type="button"
             onClick={() => void concluir()}
             disabled={aConcluir}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press disabled:opacity-70"
+            aria-busy={aConcluir}
+            className="botao botao-principal"
           >
             {aConcluir && <LoaderCircle className="h-4 w-4 animate-spin" />}
             {aConcluir ? 'A guardar…' : 'Concluir treino'}
           </button>
-          <button type="button" onClick={() => setFolha(false)} className="h-12 rounded-xl text-[0.95rem] font-semibold text-muted active:bg-soft">
+          <button type="button" onClick={() => setFolha(false)} className="botao botao-secundario">
             Voltar
           </button>
         </div>

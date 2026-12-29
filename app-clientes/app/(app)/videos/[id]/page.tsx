@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import LeitorVideo from '@/components/LeitorVideo'
-import { Cartao, Etiqueta, Seccao } from '@/components/ui'
+import { Cartao, Etiqueta, Seccao, Voltar } from '@/components/ui'
 import { aulasVirtuais, contaAtual } from '@/lib/dados'
 import { capaDoVideo, resumoDaAula } from '@/lib/videos'
 
@@ -21,9 +21,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div>
-      <Link href="/videos" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
-        <ChevronLeft className="h-5 w-5" /> Aulas virtuais
-      </Link>
+      <Voltar href="/videos">Aulas virtuais</Voltar>
 
       {/* O vídeo ocupa a largura toda do ecrã, sem margens. */}
       <div className="-mx-4 mt-1 sm:mx-0 sm:overflow-hidden sm:rounded-2xl">
@@ -32,23 +30,23 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
 
       <div className="mt-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Etiqueta>{aula.categoria}</Etiqueta>
+          <Etiqueta tom="info">{aula.categoria}</Etiqueta>
           {resumoDaAula(aula) && <span className="text-sm text-muted">{resumoDaAula(aula)}</span>}
         </div>
-        <h1 className="mt-2 text-[1.45rem] leading-tight font-bold tracking-tight">{aula.titulo}</h1>
+        <h1 className="mt-2 text-[1.45rem] leading-tight font-semibold tracking-tight">{aula.titulo}</h1>
         {aula.descricao && <p className="mt-2 text-[0.95rem] leading-relaxed whitespace-pre-line text-muted">{aula.descricao}</p>}
       </div>
 
       {outras.length > 0 && (
         <Seccao titulo={`Mais em ${aula.categoria}`}>
-          <Cartao className="divide-y divide-border">
+          <Cartao className="divide-y divide-border/60 overflow-hidden">
             {outras.map((a) => (
-              <Link key={a.id} href={`/videos/${a.id}`} className="flex items-center gap-3.5 p-3 active:bg-soft">
-                <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
+              <Link key={a.id} href={`/videos/${a.id}`} className="flex items-center gap-3.5 p-3 transition-colors duration-150 active:bg-soft active:duration-0">
+                <span className="relative block aspect-video w-24 bg-soft shrink-0 overflow-hidden rounded-lg">
                   {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pela app */}
-                  <img src={capaDoVideo(a.id)} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/15">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white">
+                  <img src={capaDoVideo(a.id)} alt="" width={480} height={270} loading="lazy" decoding="async" className="relative z-[1] h-full w-full object-cover" />
+                  <span className="absolute inset-0 z-[1] flex items-center justify-center bg-black/15">
+                    <span className="vidro-pilula flex h-7 w-7 items-center justify-center rounded-full text-foreground">
                       <Play className="h-3.5 w-3.5 translate-x-px fill-current" />
                     </span>
                   </span>

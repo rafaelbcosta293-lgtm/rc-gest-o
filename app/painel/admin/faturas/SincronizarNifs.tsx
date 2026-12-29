@@ -36,26 +36,26 @@ export default function SincronizarNifs() {
       </div>
 
       {resultado && 'error' in resultado && (
-        <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-3">
           {resultado.error}
         </p>
       )}
 
       {resultado && !('error' in resultado) && (
         <div className="mt-3 flex flex-col gap-2 text-xs">
-          <p className="font-medium text-teal-700 dark:text-teal-400">
+          <p className="font-medium text-sucesso">
             {resultado.atualizados.length === 0
               ? 'Nenhum NIF novo encontrado.'
               : `${resultado.atualizados.length} ${resultado.atualizados.length === 1 ? 'cliente atualizado' : 'clientes atualizados'}: ${resultado.atualizados.map((a) => a.nome).join(', ')}.`}
           </p>
           {resultado.ambiguosApp.length > 0 && (
-            <p className="text-amber-600">
+            <p className="text-atencao">
               Há mais do que um cliente nosso com este nome — não dá para saber qual, confirma à
               mão: {resultado.ambiguosApp.join(', ')}.
             </p>
           )}
           {resultado.ambiguosZsgo.length > 0 && (
-            <p className="text-amber-600">
+            <p className="text-atencao">
               Há mais do que um cliente no ZS Go com este nome — não dá para saber qual, confirma à
               mão: {resultado.ambiguosZsgo.join(', ')}.
             </p>

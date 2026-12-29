@@ -54,7 +54,7 @@ export default function PlanoNaApp({
       </div>
       <span className="min-w-0 flex-1 text-xs text-muted">
         {erro ? (
-          <span className="text-red-600">{erro}</span>
+          <span role="alert" className="text-erro">{erro}</span>
         ) : naApp ? (
           temContaNaApp ? (
             'O cliente vê os exercícios deste plano no telemóvel (aparece até um minuto depois de cada alteração).'

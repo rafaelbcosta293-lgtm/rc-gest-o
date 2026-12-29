@@ -17,9 +17,9 @@ import { confirmar } from '@/components/confirmar'
 // e a lista por baixo atualiza-se.
 
 const campoCls =
-  'w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-sm text-foreground outline-none focus:border-brand'
+  'campo'
 const rotuloCls = 'flex min-w-0 flex-col gap-1 text-xs font-medium text-muted'
-const botaoSecCls = 'rounded-full border border-border-strong bg-surface px-3.5 py-1.5 text-xs font-bold text-foreground hover:bg-brand/[.08] disabled:opacity-50'
+const botaoSecCls = 'botao botao-secundario botao-pequeno'
 
 export type DadosDaJanela = {
   // As tarefas que estão no ecrã (para abrir logo, sem ir buscar nada).
@@ -184,7 +184,7 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
           </button>
         </div>
 
-        {erro && <p className="mt-2 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
+        {erro && <p role="alert" className="mt-2 aviso aviso-erro">{erro}</p>}
 
         <form onSubmit={submeter} className="mt-3 flex flex-col gap-2.5">
           {tarefa && <input type="hidden" name="id" value={tarefa.id} />}
@@ -231,10 +231,10 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
             campoCls={campoCls}
             rotuloCls={rotuloCls}
           />
-          <textarea name="descricao" rows={tarefa?.descricao ? 3 : 1} defaultValue={tarefa?.descricao ?? ''} placeholder="Detalhes (opcional)" className={campoCls} />
+          <textarea name="descricao" rows={tarefa?.descricao ? 3 : 1} defaultValue={tarefa?.descricao ?? ''} placeholder="Detalhes (opcional)" className={`${campoCls} min-h-[2.25rem]`} />
 
-          <details open={maisAberto} className="rounded-lg border border-border-subtle">
-            <summary className="cursor-pointer px-2.5 py-1.5 text-xs font-semibold text-muted">Mais opções — responsável, início, prioridade, etiquetas</summary>
+          <details open={maisAberto} className="abre-suave rounded-xl border border-border-subtle">
+            <summary className="cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted">Mais opções — responsável, início, prioridade, etiquetas</summary>
             <div className="flex flex-col gap-2.5 border-t border-border-subtle p-2.5">
               <div className="grid grid-cols-2 gap-2.5">
                 <label className={rotuloCls}>
@@ -289,7 +289,7 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
           )}
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button type="submit" disabled={aGuardar} className="rounded-full bg-brand px-5 py-1.5 text-sm font-bold text-black hover:bg-brand-strong disabled:opacity-60">
+            <button type="submit" disabled={aGuardar} aria-busy={aGuardar} className="botao botao-primario botao-pequeno">
               {aGuardar ? 'A guardar…' : tarefa ? 'Guardar' : 'Adicionar tarefa'}
             </button>
             <button type="button" onClick={fechar} className={botaoSecCls}>
@@ -300,7 +300,7 @@ function Janela({ tarefa, prazoInicial, dados, onFechar }: { tarefa?: Tarefa; pr
                 type="button"
                 onClick={eliminar}
                 disabled={aGuardar}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline disabled:opacity-50 dark:text-red-300"
+                className="botao botao-perigo-suave botao-pequeno ml-auto gap-1"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Eliminar
               </button>
@@ -360,17 +360,17 @@ function PassosEComentarios({
 
   return (
     <details
-      className="mt-3 rounded-lg border border-border-subtle"
+      className="abre-suave mt-3 rounded-xl border border-border-subtle"
       onToggle={(e) => {
         if (e.currentTarget.open && !detalhe && !ocupado) pedir({ tipo: 'ler' })
       }}
     >
-      <summary className="cursor-pointer px-2.5 py-1.5 text-xs font-semibold text-muted">
+      <summary className="cursor-pointer rounded-xl px-2.5 py-1.5 text-xs font-semibold text-muted">
         Passos{resumoPassos} e comentários{detalhe && detalhe.comentarios.length ? ` (${detalhe.comentarios.length})` : ''}
       </summary>
       <div className="flex flex-col gap-3 border-t border-border-subtle p-2.5">
         {!detalhe && <p className="text-xs text-muted">A carregar…</p>}
-        {detalhe?.erro && <p className="rounded-md bg-red-500/15 px-2.5 py-1.5 text-xs text-red-700 dark:text-red-300">{detalhe.erro}</p>}
+        {detalhe?.erro && <p role="alert" className="aviso aviso-erro text-xs">{detalhe.erro}</p>}
         {detalhe && (
           <>
             <section>
@@ -384,7 +384,7 @@ function PassosEComentarios({
                         onClick={() => pedir({ tipo: 'alternar-passo', passoId: p.id, feito: !p.feito })}
                         aria-label={p.feito ? `Desmarcar: ${p.titulo}` : `Marcar como feito: ${p.titulo}`}
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
-                          p.feito ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-border-strong text-transparent hover:border-emerald-600 hover:text-emerald-600'
+                          p.feito ? 'border-sucesso-cheio bg-sucesso-cheio text-white' : 'border-border-strong text-transparent hover:border-sucesso-cheio hover:text-sucesso'
                         }`}
                       >
                         <Check className="h-3 w-3" strokeWidth={3} />
@@ -396,7 +396,7 @@ function PassosEComentarios({
                         onClick={() => pedir({ tipo: 'remover-passo', passoId: p.id })}
                         aria-label={`Remover o passo: ${p.titulo}`}
                         title="Remover"
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted hover:bg-red-500/15 hover:text-red-700 dark:hover:text-red-300"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted hover:bg-erro-fundo hover:text-erro"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -439,7 +439,7 @@ function PassosEComentarios({
                 </ul>
               )}
               <form onSubmit={comentar} className="flex flex-col gap-2">
-                <textarea name="comentario" rows={1} placeholder="Escrever um comentário…" className={campoCls} />
+                <textarea name="comentario" rows={1} placeholder="Escrever um comentário…" className={`${campoCls} min-h-[2.25rem]`} />
                 <div className="flex items-center gap-2">
                   {!dados.euId && (
                     <select value={autor} onChange={(e) => setAutor(e.target.value)} required aria-label="Quem escreve" className={`${campoCls} max-w-48`}>

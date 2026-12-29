@@ -36,23 +36,23 @@ export default async function MensagensPage({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground">Mensagens</h1>
+      <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Mensagens</h1>
       <p className="mt-1 text-sm text-muted">
         {estudio.nome} · lembretes e parabéns por SMS
         {aEsperar > 0 ? ` · ${aEsperar} lembrete${aEsperar === 1 ? '' : 's'} saem às 10:00` : ''}
         {parabensAEsperar > 0 ? ` · ${parabensAEsperar} parabéns saem esta manhã` : ''}
       </p>
 
-      {sp.erro && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{sp.erro}</p>}
+      {sp.erro && <p role="alert" className="mt-3 aviso aviso-erro">{sp.erro}</p>}
       {sp.enviados !== undefined && (
-        <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-800 dark:bg-teal-950 dark:text-teal-200">
+        <p role="status" className="mt-3 aviso aviso-sucesso">
           Reenvio feito: {sp.enviados} enviada(s), {sp.rejeitados ?? 0} recusada(s), {sp.porEnviar ?? 0} ainda por enviar
           {sp.offline === 'true' && ' · o telemóvel continua sem responder'}.
         </p>
       )}
 
       <div className="rc-cascata mt-4 grid grid-cols-2 gap-3">
-        <StatCard destaque icone={MessageSquareWarning} label="Não enviadas" valor={naoEnviadas.length} sufixo={naoEnviadas.length ? 'para tratar' : 'está tudo em dia'} />
+        <StatCard icone={MessageSquareWarning} label="Não enviadas" valor={naoEnviadas.length} sufixo={naoEnviadas.length ? 'para tratar' : 'está tudo em dia'} />
         <StatCard
           icone={crise ? PhoneOff : Smartphone}
           label="Telemóvel de envio"
@@ -62,7 +62,7 @@ export default async function MensagensPage({
       </div>
 
       {(crise || nNaoSaiu > 0) && (
-        <div className="mt-4 rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-100">
+        <div role="alert" className="aviso aviso-erro mt-4 block p-4">
           <p className="font-semibold">
             {crise ? 'O telemóvel que envia os SMS não está a responder.' : `${nNaoSaiu} mensage${nNaoSaiu === 1 ? 'm não saiu' : 'ns não saíram'}.`}
           </p>
@@ -74,7 +74,7 @@ export default async function MensagensPage({
           {estado.ultimo_erro && crise && <p className="mt-2 font-mono text-xs break-words opacity-80">Erro: {estado.ultimo_erro}</p>}
           <form action={reenviarLembretesDoEstudio} className="mt-3">
             <input type="hidden" name="estudio_slug" value={slug} />
-            <SubmitButton pendingText="A reenviar…" className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">
+            <SubmitButton pendingText="A reenviar…" className="botao botao-principal botao-pequeno">
               Reenviar
             </SubmitButton>
           </form>
@@ -84,7 +84,7 @@ export default async function MensagensPage({
       <section className="mt-6">
         <h2 className="text-base font-semibold tracking-tight text-foreground">Não enviadas</h2>
         {naoEnviadas.length === 0 ? (
-          <p className="mt-2 rounded-2xl border border-border-subtle bg-surface px-4 py-6 text-center text-sm text-muted">
+          <p className="vazio mt-2">
             Não há mensagens por tratar.
           </p>
         ) : (
@@ -105,18 +105,18 @@ export default async function MensagensPage({
                 </div>
                 {m.motivo === 'sem_numero' ? (
                   <>
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                    <span className="etiqueta etiqueta-atencao">
                       Sem número válido
                     </span>
                     <Link
                       href={m.clienteId ? `/painel/${slug}/clientes/${m.clienteId}` : `/painel/${slug}/agenda?data=${m.data}`}
-                      className="text-xs font-semibold text-[#7a5f14] hover:underline dark:text-brand"
+                      className="text-xs font-semibold text-accent hover:underline"
                     >
                       {m.clienteId ? 'Corrigir na ficha →' : 'Corrigir na Agenda →'}
                     </Link>
                   </>
                 ) : (
-                  <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950 dark:text-red-200">Não saiu</span>
+                  <span className="etiqueta etiqueta-erro">Não saiu</span>
                 )}
               </li>
             ))}
@@ -126,7 +126,7 @@ export default async function MensagensPage({
         {nSemNumero > 0 && nNaoSaiu === 0 && !crise && (
           <form action={reenviarLembretesDoEstudio} className="mt-2">
             <input type="hidden" name="estudio_slug" value={slug} />
-            <SubmitButton pendingText="A reenviar…" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-zinc-900 hover:brightness-95">
+            <SubmitButton pendingText="A reenviar…" className="botao botao-principal botao-pequeno">
               Reenviar
             </SubmitButton>
           </form>

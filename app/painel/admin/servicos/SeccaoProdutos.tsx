@@ -50,7 +50,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
           const doGrupo = produtos.filter((p) => p.categoria_id === c.id)
           return (
             <div key={c.id}>
-              <div className="flex items-center gap-2 border-b border-border-subtle bg-black/[.025] px-2 py-1 dark:bg-white/[.03]">
+              <div className="flex items-center gap-2 border-b border-border-subtle bg-areia/40 px-2 py-1">
                 <form action={renomearCategoriaProduto} className="flex flex-1 items-center gap-1">
                   <input type="hidden" name="id" value={c.id} />
                   <input
@@ -66,7 +66,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
                 {doGrupo.length === 0 && (
                   <ConfirmarAcao action={apagarCategoriaProduto} confirmacao={`Eliminar a categoria "${c.nome}"?`}>
                     <input type="hidden" name="id" value={c.id} />
-                    <button type="submit" aria-label="Eliminar categoria" className="rounded-full p-1 text-zinc-500 hover:bg-red-500/10 hover:text-red-600">
+                    <button type="submit" aria-label="Eliminar categoria" className="botao-icone botao-icone-perigo">
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </ConfirmarAcao>
@@ -75,7 +75,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
               {doGrupo.map((p) => (
                 <div
                   key={`${p.id}|${p.nome}|${p.categoria_id}|${p.valor}|${p.ativo}`}
-                  className={`${GRELHA_PRODUTOS} border-b border-border-subtle px-2 py-px hover:bg-brand/[.04] max-md:py-2 ${p.ativo ? '' : 'text-muted'}`}
+                  className={`${GRELHA_PRODUTOS} border-b border-border-subtle px-2 py-px transition-colors hover:bg-foreground/[.04] max-md:py-2 ${p.ativo ? '' : 'text-muted'}`}
                 >
                   <LinhaForm action={atualizarProduto}>
                     <input type="hidden" name="id" value={p.id} />
@@ -111,7 +111,7 @@ export default function SeccaoProdutos({ categorias, produtos }: { categorias: C
         <SelectCategoria categorias={categorias} />
         <input name="valor" inputMode="decimal" required placeholder="€" aria-label="Preço em euros" className={`${celula} text-right`} />
         <span />
-        <SubmitButton pendingText="…" className="whitespace-nowrap rounded-full bg-brand px-3 py-1 text-xs font-bold text-black hover:bg-brand-strong">
+        <SubmitButton pendingText="…" className="botao botao-primario botao-pequeno whitespace-nowrap">
           + Produto
         </SubmitButton>
       </form>

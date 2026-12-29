@@ -27,7 +27,7 @@ export default function PresencaPeloLink({ contaId, codigo }: { contaId: string;
         </p>
       )}
       {resultado && (
-        <Link href="/" className="mt-5 flex h-12 items-center justify-center rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press">
+        <Link href="/" className="botao botao-principal mt-5 w-full">
           Voltar ao Hoje
         </Link>
       )}

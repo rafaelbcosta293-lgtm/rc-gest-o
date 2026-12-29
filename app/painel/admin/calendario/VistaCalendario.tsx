@@ -150,7 +150,7 @@ function Acoes({ item, voltar }: { item: ItemCalendario; voltar: string }) {
       >
         <input type="hidden" name="lembrete_id" value={item.lembreteId} />
         <input type="hidden" name="voltar" value={voltar} />
-        <button type="submit" className="text-xs text-red-700 dark:text-red-400 underline hover:text-red-700 dark:hover:text-red-300">
+        <button type="submit" className="text-xs text-erro underline hover:opacity-80">
           Eliminar
         </button>
       </ConfirmarAcao>
@@ -176,9 +176,9 @@ function Linha({
       <span className={`mt-0.5 h-2.5 w-2.5 shrink-0 rounded-full ${PONTO[estadoItem(item, hoje)]}`} />
       <div className="min-w-0 flex-1">
         <p className={`text-sm font-medium text-foreground ${item.origem === 'lembrete' && item.feito ? 'line-through opacity-60' : ''}`}>
-          {comData && <span className="mr-1.5 font-mono text-xs text-muted">{dataPt(item.data).slice(0, 5)}</span>}
+          {comData && <span className="mr-1.5 tabular-nums text-xs text-muted">{dataPt(item.data).slice(0, 5)}</span>}
           {item.titulo}
-          {item.valor != null && item.valor > 0 && <span className="ml-1.5 font-mono text-xs text-muted">{eur(item.valor)}</span>}
+          {item.valor != null && item.valor > 0 && <span className="ml-1.5 tabular-nums text-xs text-muted">{eur(item.valor)}</span>}
         </p>
         <p className="text-xs text-muted">
           {descricaoItem(item)}
@@ -246,13 +246,13 @@ export default function VistaCalendario({
       <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Administração
       </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Calendário</h1>
+      <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">Calendário</h1>
       <p className="mt-1 text-sm text-muted">Despesas, pagamentos e tarefas por dia.</p>
 
       {ok && MENSAGENS_OK[ok] && (
-        <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[ok]}</p>
+        <p className="aviso aviso-sucesso mt-4">{MENSAGENS_OK[ok]}</p>
       )}
-      {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+      {error && <p role="alert" className="aviso aviso-erro mt-4">{error}</p>}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
         {/* Mês */}
@@ -330,7 +330,7 @@ export default function VistaCalendario({
 
         {/* Dia escolhido + por tratar */}
         <aside className="flex flex-col gap-5">
-          <section id="dia" className="scroll-mt-24 rounded-xl border border-border-subtle bg-surface p-4">
+          <section id="dia" className="scroll-mt-24 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4">
             <h2 className="text-lg font-bold text-foreground">
               {dataPt(diaSel)}
               {diaSel === hoje && <span className="ml-2 rounded-full bg-brand px-2 py-0.5 align-middle text-[11px] font-bold text-black">Hoje</span>}
@@ -401,8 +401,8 @@ export default function VistaCalendario({
             </form>
           </section>
 
-          <section className="rounded-xl border border-border-subtle bg-surface p-4">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-300">Por tratar ({atrasados.length})</h2>
+          <section className="rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-erro">Por tratar ({atrasados.length})</h2>
             {atrasados.length === 0 ? (
               <p className="mt-2 text-sm text-muted">Nada em atraso nem para hoje.</p>
             ) : (
@@ -414,7 +414,7 @@ export default function VistaCalendario({
             )}
           </section>
 
-          <section className="rounded-xl border border-border-subtle bg-surface p-4">
+          <section className="rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Próximos 7 dias ({proximos.length})</h2>
             {proximos.length === 0 ? (
               <p className="mt-2 text-sm text-muted">Nada nos próximos 7 dias.</p>

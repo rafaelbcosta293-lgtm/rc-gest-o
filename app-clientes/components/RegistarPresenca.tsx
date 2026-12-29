@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { CircleAlert, CircleCheck, LoaderCircle, QrCode } from 'lucide-react'
+import { CircleAlert, LoaderCircle, QrCode } from 'lucide-react'
 import Folha from './Folha'
+import { Visto } from './ui'
 import LeitorQR from './LeitorQR'
 import { atualizar, criarPedido } from '@/app/(app)/pedidosActions'
 import { esperarResposta } from '@/lib/esperarResposta'
@@ -27,13 +28,13 @@ export async function enviarPresenca(contaId: string, codigo: string, vivo: () =
 type Fase = { tipo: 'a_ler'; erro?: string } | { tipo: 'a_enviar' } | { tipo: 'fim'; texto: string }
 
 export function MensagemResultado({ resultado }: { resultado: Resultado }) {
-  const Icone = resultado.ok ? CircleCheck : CircleAlert
+  // Sucesso: o ✓ desenha-se. Erro: a mensagem abana um pouco.
   return (
     <p
       role={resultado.ok ? 'status' : 'alert'}
-      className={`flex items-start gap-2 text-[0.95rem] leading-snug font-medium ${resultado.ok ? 'text-emerald-800 dark:text-emerald-300' : 'text-red-800 dark:text-red-300'}`}
+      className={`flex items-start gap-2 text-[0.95rem] leading-snug font-medium ${resultado.ok ? 'rc-entra-ja text-ok-texto' : 'rc-abana text-erro-texto'}`}
     >
-      <Icone className="mt-px h-[1.15rem] w-[1.15rem] shrink-0" />
+      {resultado.ok ? <Visto className="mt-px h-[1.15rem] w-[1.15rem] shrink-0" /> : <CircleAlert className="mt-px h-[1.15rem] w-[1.15rem] shrink-0" />}
       <span>{resultado.texto}</span>
     </p>
   )
@@ -75,8 +76,8 @@ export default function RegistarPresenca({ contaId, registada }: { contaId: stri
 
   if (registada) {
     return (
-      <p className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-white/10 text-[0.95rem] font-semibold text-emerald-300">
-        <CircleCheck className="h-[1.1rem] w-[1.1rem]" /> Presença registada
+      <p className="mt-4 flex h-12 items-center justify-center gap-2 rounded-full bg-[#5cc08a]/20 text-[0.95rem] font-semibold text-[#9ee0b6]">
+        <Visto className="h-[1.1rem] w-[1.1rem]" animar={false} /> Presença registada
       </p>
     )
   }
@@ -89,7 +90,7 @@ export default function RegistarPresenca({ contaId, registada }: { contaId: stri
           setFase({ tipo: 'a_ler' })
           setAberta(true)
         }}
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[0.95rem] font-bold text-zinc-900 active:bg-brand-strong"
+        className="botao botao-marca mt-4 w-full"
       >
         <QrCode className="h-[1.1rem] w-[1.1rem]" /> Registar presença
       </button>
@@ -98,7 +99,7 @@ export default function RegistarPresenca({ contaId, registada }: { contaId: stri
         {fase.tipo === 'fim' ? (
           <div aria-live="polite" className="pt-2">
             <MensagemResultado resultado={{ ok: true, texto: fase.texto }} />
-            <button type="button" onClick={() => setAberta(false)} className="mt-5 h-12 w-full rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press">
+            <button type="button" onClick={() => setAberta(false)} className="botao botao-principal mt-5 w-full">
               Fechar
             </button>
           </div>

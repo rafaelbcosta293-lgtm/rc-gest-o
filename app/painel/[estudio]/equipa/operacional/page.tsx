@@ -109,7 +109,7 @@ export default async function OperacionalPage({
   const fecho = coberturaChecklist(checklistData ?? [], 'Fecho', diasDoMesAteHoje)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/equipa`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -117,7 +117,7 @@ export default async function OperacionalPage({
         <ArrowLeft className="h-4 w-4" /> Equipa
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Painel operacional</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Painel operacional</h1>
       <p className="mt-1 text-sm text-muted">{estudio.nome} · este mês</p>
 
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -141,7 +141,7 @@ export default async function OperacionalPage({
           />
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Aberturas submetidas</p>
-            <p className="mt-1 font-mono text-xs tabular-nums text-muted">
+            <p className="mt-1 text-xs tabular-nums text-muted">
               {abertura.submetidos} de {abertura.esperados} dias
             </p>
           </div>
@@ -155,7 +155,7 @@ export default async function OperacionalPage({
           />
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Fechos submetidos</p>
-            <p className="mt-1 font-mono text-xs tabular-nums text-muted">
+            <p className="mt-1 text-xs tabular-nums text-muted">
               {fecho.submetidos} de {fecho.esperados} dias
             </p>
           </div>

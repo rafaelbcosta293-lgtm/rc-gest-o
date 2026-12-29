@@ -193,7 +193,7 @@ function CalendarioMes({
   }
 
   return (
-    <div className="mt-4 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
+    <div className="mt-4 rounded-2xl border border-border-subtle bg-surface p-2 shadow-card sm:p-3">
       <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold tracking-[0.08em] text-muted uppercase">
         {DIAS_SEMANA.map((d) => (
           <span key={d}>{d}</span>
@@ -210,8 +210,8 @@ function CalendarioMes({
               key={dia}
               href={`${basePath}?vista=dia&data=${dia}${qsExtra}`}
               title={diasFechados[dia] ? `Estúdio fechado — ${diasFechados[dia]}` : undefined}
-              className={`flex aspect-square flex-col items-center justify-center gap-0.5 rounded-xl hover:bg-brand/[.06] ${
-                diasFechados[dia] ? 'bg-[#fef3c6]/70 dark:bg-[#461901]/60' : ''
+              className={`flex h-14 flex-col items-center justify-start gap-0.5 rounded-xl pt-1.5 transition-colors hover:bg-brand/[.06] active:bg-foreground/[.06] sm:h-[4.5rem] lg:h-20 ${
+                diasFechados[dia] ? 'bg-atencao-fundo' : ''
               }`}
             >
               {/* Hoje: o número dentro de um círculo, como no Calendário do iPhone. */}
@@ -222,7 +222,7 @@ function CalendarioMes({
               >
                 {numero}
               </span>
-              {diasFechados[dia] && <span className="text-[9px] font-bold text-[#973c00] dark:text-[#ffd230]">Fechado</span>}
+              {diasFechados[dia] && <span className="text-[10px] font-semibold text-atencao">Fechado</span>}
               <PontosDia eventos={porDia.get(dia) ?? []} />
             </Link>
           )
@@ -496,7 +496,7 @@ export default async function AgendaConteudo({
                   />
                 )}
                 {marcados > 0 && (
-                  <span className="font-semibold text-red-700 dark:text-red-300">
+                  <span className="font-semibold text-atencao">
                     {marcados === 1 ? 'Ainda há 1 treino marcado' : `Ainda há ${marcados} treinos marcados`} neste dia — desmarca-os se for
                     preciso.
                   </span>
@@ -513,13 +513,13 @@ export default async function AgendaConteudo({
         {avisosDoInicio}
         <AlertaContactosAgendados contactosIniciais={contactosAgendados} apenasEstudio={slug} modo="linha" />
         {vista !== 'mes' && semInstrutor > 0 && (
-          <span className="inline-flex items-center gap-1 text-red-700 dark:text-red-300">
+          <span className="inline-flex items-center gap-1 text-atencao">
             <UserX className="h-3.5 w-3.5 shrink-0" />
             {semInstrutor === 1 ? '1 treino sem instrutor' : `${semInstrutor} treinos sem instrutor`}
           </span>
         )}
         {vista !== 'mes' && semPlano > 0 && (
-          <span className="inline-flex items-center gap-1 text-red-700 dark:text-red-300">
+          <span className="inline-flex items-center gap-1 text-atencao">
             <ClipboardX className="h-3.5 w-3.5 shrink-0" />
             {semPlano === 1 ? '1 treino sem plano de treino' : `${semPlano} treinos sem plano de treino`} (até amanhã)
           </span>
@@ -528,7 +528,7 @@ export default async function AgendaConteudo({
       </div>
 
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-2">
           {decodeURIComponent(error)}
         </p>
       )}

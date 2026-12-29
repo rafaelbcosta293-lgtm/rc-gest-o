@@ -37,7 +37,7 @@ export default function AniversariosDaSemana({ slug, lista }: { slug: string; li
                 {a.nome}
               </Link>
               <span className="shrink-0 text-xs text-muted">{a.idade} anos</span>
-              <span className={`ml-auto shrink-0 text-xs ${a.treino ? 'text-muted' : 'text-amber-600'}`}>{treinoDe(a)}</span>
+              <span className={`ml-auto shrink-0 text-xs ${a.treino ? 'text-muted' : 'text-atencao'}`}>{treinoDe(a)}</span>
             </li>
           ))}
         </ul>

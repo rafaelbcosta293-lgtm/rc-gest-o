@@ -2,17 +2,19 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CircleAlert, CircleCheck, Gift, LoaderCircle } from 'lucide-react'
+import { CircleAlert, Gift, LoaderCircle } from 'lucide-react'
 import Folha from './Folha'
+import Marca from './Marca'
+import Pastilha from './Pastilha'
+import { Visto } from './ui'
 import { atualizar, criarPedido } from '@/app/(app)/pedidosActions'
 import { esperarResposta } from '@/lib/esperarResposta'
 
 const SUGESTAO = 'Sugestão da equipa'
 const PAGAMENTOS = ['No estúdio', 'MB Way'] as const
 
-const campo =
-  'mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-base outline-none focus:border-brand-strong focus:ring-2 focus:ring-brand/40'
-const rotulo = 'text-sm font-medium text-label'
+const campo = 'campo mt-1.5'
+const rotulo = 'rotulo-campo'
 
 function Escolha({ ativo, children, onClick }: { ativo: boolean; children: React.ReactNode; onClick: () => void }) {
   return (
@@ -20,8 +22,8 @@ function Escolha({ ativo, children, onClick }: { ativo: boolean; children: React
       type="button"
       aria-pressed={ativo}
       onClick={onClick}
-      className={`h-10 rounded-full px-4 text-[0.9rem] font-semibold transition active:scale-[.97] ${
-        ativo ? 'bg-ink text-on-ink' : 'bg-soft text-foreground ring-1 ring-border'
+      className={`h-11 rounded-full px-4 text-[0.9rem] font-semibold transition duration-200 active:scale-[.97] ${
+        ativo ? 'bg-ink text-on-ink' : 'botao-secundario text-foreground'
       }`}
     >
       {children}
@@ -33,7 +35,7 @@ type Fase = { tipo: 'parado'; erro?: string } | { tipo: 'a_enviar' } | { tipo: '
 
 // Oferecer um voucher a alguém: o cliente escolhe o serviço, para quem é,
 // uma mensagem para o cartão e como prefere pagar. O pedido chega à
-// equipa (faixa violeta da gestão), que combina o valor, regista a venda
+// equipa (faixa do voucher na gestão), que combina o valor, regista a venda
 // e o código aparece aqui nos pedidos.
 export default function OferecerVoucher({
   servicos,
@@ -101,8 +103,8 @@ export default function OferecerVoucher({
 
   const botao =
     variante === 'montra'
-      ? 'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white text-[0.95rem] font-semibold text-zinc-900 shadow-sm active:bg-zinc-100'
-      : 'flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press'
+      ? 'botao botao-claro w-full'
+      : 'botao botao-principal w-full'
 
   return (
     <>
@@ -113,11 +115,18 @@ export default function OferecerVoucher({
       <Folha titulo="Oferecer um voucher" aberta={aberta} aoFechar={() => setAberta(false)}>
         {fase.tipo === 'fim' ? (
           <div aria-live="polite" className="pt-2">
-            <p className="flex items-start gap-2 text-[0.95rem] leading-snug font-medium text-emerald-800 dark:text-emerald-300">
-              <CircleCheck className="mt-px h-[1.15rem] w-[1.15rem] shrink-0" />
+            {/* O cartão-oferta materializa-se e um reflexo dourado passa uma vez. */}
+            <div className="vidro-escuro rc-materializa rc-reflexo rounded-3xl p-5 ring-1 ring-brand/40">
+              <Marca largura={96} claro />
+              <p className="mt-4 text-[0.8rem] font-semibold tracking-[0.1em] text-brand uppercase">{servico === SUGESTAO ? 'Voucher de oferta' : servico}</p>
+              <p className="mt-1 text-[1.4rem] leading-tight font-semibold">Para {para.trim()}</p>
+              {mensagem.trim() && <p className="mt-2 text-[0.95rem] leading-snug text-white/80 italic">“{mensagem.trim()}”</p>}
+            </div>
+            <p className="mt-4 flex items-start gap-2 text-[0.95rem] leading-snug font-medium text-ok-texto">
+              <Visto className="mt-px h-[1.15rem] w-[1.15rem] shrink-0" />
               <span>{fase.texto}</span>
             </p>
-            <button type="button" onClick={() => setAberta(false)} className="mt-5 h-12 w-full rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press">
+            <button type="button" onClick={() => setAberta(false)} className="botao botao-principal mt-5 w-full">
               Fechar
             </button>
           </div>
@@ -148,14 +157,17 @@ export default function OferecerVoucher({
 
             <fieldset className="mt-4">
               <legend className={rotulo}>Como prefere pagar</legend>
-              <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-track p-1">
+              <div className="segmentado mt-2 grid grid-cols-2">
+                <Pastilha />
                 {PAGAMENTOS.map((p) => (
                   <button
                     key={p}
                     type="button"
                     aria-pressed={pagamento === p}
+                    data-pastilha-item
+                    data-ativo={pagamento === p}
                     onClick={() => setPagamento(p)}
-                    className={`h-10 rounded-lg text-[0.9rem] font-semibold transition ${pagamento === p ? 'bg-surface text-foreground shadow-sm dark:bg-zinc-600' : 'text-label'}`}
+                    className="segmentado-opcao"
                   >
                     {p}
                   </button>
@@ -164,7 +176,7 @@ export default function OferecerVoucher({
             </fieldset>
 
             {fase.tipo === 'parado' && fase.erro && (
-              <p role="alert" className="mt-4 flex items-start gap-2 text-sm leading-snug text-red-800 dark:text-red-300">
+              <p role="alert" className="rc-abana mt-4 flex items-start gap-2 text-sm leading-snug text-erro-texto">
                 <CircleAlert className="mt-px h-[1.1rem] w-[1.1rem] shrink-0" />
                 <span>{fase.erro}</span>
               </p>
@@ -174,7 +186,8 @@ export default function OferecerVoucher({
               type="button"
               onClick={() => void enviar()}
               disabled={!pronto || fase.tipo === 'a_enviar'}
-              className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink text-[0.95rem] font-semibold text-on-ink active:bg-ink-press disabled:opacity-40"
+              aria-busy={fase.tipo === 'a_enviar'}
+              className="botao botao-principal mt-5 w-full"
             >
               {fase.tipo === 'a_enviar' && <LoaderCircle className="h-4 w-4 animate-spin" />}
               {fase.tipo === 'a_enviar' ? 'A enviar…' : 'Pedir o voucher'}

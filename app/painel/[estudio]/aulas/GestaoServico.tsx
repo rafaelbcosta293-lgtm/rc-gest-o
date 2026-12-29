@@ -62,22 +62,22 @@ export function ResumoServicos({ slug, linhas }: { slug: string; linhas: { chave
                   {nome} <ChevronRight className="h-3.5 w-3.5 text-muted" />
                 </Link>
               </td>
-              <td className="px-3 py-1.5 text-right font-mono tabular-nums">{resumo.ativos}</td>
-              <td className="px-3 py-1.5 text-right font-mono tabular-nums text-muted">{resumo.pendentes}</td>
-              <td className="px-3 py-1.5 text-right font-mono tabular-nums">
-                <Link href={`/painel/${slug}/${chave}?vista=clientes`} className={resumo.emAtraso > 0 ? 'font-semibold text-red-600 hover:underline' : 'text-muted'}>
+              <td className="px-3 py-1.5 text-right tabular-nums">{resumo.ativos}</td>
+              <td className="px-3 py-1.5 text-right tabular-nums text-muted">{resumo.pendentes}</td>
+              <td className="px-3 py-1.5 text-right tabular-nums">
+                <Link href={`/painel/${slug}/${chave}?vista=clientes`} className={resumo.emAtraso > 0 ? 'font-semibold text-erro hover:underline' : 'text-muted'}>
                   {resumo.emAtraso}
                 </Link>
               </td>
-              <td className="px-3 py-1.5 text-right font-mono tabular-nums">
+              <td className="px-3 py-1.5 text-right tabular-nums">
                 <Link
                   href={`/painel/${slug}/${chave}?vista=clientes`}
-                  className={resumo.semAulasMarcadas > 0 ? 'font-semibold text-red-600 hover:underline' : 'text-muted'}
+                  className={resumo.semAulasMarcadas > 0 ? 'font-semibold text-erro hover:underline' : 'text-muted'}
                 >
                   {resumo.semAulasMarcadas}
                 </Link>
               </td>
-              <td className="px-3 py-1.5 text-right font-mono tabular-nums text-muted">
+              <td className="px-3 py-1.5 text-right tabular-nums text-muted">
                 {resumo.ocupacaoSemana == null ? '—' : `${resumo.ocupacaoSemana}%`}
                 <span className="text-[11px]"> · {resumo.aulasSemana} aulas</span>
               </td>
@@ -123,21 +123,21 @@ export default function GestaoServico({
     <div className="mt-4 flex flex-col gap-4">
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
+        <section className="cartao cartao-compacto">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-            <CreditCard className="h-4 w-4 text-red-600" /> Pagamentos em atraso ({atrasados.length})
+            <CreditCard className="h-4 w-4 text-erro" /> Pagamentos em atraso ({atrasados.length})
           </h2>
           <p className="text-xs text-muted">Só as mensalidades de {servicoNome} (as de PT ficam no PT).</p>
           <ul className="mt-2 flex flex-col divide-y divide-border-subtle">
             {atrasados.map((c) => (
-              <li key={c.clienteId} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
+              <li key={c.clienteId} className="linha-lista flex flex-wrap items-center gap-2 py-1.5 text-sm">
                 <Link href={`/painel/${slug}/clientes/${c.clienteId}`} className="flex-1 font-medium text-foreground hover:underline">
                   {c.nome}
                 </Link>
-                <span className="text-xs text-red-700 dark:text-red-300">{c.validoAte ? `venceu a ${fmt(c.validoAte)}` : 'ainda sem pagamentos'}</span>
+                <span className="text-xs text-erro">{c.validoAte ? `venceu a ${fmt(c.validoAte)}` : 'ainda sem pagamentos'}</span>
                 <Link
                   href={`/painel/${slug}/pagamentos/${c.clienteId}`}
-                  className="rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold hover:bg-brand/[.08]"
+                  className="botao botao-secundario botao-pequeno"
                 >
                   Registar pagamento
                 </Link>
@@ -147,14 +147,14 @@ export default function GestaoServico({
           </ul>
         </section>
 
-        <section className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
+        <section className="cartao cartao-compacto">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-            <CalendarX2 className="h-4 w-4 text-amber-600" /> Ativos sem aulas marcadas ({semAula.length})
+            <CalendarX2 className="h-4 w-4 text-atencao" /> Ativos sem aulas marcadas ({semAula.length})
           </h2>
           <p className="text-xs text-muted">Sem aulas nos próximos {DIAS_SEM_AULA} dias.</p>
           <ul className="mt-2 flex flex-col divide-y divide-border-subtle">
             {semAula.map((c) => (
-              <li key={c.clienteId} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
+              <li key={c.clienteId} className="linha-lista flex flex-wrap items-center gap-2 py-1.5 text-sm">
                 <Link href={`/painel/${slug}/clientes/${c.clienteId}`} className="flex-1 font-medium text-foreground hover:underline">
                   {c.nome}
                 </Link>
@@ -169,7 +169,7 @@ export default function GestaoServico({
         </section>
       </div>
 
-      <section className="rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
+      <section className="cartao cartao-compacto">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-1.5 text-sm font-bold text-foreground">
             <Users className="h-4 w-4" /> Clientes de {servicoNome} ({lista.length})
@@ -199,12 +199,12 @@ export default function GestaoServico({
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {lista.map((c) => (
-                <tr key={c.clienteId}>
+                <tr key={c.clienteId} className="linha-lista">
                   <td className="py-1.5 pr-2">
                     <Link href={`/painel/${slug}/clientes/${c.clienteId}`} className="font-medium text-foreground hover:underline">
                       {c.nome}
                     </Link>
-                    {c.numeroSocio && <span className="ml-1.5 font-mono text-xs text-muted">{c.numeroSocio}</span>}
+                    {c.numeroSocio && <span className="ml-1.5 text-xs tabular-nums text-muted">{c.numeroSocio}</span>}
                     {/* No telemóvel a tabela desliza para o lado e a coluna
                         do plano fica fora do ecrã: o atalho vem também aqui. */}
                     {comPlano && (
@@ -216,7 +216,7 @@ export default function GestaoServico({
                   <td className="py-1.5 pr-2">
                     <Etiqueta estado={c.estado} />
                   </td>
-                  <td className={`py-1.5 pr-2 text-xs ${emAtraso(c) ? 'text-red-700 dark:text-red-300' : 'text-muted'}`}>
+                  <td className={`py-1.5 pr-2 text-xs ${emAtraso(c) ? 'text-erro' : 'text-muted'}`}>
                     {c.validoAte ? `${c.emDia ? 'válido até' : 'venceu a'} ${fmt(c.validoAte)}` : 'sem pagamentos'}
                   </td>
                   <td className="py-1.5 pr-2 text-xs text-muted">{c.proximaAula ? fmt(c.proximaAula) : '—'}</td>
@@ -249,14 +249,14 @@ export default function GestaoServico({
 // e o botão para o pôr lá (criar o deste mês, ou pôr na app o que já há).
 function PlanoDoMes({ slug, clienteId, estado, hoje }: { slug: string; clienteId: string; estado: EstadoPlanoMes; hoje: string }) {
   const mes = nomeDoMes(hoje)
-  const botao = 'inline-flex items-center gap-1 rounded-full bg-brand px-2.5 py-1 text-xs font-bold text-black hover:bg-brand-strong'
+  const botao = 'botao botao-primario botao-pequeno gap-1'
   if (estado.tipo === 'na_app') {
     return (
       <span className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold text-foreground">Plano de {mes} · na app</span>
         <Link
           href={`/painel/${slug}/treinos/${clienteId}/treino/${estado.id}`}
-          className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+          className="botao botao-secundario botao-pequeno gap-1"
         >
           <ClipboardList className="h-3.5 w-3.5" /> Editar
         </Link>
@@ -268,7 +268,7 @@ function PlanoDoMes({ slug, clienteId, estado, hoje }: { slug: string; clienteId
       <input type="hidden" name="estudio_slug" value={slug} />
       <input type="hidden" name="cliente_id" value={clienteId} />
       {estado.tipo === 'fora' && <input type="hidden" name="plano_id" value={estado.id} />}
-      <span className="text-xs font-semibold text-red-700 dark:text-red-300">
+      <span className="text-xs font-semibold text-erro">
         {estado.tipo === 'fora' ? `Plano de ${fmt(estado.data)} fora da app` : estado.tipo === 'antigo' ? `Na app: plano de ${estado.mes}` : 'Sem plano na app'}
       </span>
       <SubmitButton pendingText="A abrir…" className={botao}>

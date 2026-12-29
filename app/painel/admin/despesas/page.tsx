@@ -1,3 +1,4 @@
+import NumeroBaixo from '@/components/painel/NumeroBaixo'
 import { carregarCustosPorLead, custoPorLeadDoMes, explicarCustoPorLead, MIN_LEADS_CUSTO_POR_LEAD } from '@/lib/data/custoPorLead'
 import CampoServico from '@/components/CampoServico'
 import { carregarServicos } from '@/lib/data/servicos'
@@ -7,8 +8,6 @@ import { opcoesDe } from '@/components/filtros/opcoes'
 import Link from '@/components/LinkRapido'
 import { Barra, BarraPeriodo } from '@/components/Barra'
 import { ReceiptText } from 'lucide-react'
-import StatCard from '@/components/StatCard'
-import NumeroQueConta from '@/components/NumeroQueConta'
 import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
@@ -122,15 +121,15 @@ export default async function DespesasPage({
   const variosEstudios = estudios.length > 1
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina titulo="Despesas" dados={estudios.map((e) => e.nome).join(' + ')} />
 
       <SeparadoresDespesas ativo={ROTA_DESPESAS} qs={sp.estudio ? `?estudio=${sp.estudio}` : ''} />
       <Mensagens error={sp.error} ok={sp.ok} />
 
       {avisos.length > 0 && (
-        <div className="mt-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-          <p className="text-sm font-bold text-amber-800 dark:text-amber-200">
+        <div className="mt-6 rounded-2xl border border-atencao-borda bg-atencao-fundo px-3.5 py-3">
+          <p className="text-sm font-semibold text-atencao">
             {avisos.length} despesa{avisos.length === 1 ? '' : 's'} a pagar ·{' '}
             {eur(avisos.reduce((s, a) => s + a.valor, 0))}
           </p>
@@ -143,7 +142,7 @@ export default async function DespesasPage({
                 <span className="text-muted">
                   {a.estado === 'em_atraso' ? 'venceu a' : 'vence a'} {dataPt(a.vencimento)}
                 </span>
-                <span className="ml-auto font-mono font-bold">{eur(a.valor)}</span>
+                <span className="ml-auto tabular-nums font-bold">{eur(a.valor)}</span>
                 <form action={marcarDespesaPaga}>
                   <input type="hidden" name="id" value={a.id} />
                   <input type="hidden" name="pago" value="true" />
@@ -171,19 +170,19 @@ export default async function DespesasPage({
         />
       </Barra>
 
-      <div className="rc-cascata mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard destaque icone={ReceiptText} label="Total do mês" valor={eur(balanco.total)} />
-        <Numero label="Já pago" valor={eur(balanco.pago)} cor="text-[#166534] dark:text-[#86efac]" />
-        <Numero
+      <div className="rc-cascata mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <NumeroBaixo destaque icone={ReceiptText} label="Total do mês" valor={eur(balanco.total)} />
+        <NumeroBaixo label="Já pago" valor={eur(balanco.pago)} tom={balanco.pago > 0 ? 'bom' : undefined} />
+        <NumeroBaixo
           label="Por pagar"
           valor={eur(balanco.porPagar)}
-          cor={balanco.porPagar > 0 ? 'text-[#7a5f14] dark:text-brand' : undefined}
+          tom={balanco.porPagar > 0 ? 'atencao' : undefined}
           nota={balanco.nPorPagar ? `${balanco.nPorPagar} despesa${balanco.nPorPagar === 1 ? '' : 's'}` : 'nada em falta'}
         />
-        <Numero
+        <NumeroBaixo
           label="Em atraso"
           valor={eur(balanco.emAtraso)}
-          cor={balanco.emAtraso > 0 ? 'text-red-700 dark:text-red-300' : undefined}
+          aviso={balanco.emAtraso > 0}
           nota={balanco.nEmAtraso ? `${balanco.nEmAtraso} já venceu` : 'nada vencido'}
         />
       </div>
@@ -224,10 +223,10 @@ export default async function DespesasPage({
       {balanco.porCategoria.length === 0 ? (
         <p className="mt-2 text-sm text-muted">Ainda não há despesas neste mês.</p>
       ) : (
-        <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+        <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
+              <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-[0.06em] text-muted">
                 <th className="px-4 py-2 font-semibold">Categoria</th>
                 <th className="px-4 py-2 text-right font-semibold">Total</th>
                 <th className="px-4 py-2 text-right font-semibold">Pago</th>
@@ -238,18 +237,18 @@ export default async function DespesasPage({
               {balanco.porCategoria.map((c) => (
                 <tr key={c.categoria} className="border-b border-border-subtle/60 last:border-0">
                   <td className="px-4 py-2 text-foreground">{c.categoria}</td>
-                  <td className="px-4 py-2 text-right font-mono text-foreground">{eur(c.total)}</td>
-                  <td className="px-4 py-2 text-right font-mono text-muted">{eur(c.pago)}</td>
-                  <td className={`px-4 py-2 text-right font-mono ${c.porPagar > 0 ? 'font-bold text-[#7a5f14] dark:text-brand' : 'text-muted'}`}>
+                  <td className="px-4 py-2 text-right tabular-nums text-foreground">{eur(c.total)}</td>
+                  <td className="px-4 py-2 text-right tabular-nums text-muted">{eur(c.pago)}</td>
+                  <td className={`px-4 py-2 text-right tabular-nums ${c.porPagar > 0 ? 'font-semibold text-atencao' : 'text-muted'}`}>
                     {eur(c.porPagar)}
                   </td>
                 </tr>
               ))}
               <tr className="bg-brand/[.06] font-bold">
                 <td className="px-4 py-2 text-foreground">Total</td>
-                <td className="px-4 py-2 text-right font-mono text-foreground">{eur(balanco.total)}</td>
-                <td className="px-4 py-2 text-right font-mono text-foreground">{eur(balanco.pago)}</td>
-                <td className="px-4 py-2 text-right font-mono text-foreground">{eur(balanco.porPagar)}</td>
+                <td className="px-4 py-2 text-right tabular-nums text-foreground">{eur(balanco.total)}</td>
+                <td className="px-4 py-2 text-right tabular-nums text-foreground">{eur(balanco.pago)}</td>
+                <td className="px-4 py-2 text-right tabular-nums text-foreground">{eur(balanco.porPagar)}</td>
               </tr>
             </tbody>
           </table>
@@ -271,10 +270,10 @@ export default async function DespesasPage({
       />
       <div data-lista="despesas" className="mt-2 flex flex-col gap-4">
         {balanco.porCategoria.map(({ categoria, total }) => (
-          <div key={categoria} data-bloco className="rounded-xl border border-border-subtle bg-surface">
+          <div key={categoria} data-bloco className="rounded-2xl border border-border-subtle bg-surface shadow-card">
             <div className="flex items-center justify-between border-b border-border-subtle px-4 py-2">
               <p className="text-sm font-bold text-foreground">{categoria}</p>
-              <p className="font-mono text-sm font-bold text-foreground">{eur(total)}</p>
+              <p className="tabular-nums text-sm font-bold text-foreground">{eur(total)}</p>
             </div>
             <ul>
               {(porCategoria.get(categoria) ?? []).map((d) => {
@@ -295,15 +294,15 @@ export default async function DespesasPage({
                     }}
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border-subtle/60 px-4 py-2 text-sm last:border-0"
                   >
-                    <span className="w-20 shrink-0 font-mono text-xs text-muted">{dataPt(vencimentoDe(d))}</span>
+                    <span className="w-20 shrink-0 tabular-nums text-xs text-muted">{dataPt(vencimentoDe(d))}</span>
                     <span className="min-w-40 flex-1 text-foreground">
                       {d.subcategoria ?? (fixa ? 'Acerto com o total do Excel' : '—')}
                       {d.descricao && <span className="text-muted"> · {d.descricao}</span>}
-                      {d.recorrente_id && <span className="ml-1.5 text-[11px] font-semibold text-[#7a5f14] dark:text-brand">recorrente</span>}
+                      {d.recorrente_id && <span className="ml-1.5 text-[11px] font-semibold text-nogueira">recorrente</span>}
                       {variosEstudios && <span className="ml-1.5 text-[11px] text-muted">{nomeEstudio.get(d.estudio_id)}</span>}
                     </span>
                     {!fixa && <EtiquetaEstado estado={estado} />}
-                    <span className="w-24 text-right font-mono font-semibold text-foreground">{eur(d.valor)}</span>
+                    <span className="w-24 text-right tabular-nums font-semibold text-foreground">{eur(d.valor)}</span>
                     {!fixa && (
                       <span className="flex items-center gap-1.5">
                         <form action={marcarDespesaPaga}>
@@ -323,7 +322,7 @@ export default async function DespesasPage({
                         >
                           <input type="hidden" name="id" value={d.id} />
                           <input type="hidden" name="voltar" value={aqui} />
-                          <button type="submit" className="rounded-full px-2 py-1 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/10">
+                          <button type="submit" className="botao botao-perigo-suave botao-pequeno">
                             Anular
                           </button>
                         </ConfirmarAcao>
@@ -343,10 +342,10 @@ export default async function DespesasPage({
         Calculado na hora, por estúdio: o que está lançado em &quot;MKT - Anúncios&quot; nesse estúdio a dividir pelas leads que lá entraram. Se
         alterares o valor de um anúncio, este número muda logo — aqui, na página de Leads, nos Objetivos e no Simulador.
       </Ajuda>
-      <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+      <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-wider text-muted">
+            <tr className="border-b border-border-subtle text-left text-[11px] uppercase tracking-[0.06em] text-muted">
               <th className="px-4 py-2.5 font-semibold">Estúdio</th>
               <th className="px-4 py-2.5 text-right font-semibold">Anúncios de {nomeMes(mes)}</th>
               <th className="px-4 py-2.5 text-right font-semibold">Leads do mês</th>
@@ -362,13 +361,13 @@ export default async function DespesasPage({
               return (
                 <tr key={e.id} className="border-b border-border-subtle/60 last:border-0">
                   <td className="px-4 py-2.5 font-semibold text-foreground">{e.nome}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{doMes && doMes.anuncios > 0 ? eur(doMes.anuncios) : '—'}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-foreground">{doMes?.leads ?? 0}</td>
-                  <td className="px-4 py-2.5 text-right font-mono font-bold text-foreground">
+                  <td className="px-4 py-2.5 text-right tabular-nums text-foreground">{doMes && doMes.anuncios > 0 ? eur(doMes.anuncios) : '—'}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-foreground">{doMes?.leads ?? 0}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums font-bold text-foreground">
                     {valorDoMes != null && doMes!.anuncios > 0 ? eur(valorDoMes) : '—'}
                     {doMes?.aDecorrer && valorDoMes != null && doMes.anuncios > 0 && <span className="ml-1.5 text-[11px] font-normal text-muted">mês a decorrer</span>}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-muted" title={c ? explicarCustoPorLead(c) : undefined}>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-muted" title={c ? explicarCustoPorLead(c) : undefined}>
                     {c?.valor != null ? eur(c.valor) : '—'}
                   </td>
                 </tr>
@@ -385,19 +384,6 @@ export default async function DespesasPage({
   )
 }
 
-// O mesmo desenho do StatCard (número fino a contar), com cor no valor
-// para o que está por pagar ou em atraso.
-function Numero({ label, valor, cor, nota }: { label: string; valor: string; cor?: string; nota?: string }) {
-  return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{label}</p>
-      <p className={`mt-2 text-[28px] leading-none font-light tracking-tight tabular-nums sm:text-[32px] ${cor ?? 'text-foreground'}`}>
-        <NumeroQueConta valor={valor} />
-      </p>
-      {nota && <p className="mt-1.5 text-xs text-muted">{nota}</p>}
-    </div>
-  )
-}
 
 function FormDespesa({
   categorias,
@@ -418,7 +404,7 @@ function FormDespesa({
 }) {
   const deRecorrente = !!despesa?.recorrente_id
   return (
-    <form action={guardarDespesa} className="mt-2 rounded-xl border border-border-subtle bg-surface p-4">
+    <form action={guardarDespesa} className="mt-2 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4">
       {despesa && <input type="hidden" name="id" value={despesa.id} />}
       <input type="hidden" name="voltar" value={voltar} />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

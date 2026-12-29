@@ -104,7 +104,10 @@ export default function AlertaContactosAgendados({
       : `${visiveis.length} leads por contactar`
   const ponto = (
     <span className="relative flex h-2 w-2 shrink-0">
-      <span className={`absolute inline-flex h-full w-full rounded-full bg-[#ff5f63] opacity-75 ${atrasados ? 'animate-ping' : 'animate-pulse'}`} />
+      <span
+        key={visiveis.length}
+        className={`absolute inline-flex h-full w-full rounded-full bg-[#ff5f63] opacity-75 [animation-iteration-count:3] ${atrasados ? 'animate-ping' : 'animate-pulse'}`}
+      />
       <span className="relative inline-flex h-2 w-2 rounded-full bg-[#ff5f63]" />
     </span>
   )

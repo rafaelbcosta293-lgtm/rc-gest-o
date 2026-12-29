@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Trash2, X } from 'lucide-react'
 import SubmitButton from '@/components/SubmitButton'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 import { apagarCliente } from '../actions'
 
 export type ContagensCliente = {
@@ -48,26 +49,17 @@ export default function ApagarClienteModal({
       <button
         type="button"
         onClick={() => setPasso('aviso')}
-        className="barra-item hover:!bg-red-50 hover:!text-red-700 dark:hover:!bg-red-950 dark:hover:!text-red-300"
+        className="barra-item hover:!bg-erro-fundo hover:!text-erro"
       >
         <Trash2 className="h-4 w-4" /> Eliminar cliente
       </button>
 
       {passo !== 'fechado' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={fechar}>
-          <div
-            className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-5 shadow-pop"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <MolduraJanela titulo={`Eliminar ${clienteNome}`} largura="max-w-md" aoFechar={fechar}>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-foreground">Eliminar {clienteNome}</h2>
-              <button
-                type="button"
-                onClick={fechar}
-                className="rounded-full p-1 text-muted hover:bg-brand/[.06] hover:text-foreground"
-                aria-label="Fechar"
-              >
-                <X className="h-4 w-4" />
+              <h2 className="text-lg font-semibold text-foreground">Eliminar {clienteNome}</h2>
+              <button type="button" className="botao-icone" aria-label="Fechar">
+                <X />
               </button>
             </div>
 
@@ -77,7 +69,7 @@ export default function ApagarClienteModal({
                   Esta ação não pode ser desfeita. Além da ficha, apaga também para sempre:
                 </p>
                 {itens.length > 0 ? (
-                  <ul className="mt-2 list-disc pl-5 text-sm text-red-700 dark:text-red-300">
+                  <ul className="mt-2 list-disc pl-5 text-sm text-foreground">
                     {itens.map((i) => (
                       <li key={i.label}>
                         {i.n} {i.label}
@@ -97,15 +89,15 @@ export default function ApagarClienteModal({
                 <div className="mt-4 flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={fechar}
-                    className="rounded-full border border-border-subtle px-4 py-2 text-sm font-medium hover:bg-foreground/[.06]"
+                    data-fechar
+                    className="botao botao-secundario"
                   >
                     Cancelar
                   </button>
                   <button
                     type="button"
                     onClick={() => setPasso('confirmar')}
-                    className="rounded-full border border-red-300 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-100 dark:border-red-800 dark:bg-red-950 dark:text-red-300"
+                    className="botao botao-perigo-suave"
                   >
                     Continuar
                   </button>
@@ -125,28 +117,27 @@ export default function ApagarClienteModal({
                   value={nomeEscrito}
                   onChange={(e) => setNomeEscrito(e.target.value)}
                   placeholder={clienteNome}
-                  className="mt-2 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-red-400"
+                  className="campo mt-2"
                 />
                 <div className="mt-4 flex justify-end gap-2">
                   <button
                     type="button"
-                    onClick={fechar}
-                    className="rounded-full border border-border-subtle px-4 py-2 text-sm font-medium hover:bg-foreground/[.06]"
+                    data-fechar
+                    className="botao botao-secundario"
                   >
                     Cancelar
                   </button>
                   <SubmitButton
                     pendingText="A eliminar…"
                     disabled={nomeEscrito !== clienteNome}
-                    className="rounded-full border border-red-300 bg-red-600 px-4 py-2 text-sm font-bold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-800"
+                    className="botao botao-perigo"
                   >
                     Eliminar definitivamente
                   </SubmitButton>
                 </div>
               </form>
             )}
-          </div>
-        </div>
+        </MolduraJanela>
       )}
     </>
   )

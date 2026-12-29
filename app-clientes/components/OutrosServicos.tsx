@@ -1,23 +1,26 @@
 import Link from 'next/link'
 import { Sparkles } from 'lucide-react'
 import BotaoPedido from './BotaoPedido'
+import QuandoVisivel from './QuandoVisivel'
 import OferecerVoucher from './OferecerVoucher'
 import IlustracaoServico, { temIlustracao } from './IlustracaoServico'
 import type { ServicoEstudio } from '@/lib/dados'
 
-// Cada serviço com a sua cor viva, frase e ilustração (IlustracaoServico),
-// como os cartões de produtos das apps dos bancos e das lojas.
+// Cada serviço com a sua cor, frase e ilustração (IlustracaoServico). As
+// cores são só as da paleta da marca (28 dez 2026): ouro, nogueira,
+// terracota, salva, petróleo, bronze e bordeaux.
 type Tema = { frase: string; fundo: string }
 const fundo = (escura: string, meio: string, clara: string, mancha: string) =>
   `radial-gradient(110% 85% at 100% 0%, ${mancha} 0%, transparent 60%), linear-gradient(160deg, ${escura} 0%, ${meio} 55%, ${clara} 100%)`
+const mancha = (cor: string, alfa: number) => `color-mix(in srgb, ${cor} ${alfa}%, transparent)`
 export const TEMAS: Record<string, Tema> = {
-  'Treino Personalizado': { frase: 'Resultados ao seu ritmo', fundo: fundo('#a8160f', '#e4480c', '#f97316', '#ffb020') },
-  'Treino Acompanhado': { frase: 'Motivação a dobrar', fundo: fundo('#3b0f8c', '#6d28d9', '#9333ea', '#f472b6') },
-  Pilates: { frase: 'Mexa-se melhor no dia a dia', fundo: fundo('#8a1046', '#d0246e', '#ec4899', '#fda4af') },
-  'Nutrição': { frase: 'Coma melhor, sem complicar', fundo: fundo('#043d33', '#0f766e', '#0d9488', '#5eead4') },
-  'Aulas Virtuais': { frase: 'Treine onde estiver', fundo: fundo('#172f7a', '#1d4ed8', '#2563eb', '#67e8f9') },
-  'Avaliação física extra': { frase: 'Veja quanto já evoluiu', fundo: fundo('#1a4d0f', '#3f7d14', '#65a30d', '#d9f99d') },
-  'Voucher de oferta': { frase: 'Ofereça treino a quem gosta', fundo: fundo('#4a2c06', '#92600e', '#c08a1a', '#fde68a') },
+  'Treino Personalizado': { frase: 'Resultados ao seu ritmo', fundo: fundo('#1a120b', '#2e2010', '#4a3614', mancha('#d9b96a', 55)) },
+  'Treino Acompanhado': { frase: 'Motivação a dobrar', fundo: fundo('#2a1a0e', '#3f2716', '#6b4428', mancha('#d9a06a', 45)) },
+  Pilates: { frase: 'Mexa-se melhor no dia a dia', fundo: fundo('#5a2010', '#8a3518', '#b84e26', mancha('#f0a070', 50)) },
+  'Nutrição': { frase: 'Coma melhor, sem complicar', fundo: fundo('#16291c', '#1f3b28', '#2f6a42', mancha('#a8d5b4', 40)) },
+  'Aulas Virtuais': { frase: 'Treine onde estiver', fundo: fundo('#0a1f23', '#0f2c31', '#1e4d55', mancha('#a9d3d9', 40)) },
+  'Avaliação física extra': { frase: 'Veja quanto já evoluiu', fundo: fundo('#1f170b', '#3d2e12', '#7a5c17', mancha('#e6cb86', 45)) },
+  'Voucher de oferta': { frase: 'Ofereça treino a quem gosta', fundo: fundo('#2a0b13', '#4a1422', '#7a2335', mancha('#f4e2ae', 45)) },
 }
 
 // Não é um serviço da gestão: qualquer cliente pode pedir uma avaliação
@@ -31,10 +34,9 @@ export const AVALIACAO_EXTRA: ServicoEstudio = {
 // marcar). Os outros criam logo o pedido de contacto.
 const PAGINAS: Record<string, string> = { 'Nutrição': '/servicos/nutricao' }
 
-const TEMA_BASE: Tema = { frase: 'Conheça este serviço', fundo: fundo('#17171a', '#2c2a26', '#5b4a22', '#d9b96a') }
+const TEMA_BASE: Tema = { frase: 'Conheça este serviço', fundo: fundo('#1a120b', '#3a2616', '#5a3a24', mancha('#d9b96a', 45)) }
 
-// Os serviços do estúdio que o cliente ainda não tem, numa montra que
-// passa sozinha. "Quero saber mais" cria uma lead na gestão, para a
+// Os serviços do estúdio que o cliente ainda não tem, em lista. "Quero saber mais" cria uma lead na gestão, para a
 // equipa ligar ao cliente (o botão volta ao início, para se poder pedir
 // de novo noutro dia), ou abre a página do serviço, se tiver uma.
 export default function OutrosServicos({
@@ -55,30 +57,30 @@ export default function OutrosServicos({
           return (
             <article
               key={s.nome}
-              className="vitrine-cartao relative isolate flex h-full flex-col overflow-hidden rounded-3xl text-white shadow-[0_14px_30px_-14px_rgba(23,23,26,0.55)]"
+              className="relative isolate flex h-full flex-col overflow-hidden rounded-[22px] text-white shadow-[inset_0_1px_0_rgba(255,230,200,0.18),0_14px_30px_-14px_rgba(40,24,12,0.6)]"
               style={{ background: t.fundo }}
             >
               <span aria-hidden className="vitrine-reflexo pointer-events-none absolute inset-0 -z-10" />
-              <div className="relative h-40 shrink-0">
+              <div className="relative h-28 shrink-0">
                 {temIlustracao(s.nome) ? (
                   <IlustracaoServico servico={s.nome} className="absolute inset-0 h-full w-full" />
                 ) : (
                   <span className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white/15">
-                      <Sparkles aria-hidden className="h-12 w-12" strokeWidth={1.6} />
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white/15 text-[#f4e2ae]">
+                      <Sparkles aria-hidden className="h-10 w-10" strokeWidth={1.6} />
                     </span>
                   </span>
                 )}
               </div>
               <div className="flex flex-1 flex-col px-5 pb-5">
                 <p className="text-[0.75rem] font-semibold tracking-[0.08em] text-white/85 uppercase">{s.nome}</p>
-                <p className="mt-0.5 text-[1.3rem] leading-tight font-bold tracking-tight">{t.frase}</p>
-                {s.descricao && <p className="mt-1.5 flex-1 text-sm leading-snug text-white/90">{s.descricao}</p>}
-                <div className="mt-4">
+                <p className="mt-0.5 text-[1.25rem] leading-tight font-semibold tracking-tight">{t.frase}</p>
+                {s.descricao && <p className="mt-1 line-clamp-2 flex-1 text-sm leading-snug text-white/85">{s.descricao}</p>}
+                <div className="mt-3.5">
                   {PAGINAS[s.nome] ? (
                     <Link
                       href={PAGINAS[s.nome]}
-                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-5 text-[0.95rem] font-semibold text-zinc-900 shadow-sm transition active:scale-[.985] active:bg-zinc-100"
+                      className="botao botao-claro w-full"
                     >
                       Quero saber mais
                     </Link>
@@ -102,22 +104,32 @@ export default function OutrosServicos({
         // Por último, o voucher de oferta: o pedido segue para a equipa.
         <article
           key="voucher"
-          className="vitrine-cartao relative isolate flex h-full flex-col overflow-hidden rounded-3xl text-white shadow-[0_14px_30px_-14px_rgba(23,23,26,0.55)]"
+          className="relative isolate flex h-full flex-col overflow-hidden rounded-[22px] text-white shadow-[inset_0_1px_0_rgba(255,230,200,0.18),0_14px_30px_-14px_rgba(40,24,12,0.6)]"
           style={{ background: voucher.fundo }}
         >
           <span aria-hidden className="vitrine-reflexo pointer-events-none absolute inset-0 -z-10" />
-          <div className="relative h-40 shrink-0">
+          <div className="relative h-28 shrink-0">
             <IlustracaoServico servico="Voucher de oferta" className="absolute inset-0 h-full w-full" />
           </div>
           <div className="flex flex-1 flex-col px-5 pb-5">
             <p className="text-[0.75rem] font-semibold tracking-[0.08em] text-white/85 uppercase">Voucher de oferta</p>
-            <p className="mt-0.5 text-[1.3rem] leading-tight font-bold tracking-tight">{voucher.frase}</p>
-            <p className="mt-1.5 flex-1 text-sm leading-snug text-white/90">Um presente para alguém treinar connosco. A equipa trata do resto.</p>
-            <div className="mt-4">
+            <p className="mt-0.5 text-[1.25rem] leading-tight font-semibold tracking-tight">{voucher.frase}</p>
+            <p className="mt-1 line-clamp-2 flex-1 text-sm leading-snug text-white/85">Um presente para alguém treinar connosco. A equipa trata do resto.</p>
+            <div className="mt-3.5">
               <OferecerVoucher servicos={servicosVoucher} contaId={contaId} variante="montra" />
             </div>
           </div>
         </article>,
   ]
-  return <div className="mt-4 grid gap-4">{cartoes}</div>
+  // Cada cartão anima a ilustração só enquanto está à vista, e o reflexo
+  // passa uma vez quando entra no ecrã (app/globals.css).
+  return (
+    <div className="mt-4 grid gap-3.5">
+      {cartoes.map((c) => (
+        <QuandoVisivel key={c.key} repetir>
+          {c}
+        </QuandoVisivel>
+      ))}
+    </div>
+  )
 }

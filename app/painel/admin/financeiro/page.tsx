@@ -8,7 +8,8 @@ import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios, filtrarPorEstudio } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
 import { desbloquearAdmin } from '../actions'
-import { PALETA, corGraficoEstudio } from '@/lib/data/constantes'
+import { corGraficoEstudio } from '@/lib/data/constantes'
+import { COR, SERIE } from '@/lib/data/coresGrafico'
 import { agingDivida } from '@/lib/data/financeiro'
 import { carregarCustoHoraPt } from '@/lib/data/custoHoraPt'
 import { carregarTreinosDados, treinosEntre } from '@/lib/data/treinosDados'
@@ -43,21 +44,10 @@ import GraficoFinanceiro from '@/components/GraficoFinanceiro'
 import ExportarCsvButton from '@/components/ExportarCsvButton'
 import Ajuda from '@/components/Ajuda'
 
-// Cores das séries, dentro da paleta da app (os gráficos ficam em cartões
-// brancos): dourado, preto e cinzentos; o vermelho só para perdas. Os
-// nomes das chaves ficaram os de antes para não mexer em quem as usa.
-const COR = {
-  azul: '#c4a04e',
-  laranja: '#27272a',
-  aqua: '#71717b',
-  amarelo: '#e4c97f',
-  magenta: '#a1a1aa',
-  verde: '#52525c',
-  violeta: '#d4d4d8',
-  vermelho: '#e7000b',
-  cinza: '#7c8594',
-}
-const CORES_MIX = [COR.azul, COR.laranja, COR.aqua, COR.amarelo, COR.magenta, COR.verde, COR.violeta, COR.vermelho]
+// Cores das séries: a paleta "RC Luxo" (lib/data/coresGrafico.ts), com o
+// tom certo em cada tema. A cor segue a entidade e nunca anda em ciclo:
+// numa lista com mais de 6 itens, do 6.º em diante fica no neutro.
+const corMix = (i: number, n: number) => (n <= SERIE.length ? SERIE[i] : i < SERIE.length - 1 ? SERIE[i] : COR.neutro)
 
 const eur = (v: number) => formatarValor(v, 'eur')
 const eur2 = (v: number) => `€${v.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -292,9 +282,9 @@ export default async function FinanceiroPage({
         rotulos={Array.from({ length: nDias }, (_, i) => `Dia ${i + 1}`)}
         rotulosCurtos={Array.from({ length: nDias }, (_, i) => String(i + 1))}
         linhas={[
-          { nome: periodo.rotulo, cor: COR.azul, valores: acumulado(periodo.ref, diaLimite) },
-          { nome: rotuloMes(somarMeses(periodo.ref, -1)), cor: COR.cinza, valores: acumulado(somarMeses(periodo.ref, -1), nDias), tracejado: true },
-          { nome: rotuloMes(somarMeses(periodo.ref, -12)), cor: COR.amarelo, valores: acumulado(somarMeses(periodo.ref, -12), nDias) },
+          { nome: periodo.rotulo, cor: COR.ouro, valores: acumulado(periodo.ref, diaLimite) },
+          { nome: rotuloMes(somarMeses(periodo.ref, -1)), cor: COR.neutro, valores: acumulado(somarMeses(periodo.ref, -1), nDias), tracejado: true },
+          { nome: rotuloMes(somarMeses(periodo.ref, -12)), cor: COR.safira, valores: acumulado(somarMeses(periodo.ref, -12), nDias) },
         ]}
       />
     )
@@ -305,15 +295,15 @@ export default async function FinanceiroPage({
         rotulos={NOMES_MESES.map((n) => `${n} ${anoRef}`)}
         rotulosCurtos={MESES_CURTOS}
         barras={[
-          { nome: String(anoRef - 1), cor: COR.cinza, valores: NOMES_MESES.map((_, i) => valorMes(`${anoRef - 1}-${String(i + 1).padStart(2, '0')}`)) },
-          { nome: String(anoRef), cor: COR.azul, valores: receitaEscopo },
+          { nome: String(anoRef - 1), cor: COR.neutro, valores: NOMES_MESES.map((_, i) => valorMes(`${anoRef - 1}-${String(i + 1).padStart(2, '0')}`)) },
+          { nome: String(anoRef), cor: COR.ouro, valores: receitaEscopo },
         ]}
         linhas={
           anoRef >= anoAtual
             ? [
                 {
                   nome: 'Projeção',
-                  cor: COR.amarelo,
+                  cor: COR.ouro,
                   tracejado: true,
                   valores: mesesEscopo.map((m) => (m >= mesAtual ? projecaoPorMes.get(m) ?? null : m === somarMeses(mesAtual, -1) ? valorMes(m) : null)),
                 },
@@ -336,10 +326,10 @@ export default async function FinanceiroPage({
           valores: mesesComProj.map((m) => (iMes.has(m) ? mensal.porEstudio.get(e.id)?.[iMes.get(m)!] ?? 0 : 0)),
         }))}
         linhas={[
-          { nome: 'Média móvel 12 meses', cor: COR.amarelo, valores: mesesComProj.map((m) => (iMes.has(m) ? mm12Todos[iMes.get(m)!] : null)) },
+          { nome: 'Média móvel 12 meses', cor: COR.safira, valores: mesesComProj.map((m) => (iMes.has(m) ? mm12Todos[iMes.get(m)!] : null)) },
           {
             nome: 'Projeção 12 meses',
-            cor: COR.violeta,
+            cor: COR.esmeralda,
             tracejado: true,
             valores: mesesComProj.map((m) => (m > mesAtual ? projecaoPorMes.get(m) ?? null : m === mesAtual ? Math.max(realMesAtual, projecaoPorMes.get(m) ?? 0) : null)),
           },
@@ -388,16 +378,16 @@ export default async function FinanceiroPage({
 
   // Mix do período
   const mixEstudio = estudios.map((e) => ({ nome: e.nome, valor: resumo.porEstudio.get(e.id) ?? 0, cor: corGraficoEstudio(e.slug) }))
-  const mixMetodo = [...resumo.porMetodo.entries()].sort((a, b) => b[1] - a[1]).map(([nome, valor], i) => ({ nome, valor, cor: CORES_MIX[i % CORES_MIX.length] }))
+  const mixMetodo = [...resumo.porMetodo.entries()].sort((a, b) => b[1] - a[1]).map(([nome, valor], i, lista) => ({ nome, valor, cor: corMix(i, lista.length) }))
   const planosOrdenados = [...resumo.porPlano.entries()].sort((a, b) => b[1] - a[1])
   const mixPlano = [
-    ...planosOrdenados.slice(0, 7).map(([id, valor], i) => ({ nome: id ? nomePlano.get(id) ?? 'Plano removido' : 'Sem plano / histórico', valor, cor: CORES_MIX[i] })),
-    ...(planosOrdenados.length > 7 ? [{ nome: 'Outros', valor: planosOrdenados.slice(7).reduce((s, [, v]) => s + v, 0), cor: COR.cinza }] : []),
+    ...planosOrdenados.slice(0, 5).map(([id, valor], i) => ({ nome: id ? nomePlano.get(id) ?? 'Plano removido' : 'Sem plano / histórico', valor, cor: SERIE[i] })),
+    ...(planosOrdenados.length > 5 ? [{ nome: 'Outros', valor: planosOrdenados.slice(5).reduce((s, [, v]) => s + v, 0), cor: COR.neutro }] : []),
   ]
   const mixOutras = [...resumo.porOutras.entries()]
     .filter(([, v]) => v > 0)
     .sort((a, b) => b[1] - a[1])
-    .map(([nome, valor], i) => ({ nome, valor, cor: nome.startsWith('Ajuste') ? COR.cinza : CORES_MIX[i % CORES_MIX.length] }))
+    .map(([nome, valor], i, lista) => ({ nome, valor, cor: nome.startsWith('Ajuste') ? COR.neutro : corMix(i, lista.length) }))
   const taxaAteDia8 = (() => {
     const doPeriodo = pagamentos.filter((p) => ehMensalidade(p) && p.data_pagamento >= periodo.inicio && p.data_pagamento <= periodo.fim)
     return doPeriodo.length ? doPeriodo.filter((p) => Number(p.data_pagamento.slice(8, 10)) <= 8).length / doPeriodo.length : 0
@@ -522,7 +512,7 @@ export default async function FinanceiroPage({
   })
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina
         titulo="Financeiro"
         separadores={<SeparadoresAdmin grupo="financeiro" ativo="resumo" estudio={estudioParam} />}
@@ -585,13 +575,13 @@ export default async function FinanceiroPage({
       {/* Conclusões */}
       <Cartao className="mt-6">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
-          <Lightbulb className="h-4 w-4 text-amber-700 dark:text-amber-400" /> Conclusões-chave
+          <Lightbulb className="h-4 w-4 text-atencao" /> Conclusões-chave
         </h2>
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {conclusoes.map((c, i) => (
             <li key={i} className="flex gap-2 text-sm text-muted">
               <span
-                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${c.tom === 'bom' ? 'bg-emerald-500' : c.tom === 'mau' ? 'bg-red-500' : 'bg-zinc-500'}`}
+                className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${c.tom === 'bom' ? 'bg-sucesso-cheio' : c.tom === 'mau' ? 'bg-erro-cheio' : 'bg-[color:var(--neutro-grafico)]'}`}
                 aria-label={c.tom === 'bom' ? 'positivo' : c.tom === 'mau' ? 'atenção' : 'informação'}
               />
               <span>{c.texto}</span>
@@ -602,7 +592,7 @@ export default async function FinanceiroPage({
 
       {/* KPIs do período */}
       <Seccao titulo={`Desempenho · ${periodo.rotulo}${parcialTxt}`} sub={rotuloComparacao ? `Variações ${rotuloComparacao}${homologo && anterior ? ` (e ${anterior.rotulo} no detalhe)` : ''}.` : undefined}>
-        <div className="rc-cascata grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        <div className="rc-cascata grid grid-cols-2 gap-3 lg:grid-cols-3">
           <StatCard
             destaque
             icone={Euro}
@@ -623,7 +613,6 @@ export default async function FinanceiroPage({
           <StatCard
             icone={Wallet}
             label={custos.registadas ? 'Resultado operacional' : 'Resultado operacional (est.)'}
-            cor={resultado >= 0 ? PALETA.verde : PALETA.vermelho}
             valor={eur(resultado)}
             sufixo={`margem ${pctSimples(margemOperacional)}`}
             tendencia={tendencia(variacaoRazoavel(resultado, resultadoAnt), anterior ? `vs ${anterior.rotulo}` : '')}
@@ -651,7 +640,6 @@ export default async function FinanceiroPage({
           <StatCard
             icone={Clock}
             label="Pagos até ao dia 8"
-            cor={taxaAteDia8 >= 0.8 ? PALETA.verde : PALETA.vermelho}
             valor={Math.round(taxaAteDia8 * 100)}
             sufixo="%"
             formula="Pagamentos do período feitos até ao dia 8 do mês ÷ total de pagamentos do período."
@@ -676,7 +664,7 @@ export default async function FinanceiroPage({
       {/* Retrato de hoje + projeções */}
       <div className="grid gap-x-6 lg:grid-cols-2">
         <Seccao titulo="Valor do cliente">
-          <div className="rc-cascata grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="rc-cascata grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <StatCard icone={UserRound} label="Receita por cliente (ARPU)" aoVivo valor={eur2(arpu)} sufixo={`${mrr.cobertos} cobertos · ${ativosFicha} ativos`} formula="Mensalidades por mês (na Análise) ÷ clientes cobertos hoje por um pagamento válido." />
             </div>
@@ -702,7 +690,7 @@ export default async function FinanceiroPage({
 
       {/* Mix */}
       <Seccao titulo={`Composição da receita · ${periodo.rotulo}`}>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <Cartao>
             <p className="mb-3 text-sm font-semibold text-foreground">Por estúdio</p>
             <ListaMix itens={mixEstudio} />
@@ -817,7 +805,7 @@ export default async function FinanceiroPage({
           <table className="w-full min-w-[1180px] text-sm">
             <thead>
               <tr className="text-left text-xs text-muted">
-                <th className="px-4 py-2 font-semibold">Ano</th>
+                <th className="sticky left-0 z-10 bg-surface px-4 py-2 font-semibold">Ano</th>
                 {estudios.map((e) => (
                   <th key={e.id} className="px-3 py-2 text-right font-semibold">{e.nome}</th>
                 ))}
@@ -840,7 +828,7 @@ export default async function FinanceiroPage({
                 const v = ant ? variacao(a.total, ant.total) : null
                 return (
                   <tr key={a.ano} className="border-t border-border-subtle">
-                    <td className="px-4 py-2 font-semibold text-foreground">
+                    <td className="sticky left-0 z-10 bg-surface px-4 py-2 font-semibold text-foreground">
                       <Link href={href({ periodo: 'ano', ref: a.ano })} className="hover:underline">{a.ano}</Link>
                       {(a.mesesComReceita < 12 || Number(a.ano) === anoAtual) && (
                         <span className="ml-1.5 text-xs font-normal text-muted">({a.mesesComReceita} meses)</span>
@@ -850,7 +838,7 @@ export default async function FinanceiroPage({
                       <td key={e.id} className="px-3 py-2 text-right tabular-nums">{eur(a.porEst.get(e.id) ?? 0)}</td>
                     ))}
                     <td className="px-3 py-2 text-right font-semibold tabular-nums text-foreground">{eur(a.total)}</td>
-                    <td className={`px-3 py-2 text-right tabular-nums ${v == null ? 'text-muted' : v >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{pct(v, 0)}</td>
+                    <td className={`px-3 py-2 text-right tabular-nums ${v == null ? 'text-muted' : v >= 0 ? 'text-sucesso' : 'text-erro'}`}>{pct(v, 0)}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{eur(a.mediaMensal)}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">{eur(a.desc)}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">{a.npag.toLocaleString('pt-PT')}</td>
@@ -861,7 +849,7 @@ export default async function FinanceiroPage({
                       {a.treinos ? a.treinos.toLocaleString('pt-PT') : '—'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums">{a.despesas ? eur(a.despesas) : '—'}</td>
-                    <td className={`px-3 py-2 text-right font-semibold tabular-nums ${!a.despesas ? 'text-muted' : a.resultado >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>
+                    <td className={`px-3 py-2 text-right font-semibold tabular-nums ${!a.despesas ? 'text-muted' : a.resultado >= 0 ? 'text-sucesso' : 'text-erro'}`}>
                       {a.despesas ? eur(a.resultado) : '—'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted">{a.despesas && a.total ? pctSimples(a.resultado / a.total, 0) : '—'}</td>
@@ -881,7 +869,7 @@ export default async function FinanceiroPage({
           <table className="w-full min-w-[860px] border-separate border-spacing-1 text-xs">
             <thead>
               <tr className="text-muted">
-                <th className="w-14 text-left font-semibold">Ano</th>
+                <th className="sticky left-0 z-10 w-14 bg-surface text-left font-semibold">Ano</th>
                 {MESES_CURTOS.map((m) => (
                   <th key={m} className="font-semibold capitalize">{m}</th>
                 ))}
@@ -890,7 +878,7 @@ export default async function FinanceiroPage({
             <tbody>
               {[...anos].reverse().map((a) => (
                 <tr key={a}>
-                  <td className="font-semibold text-foreground">{a}</td>
+                  <td className="sticky left-0 z-10 bg-surface font-semibold text-foreground">{a}</td>
                   {MESES_CURTOS.map((_, i) => {
                     const m = `${a}-${String(i + 1).padStart(2, '0')}`
                     const existe = iMes.has(m)
@@ -906,9 +894,9 @@ export default async function FinanceiroPage({
                 </tr>
               ))}
               <tr>
-                <td className="font-semibold text-muted">Índice</td>
+                <td className="sticky left-0 z-10 bg-surface font-semibold text-muted">Índice</td>
                 {indices.map((v, i) => (
-                  <td key={i} className={`text-center font-mono tabular-nums ${v >= 1 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'}`}>{Math.round(v * 100)}</td>
+                  <td key={i} className={`text-center tabular-nums ${v >= 1 ? 'text-sucesso' : 'text-erro'}`}>{Math.round(v * 100)}</td>
                 ))}
               </tr>
             </tbody>
@@ -920,7 +908,7 @@ export default async function FinanceiroPage({
       <Seccao titulo="Cobrança e risco" sub="Clientes com ficha ativa mas sem pagamento válido hoje, por antiguidade (valor aproximado = último pagamento).">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {aging.map((f) => (
-            <StatCard key={f.faixa} label={f.faixa} cor={PALETA.vermelho} valor={f.clientes} sufixo={`clientes · ${eur(f.valorAproximado)}`} />
+            <StatCard key={f.faixa} label={f.faixa} valor={f.clientes} sufixo={`clientes · ${eur(f.valorAproximado)}`} />
           ))}
         </div>
         <p className="mt-2 text-xs text-muted">Total aproximado por cobrar: {eur(valorEmAtraso)}.</p>
@@ -940,7 +928,7 @@ function Seccao({ titulo, sub, children, acao }: { titulo: string; sub?: string;
   return (
     <section className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">{titulo}</h2>
+        <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{titulo}</h2>
         {acao}
       </div>
       {sub && <Ajuda className="mt-1">{sub}</Ajuda>}
@@ -950,7 +938,7 @@ function Seccao({ titulo, sub, children, acao }: { titulo: string; sub?: string;
 }
 
 function Cartao({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 ${className}`}>{children}</div>
+  return <div className={`rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4 ${className}`}>{children}</div>
 }
 
 function ListaMix({ itens, vazio = 'Sem receita no período.' }: { itens: { nome: string; valor: number; cor: string }[]; vazio?: string }) {
@@ -962,7 +950,7 @@ function ListaMix({ itens, vazio = 'Sem receita no período.' }: { itens: { nome
         {itens
           .filter((x) => x.valor > 0)
           .map((x) => (
-            <div key={x.nome} title={`${x.nome}: ${eur(x.valor)}`} style={{ width: `${(x.valor / total) * 100}%`, background: x.cor }} />
+            <div key={x.nome} title={`${x.nome}: ${eur(x.valor)}`} className="rc-cresce-x first:rounded-l-full last:rounded-r-full" style={{ width: `${(x.valor / total) * 100}%`, background: x.cor }} />
           ))}
       </div>
       {itens.map((x) => (
@@ -971,7 +959,7 @@ function ListaMix({ itens, vazio = 'Sem receita no período.' }: { itens: { nome
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: x.cor }} />
             <span className="truncate">{x.nome}</span>
           </span>
-          <span className="shrink-0 font-mono tabular-nums text-muted">
+          <span className="shrink-0 tabular-nums text-muted">
             {eur(x.valor)} · <span className="text-foreground">{pctSimples(x.valor / total, 1)}</span>
           </span>
         </div>
@@ -988,7 +976,7 @@ function Linha({ label, valor, destaque }: { label: string; valor: string; desta
       }`}
     >
       <span>{label}</span>
-      <span className="font-mono tabular-nums text-foreground">{valor}</span>
+      <span className="font-medium tabular-nums text-foreground">{valor}</span>
     </div>
   )
 }
@@ -1006,13 +994,16 @@ function CelulaSazonal({
 }) {
   const conteudo = (
     <>
-      <span className="absolute inset-0" style={{ background: '#c4a04e', opacity: intensidade != null ? 0.08 + 0.62 * intensidade : 0.03 }} />
+      <span
+        className="absolute inset-0"
+        style={{ background: intensidade != null ? `color-mix(in srgb, var(--serie-1) ${Math.round(8 + 52 * intensidade)}%, transparent)` : 'var(--calha)' }}
+      />
       <span className="relative">{children}</span>
     </>
   )
-  const cls = 'relative flex h-9 items-center justify-center overflow-hidden rounded-md font-mono tabular-nums text-foreground'
+  const cls = 'relative flex h-9 items-center justify-center overflow-hidden rounded-md tabular-nums text-foreground'
   return href ? (
-    <Link href={href} title={titulo} className={`${cls} hover:ring-1 hover:ring-white/30`}>
+    <Link href={href} title={titulo} className={`${cls} hover:ring-1 hover:ring-foreground/20`}>
       {conteudo}
     </Link>
   ) : (

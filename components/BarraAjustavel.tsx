@@ -37,10 +37,13 @@ export default function BarraAjustavel({
   children,
   className = '',
   navClassName = '',
+  indicador,
 }: {
   children: React.ReactNode
   className?: string
   navClassName?: string
+  /** Só na barra à vista (não nas cópias de medir): a pílula que desliza. */
+  indicador?: React.ReactNode
 }) {
   const exteriorRef = useRef<HTMLDivElement>(null)
   // Três cópias escondidas (nunca visíveis, fora do fluxo normal da
@@ -110,6 +113,7 @@ export default function BarraAjustavel({
         style={escala < 1 ? { transform: `scale(${escala})`, transformOrigin: 'center' } : undefined}
       >
         <ModoBarraContext.Provider value={modo}>{children}</ModoBarraContext.Provider>
+        {indicador}
       </nav>
     </div>
   )

@@ -35,7 +35,7 @@ export default function BotaoApagar({
       onClick={apagar}
       disabled={aApagar}
       aria-label={tipo === 'falta' ? 'Apagar a falta' : 'Apagar o documento'}
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted hover:bg-red-50 hover:text-red-600 disabled:opacity-40"
+      className="botao-icone botao-icone-perigo shrink-0 disabled:opacity-40"
     >
       <Trash2 className="h-4 w-4" />
     </button>

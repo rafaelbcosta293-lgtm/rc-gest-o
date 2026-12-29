@@ -45,7 +45,7 @@ export default function ImportarLeadsForm({
 
   return (
     <div className="mt-6 flex flex-col gap-4">
-      <div className="rounded-xl border border-dashed border-black/15 p-6 text-center dark:border-white/15">
+      <div className="rounded-2xl border border-dashed border-border-strong p-6 text-center">
         <input
           ref={inputRef}
           type="file"
@@ -59,7 +59,7 @@ export default function ImportarLeadsForm({
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+          className="botao botao-secundario"
         >
           Escolher ficheiro .csv
         </button>
@@ -71,13 +71,13 @@ export default function ImportarLeadsForm({
       </div>
 
       {erroEnvio && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro">
           {erroEnvio}
         </p>
       )}
 
       {erros.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <div role="status" className="aviso aviso-atencao block">
           {erros.length} {erros.length === 1 ? 'linha ignorada' : 'linhas ignoradas'}:{' '}
           {erros.map((e) => `linha ${e.linha} (${e.mensagem})`).join(', ')}
         </div>
@@ -97,7 +97,7 @@ export default function ImportarLeadsForm({
               </thead>
               <tbody>
                 {leads.slice(0, 20).map((l, i) => (
-                  <tr key={i} className="border-t border-black/5 dark:border-white/5">
+                  <tr key={i} className="linha-lista border-t border-border-subtle">
                     <td className="px-3 py-2 text-foreground">{l.nome}</td>
                     <td className="px-3 py-2 text-muted">{l.telefone ?? '—'}</td>
                     <td className="px-3 py-2 text-muted">{l.origem ?? '—'}</td>
@@ -107,7 +107,7 @@ export default function ImportarLeadsForm({
               </tbody>
             </table>
             {leads.length > 20 && (
-              <p className="border-t border-black/5 px-3 py-2 text-xs text-zinc-500 dark:border-white/5">
+              <p className="border-t border-border-subtle px-3 py-2 text-xs text-muted">
                 … e mais {leads.length - 20}.
               </p>
             )}
@@ -117,7 +117,8 @@ export default function ImportarLeadsForm({
             type="button"
             onClick={confirmar}
             disabled={aEnviar}
-            className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover disabled:cursor-not-allowed disabled:opacity-60"
+            aria-busy={aEnviar}
+            className="botao botao-principal self-start"
           >
             {aEnviar ? 'A importar…' : `Importar ${leads.length} ${leads.length === 1 ? 'lead' : 'leads'}`}
           </button>

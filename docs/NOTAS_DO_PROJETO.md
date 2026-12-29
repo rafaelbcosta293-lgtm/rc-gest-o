@@ -34,6 +34,8 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
 - Primeiro o resultado, depois o resto. Dizer sempre o que não foi testado.
 - Prefere que o trabalho avance em lote e que se mostre o resultado, em vez de
   muitas perguntas pelo meio. Perguntar só o que é mesmo decisão dele.
+- Não lhe enviar imagens (pedido de 28 dez 2026). As imagens de verificação
+  são só para mim; descrever-lhe o que mudou por palavras.
 - Nunca pedir palavras-passe nem chaves no chat.
 - O email dele é privado: não o enviar a serviços externos.
 
@@ -87,6 +89,7 @@ O Rafael pediu para não ler a aplicação toda em cada sessão.
 | Equipa, férias, dias fechados | `docs/notas/equipa.md` | `app/painel/admin/equipa`, `app/painel/admin/ferias` |
 | Aspeto, animações, Visão geral | `docs/notas/aspeto.md` | `app/globals.css`, `app/painel/admin/page.tsx` |
 | SMS e lembretes | `docs/notas/sms.md` | `vercel.json`, `app/api/cron/` |
+| Inventário dos consumíveis | `docs/notas/inventario.md` | `app/painel/coordenacao/inventario`, `lib/data/inventario.ts` |
 | Agentes diários, skills | `docs/notas/agentes-skills.md` | `.claude/skills/` |
 
 ## Aspeto: o essencial (detalhe em `docs/notas/aspeto.md`)
@@ -113,7 +116,7 @@ O Rafael pediu para não ler a aplicação toda em cada sessão.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (84 ficheiros, 699 testes),
+`npx eslint app components lib`, `npx vitest run` (85 ficheiros, 707 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4

@@ -345,11 +345,11 @@ export default async function ClientesPage({
 
   return (
     <JanelaClientes slug={slug}>
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Clientes</h1>
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Clientes</h1>
           <p className="mt-1 text-sm text-muted">
             {estudio.nome} · {clientes.length} {clientes.length === 1 ? 'cliente' : 'clientes'}
           </p>

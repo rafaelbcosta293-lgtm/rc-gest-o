@@ -71,6 +71,8 @@ export default function LeadsKanban({
   const [filtroOrigem, setFiltroOrigem] = useState('')
   const [filtroTemperatura, setFiltroTemperatura] = useState('')
   const [dragOverEstado, setDragOverEstado] = useState<string | null>(null)
+  // O cartão que se está a arrastar "levanta" um pouco.
+  const [aArrastar, setAArrastar] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [, iniciarTransicao] = useTransition()
 
@@ -122,12 +124,13 @@ export default function LeadsKanban({
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Pesquisar nome ou telefone…"
-          className="min-w-[180px] flex-1 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          aria-label="Pesquisar leads"
+          className="campo min-w-[180px] flex-1 basis-56"
         />
         <select
           value={filtroResponsavel}
           onChange={(e) => setFiltroResponsavel(e.target.value)}
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          className="campo w-auto"
         >
           <option value="">Todos os responsáveis</option>
           {pts.map((p) => (
@@ -139,7 +142,7 @@ export default function LeadsKanban({
         <select
           value={filtroOrigem}
           onChange={(e) => setFiltroOrigem(e.target.value)}
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          className="campo w-auto"
         >
           <option value="">Todas as origens</option>
           {origens.map((o) => (
@@ -151,7 +154,7 @@ export default function LeadsKanban({
         <select
           value={filtroTemperatura}
           onChange={(e) => setFiltroTemperatura(e.target.value)}
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          className="campo w-auto"
         >
           <option value="">Todas as temperaturas</option>
           {TEMPERATURAS.map((t) => (
@@ -163,7 +166,7 @@ export default function LeadsKanban({
       </div>
 
       {erro && (
-        <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-3 aviso aviso-erro">
           {erro}
         </p>
       )}
@@ -201,7 +204,7 @@ export default function LeadsKanban({
                 style={{ borderTopColor: cor.tx }}
               >
                 <span className="min-w-0 flex-1 truncate">{nomeCurtoEstado(estado)}</span>
-                <span className="rounded-full bg-foreground/[0.06] px-1.5 font-mono text-[11px] tabular-nums text-muted">{todas.length}</span>
+                <span className="rounded-full bg-foreground/[0.06] px-1.5 text-[11px] font-semibold tabular-nums text-muted">{todas.length}</span>
               </h2>
 
               <div className="flex flex-col gap-1 px-1.5 pb-1.5">
@@ -209,10 +212,10 @@ export default function LeadsKanban({
                   const corContacto = !l.proximo_contacto
                     ? null
                     : l.proximo_contacto < hoje
-                      ? 'text-red-600 dark:text-red-400'
+                      ? 'text-erro'
                       : l.proximo_contacto === hoje
-                        ? 'text-amber-700 dark:text-amber-400'
-                        : 'text-emerald-700 dark:text-emerald-400'
+                        ? 'text-atencao'
+                        : 'text-sucesso'
                   const temp = l.temperatura ?? 'Morna'
                   const canal = canalDaLead(l)
                   return (
@@ -232,8 +235,12 @@ export default function LeadsKanban({
                       onDragStart={(e) => {
                         e.dataTransfer.setData('text/plain', l.id)
                         e.dataTransfer.effectAllowed = 'move'
+                        setAArrastar(l.id)
                       }}
-                      className="flex flex-col gap-0.5 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-left transition-colors hover:border-brand/50 active:cursor-grabbing"
+                      onDragEnd={() => setAArrastar(null)}
+                      className={`rc-surge flex flex-col gap-0.5 rounded-lg border bg-surface px-2 py-1.5 text-left transition-[transform,box-shadow,border-color,opacity] duration-200 hover:border-brand/50 active:cursor-grabbing ${
+                        aArrastar === l.id ? 'scale-[1.02] border-brand/60 opacity-70 shadow-pop' : 'border-border-subtle'
+                      }`}
                     >
                       <span className="flex items-center gap-1.5">
                         <span
@@ -243,7 +250,7 @@ export default function LeadsKanban({
                           title={temp}
                         />
                         <strong className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">{l.nome}</strong>
-                        <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">{diasDesde(l.entrada)}d</span>
+                        <span className="shrink-0 text-[10px] tabular-nums text-muted">{diasDesde(l.entrada)}d</span>
                       </span>
                       <span className="flex items-center gap-1.5 text-[11px] text-muted">
                         {canal && (
@@ -274,7 +281,7 @@ export default function LeadsKanban({
                     + {todas.length - lista.length} na Lista
                   </Link>
                 )}
-                {todas.length === 0 && <p className="px-1 py-2 text-center text-xs text-zinc-400">—</p>}
+                {todas.length === 0 && <p className="px-1 py-2 text-center text-xs text-muted/60">—</p>}
               </div>
             </div>
           )

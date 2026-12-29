@@ -162,7 +162,7 @@ export default async function RetencaoPage({
   const nomePorId = new Map((nomesData ?? []).map((c) => [c.id, c.nome]))
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/clientes`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -170,7 +170,7 @@ export default async function RetencaoPage({
         <ArrowLeft className="h-4 w-4" /> Clientes
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Clientes e retenção</h1>
+      <h1 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Clientes e retenção</h1>
       <p className="mt-1 text-sm text-muted">{estudio.nome}</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -222,10 +222,10 @@ export default async function RetencaoPage({
             <Link
               key={r.id}
               href={`/painel/${slug}/clientes/${r.id}`}
-              className="flex items-center justify-between gap-3 rounded-xl p-3 text-sm hover:bg-brand/[.06]"
+              className="flex items-center justify-between gap-3 rounded-xl p-3 text-sm transition-colors hover:bg-brand/[.06] active:bg-brand/[.1]"
             >
               <span className="flex items-center gap-2 font-medium text-foreground">
-                <AlertTriangle className="h-4 w-4 text-red-500" />
+                <AlertTriangle className="h-4 w-4 text-erro" />
                 {nomePorId.get(r.id) ?? '—'}
               </span>
               <span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ background: PALETA.vermelho.bg, color: PALETA.vermelho.tx }}>
@@ -265,7 +265,7 @@ export default async function RetencaoPage({
                       ) : (
                         <span
                           className="rounded px-1.5 py-0.5 text-xs font-medium"
-                          style={{ background: PALETA.teal.bg, color: PALETA.teal.tx, opacity: 0.4 + 0.6 * v }}
+                          style={{ background: PALETA.verde.bg, color: PALETA.verde.tx, opacity: 0.4 + 0.6 * v }}
                         >
                           {Math.round(v * 100)}%
                         </span>

@@ -51,9 +51,9 @@ export default async function PesquisaPage({
   const semResultados = termo.length >= 2 && clientes.length === 0 && leads.length === 0 && equipa.length === 0
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Pesquisar</h1>
+      <h1 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Pesquisar</h1>
 
       <form className="mt-4">
         <div className="relative">
@@ -64,7 +64,7 @@ export default async function PesquisaPage({
             defaultValue={termo}
             autoFocus
             placeholder="Nome, telefone ou nº de cliente…"
-            className="w-full rounded-xl border-0 bg-white py-3 pr-4 pl-10 text-base outline-none focus:ring-2 focus:ring-brand/60"
+            className="campo h-12 rounded-xl pl-10 text-base"
           />
         </div>
       </form>
@@ -85,7 +85,7 @@ export default async function PesquisaPage({
               <Link
                 key={c.id}
                 href={`/painel/${slug}/clientes/${c.id}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm transition-colors hover:border-black/30"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm transition-colors hover:border-border-strong active:bg-foreground/[.04]"
               >
                 <span className="text-foreground">{c.nome}</span>
                 <span className="text-xs text-muted">{c.telefone ?? c.numero_socio ?? ''}</span>
@@ -103,7 +103,7 @@ export default async function PesquisaPage({
               <Link
                 key={l.id}
                 href={`/painel/${slug}/leads/${l.id}`}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm transition-colors hover:border-black/30"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3 text-sm transition-colors hover:border-border-strong active:bg-foreground/[.04]"
               >
                 <span className="text-foreground">{l.nome}</span>
                 <span className="text-xs text-muted">{l.estado}</span>

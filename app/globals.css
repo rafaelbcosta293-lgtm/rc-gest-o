@@ -1,369 +1,412 @@
 @import "tailwindcss";
 
-/* Dois temas prontos, trocáveis só com a classe "dark" em <html> (ver
-   app/layout.tsx) — não dependem do tema do sistema de quem usa. O
-   variante "dark:" do Tailwind segue esta mesma classe, por isso todas
-   as variantes "dark:" já escritas em cada página (há dezenas) também
-   trocam sozinhas, sem tocar em cada página uma a uma. */
+/* ── Temas (decisão do Rafael, 28 dez 2026) ───────────────────────────
+   · Claro, o de omissão (computadores dos estúdios e telemóveis):
+     "Areia do Deserto" — creme sobre areia, nogueira nos botões
+     principais, terracota como realce. Classe "claro" (e o :root).
+   · Escuro, para quem quiser: "Gala Nogueira" — preto quente, vidro que
+     apanha a luz, ouro champanhe nos botões principais e nogueira no
+     lugar do bordeaux. Classe "contraste" (e "dark", usada em barras e
+     folhas soltas). A escolha é por aparelho: ver lib/tema.ts.
+   Os estados têm cor própria (bom, atenção, erro, informação), com a
+   letra a pelo menos 4,5:1 sobre o cartão e o fundo de cada tema. A
+   antiga "paleta reduzida" (verdes e azuis a cinzento, âmbar a vermelho)
+   acabou nesta data.
+
+   O variante "dark:" do Tailwind vale dentro de "dark" e de "contraste".
+   No escuro tudo é escuro (cartões, campos, barras); só ficam claras as
+   "ilhas" escritas de propósito: "bg-white" e "ilha-clara" (por exemplo,
+   os cartões dourados). Aí as variáveis voltam aos valores claros e as
+   variantes "dark:" não se aplicam. */
 @custom-variant dark {
   &:where(.dark, .dark *) {
     @slot;
   }
-  /* Tema "contraste" (ver mais abaixo): o que assenta diretamente no
-     fundo escuro usa as variantes "dark:"; o que está dentro de uma
-     superfície clara (cartão, campo, barra) fica com as cores claras. */
-  &:where(.contraste, .contraste *):not(
-      :where(
-          .dark,
-          .dark *,
-          .bg-surface,
-          .bg-surface *,
-          .bg-white,
-          .bg-white *,
-          .ilha,
-          .ilha *,
-          .barra,
-          .barra *,
-          input,
-          select,
-          textarea
-        )
-    ) {
+  &:where(.contraste, .contraste *):not(:where(.dark, .dark *, .bg-white, .bg-white *, .ilha-clara, .ilha-clara *)) {
     @slot;
   }
 }
 
-:root {
-  /* "Vidro" — fundo claro e quente, cartões em vidro esmerilado
-     (translúcidos, para usar com backdrop-blur), sombras suaves e
-     difusas — mais "produto premium" do que "painel técnico". */
-  --background: #f5f3ef;
-  --foreground: #18181b;
-  /* Opaco — a translucidez do "vidro" fica só nas barras fixas, que a
-     aplicam no próprio uso (bg-surface/80 + backdrop-blur-xl), não aqui;
-     um cartão/lista/modal normal precisa de contraste sólido para texto
-     denso ser legível. */
-  --surface: #ffffff;
-  --muted: #6b7280;
+/* ── Claro · Areia do Deserto ─────────────────────────────────────────
+   Também no :root (a entrada e os menus abertos num portal, fora da
+   classe do tema) e nas ilhas claras do tema escuro.
+   Contrastes medidos (letra sobre cartão #FFFCF6 / fundo #EDE3D1):
+   texto 15:1 / 13:1, secundário 7,2:1 / 5,8:1, dourado escuro 6,4:1 /
+   5,2:1. "--fraco" só para ícones e setas, nunca para letra. */
+:root,
+.claro,
+.contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) {
+  --background: #ede3d1;
+  --foreground: #2a1c12;
+  --surface: #fffcf6;
+  --muted: #6a5140;
+  --fraco: #a08a74;
 
-  /* Dourado do logótipo RC Private Fitness Studio — a cor de ação
-     principal (botões, foco), constante seja qual for o resto do tema. */
+  /* Dourado do logótipo: seleção, foco, pílula do módulo, hoje. */
   --brand: #d9b96a;
   --brand-strong: #bfa35d;
-  --brand-ring: rgba(217, 185, 106, 0.45);
+  --brand-ring: rgba(176, 133, 36, 0.4);
+  /* Anel de foco: nogueira, ≥ 3:1 sobre o creme e a areia. */
+  --anel-foco: rgb(142 81 36 / 0.7);
 
-  /* (Paleta reduzida: o acento deixou de ser ciano e passou a um tom do
-     dourado da marca — os valores abaixo já são dourados.)
-     Acento "tech" — para a camada analítica (gráficos,
-     indicadores ao vivo, tendências) e para o brilho das pílulas/barras
-     ativas — nunca compete com o dourado como cor de ação, só acompanha
-     dados, performance e navegação. Mais escuro que o "glow" para ter
-     contraste em fundo claro. */
-  --accent: #806421;
+  /* Letra dourada (ligações, variações, rótulo ativo). */
+  --accent: #75591c;
   --accent-glow: #c4a04e;
   --accent-soft: rgba(217, 185, 106, 0.2);
-  --accent-ring: rgba(217, 185, 106, 0.5);
+  --accent-ring: rgba(176, 133, 36, 0.45);
 
-  /* Sombras em várias camadas (contacto + médio + ambiente), suaves e
-     difusas — o relevo aqui vem do desfoque/vidro dos cartões, não de
-     sombras marcadas como no tema escuro. */
+  /* Botão principal: nogueira com letra creme (12:1). */
+  --primario: linear-gradient(180deg, #5a3a24, #3f2716);
+  --primario-texto: #f8eedd;
+  --primario-sombra: inset 0 1px 0 rgb(255 220 180 / 0.22), 0 1px 2px rgb(63 39 22 / 0.3), 0 6px 14px -6px rgb(63 39 22 / 0.55);
+  --primario-sombra-alta: inset 0 1px 0 rgb(255 220 180 / 0.26), 0 2px 4px rgb(63 39 22 / 0.3), 0 10px 22px -8px rgb(63 39 22 / 0.6);
+  --primario-sombra-baixa: inset 0 1px 0 rgb(255 220 180 / 0.16), 0 1px 1px rgb(63 39 22 / 0.3);
+  --primario-hover: brightness(1.14);
+
+  /* Realce (filtro ligado, Pilates, feriado, dia fechado): terracota. */
+  --realce: #c4552b;
+  --realce-texto: #a6421c;
+  --realce-fundo: rgba(196, 85, 43, 0.12);
+  --realce-borda: rgba(196, 85, 43, 0.28);
+
+  /* Estados: letra (≥ 4,5:1 no fundo e no cartão), fundo, borda e
+     "cheio" (ponto, círculo do ícone). */
+  --sucesso: #2e6b3f;
+  --sucesso-fundo: #e4f1e6;
+  --sucesso-borda: #c4e2cb;
+  --sucesso-cheio: #3b7f4e;
+  --atencao: #8e5806;
+  --atencao-fundo: #f8ebd3;
+  --atencao-borda: #f0d5a3;
+  --atencao-cheio: #c07a10;
+  --erro: #9c2640;
+  --erro-fundo: #f9e3e6;
+  --erro-borda: #f1c4cb;
+  --erro-cheio: #b8344c;
+  --info: #255887;
+  --info-fundo: #e1edf3;
+  --info-borda: #c1d8e6;
+  --info-cheio: #2f6dae;
+  /* Nogueira e areia (o "castanho nogueira e bege" pedido). */
+  --nogueira: #6b4423;
+  --nogueira-fundo: #f1e7dc;
+  --areia: #efe6d6;
+  --areia-forte: #d9c7a6;
+  --superficie-tinta: #f6eedf;
+  /* Famílias da PALETA (lib/data/constantes.ts) sem estado próprio. */
+  --pal-teal: #1d6a66;
+  --pal-teal-fundo: #e0f0ee;
+  --pal-laranja: #93391a;
+  --pal-laranja-fundo: #f6e3da;
+  --pal-neutro-fundo: #f0ebe3;
+
+  /* Materiais dos cartões (classe "cartao" e os bg-surface com sombra). */
+  --cartao-fundo: linear-gradient(180deg, rgb(255 253 248 / 0.9), rgb(255 250 241 / 0.78));
+  --cartao-borda: rgb(255 255 255 / 0.9);
+  --cartao-reflexo: linear-gradient(120deg, rgb(255 255 255 / 0.5), transparent 35%);
+  --aresta: rgb(255 255 255 / 0.85);
+
+  /* Controlo segmentado: calha de areia, pastilha branca. */
+  --seg-calha: rgb(90 60 35 / 0.08);
+  --seg-calha-sombra: inset 0 1px 2px rgb(90 60 35 / 0.08);
+  --seg-ativo: #ffffff;
+  --seg-ativo-texto: #2a1c12;
+  --seg-ativo-sombra: 0 1px 2px rgb(90 60 30 / 0.12), 0 3px 8px -2px rgb(90 60 30 / 0.18);
+
+  /* Campos de escrever. */
+  --campo-fundo: #ffffff;
+  --campo-borda: rgb(110 78 48 / 0.2);
+  --campo-borda-forte: rgb(110 78 48 / 0.34);
+  --campo-foco: #8e5124;
+  --campo-anel: rgb(176 133 36 / 0.3);
+  /* Botão secundário: vidro claro com contorno fino. */
+  --botao2: rgb(255 255 255 / 0.7);
+  --botao2-borda: rgb(110 78 48 / 0.14);
+  --botao2-sombra: inset 0 1px 0 #fff, 0 1px 1px rgb(90 60 30 / 0.06);
+
+  /* Gráficos: paleta "RC Luxo" (auditoria da Administração, 28 dez
+     2026). Ordem fixa, a cor segue a entidade. Fátima = 1, Leiria = 3. */
+  --serie-1: #b08524;
+  --serie-2: #2d6cc0;
+  --serie-3: #8e5124;
+  --serie-4: #13896b;
+  --serie-5: #d0592b;
+  --serie-6: #8659c4;
+  --neutro-grafico: #8f857a;
+  --seq-1: #f6ecd0;
+  --seq-2: #e4c97f;
+  --seq-3: #c4a04e;
+  --seq-4: #9a7a2c;
+  --seq-5: #6e5414;
+  --calha: #efe6d6;
+
   --shadow-card-value:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 1px 1px rgba(24, 24, 27, 0.04),
-    0 10px 20px -8px rgba(24, 24, 27, 0.1),
-    0 32px 64px -20px rgba(24, 24, 27, 0.16);
+    0 0 0 1px rgba(110, 78, 48, 0.07),
+    0 1px 2px rgba(90, 60, 30, 0.06),
+    0 14px 30px -18px rgba(90, 60, 30, 0.35);
   --shadow-card-hover-value:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 2px 2px rgba(24, 24, 27, 0.05),
-    0 16px 28px -10px rgba(24, 24, 27, 0.14),
-    0 40px 80px -20px rgba(24, 24, 27, 0.22);
-  --shadow-pop-value:
-    0 1px 0 rgba(255, 255, 255, 0.6) inset,
-    0 1px 1px rgba(24, 24, 27, 0.05),
-    0 8px 16px -6px rgba(24, 24, 27, 0.12);
+    0 0 0 1px rgba(110, 78, 48, 0.09),
+    0 2px 4px rgba(90, 60, 30, 0.07),
+    0 18px 36px -18px rgba(90, 60, 30, 0.42);
+  --shadow-pop-value: 0 1px 2px rgba(90, 60, 30, 0.08), 0 8px 20px -10px rgba(90, 60, 30, 0.28);
   --shadow-glow-value:
-    0 0 0 1px rgba(217, 185, 106, 0.14),
-    0 2px 8px -2px rgba(217, 185, 106, 0.22),
-    0 14px 32px -8px rgba(217, 185, 106, 0.3);
-  /* A mesma pílula "pop", mas com um brilho dourado por cima — para os
-     estados ativos da navegação principal (Admin/Coordenação), que usam
-     a cor da marca em vez do acento ciano dos dados. */
+    0 0 0 1px rgba(217, 185, 106, 0.2),
+    0 2px 8px -2px rgba(217, 185, 106, 0.28),
+    0 14px 32px -8px rgba(217, 185, 106, 0.32);
   --shadow-glow-brand-value:
     var(--shadow-pop-value),
     0 0 0 1px rgba(217, 185, 106, 0.3),
     0 6px 18px -4px rgba(217, 185, 106, 0.4);
-  /* Para elementos que "flutuam" por cima de conteúdo (barras de menu
-     fixas) — menos espalhada que shadow-card, mais definida mesmo
-     colada ao que está por baixo. */
-  --shadow-deep-value:
-    0 1px 0 rgba(255, 255, 255, 0.5) inset,
-    0 1px 3px rgba(24, 24, 27, 0.06),
-    0 10px 22px -8px rgba(24, 24, 27, 0.14);
+  --shadow-deep-value: 0 1px 0 rgba(92, 74, 40, 0.06);
 
-  --border-subtle: rgba(24, 24, 27, 0.1);
-  --border-strong: rgba(24, 24, 27, 0.18);
+  --border-subtle: rgba(74, 47, 29, 0.11);
+  --border-strong: rgba(74, 47, 29, 0.22);
 
-  /* Dois brilhos ambiente pastel (dourado + ciano) em cantos opostos,
-     por detrás do vidro dos cartões — em vez de um fundo plano. */
+  /* Luz de fim de tarde: branco em cima à esquerda, terracota à
+     direita, ouro em baixo. */
   --bg-glow:
-    radial-gradient(ellipse 1000px 480px at 12% -8%, rgba(217, 185, 106, 0.14), transparent 60%),
-    radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(217, 185, 106, 0.1), transparent 60%);
+    radial-gradient(1000px 560px at -5% -20%, rgba(255, 255, 255, 0.9), transparent 62%),
+    radial-gradient(820px 500px at 105% -10%, rgba(214, 128, 80, 0.22), transparent 60%),
+    radial-gradient(1000px 640px at 45% 120%, rgba(217, 185, 106, 0.34), transparent 62%);
 }
 
-/* "Tech" — fundo escuro fixo tipo "centro de comando", vidro esmerilado
-   por cima (nas barras fixas, que já usam fundo translúcido + desfoque),
-   brilhos ciano/dourado mais intensos, sombras marcadas em várias
-   camadas. A classe "dark" pode ir em <html> (app toda) ou só num
-   contentor específico (ex: app/painel/admin/layout.tsx) — as variáveis
-   herdam para dentro desse contentor sem afetar o resto da app. */
+/* ── Escuro · Gala Nogueira ───────────────────────────────────────────
+   Contrastes medidos (sobre o cartão #1C1814 / fundo #060504): texto
+   15,8:1, secundário 8,2:1 / 9,4:1, estados entre 9,3 e 11,7:1.
+   "--fraco" (3,8:1) só para ícones. */
+.contraste,
 .dark {
-  --background: #0b0a09;
-  --foreground: #f4f4f5;
-  --surface: #18181b;
-  --muted: #9ca3af;
+  --background: #060504;
+  --foreground: #f8f2e6;
+  /* Opaco: menus, janelas e listas por cima de outras coisas têm de se
+     ler. Os cartões ganham o vidro por cima (ver "cartao"). */
+  --surface: #1c1814;
+  --muted: #bdae9c;
+  --fraco: #7e7264;
 
-  --accent: #d9b96a;
-  --accent-glow: #e4c97f;
-  --accent-soft: rgba(217, 185, 106, 0.16);
-  --accent-ring: rgba(217, 185, 106, 0.5);
+  --brand: #d9b96a;
+  --brand-strong: #c4a04e;
+  --brand-ring: rgba(217, 185, 106, 0.4);
+  --anel-foco: rgb(230 203 134 / 0.75);
 
-  --shadow-card-value:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 10px 24px -8px rgba(0, 0, 0, 0.5),
-    0 32px 64px -16px rgba(0, 0, 0, 0.65);
-  --shadow-card-hover-value:
-    0 1px 0 rgba(255, 255, 255, 0.09) inset,
-    0 2px 4px rgba(0, 0, 0, 0.45),
-    0 18px 32px -8px rgba(0, 0, 0, 0.6),
-    0 44px 88px -18px rgba(0, 0, 0, 0.75);
-  --shadow-pop-value:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 8px 20px -6px rgba(0, 0, 0, 0.55);
+  --accent: #e6cb86;
+  --accent-glow: #e6cb86;
+  --accent-soft: rgba(217, 185, 106, 0.14);
+  --accent-ring: rgba(217, 185, 106, 0.45);
+
+  /* Botão principal: ouro champanhe em três tons, letra quase preta. */
+  --primario: linear-gradient(180deg, #f4e2ae 0%, #d9b96a 52%, #b9943f 100%);
+  --primario-texto: #17100a;
+  --primario-sombra: inset 0 1px 0 rgb(255 255 255 / 0.65), inset 0 -1px 0 rgb(120 80 20 / 0.35), 0 8px 22px -8px rgb(217 185 106 / 0.55);
+  --primario-sombra-alta: inset 0 1px 0 rgb(255 255 255 / 0.65), inset 0 -1px 0 rgb(120 80 20 / 0.35), 0 10px 26px -8px rgb(217 185 106 / 0.7);
+  --primario-sombra-baixa: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 0 rgb(120 80 20 / 0.35);
+  --primario-hover: brightness(0.94);
+
+  /* Realce: ouro champanhe sobre nogueira. */
+  --realce: #e6cb86;
+  --realce-texto: #eed79e;
+  --realce-fundo: rgba(142, 81, 36, 0.22);
+  --realce-borda: rgba(217, 185, 106, 0.34);
+
+  --sucesso: #7fe0b8;
+  --sucesso-fundo: rgba(92, 211, 162, 0.12);
+  --sucesso-borda: rgba(92, 211, 162, 0.3);
+  --sucesso-cheio: #5cd3a2;
+  --atencao: #f6cd82;
+  --atencao-fundo: rgba(242, 190, 99, 0.12);
+  --atencao-borda: rgba(242, 190, 99, 0.3);
+  --atencao-cheio: #f2be63;
+  --erro: #ffaa9b;
+  --erro-fundo: rgba(255, 142, 122, 0.12);
+  --erro-borda: rgba(255, 142, 122, 0.3);
+  --erro-cheio: #ff8e7a;
+  --info: #8fc3e0;
+  --info-fundo: rgba(95, 163, 208, 0.14);
+  --info-borda: rgba(95, 163, 208, 0.3);
+  --info-cheio: #5fa3d0;
+  --nogueira: #d9bfa0;
+  --nogueira-fundo: rgba(142, 81, 36, 0.24);
+  --areia: rgb(255 236 210 / 0.07);
+  --areia-forte: rgb(232 200 150 / 0.22);
+  --superficie-tinta: rgb(255 236 210 / 0.07);
+  --pal-teal: #8cd3d0;
+  --pal-teal-fundo: rgba(47, 176, 160, 0.14);
+  --pal-laranja: #f2a27e;
+  --pal-laranja-fundo: rgba(234, 115, 71, 0.14);
+  --pal-neutro-fundo: rgb(255 236 210 / 0.08);
+
+  --cartao-fundo: linear-gradient(160deg, rgb(255 236 210 / 0.1), rgb(142 81 36 / 0.07) 48%, rgb(255 236 210 / 0.05));
+  --cartao-borda: rgb(232 200 150 / 0.15);
+  --cartao-reflexo: radial-gradient(140px 60px at 18% 0%, rgb(255 255 255 / 0.1), transparent 70%);
+  --aresta: rgb(255 255 255 / 0.2);
+
+  --seg-calha: rgb(0 0 0 / 0.38);
+  --seg-calha-sombra: inset 0 1px 2px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  --seg-ativo: linear-gradient(180deg, #8e5a33, #6b4423);
+  --seg-ativo-texto: #fff4e2;
+  --seg-ativo-sombra: inset 0 1px 0 rgb(255 220 170 / 0.35), 0 4px 10px -2px rgb(0 0 0 / 0.6);
+
+  --campo-fundo: rgb(0 0 0 / 0.35);
+  --campo-borda: rgb(255 236 210 / 0.14);
+  --campo-borda-forte: rgb(255 236 210 / 0.28);
+  --campo-foco: #d9b96a;
+  --campo-anel: rgb(217 185 106 / 0.28);
+  --botao2: rgb(255 236 210 / 0.07);
+  --botao2-borda: rgb(255 236 210 / 0.13);
+  --botao2-sombra: inset 0 1px 0 rgb(255 255 255 / 0.1);
+
+  /* Validada para fundo escuro; a nogueira desce a #A0582A para se
+     distinguir do ouro (ΔE 15, também para daltónicos). */
+  --serie-1: #b89040;
+  --serie-2: #4e8fe6;
+  --serie-3: #a0582a;
+  --serie-4: #2fb08c;
+  --serie-5: #ea7347;
+  --serie-6: #a684e6;
+  --neutro-grafico: #7e7264;
+  --seq-1: #3a2e14;
+  --seq-2: #6e5414;
+  --seq-3: #9a7a2c;
+  --seq-4: #c4a04e;
+  --seq-5: #e4c97f;
+  --calha: rgb(255 236 210 / 0.08);
+
+  --shadow-card-value: inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 24px 44px -24px rgba(0, 0, 0, 0.95);
+  --shadow-card-hover-value: inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 28px 52px -22px rgba(0, 0, 0, 1);
+  --shadow-pop-value: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 20px -6px rgba(0, 0, 0, 0.6);
   --shadow-glow-value:
     0 0 0 1px rgba(217, 185, 106, 0.26),
     0 2px 10px -2px rgba(217, 185, 106, 0.4),
-    0 16px 40px -6px rgba(217, 185, 106, 0.6);
+    0 16px 40px -6px rgba(217, 185, 106, 0.5);
   --shadow-glow-brand-value:
     var(--shadow-pop-value),
     0 0 0 1px rgba(217, 185, 106, 0.35),
-    0 6px 20px -4px rgba(217, 185, 106, 0.6);
-  --shadow-deep-value:
-    0 1px 0 rgba(255, 255, 255, 0.05) inset,
-    0 1px 3px rgba(0, 0, 0, 0.45),
-    0 12px 28px -8px rgba(0, 0, 0, 0.55);
-
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.22);
-
-  --bg-glow:
-    radial-gradient(ellipse 1000px 480px at 12% -8%, rgba(217, 185, 106, 0.12), transparent 60%),
-    radial-gradient(ellipse 1200px 560px at 88% 4%, rgba(217, 185, 106, 0.09), transparent 60%);
-}
-
-/* "Contraste" — o tema dos estúdios. Fundo quase preto para tudo o que é
-   só para ler; tudo aquilo em que se toca ou se escreve (cartões, linhas,
-   campos, botões, a Agenda) é uma superfície clara por cima. Assim o olho
-   vai direto ao que se pode fazer.
-
-   Funciona em dois níveis de variáveis:
-   · no contentor ".contraste": as cores de quem assenta no fundo escuro;
-   · em cada superfície clara ("ilha": bg-surface, bg-white, .ilha, .barra,
-     campos): as mesmas variáveis voltam aos valores claros, para tudo o
-     que está lá dentro — nenhuma página precisa de saber em que nível
-     está, usa sempre text-foreground / text-muted / border-*.
-   Paleta: branco, preto e dourado; o vermelho fica só para os alertas
-   (ver a redefinição das famílias de cor no @theme, mais abaixo). */
-.contraste {
-  --background: #0f0e0c;
-  --foreground: #f5f5f4;
-  --surface: #ffffff;
-  --muted: #a8a8a8;
-
-  /* O acento (era ciano) passa a ser o dourado da marca. */
-  --accent: #d9b96a;
-  --accent-glow: #e4c97f;
-  --accent-soft: rgba(217, 185, 106, 0.16);
-  --accent-ring: rgba(217, 185, 106, 0.5);
-  --shadow-glow-value: 0 0 0 1px rgba(217, 185, 106, 0.3), 0 6px 18px -4px rgba(217, 185, 106, 0.35);
-
-  --border-subtle: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.3);
-
-  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 28px -10px rgba(0, 0, 0, 0.7);
-  --shadow-card-hover-value: 0 2px 4px rgba(0, 0, 0, 0.55), 0 18px 36px -10px rgba(0, 0, 0, 0.8);
-  --shadow-pop-value: 0 1px 2px rgba(0, 0, 0, 0.45), 0 8px 18px -8px rgba(0, 0, 0, 0.65);
+    0 6px 20px -4px rgba(217, 185, 106, 0.55);
   --shadow-deep-value: 0 1px 3px rgba(0, 0, 0, 0.5), 0 12px 28px -8px rgba(0, 0, 0, 0.6);
 
-  --bg-glow: radial-gradient(ellipse 1100px 520px at 10% -10%, rgba(217, 185, 106, 0.07), transparent 60%);
+  --border-subtle: rgba(255, 236, 210, 0.11);
+  --border-strong: rgba(255, 236, 210, 0.22);
 
-  /* No fundo escuro, os vermelhos claros (200–400, usados na letra dos
-     alertas) liam-se a cor-de-rosa: aqui são vermelho vivo. Dentro das
-     superfícies claras voltam aos valores normais (ver mais abaixo). */
-  --color-red-200: #ff8f92;
-  --color-red-300: #ff5f63;
-  --color-red-400: #ff4a50;
-  --color-rose-200: #ff8f92;
-  --color-rose-300: #ff5f63;
-  --color-rose-400: #ff4a50;
-  --color-pink-200: #ff8f92;
-  --color-pink-300: #ff5f63;
-  --color-pink-400: #ff4a50;
-  --color-amber-200: #ff8f92;
-  --color-amber-300: #ff5f63;
-  --color-amber-400: #ff4a50;
-  --color-orange-200: #ff8f92;
-  --color-orange-300: #ff5f63;
-  --color-orange-400: #ff4a50;
-  --color-yellow-200: #ff8f92;
-  --color-yellow-300: #ff5f63;
-  --color-yellow-400: #ff4a50;
+  /* Brilhos: nogueira em cima à esquerda e em baixo, ouro à direita. */
+  --bg-glow:
+    radial-gradient(760px 520px at 4% -12%, rgba(142, 81, 36, 0.5), transparent 62%),
+    radial-gradient(820px 520px at 96% -14%, rgba(217, 185, 106, 0.2), transparent 60%),
+    radial-gradient(1100px 700px at 50% 125%, rgba(107, 68, 35, 0.3), transparent 62%);
 
+  /* No escuro, os tons claros (200–400) de cada família, usados na letra
+     com "dark:text-…", ficam vivos (os mesmos dos estados acima). Nas
+     ilhas claras voltam aos da escala (ver mais abaixo). */
+  --color-emerald-200: #a8ecd0;
+  --color-emerald-300: #7fe0b8;
+  --color-emerald-400: #5cd3a2;
+  --color-green-200: #a8ecd0;
+  --color-green-300: #7fe0b8;
+  --color-green-400: #5cd3a2;
+  --color-teal-200: #a8ecd0;
+  --color-teal-300: #7fe0b8;
+  --color-teal-400: #5cd3a2;
+  --color-amber-200: #f9dca6;
+  --color-amber-300: #f6cd82;
+  --color-amber-400: #f2be63;
+  --color-yellow-200: #f9dca6;
+  --color-yellow-300: #f6cd82;
+  --color-yellow-400: #f2be63;
+  --color-red-200: #ffc6bc;
+  --color-red-300: #ffaa9b;
+  --color-red-400: #ff8e7a;
+  --color-rose-200: #ffc6bc;
+  --color-rose-300: #ffaa9b;
+  --color-rose-400: #ff8e7a;
+  --color-pink-200: #ffc6bc;
+  --color-pink-300: #ffaa9b;
+  --color-pink-400: #ff8e7a;
+}
+.contraste {
   background: var(--bg-glow), var(--background);
   background-attachment: fixed;
   color: var(--foreground);
 }
 /* O fundo por trás do contentor (quando se puxa a página além do fim). */
 body:has(.contraste) {
-  background: #0f0e0c;
+  background: #060504;
 }
-
-/* ── Tema claro (o de omissão) ─────────────────────────────────────
-   Como as apps do iPhone/iPad em modo claro: fundo cinzento muito claro,
-   caixas brancas, letra quase preta e o dourado só como cor de destaque.
-   Mais leve para usar o dia inteiro do que o fundo preto. As páginas já
-   estão escritas com as cores claras e as variantes "dark:" — aqui só se
-   acertam as cores de base. A barra de cima continua escura (é a casa do
-   logótipo). Escolhe-se por aparelho: ver lib/tema.ts. */
 .claro {
-  --background: #f2f2f7;
-  --foreground: #1c1c1e;
-  --surface: #ffffff;
-  /* 5,3:1 sobre o fundo da página e 5,9:1 sobre branco (mínimo: 4,5:1). */
-  --muted: #636368;
-
-  --border-subtle: rgba(60, 60, 67, 0.13);
-  --border-strong: rgba(60, 60, 67, 0.3);
-
-  --shadow-card-value: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -14px rgba(0, 0, 0, 0.14);
-  --shadow-card-hover-value: 0 2px 4px rgba(0, 0, 0, 0.05), 0 14px 30px -14px rgba(0, 0, 0, 0.2);
-  --shadow-pop-value: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 16px -8px rgba(0, 0, 0, 0.16);
-  --shadow-deep-value: 0 1px 3px rgba(0, 0, 0, 0.06), 0 10px 24px -10px rgba(0, 0, 0, 0.18);
-
-  --bg-glow: none;
-
-  background: var(--background);
+  background: var(--bg-glow), var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
 }
 body:has(.claro) {
-  background: #eeeae2;
+  background: #ede3d1;
 }
-
-/* ── Aspeto "clean" do tema claro (pedido do Rafael, 25 dez 2026, com
-   exemplos de um painel creme e dourado) ─────────────────────────────
-   Fundo creme quente com um brilho dourado suave no canto, cartões quase
-   brancos com cantos mais redondos e sombras quase invisíveis, linhas
-   finas e quentes, e a barra de cima clara com o logótipo preto. As cores
-   da marca e a letra ficam iguais; o tema escuro não muda. */
-.claro {
-  --background: #eeeae2;
-  --surface: #fbfaf7;
-  /* 5,6:1 sobre o fundo creme e 6,4:1 sobre os cartões. */
-  --muted: #5c5953;
-  --border-subtle: rgba(92, 74, 40, 0.1);
-  --border-strong: rgba(92, 74, 40, 0.24);
-
-  --shadow-card-value: 0 1px 1px rgba(70, 52, 20, 0.03), 0 12px 32px -20px rgba(70, 52, 20, 0.2);
-  --shadow-card-hover-value: 0 2px 3px rgba(70, 52, 20, 0.04), 0 18px 38px -20px rgba(70, 52, 20, 0.26);
-  --shadow-pop-value: 0 1px 2px rgba(70, 52, 20, 0.05), 0 8px 20px -10px rgba(70, 52, 20, 0.18);
-  --shadow-deep-value: 0 1px 0 rgba(92, 74, 40, 0.06);
-
-  --bg-glow:
-    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(236, 205, 118, 0.42), transparent 70%),
-    radial-gradient(ellipse 50% 40% at 0% 0%, rgba(255, 255, 255, 0.75), transparent 70%);
-
-  background: var(--bg-glow), var(--background);
-  background-attachment: fixed;
-}
-/* Cartões e caixas grandes: cantos mais redondos, como nos exemplos. */
-.claro .rounded-2xl {
-  border-radius: 1.375rem;
-}
-.claro .rounded-3xl {
-  border-radius: 1.75rem;
-}
-/* Barra de cima clara: vidro creme, só uma linha fina por baixo. */
-.cabecalho-claro.tema-proprio[class*='backdrop-blur'] {
-  background: color-mix(in srgb, #fbfaf7 70%, transparent);
-}
-/* Na barra clara o dourado como letra lê-se mal: o separador ativo da
-   Administração passa a pílula escura (como "Overview" nos exemplos). */
-.cabecalho-claro .text-brand {
+/* Ilhas claras dentro do escuro: letra escura e a escala normal. */
+.contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) {
   color: var(--foreground);
+  --color-emerald-200: #c4e2cb;
+  --color-emerald-300: #8dd0a3;
+  --color-emerald-400: #5dbe7e;
+  --color-green-200: #c4e2cb;
+  --color-green-300: #8dd0a3;
+  --color-green-400: #5dbe7e;
+  --color-teal-200: #c4e2cb;
+  --color-teal-300: #8dd0a3;
+  --color-teal-400: #5dbe7e;
+  --color-amber-200: #f0d5a3;
+  --color-amber-300: #f3c273;
+  --color-amber-400: #ebaa45;
+  --color-yellow-200: #f0d5a3;
+  --color-yellow-300: #f3c273;
+  --color-yellow-400: #ebaa45;
+  --color-red-200: #f1c4cb;
+  --color-red-300: #f4a0aa;
+  --color-red-400: #e8707f;
+  --color-rose-200: #f1c4cb;
+  --color-rose-300: #f4a0aa;
+  --color-rose-400: #e8707f;
+  --color-pink-200: #f1c4cb;
+  --color-pink-300: #f4a0aa;
+  --color-pink-400: #e8707f;
 }
-.cabecalho-claro .bg-brand\/20 {
-  background-color: #1c1c1e;
-  color: #fbfaf7;
-}
-
-.contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {
-  --background: #f1f1f2;
-  --foreground: #18181b;
-  --muted: #5f5f66;
-
-  --accent: #806421;
-  --accent-glow: #c4a04e;
-  --accent-soft: rgba(217, 185, 106, 0.22);
-  --accent-ring: rgba(217, 185, 106, 0.55);
-
-  --border-subtle: rgba(24, 24, 27, 0.15);
-  --border-strong: rgba(24, 24, 27, 0.32);
-
-  --color-red-200: #ffc9c9;
-  --color-red-300: #ffa2a2;
-  --color-red-400: #ff6467;
-  --color-rose-200: #ffc9c9;
-  --color-rose-300: #ffa2a2;
-  --color-rose-400: #ff6467;
-  --color-pink-200: #ffc9c9;
-  --color-pink-300: #ffa2a2;
-  --color-pink-400: #ff6467;
-  --color-amber-200: #ffc9c9;
-  --color-amber-300: #ffa2a2;
-  --color-amber-400: #ff6467;
-  --color-orange-200: #ffc9c9;
-  --color-orange-300: #ffa2a2;
-  --color-orange-400: #ff6467;
-  --color-yellow-200: #ffc9c9;
-  --color-yellow-300: #ffa2a2;
-  --color-yellow-400: #ff6467;
-
-  --shadow-card-value: 0 1px 1px rgba(24, 24, 27, 0.05), 0 8px 18px -8px rgba(24, 24, 27, 0.14);
-  --shadow-card-hover-value: 0 2px 2px rgba(24, 24, 27, 0.06), 0 14px 26px -10px rgba(24, 24, 27, 0.2);
-  --shadow-pop-value: 0 1px 1px rgba(24, 24, 27, 0.06), 0 6px 14px -6px rgba(24, 24, 27, 0.16);
-  --shadow-deep-value: 0 1px 3px rgba(24, 24, 27, 0.07), 0 10px 22px -8px rgba(24, 24, 27, 0.16);
-
-  color: var(--foreground);
-}
-/* Dentro de uma superfície clara, as superfícies de dentro são brancas. */
-.contraste :where(.bg-surface, .bg-white, .ilha, .barra):not(:where(.dark, .dark *)) * {
+/* Dentro de uma ilha clara, as superfícies de dentro são brancas. */
+.contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) * {
   --surface: #ffffff;
 }
-/* Um botão claro pousado no fundo escuro não pode ficar transparente ao
-   passar por cima (ou depois de um toque, no tablet): escurece um pouco a
-   própria superfície, em vez do "hover:bg-…/[.08]" de cada botão, que
-   deixava a letra escura sobre o preto. */
-.contraste
-  :where(.bg-surface, .bg-white, .ilha):where(a, button, summary, label, [role='button']):not(:where(.dark, .dark *)):hover {
-  background-color: color-mix(in oklab, var(--surface) 88%, var(--foreground));
+
+/* Cartões e caixas grandes: os mesmos cantos nos dois temas (antes só o
+   claro os arredondava mais, e os cartões mudavam de forma ao trocar). */
+.rounded-2xl {
+  border-radius: 1.375rem;
+}
+.rounded-3xl {
+  border-radius: 1.75rem;
+}
+/* Barra de cima clara: vidro creme, só uma linha fina por baixo (com os
+   valores do vidro claro: ver "Liquid Glass" no fim). */
+.cabecalho-claro.tema-proprio[class*='backdrop-blur'] {
+  background: var(--vidro-brilho), var(--vidro);
+}
+/* Na barra clara o dourado como letra lê-se mal: a letra dourada passa
+   a nogueira e o separador ativo da Administração a pílula de areia com
+   letra nogueira (como no telemóvel e nos estúdios, não preta). */
+.cabecalho-claro .text-brand {
+  color: var(--nogueira);
+}
+.cabecalho-claro .bg-brand\/20 {
+  background-color: var(--areia-forte);
+  color: var(--nogueira);
 }
 
-/* Campos: brancos, de letra escura, com os controlos do browser (datas,
-   setas) em tons claros. Fica na camada de base para as classes de cada
-   campo (fundos de aviso, células de tabela) continuarem a ganhar. */
+/* Uma superfície em que se toca, pousada no fundo escuro: ao passar por
+   cima clareia um pouco a própria superfície, em vez do
+   "hover:bg-…/[.08]" de cada botão. */
+.contraste :where(.bg-surface, .ilha):where(a, button, summary, label, [role='button']):not(:where(.dark, .dark *)):hover {
+  background-color: color-mix(in oklab, var(--surface) 90%, var(--foreground));
+}
+
+/* Campos sem fundo próprio: o do tema (branco no claro, vidro escuro no
+   escuro), com os controlos do browser (datas, setas) a condizer. Na
+   camada de base, para as classes de cada campo continuarem a ganhar. */
 @layer base {
-  :where(.contraste, .claro)
+  :where(.claro, .contraste :where(.bg-white, .ilha-clara))
     :where(
       input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']),
       select,
@@ -371,6 +414,19 @@ body:has(.claro) {
     ):not(:where(.dark, .dark *)) {
     background-color: #ffffff;
     color-scheme: light;
+  }
+  :where(.contraste, .dark)
+    :where(
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']),
+      select,
+      textarea
+    ):not(:where(.bg-white, .bg-white *, .ilha-clara, .ilha-clara *)) {
+    background-color: var(--campo-fundo);
+    color-scheme: dark;
+  }
+  :where(.contraste, .dark) select:not(:where(.bg-white, .bg-white *, .ilha-clara, .ilha-clara *)) option {
+    background-color: #1c1814;
+    color: #f8f2e6;
   }
 }
 
@@ -413,239 +469,270 @@ body:has(.claro) {
   }
 }
 
-/* ── Paleta reduzida ────────────────────────────────────────────────
-   A app usa só branco, preto (cinzentos) e o dourado da marca; o
-   vermelho fica reservado aos alertas. Em vez de trocar centenas de
-   classes página a página, redefinem-se aqui as famílias de cor do
-   Tailwind:
-   · verdes, azuis, roxos, cianos… → cinzentos (zinc);
-   · âmbar, laranja, amarelo e rosa → vermelho: eram as cores dos avisos
-     de atenção, e os avisos são todos a vermelho. O dourado fica só para
-     a marca (botões, seleção, módulo ativo) e escreve-se com "brand".
-   Assim "text-teal-700" ou "bg-amber-50" continuam válidos, mas dão
-   sempre um tom da paleta. Uma cor fora dela tem de ser escrita de
-   propósito (em hexadecimal). */
+/* ── Paleta (28 dez 2026) ────────────────────────────────────────────
+   As famílias de cor do Tailwind passam a tons da casa, com a letra
+   (700) a ≥ 4,5:1 sobre o fundo (100), o cartão e a areia, e o "cheio"
+   (600) a ≥ 4,5:1 com letra branca. Escalas interpoladas em OKLab:
+   · verdes (green, emerald, teal, lime) → salva, para o que está bem;
+   · âmbar e amarelo → mel, para atenção (já não sai vermelho);
+   · laranja → terracota;
+   · vermelhos (red, rose, pink) → rubi, mais fundo, só para erro;
+   · azuis (blue, sky, cyan, indigo) → petróleo, para informação;
+   · roxos (violet, purple, fuchsia) → nogueira;
+   · cinzentos (zinc, gray, neutral, stone, slate) → pedra, quentes.
+   No escuro, os 200–400 dos estados ficam vivos (ver "Gala Nogueira").
+   Código novo: usar os nomes dos estados (text-sucesso, bg-erro-fundo…),
+   não as famílias. */
 @theme {
-  --color-teal-50: #fafafa;
-  --color-teal-100: #f4f4f5;
-  --color-teal-200: #e4e4e7;
-  --color-teal-300: #d4d4d8;
-  --color-teal-400: #9f9fa9;
-  --color-teal-500: #71717b;
-  --color-teal-600: #52525c;
-  --color-teal-700: #3f3f46;
-  --color-teal-800: #27272a;
-  --color-teal-900: #18181b;
-  --color-teal-950: #09090b;
-  --color-emerald-50: #fafafa;
-  --color-emerald-100: #f4f4f5;
-  --color-emerald-200: #e4e4e7;
-  --color-emerald-300: #d4d4d8;
-  --color-emerald-400: #9f9fa9;
-  --color-emerald-500: #71717b;
-  --color-emerald-600: #52525c;
-  --color-emerald-700: #3f3f46;
-  --color-emerald-800: #27272a;
-  --color-emerald-900: #18181b;
-  --color-emerald-950: #09090b;
-  --color-green-50: #fafafa;
-  --color-green-100: #f4f4f5;
-  --color-green-200: #e4e4e7;
-  --color-green-300: #d4d4d8;
-  --color-green-400: #9f9fa9;
-  --color-green-500: #71717b;
-  --color-green-600: #52525c;
-  --color-green-700: #3f3f46;
-  --color-green-800: #27272a;
-  --color-green-900: #18181b;
-  --color-green-950: #09090b;
-  --color-lime-50: #fafafa;
-  --color-lime-100: #f4f4f5;
-  --color-lime-200: #e4e4e7;
-  --color-lime-300: #d4d4d8;
-  --color-lime-400: #9f9fa9;
-  --color-lime-500: #71717b;
-  --color-lime-600: #52525c;
-  --color-lime-700: #3f3f46;
-  --color-lime-800: #27272a;
-  --color-lime-900: #18181b;
-  --color-lime-950: #09090b;
-  --color-cyan-50: #fafafa;
-  --color-cyan-100: #f4f4f5;
-  --color-cyan-200: #e4e4e7;
-  --color-cyan-300: #d4d4d8;
-  --color-cyan-400: #9f9fa9;
-  --color-cyan-500: #71717b;
-  --color-cyan-600: #52525c;
-  --color-cyan-700: #3f3f46;
-  --color-cyan-800: #27272a;
-  --color-cyan-900: #18181b;
-  --color-cyan-950: #09090b;
-  --color-sky-50: #fafafa;
-  --color-sky-100: #f4f4f5;
-  --color-sky-200: #e4e4e7;
-  --color-sky-300: #d4d4d8;
-  --color-sky-400: #9f9fa9;
-  --color-sky-500: #71717b;
-  --color-sky-600: #52525c;
-  --color-sky-700: #3f3f46;
-  --color-sky-800: #27272a;
-  --color-sky-900: #18181b;
-  --color-sky-950: #09090b;
-  --color-blue-50: #fafafa;
-  --color-blue-100: #f4f4f5;
-  --color-blue-200: #e4e4e7;
-  --color-blue-300: #d4d4d8;
-  --color-blue-400: #9f9fa9;
-  --color-blue-500: #71717b;
-  --color-blue-600: #52525c;
-  --color-blue-700: #3f3f46;
-  --color-blue-800: #27272a;
-  --color-blue-900: #18181b;
-  --color-blue-950: #09090b;
-  --color-indigo-50: #fafafa;
-  --color-indigo-100: #f4f4f5;
-  --color-indigo-200: #e4e4e7;
-  --color-indigo-300: #d4d4d8;
-  --color-indigo-400: #9f9fa9;
-  --color-indigo-500: #71717b;
-  --color-indigo-600: #52525c;
-  --color-indigo-700: #3f3f46;
-  --color-indigo-800: #27272a;
-  --color-indigo-900: #18181b;
-  --color-indigo-950: #09090b;
-  --color-violet-50: #fafafa;
-  --color-violet-100: #f4f4f5;
-  --color-violet-200: #e4e4e7;
-  --color-violet-300: #d4d4d8;
-  --color-violet-400: #9f9fa9;
-  --color-violet-500: #71717b;
-  --color-violet-600: #52525c;
-  --color-violet-700: #3f3f46;
-  --color-violet-800: #27272a;
-  --color-violet-900: #18181b;
-  --color-violet-950: #09090b;
-  --color-purple-50: #fafafa;
-  --color-purple-100: #f4f4f5;
-  --color-purple-200: #e4e4e7;
-  --color-purple-300: #d4d4d8;
-  --color-purple-400: #9f9fa9;
-  --color-purple-500: #71717b;
-  --color-purple-600: #52525c;
-  --color-purple-700: #3f3f46;
-  --color-purple-800: #27272a;
-  --color-purple-900: #18181b;
-  --color-purple-950: #09090b;
-  --color-fuchsia-50: #fafafa;
-  --color-fuchsia-100: #f4f4f5;
-  --color-fuchsia-200: #e4e4e7;
-  --color-fuchsia-300: #d4d4d8;
-  --color-fuchsia-400: #9f9fa9;
-  --color-fuchsia-500: #71717b;
-  --color-fuchsia-600: #52525c;
-  --color-fuchsia-700: #3f3f46;
-  --color-fuchsia-800: #27272a;
-  --color-fuchsia-900: #18181b;
-  --color-fuchsia-950: #09090b;
-  --color-slate-50: #fafafa;
-  --color-slate-100: #f4f4f5;
-  --color-slate-200: #e4e4e7;
-  --color-slate-300: #d4d4d8;
-  --color-slate-400: #9f9fa9;
-  --color-slate-500: #71717b;
-  --color-slate-600: #52525c;
-  --color-slate-700: #3f3f46;
-  --color-slate-800: #27272a;
-  --color-slate-900: #18181b;
-  --color-slate-950: #09090b;
-  --color-gray-50: #fafafa;
-  --color-gray-100: #f4f4f5;
-  --color-gray-200: #e4e4e7;
-  --color-gray-300: #d4d4d8;
-  --color-gray-400: #9f9fa9;
-  --color-gray-500: #71717b;
-  --color-gray-600: #52525c;
-  --color-gray-700: #3f3f46;
-  --color-gray-800: #27272a;
-  --color-gray-900: #18181b;
-  --color-gray-950: #09090b;
-  --color-neutral-50: #fafafa;
-  --color-neutral-100: #f4f4f5;
-  --color-neutral-200: #e4e4e7;
-  --color-neutral-300: #d4d4d8;
-  --color-neutral-400: #9f9fa9;
-  --color-neutral-500: #71717b;
-  --color-neutral-600: #52525c;
-  --color-neutral-700: #3f3f46;
-  --color-neutral-800: #27272a;
-  --color-neutral-900: #18181b;
-  --color-neutral-950: #09090b;
-  --color-stone-50: #fafafa;
-  --color-stone-100: #f4f4f5;
-  --color-stone-200: #e4e4e7;
-  --color-stone-300: #d4d4d8;
-  --color-stone-400: #9f9fa9;
-  --color-stone-500: #71717b;
-  --color-stone-600: #52525c;
-  --color-stone-700: #3f3f46;
-  --color-stone-800: #27272a;
-  --color-stone-900: #18181b;
-  --color-stone-950: #09090b;
-  --color-amber-50: #fef2f2;
-  --color-amber-100: #ffe2e2;
-  --color-amber-200: #ffc9c9;
-  --color-amber-300: #ffa2a2;
-  --color-amber-400: #ff6467;
-  --color-amber-500: #fb2c36;
-  --color-amber-600: #e7000b;
-  --color-amber-700: #c10007;
-  --color-amber-800: #9f0712;
-  --color-amber-900: #82181a;
-  --color-amber-950: #460809;
-  --color-orange-50: #fef2f2;
-  --color-orange-100: #ffe2e2;
-  --color-orange-200: #ffc9c9;
-  --color-orange-300: #ffa2a2;
-  --color-orange-400: #ff6467;
-  --color-orange-500: #fb2c36;
-  --color-orange-600: #e7000b;
-  --color-orange-700: #c10007;
-  --color-orange-800: #9f0712;
-  --color-orange-900: #82181a;
-  --color-orange-950: #460809;
-  --color-yellow-50: #fef2f2;
-  --color-yellow-100: #ffe2e2;
-  --color-yellow-200: #ffc9c9;
-  --color-yellow-300: #ffa2a2;
-  --color-yellow-400: #ff6467;
-  --color-yellow-500: #fb2c36;
-  --color-yellow-600: #e7000b;
-  --color-yellow-700: #c10007;
-  --color-yellow-800: #9f0712;
-  --color-yellow-900: #82181a;
-  --color-yellow-950: #460809;
-  --color-rose-50: #fef2f2;
-  --color-rose-100: #ffe2e2;
-  --color-rose-200: #ffc9c9;
-  --color-rose-300: #ffa2a2;
-  --color-rose-400: #ff6467;
-  --color-rose-500: #fb2c36;
-  --color-rose-600: #e7000b;
-  --color-rose-700: #c10007;
-  --color-rose-800: #9f0712;
-  --color-rose-900: #82181a;
-  --color-rose-950: #460809;
-  --color-pink-50: #fef2f2;
-  --color-pink-100: #ffe2e2;
-  --color-pink-200: #ffc9c9;
-  --color-pink-300: #ffa2a2;
-  --color-pink-400: #ff6467;
-  --color-pink-500: #fb2c36;
-  --color-pink-600: #e7000b;
-  --color-pink-700: #c10007;
-  --color-pink-800: #9f0712;
-  --color-pink-900: #82181a;
-  --color-pink-950: #460809;
+  /* Salva (bom): green, emerald, teal, lime */
+  --color-green-50: #eff6f0;
+  --color-green-100: #e2f0e4;
+  --color-green-200: #c4e2cb;
+  --color-green-300: #8dd0a3;
+  --color-green-400: #5dbe7e;
+  --color-green-500: #4c9e66;
+  --color-green-600: #3b7f4e;
+  --color-green-700: #2e6b3f;
+  --color-green-800: #24553a;
+  --color-green-900: #153523;
+  --color-green-950: #0e2618;
+  --color-emerald-50: #eff6f0;
+  --color-emerald-100: #e2f0e4;
+  --color-emerald-200: #c4e2cb;
+  --color-emerald-300: #8dd0a3;
+  --color-emerald-400: #5dbe7e;
+  --color-emerald-500: #4c9e66;
+  --color-emerald-600: #3b7f4e;
+  --color-emerald-700: #2e6b3f;
+  --color-emerald-800: #24553a;
+  --color-emerald-900: #153523;
+  --color-emerald-950: #0e2618;
+  --color-teal-50: #eff6f0;
+  --color-teal-100: #e2f0e4;
+  --color-teal-200: #c4e2cb;
+  --color-teal-300: #8dd0a3;
+  --color-teal-400: #5dbe7e;
+  --color-teal-500: #4c9e66;
+  --color-teal-600: #3b7f4e;
+  --color-teal-700: #2e6b3f;
+  --color-teal-800: #24553a;
+  --color-teal-900: #153523;
+  --color-teal-950: #0e2618;
+  --color-lime-50: #eff6f0;
+  --color-lime-100: #e2f0e4;
+  --color-lime-200: #c4e2cb;
+  --color-lime-300: #8dd0a3;
+  --color-lime-400: #5dbe7e;
+  --color-lime-500: #4c9e66;
+  --color-lime-600: #3b7f4e;
+  --color-lime-700: #2e6b3f;
+  --color-lime-800: #24553a;
+  --color-lime-900: #153523;
+  --color-lime-950: #0e2618;
+  /* Mel (atenção): amber, yellow */
+  --color-amber-50: #fcf5e7;
+  --color-amber-100: #f8ebd3;
+  --color-amber-200: #f0d5a3;
+  --color-amber-300: #f3c273;
+  --color-amber-400: #ebaa45;
+  --color-amber-500: #c6872b;
+  --color-amber-600: #a2650a;
+  --color-amber-700: #8e5806;
+  --color-amber-800: #6e4407;
+  --color-amber-900: #422906;
+  --color-amber-950: #2e1c05;
+  --color-yellow-50: #fcf5e7;
+  --color-yellow-100: #f8ebd3;
+  --color-yellow-200: #f0d5a3;
+  --color-yellow-300: #f3c273;
+  --color-yellow-400: #ebaa45;
+  --color-yellow-500: #c6872b;
+  --color-yellow-600: #a2650a;
+  --color-yellow-700: #8e5806;
+  --color-yellow-800: #6e4407;
+  --color-yellow-900: #422906;
+  --color-yellow-950: #2e1c05;
+  /* Terracota (realce quente): orange */
+  --color-orange-50: #fbf1eb;
+  --color-orange-100: #f6e3da;
+  --color-orange-200: #edc6b3;
+  --color-orange-300: #f09c76;
+  --color-orange-400: #e07a4f;
+  --color-orange-500: #c86239;
+  --color-orange-600: #b04a22;
+  --color-orange-700: #93391a;
+  --color-orange-800: #742d16;
+  --color-orange-900: #471b0d;
+  --color-orange-950: #321309;
+  /* Rubi (erro): red, rose, pink */
+  --color-red-50: #fceff1;
+  --color-red-100: #f9e3e6;
+  --color-red-200: #f1c4cb;
+  --color-red-300: #f4a0aa;
+  --color-red-400: #e8707f;
+  --color-red-500: #d05365;
+  --color-red-600: #b8344c;
+  --color-red-700: #9c2640;
+  --color-red-800: #7e1f35;
+  --color-red-900: #501321;
+  --color-red-950: #3a0d18;
+  --color-rose-50: #fceff1;
+  --color-rose-100: #f9e3e6;
+  --color-rose-200: #f1c4cb;
+  --color-rose-300: #f4a0aa;
+  --color-rose-400: #e8707f;
+  --color-rose-500: #d05365;
+  --color-rose-600: #b8344c;
+  --color-rose-700: #9c2640;
+  --color-rose-800: #7e1f35;
+  --color-rose-900: #501321;
+  --color-rose-950: #3a0d18;
+  --color-pink-50: #fceff1;
+  --color-pink-100: #f9e3e6;
+  --color-pink-200: #f1c4cb;
+  --color-pink-300: #f4a0aa;
+  --color-pink-400: #e8707f;
+  --color-pink-500: #d05365;
+  --color-pink-600: #b8344c;
+  --color-pink-700: #9c2640;
+  --color-pink-800: #7e1f35;
+  --color-pink-900: #501321;
+  --color-pink-950: #3a0d18;
+  /* Petróleo (informação): blue, sky, cyan, indigo */
+  --color-blue-50: #eef4f8;
+  --color-blue-100: #e1edf3;
+  --color-blue-200: #c1d8e6;
+  --color-blue-300: #8fc3e0;
+  --color-blue-400: #5fa3d0;
+  --color-blue-500: #4788bf;
+  --color-blue-600: #2f6dae;
+  --color-blue-700: #255887;
+  --color-blue-800: #1f4870;
+  --color-blue-900: #142d47;
+  --color-blue-950: #0e2134;
+  --color-sky-50: #eef4f8;
+  --color-sky-100: #e1edf3;
+  --color-sky-200: #c1d8e6;
+  --color-sky-300: #8fc3e0;
+  --color-sky-400: #5fa3d0;
+  --color-sky-500: #4788bf;
+  --color-sky-600: #2f6dae;
+  --color-sky-700: #255887;
+  --color-sky-800: #1f4870;
+  --color-sky-900: #142d47;
+  --color-sky-950: #0e2134;
+  --color-cyan-50: #eef4f8;
+  --color-cyan-100: #e1edf3;
+  --color-cyan-200: #c1d8e6;
+  --color-cyan-300: #8fc3e0;
+  --color-cyan-400: #5fa3d0;
+  --color-cyan-500: #4788bf;
+  --color-cyan-600: #2f6dae;
+  --color-cyan-700: #255887;
+  --color-cyan-800: #1f4870;
+  --color-cyan-900: #142d47;
+  --color-cyan-950: #0e2134;
+  --color-indigo-50: #eef4f8;
+  --color-indigo-100: #e1edf3;
+  --color-indigo-200: #c1d8e6;
+  --color-indigo-300: #8fc3e0;
+  --color-indigo-400: #5fa3d0;
+  --color-indigo-500: #4788bf;
+  --color-indigo-600: #2f6dae;
+  --color-indigo-700: #255887;
+  --color-indigo-800: #1f4870;
+  --color-indigo-900: #142d47;
+  --color-indigo-950: #0e2134;
+  /* Nogueira (marca secundária): violet, purple, fuchsia */
+  --color-violet-50: #f8f1e9;
+  --color-violet-100: #f1e7dc;
+  --color-violet-200: #e3cdb5;
+  --color-violet-300: #d4ae89;
+  --color-violet-400: #c28b5f;
+  --color-violet-500: #a86e42;
+  --color-violet-600: #8e5124;
+  --color-violet-700: #6b4423;
+  --color-violet-800: #563618;
+  --color-violet-900: #35220f;
+  --color-violet-950: #26180b;
+  --color-purple-50: #f8f1e9;
+  --color-purple-100: #f1e7dc;
+  --color-purple-200: #e3cdb5;
+  --color-purple-300: #d4ae89;
+  --color-purple-400: #c28b5f;
+  --color-purple-500: #a86e42;
+  --color-purple-600: #8e5124;
+  --color-purple-700: #6b4423;
+  --color-purple-800: #563618;
+  --color-purple-900: #35220f;
+  --color-purple-950: #26180b;
+  --color-fuchsia-50: #f8f1e9;
+  --color-fuchsia-100: #f1e7dc;
+  --color-fuchsia-200: #e3cdb5;
+  --color-fuchsia-300: #d4ae89;
+  --color-fuchsia-400: #c28b5f;
+  --color-fuchsia-500: #a86e42;
+  --color-fuchsia-600: #8e5124;
+  --color-fuchsia-700: #6b4423;
+  --color-fuchsia-800: #563618;
+  --color-fuchsia-900: #35220f;
+  --color-fuchsia-950: #26180b;
+  /* Pedra (neutros quentes): zinc, gray, neutral, stone, slate */
+  --color-zinc-50: #faf8f5;
+  --color-zinc-100: #f3efe9;
+  --color-zinc-200: #e6e0d7;
+  --color-zinc-300: #d3cbbf;
+  --color-zinc-400: #a89e91;
+  --color-zinc-500: #6b6257;
+  --color-zinc-600: #5e564c;
+  --color-zinc-700: #463f37;
+  --color-zinc-800: #2f2a25;
+  --color-zinc-900: #1e1a16;
+  --color-zinc-950: #110e0b;
+  --color-gray-50: #faf8f5;
+  --color-gray-100: #f3efe9;
+  --color-gray-200: #e6e0d7;
+  --color-gray-300: #d3cbbf;
+  --color-gray-400: #a89e91;
+  --color-gray-500: #6b6257;
+  --color-gray-600: #5e564c;
+  --color-gray-700: #463f37;
+  --color-gray-800: #2f2a25;
+  --color-gray-900: #1e1a16;
+  --color-gray-950: #110e0b;
+  --color-neutral-50: #faf8f5;
+  --color-neutral-100: #f3efe9;
+  --color-neutral-200: #e6e0d7;
+  --color-neutral-300: #d3cbbf;
+  --color-neutral-400: #a89e91;
+  --color-neutral-500: #6b6257;
+  --color-neutral-600: #5e564c;
+  --color-neutral-700: #463f37;
+  --color-neutral-800: #2f2a25;
+  --color-neutral-900: #1e1a16;
+  --color-neutral-950: #110e0b;
+  --color-stone-50: #faf8f5;
+  --color-stone-100: #f3efe9;
+  --color-stone-200: #e6e0d7;
+  --color-stone-300: #d3cbbf;
+  --color-stone-400: #a89e91;
+  --color-stone-500: #6b6257;
+  --color-stone-600: #5e564c;
+  --color-stone-700: #463f37;
+  --color-stone-800: #2f2a25;
+  --color-stone-900: #1e1a16;
+  --color-stone-950: #110e0b;
+  --color-slate-50: #faf8f5;
+  --color-slate-100: #f3efe9;
+  --color-slate-200: #e6e0d7;
+  --color-slate-300: #d3cbbf;
+  --color-slate-400: #a89e91;
+  --color-slate-500: #6b6257;
+  --color-slate-600: #5e564c;
+  --color-slate-700: #463f37;
+  --color-slate-800: #2f2a25;
+  --color-slate-900: #1e1a16;
+  --color-slate-950: #110e0b;
 }
 
 @theme inline {
@@ -660,6 +747,41 @@ body:has(.claro) {
   --color-accent: var(--accent);
   --color-accent-glow: var(--accent-glow);
   --color-accent-soft: var(--accent-soft);
+  /* Estados e cores da casa, para o código novo: text-sucesso,
+     bg-erro-fundo, border-atencao-borda, bg-nogueira-fundo… Trocam
+     sozinhos com o tema (ver os dois blocos de temas no início). */
+  --color-fraco: var(--fraco);
+  --color-sucesso: var(--sucesso);
+  --color-sucesso-fundo: var(--sucesso-fundo);
+  --color-sucesso-borda: var(--sucesso-borda);
+  --color-sucesso-cheio: var(--sucesso-cheio);
+  --color-atencao: var(--atencao);
+  --color-atencao-fundo: var(--atencao-fundo);
+  --color-atencao-borda: var(--atencao-borda);
+  --color-atencao-cheio: var(--atencao-cheio);
+  --color-erro: var(--erro);
+  --color-erro-fundo: var(--erro-fundo);
+  --color-erro-borda: var(--erro-borda);
+  --color-erro-cheio: var(--erro-cheio);
+  --color-info: var(--info);
+  --color-info-fundo: var(--info-fundo);
+  --color-info-borda: var(--info-borda);
+  --color-info-cheio: var(--info-cheio);
+  --color-realce: var(--realce);
+  --color-realce-texto: var(--realce-texto);
+  --color-realce-fundo: var(--realce-fundo);
+  --color-realce-borda: var(--realce-borda);
+  --color-nogueira: var(--nogueira);
+  --color-nogueira-fundo: var(--nogueira-fundo);
+  --color-areia: var(--areia);
+  --color-areia-forte: var(--areia-forte);
+  --color-superficie-tinta: var(--superficie-tinta);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
+  --color-serie-3: var(--serie-3);
+  --color-serie-4: var(--serie-4);
+  --color-serie-5: var(--serie-5);
+  --color-serie-6: var(--serie-6);
   /* Nos aparelhos da Apple (iPad, iPhone, Mac) usa-se a letra do próprio
      sistema (San Francisco), para a app parecer de lá; nos restantes
      fica a Geist, que é a mais parecida. */
@@ -739,13 +861,15 @@ body {
    Tailwind, por isso ganha às classes de cor de cada campo sem ter de
    mexer página a página; estilos em linha (ex.: a célula alterada da
    vista anual das despesas) continuam a ganhar. Ficam de fora caixas de
-   seleção, botões, cursores e ficheiros. */
-.campos-claros
+   seleção, botões, cursores e ficheiros. No tema escuro (Gala Nogueira,
+   28 dez 2026) os campos são de vidro escuro, como no resto da app: a
+   regra só vale no claro. */
+.campos-claros:not(.contraste)
   :is(
     input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]),
     select,
     textarea
-  ) {
+  ):not(.campo) {
   background-color: #ffffff;
   color: #18181b;
   border-color: #d4d4d8;
@@ -753,20 +877,20 @@ body {
      em tons claros, a condizer com a caixa branca. */
   color-scheme: light;
 }
-.campos-claros :is(input, textarea)::placeholder {
+.campos-claros:not(.contraste) :is(input, textarea)::placeholder {
   color: #71717a;
   opacity: 1;
 }
-.campos-claros
+.campos-claros:not(.contraste)
   :is(
     input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]),
     select,
     textarea
-  ):focus {
+  ):not(.campo):focus {
   border-color: var(--brand);
   box-shadow: 0 0 0 2px var(--brand-ring);
 }
-.campos-claros :is(input, select, textarea):disabled {
+.campos-claros:not(.contraste) :is(input, select, textarea):disabled {
   background-color: #e4e4e7;
   color: #52525b;
 }
@@ -811,7 +935,7 @@ button:disabled,
      aparece com navegação por teclado, nunca ao clicar com o rato. É um
      contorno (segue os cantos do próprio elemento, sem lhe mexer). */
   :focus-visible {
-    outline: 3px solid var(--brand-ring);
+    outline: 3px solid var(--anel-foco);
     outline-offset: 0;
   }
 }
@@ -915,12 +1039,14 @@ html:has(.contraste)::-webkit-scrollbar-thumb:hover {
 
 /* ── Navegação em curso ───────────────────────────────────────────────
    Resposta imediata a um clique num link (ver components/LinkRapido.tsx):
-   o link clicado fica contornado a dourado e corre uma barra fina no
-   topo, até a página nova chegar. A barra só aparece ao fim de 120 ms —
-   numa navegação que chega antes disso não chega a piscar. */
+   o link clicado esbate um pouco (como no iPhone, sem contorno) e corre
+   uma barra fina no topo, até a página nova chegar. A barra só aparece
+   ao fim de 120 ms — numa navegação que chega antes disso não chega a
+   piscar. Nas áreas com esqueleto próprio (loading.tsx) a página nova
+   aparece logo em esqueleto. */
 a[data-pendente] {
-  outline: 2px solid var(--brand);
-  outline-offset: 1px;
+  opacity: 0.72;
+  transition: opacity 120ms ease;
 }
 
 html[data-a-navegar]::after {
@@ -1085,13 +1211,14 @@ html[data-a-navegar]::after {
   }
   /* A ação principal do ecrã (criar): a única com cor cheia. */
   .barra-primario {
-    background: var(--brand);
-    color: #000;
+    background-image: var(--primario);
+    color: var(--primario-texto);
     font-weight: 600;
+    box-shadow: var(--primario-sombra-baixa);
   }
   .barra-primario:hover {
-    background: var(--brand-strong);
-    color: #000;
+    filter: var(--primario-hover);
+    color: var(--primario-texto);
   }
   /* Controlo segmentado, como no iPhone/iPad: as opções numa calha
      cinzenta e a escolhida numa pastilha branca com uma sombra leve. */
@@ -1102,7 +1229,8 @@ html[data-a-navegar]::after {
     gap: 2px;
     padding: 2px;
     border-radius: 0.6rem;
-    background: color-mix(in srgb, var(--foreground) 8%, transparent);
+    background: var(--seg-calha);
+    box-shadow: var(--seg-calha-sombra);
   }
   .barra-segmento .barra-item {
     height: calc(2rem - 4px);
@@ -1116,12 +1244,10 @@ html[data-a-navegar]::after {
   .barra-segmento .barra-item.ativo,
   .barra-segmento .barra-item[aria-pressed='true'],
   .barra-segmento .barra-item[aria-current='page'] {
-    background: #fff;
-    color: #000;
+    background: var(--seg-ativo);
+    color: var(--seg-ativo-texto);
     font-weight: 600;
-    box-shadow:
-      0 1px 3px rgba(0, 0, 0, 0.14),
-      0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--seg-ativo-sombra);
   }
   .barra-sep {
     flex-shrink: 0;
@@ -1270,7 +1396,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   /* Caixas de seleção, botões de escolha e cursores de arrastar: na cor
      da marca, em vez do azul do browser. */
-  accent-color: #b8933f;
+  accent-color: #8e5124;
 }
 ::selection {
   background: rgba(217, 185, 106, 0.35);
@@ -1281,23 +1407,27 @@ html {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
-.contraste :where(.bg-surface, .bg-white, .ilha, .barra):not(:where(.dark, .dark *)) {
+.contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) {
   scrollbar-color: rgba(0, 0, 0, 0.26) transparent;
 }
 
-/* As barras de comandos "flutuam": um fio de luz no rebordo de cima e uma
-   sombra larga e suave por baixo. */
+/* As barras de comandos "flutuam": cápsula de vidro com um fio de luz no
+   rebordo de cima e uma sombra larga e suave por baixo (como a barra da
+   Agenda nas maquetes). */
+.barra {
+  background-image: var(--cartao-fundo);
+  border-color: var(--cartao-borda);
+}
 .contraste .barra:not(:where(.dark, .dark *)) {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 2px rgba(0, 0, 0, 0.3),
-    0 14px 30px -18px rgba(0, 0, 0, 0.75);
+    inset 0 1px 0 var(--aresta),
+    0 18px 36px -20px rgba(0, 0, 0, 0.95);
 }
 .claro .barra:not(:where(.dark, .dark *)) {
-  border-color: transparent;
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    0 10px 26px -18px rgba(0, 0, 0, 0.3);
+    0 0 0 1px rgba(110, 78, 48, 0.07),
+    inset 0 1px 0 var(--aresta),
+    0 12px 26px -18px rgba(90, 60, 30, 0.4);
 }
 .claro {
   scrollbar-width: thin;
@@ -1338,15 +1468,23 @@ html {
     :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
       :where(.absolute, .item-separador, [disabled], [aria-disabled='true'])
     ) {
-    transition-property: transform, background-color, color, border-color, box-shadow, opacity;
-    transition-duration: 160ms;
-    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Ao largar, volta com uma mola (Liquid Glass, 28 dez 2026); as
+       cores mudam depressa. */
+    transition:
+      transform 420ms var(--mola),
+      background-color 160ms,
+      color 160ms,
+      border-color 160ms,
+      box-shadow 200ms var(--curva-suave),
+      opacity 160ms,
+      filter 160ms;
   }
   :where(.contraste, .claro)
     :where(button, a, summary, [role='button']):where(.barra-item, .rounded-full, .rounded-xl, .rounded-2xl):not(
       :where(.absolute, .item-separador, [disabled], [aria-disabled='true'])
     ):active {
     transform: scale(0.97);
+    transition-duration: 80ms;
   }
 
   /* Janelas: o fundo aparece e a janela sobe um pouco ao entrar. */
@@ -1378,13 +1516,20 @@ html {
    contentor; vale para botões (aria-pressed) e para rádios escondidos
    (input + span). Fora das camadas, para ganhar às classes antigas de
    cada opção. */
-.segmentos {
+.segmentos,
+.segmentado {
   gap: 2px;
   padding: 2px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  background: var(--seg-calha);
+  box-shadow: var(--seg-calha-sombra);
 }
-.segmentos :where(button, label > span, label:not(:has(> span))) {
+.segmentado {
+  display: inline-flex;
+  align-items: center;
+}
+.segmentos :where(button, a, label > span, label:not(:has(> span))),
+.segmentado :where(button, a, label > span, label:not(:has(> span))) {
   display: block;
   border-radius: 8px;
   padding: 0.4rem 0.25rem;
@@ -1397,15 +1542,25 @@ html {
   color: color-mix(in srgb, var(--foreground) 70%, transparent);
   cursor: pointer;
 }
-.segmentos :where(button[aria-pressed='true'], input:checked + span, label:not(:has(> span)):has(input:checked)) {
-  background: #ffffff;
-  color: #000000;
+.segmentos :where(button[aria-pressed='true'], a[aria-current='page'], input:checked + span, label:not(:has(> span)):has(input:checked)),
+.segmentado :where(button[aria-pressed='true'], a[aria-current='page'], input:checked + span, label:not(:has(> span)):has(input:checked)) {
+  background: var(--seg-ativo);
+  color: var(--seg-ativo-texto);
   font-weight: 600;
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--seg-ativo-sombra);
 }
-.segmentos :where(button:disabled) {
+/* As opções do "segmentado" têm a mesma altura dos botões pequenos. */
+.segmentado :where(button, a, label > span, label:not(:has(> span))) {
+  padding: 0 0.875rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+}
+.segmentos :where(button:disabled),
+.segmentado :where(button:disabled) {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -1413,6 +1568,10 @@ html {
   .segmentos :where(button, label > span, label:not(:has(> span))) {
     padding: 0.6rem 0.25rem;
     font-size: 0.8125rem;
+  }
+  .segmentado :where(button, a, label > span, label:not(:has(> span))) {
+    height: 2.5rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -1456,17 +1615,8 @@ body {
 /* Barra de baixo do telemóvel: pílula de vidro a flutuar, com contorno
    claro e brilho no topo (como a barra do iOS 26). */
 .barra-flutuante {
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 1px 2px rgba(24, 24, 27, 0.06),
-    0 12px 32px -6px rgba(24, 24, 27, 0.22);
-}
-.dark .barra-flutuante {
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 12px 32px -6px rgba(0, 0, 0, 0.6);
+  /* Cor, brilho e sombra vêm do ".vidro-espesso" (Liquid Glass). */
+  border: 1px solid var(--vidro-contorno);
 }
 
 /* Separadores da barra de baixo: ao toque esbatem (não encolhem). */
@@ -1535,21 +1685,17 @@ body {
    linhas mais firmes, nos dois temas. */
 @media (prefers-contrast: more) {
   :root,
-  .claro {
-    --muted: #3f3f46;
-    --border-subtle: rgba(24, 24, 27, 0.28);
-    --border-strong: rgba(24, 24, 27, 0.5);
+  .claro,
+  .contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) {
+    --muted: #4a3729;
+    --border-subtle: rgba(74, 47, 29, 0.3);
+    --border-strong: rgba(74, 47, 29, 0.52);
   }
   .dark,
   .contraste {
-    --muted: #d4d4d8;
-    --border-subtle: rgba(255, 255, 255, 0.32);
-    --border-strong: rgba(255, 255, 255, 0.55);
-  }
-  .contraste :where(.bg-surface, .bg-white, .ilha, .barra, input, select, textarea):not(:where(.dark, .dark *)) {
-    --muted: #3f3f46;
-    --border-subtle: rgba(24, 24, 27, 0.3);
-    --border-strong: rgba(24, 24, 27, 0.5);
+    --muted: #e0d4c4;
+    --border-subtle: rgba(255, 236, 210, 0.32);
+    --border-strong: rgba(255, 236, 210, 0.55);
   }
 }
 
@@ -1634,8 +1780,8 @@ body {
      escolhida (components/IndicadorSegmento.tsx). */
   .barra-segmento > .indicador-segmento {
     transition:
-      transform 280ms var(--curva-suave),
-      width 280ms var(--curva-suave);
+      transform 360ms var(--mola),
+      width 360ms var(--mola);
   }
 }
 @keyframes rc-revela {
@@ -1687,10 +1833,8 @@ body {
   left: 0;
   z-index: -1;
   border-radius: calc(0.6rem - 2px);
-  background: #fff;
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  background: var(--seg-ativo);
+  box-shadow: var(--seg-ativo-sombra);
   pointer-events: none;
 }
 .barra-segmento.com-indicador .barra-item[aria-current='page'],
@@ -1736,38 +1880,28 @@ body {
    - Listas que abrem por cima da página (avisos da Agenda): vidro com
      desfoque, porque aí há conteúdo por trás. */
 .tema-proprio[class*='backdrop-blur'] {
-  background: color-mix(in srgb, var(--surface) 72%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
+  background: var(--vidro-brilho), var(--vidro);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
 }
+/* Material dos cartões (28 dez 2026): no claro, creme quase opaco com
+   um fio branco; no escuro, vidro que apanha a luz (gradiente quente,
+   reflexo no canto e aresta de luz em cima) sobre os brilhos do fundo. */
 .bg-surface.shadow-card:not([class*='hover:bg-']),
 .barra {
-  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 74%, transparent);
+  background-image: var(--cartao-reflexo), var(--cartao-fundo);
+  border-color: var(--cartao-borda);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 1px 0 var(--aresta),
     var(--shadow-card-value);
-}
-.barra {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 1px 2px rgba(24, 24, 27, 0.05);
-}
-.dark .bg-surface.shadow-card:not([class*='hover:bg-']),
-.dark .barra {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    var(--shadow-card-value);
-}
-.dark .barra {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 .vidro-popover {
-  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 12px 32px -8px rgba(24, 24, 27, 0.22);
+  background: var(--vidro-brilho), var(--vidro-espesso);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border-color: var(--vidro-contorno);
+  box-shadow: var(--vidro-aresta), var(--vidro-sombra-alta);
 }
 @media (prefers-reduced-transparency: reduce) {
   .tema-proprio[class*='backdrop-blur'],
@@ -1822,18 +1956,1041 @@ body {
 /* Definições da Administração (Serviços, Acessos, Lembretes SMS, Contas,
    Auditoria): área técnica, densa como uma folha de cálculo (pedido do
    Rafael, 22 dez 2026: "ainda mais compacto, menos espaçamento"). */
-.definicoes-densas
-  :is(
-    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]),
-    select,
-    textarea
-  ) {
-  padding-top: 0.125rem;
-  padding-bottom: 0.125rem;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+@media (pointer: fine) {
+  .definicoes-densas
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]),
+      select,
+      textarea
+    ) {
+    padding-top: 0.125rem;
+    padding-bottom: 0.125rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
 }
 .definicoes-densas > h2,
 .definicoes-densas section > h2 {
   margin-top: 1.25rem;
+}
+
+/* ── Liquid Glass (28 dez 2026) ───────────────────────────────────────
+   Pedido do Rafael: botões com requinte, vidro como no iOS 26 e
+   animações onde fazem sentido. As cores da marca e a letra ficam.
+
+   Materiais: "vidro" (barras de cima), "vidro-espesso" (barra de baixo,
+   menus, folha "Mais") e "vidro-fino" (sem desfoque). Só em barras,
+   menus e folhas: nunca em cartões, linhas ou botões, nem em caixas com
+   coisas de posição fixa lá dentro (o desfoque prende-as à caixa).
+   Os valores claros ficam também no :root, porque os menus abertos
+   num portal (no body) estão fora da classe do tema. */
+:root,
+.claro,
+.contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) {
+  --vidro: rgb(255 252 246 / 0.72);
+  --vidro-espesso: rgb(255 252 246 / 0.86);
+  --vidro-fino: rgb(255 252 246 / 0.55);
+  --vidro-opaco: #fffcf6;
+  --vidro-aresta: inset 0 1px 0 rgb(255 255 255 / 0.75), inset 0 0 0 0.5px rgb(255 255 255 / 0.5);
+  --vidro-contorno: rgb(92 74 40 / 0.08);
+  --vidro-brilho: linear-gradient(180deg, rgb(255 255 255 / 0.38), rgb(255 255 255 / 0) 42%);
+  --vidro-sombra: 0 1px 2px rgb(70 52 20 / 0.06), 0 10px 28px -12px rgb(70 52 20 / 0.22);
+  --vidro-sombra-alta: 0 2px 6px rgb(70 52 20 / 0.06), 0 28px 56px -18px rgb(70 52 20 / 0.32);
+  /* Letra dos separadores por escolher em cima do vidro: ≈ 6,8:1 no
+     pior caso (vidro sobre um bloco escuro da Agenda). */
+  --texto-vidro: color-mix(in srgb, var(--foreground) 80%, transparent);
+  --gota: rgb(255 255 255 / 0.7);
+}
+:root {
+  --vidro-filtro: blur(24px) saturate(180%);
+  --vidro-filtro-espesso: blur(32px) saturate(190%);
+  /* O dourado dos botões e dos cartões em destaque. Letra 9,7:1. */
+  --ouro: linear-gradient(180deg, #e6cb85 0%, #d9b96a 55%, #cdab5c 100%);
+  --ouro-texto: #1a1405;
+  --ouro-cartao: linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%);
+  --ouro-sombra:
+    inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(120 90 20 / 0.22), 0 1px 2px rgb(120 90 20 / 0.25),
+    0 6px 14px -6px rgb(191 163 93 / 0.55);
+  --ouro-sombra-alta:
+    inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(120 90 20 / 0.22), 0 1px 2px rgb(120 90 20 / 0.25),
+    0 10px 22px -8px rgb(191 163 93 / 0.6);
+  --ouro-sombra-baixa: inset 0 1px 0 rgb(255 255 255 / 0.4), inset 0 -1px 0 rgb(120 90 20 / 0.22), 0 1px 1px rgb(120 90 20 / 0.25);
+
+  /* Molas (fórmula da Apple, em CSS). "--mola": sem ressalto, 480 ms.
+     "--mola-viva": um quase nada de ressalto, 400 ms, só depois de um
+     gesto. Sem suporte de linear(), a curva suave de sempre. */
+  --mola: var(--curva-suave);
+  --mola-viva: var(--curva-suave);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --mola: linear(0, 0.124, 0.341, 0.542, 0.696, 0.805, 0.877, 0.924, 0.954, 0.972, 0.983, 0.99, 0.994, 0.997, 1);
+    --mola-viva: linear(0, 0.121, 0.354, 0.583, 0.761, 0.883, 0.956, 0.994, 1.011, 1.015, 1.014, 1.01, 1.007, 1.004, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mola: ease-out;
+    --mola-viva: ease-out;
+  }
+}
+@media (max-width: 639.98px) {
+  /* No telemóvel, menos desfoque (poupa a bateria e o processador). */
+  :root {
+    --vidro-filtro: blur(20px) saturate(180%);
+    --vidro-filtro-espesso: blur(24px) saturate(185%);
+  }
+}
+.contraste,
+.dark {
+  --vidro: rgb(28 24 20 / 0.78);
+  --vidro-espesso: rgb(28 24 20 / 0.9);
+  --vidro-fino: rgb(255 236 210 / 0.08);
+  --vidro-opaco: #1c1814;
+  --vidro-aresta: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 0.5px rgb(255 236 210 / 0.08);
+  --vidro-contorno: rgb(232 200 150 / 0.14);
+  --vidro-brilho: linear-gradient(180deg, rgb(255 236 210 / 0.08), transparent 40%);
+  --vidro-sombra: 0 1px 2px rgb(0 0 0 / 0.5), 0 16px 36px -12px rgb(0 0 0 / 0.75);
+  --vidro-sombra-alta: 0 2px 6px rgb(0 0 0 / 0.5), 0 28px 56px -14px rgb(0 0 0 / 0.8);
+  --texto-vidro: #e3d8c8;
+  --gota: rgb(255 236 210 / 0.12);
+}
+
+.vidro {
+  background: var(--vidro-brilho), var(--vidro);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  border-color: var(--vidro-contorno);
+  box-shadow: var(--vidro-aresta), var(--vidro-sombra);
+}
+.vidro-espesso {
+  background: var(--vidro-brilho), var(--vidro-espesso);
+  -webkit-backdrop-filter: var(--vidro-filtro-espesso);
+  backdrop-filter: var(--vidro-filtro-espesso);
+  border-color: var(--vidro-contorno);
+  box-shadow: var(--vidro-aresta), var(--vidro-sombra-alta);
+}
+.vidro-fino {
+  background: var(--vidro-fino);
+  border-color: var(--vidro-contorno);
+  box-shadow: var(--vidro-aresta);
+}
+
+
+/* A pastilha do controlo segmentado ganha a aresta de luz do vidro. */
+.barra-segmento > .indicador-segmento {
+  box-shadow: var(--vidro-aresta), var(--seg-ativo-sombra);
+}
+/* Com a pastilha por baixo, a letra da opção escolhida segue a pastilha
+   (creme sobre a nogueira, no escuro). */
+.barra-segmento.com-indicador .barra-item[aria-current='page'],
+.barra-segmento.com-indicador .barra-item.ativo,
+.barra-segmento.com-indicador .barra-item[aria-pressed='true'] {
+  color: var(--seg-ativo-texto);
+}
+
+/* Barra de baixo: gota de vidro que desliza por trás do separador onde
+   se está (components/IndicadorSegmento.tsx). */
+.gota-separador {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  z-index: -1;
+  border-radius: 22px;
+  /* No claro, clareia (como a lente do iOS 26), para o rótulo dourado
+     ficar ≥ 4,5:1 sobre qualquer fundo; no escuro, um véu claro. */
+  background: var(--gota);
+  box-shadow:
+    var(--vidro-aresta),
+    0 1px 2px rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+
+/* Barra de cima: a pílula dourada do módulo onde se está desliza de um
+   para outro. Enquanto ela está lá, a pílula ativa fica sem fundo. */
+.indicador-pilula {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: var(--brand);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 1px 2px rgb(120 90 20 / 0.2);
+  pointer-events: none;
+}
+.com-indicador [data-pilula='ativa'] {
+  background: transparent !important;
+}
+
+/* ── Botões (28 dez 2026) ─────────────────────────────────────────────
+   Uma só família, nos dois temas:
+   · botao botao-primario   ação principal (nogueira no claro, ouro
+                            champanhe no escuro). "botao-principal" é o
+                            mesmo (nome antigo).
+   · botao botao-secundario vidro com contorno fino.
+   · botao botao-fantasma   sem fundo até passar o rato ("botao-discreto"
+                            é o mesmo, com um véu leve).
+   · botao botao-perigo     rubi cheio, só para confirmar um apagar.
+   · botao botao-perigo-suave  apagar/anular numa linha ou formulário.
+   · botao-pequeno (36 px) em linhas e tabelas; o normal tem 40 px.
+   · botao-icone (36 px, toque de 44 px) para "×", lápis, lixo;
+     botao-icone-perigo pinta de rubi ao passar o rato. */
+@layer components {
+  .botao {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.5rem;
+    padding-inline: 1.25rem;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    user-select: none;
+    text-decoration: none;
+    transition:
+      transform 420ms var(--mola),
+      box-shadow 200ms var(--curva-suave),
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms,
+      filter 160ms;
+  }
+  .botao-pequeno {
+    height: 2.25rem;
+    padding-inline: 1rem;
+    font-size: 0.8125rem;
+  }
+  .botao:focus-visible {
+    outline: 3px solid var(--anel-foco);
+    outline-offset: 2px;
+  }
+  .botao:disabled:not([aria-busy='true']),
+  .botao[aria-disabled='true'] {
+    opacity: 0.45;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+    filter: none;
+  }
+  /* A enviar: a rodinha diz tudo, o botão não esbate. */
+  .botao[aria-busy='true'] {
+    cursor: progress;
+    transform: none;
+  }
+  .botao-primario,
+  .botao-principal {
+    background-image: var(--primario);
+    color: var(--primario-texto);
+    box-shadow: var(--primario-sombra);
+  }
+  .botao-secundario {
+    background-color: var(--botao2);
+    border-color: var(--botao2-borda);
+    box-shadow: var(--botao2-sombra);
+    color: var(--foreground);
+  }
+  .botao-fantasma {
+    background-color: transparent;
+    color: var(--foreground);
+  }
+  .botao-discreto {
+    background-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+    color: color-mix(in srgb, var(--foreground) 85%, transparent);
+  }
+  .botao-perigo {
+    background-image: linear-gradient(180deg, #c8405a, #a3263f);
+    color: #fff;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 1px 2px rgb(120 20 40 / 0.3),
+      0 6px 14px -6px rgb(163 38 63 / 0.55);
+  }
+  .botao-perigo-suave {
+    background-color: var(--erro-fundo);
+    border-color: var(--erro-borda);
+    color: var(--erro);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .botao-primario:hover:not(:disabled, [aria-disabled='true']),
+    .botao-principal:hover:not(:disabled, [aria-disabled='true']) {
+      filter: var(--primario-hover);
+      box-shadow: var(--primario-sombra-alta);
+    }
+    .botao-secundario:hover:not(:disabled, [aria-disabled='true']) {
+      background-color: color-mix(in srgb, var(--botao2) 70%, var(--foreground) 6%);
+      border-color: var(--border-strong);
+    }
+    .botao-fantasma:hover:not(:disabled, [aria-disabled='true']),
+    .botao-discreto:hover:not(:disabled, [aria-disabled='true']) {
+      background-color: color-mix(in srgb, var(--foreground) 9%, transparent);
+      color: var(--foreground);
+    }
+    .botao-perigo:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(0.92);
+    }
+    .botao-perigo-suave:hover:not(:disabled, [aria-disabled='true']) {
+      background-color: color-mix(in srgb, var(--erro-cheio) 18%, transparent);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .botao:active:not(:disabled, [aria-disabled='true']) {
+      transform: scale(0.96);
+      transition-duration: 80ms;
+    }
+  }
+  .botao-primario:active:not(:disabled),
+  .botao-principal:active:not(:disabled) {
+    filter: brightness(0.97);
+    box-shadow: var(--primario-sombra-baixa);
+  }
+  @media (pointer: coarse) {
+    .botao {
+      height: 2.75rem;
+    }
+    .botao-pequeno {
+      height: 2.5rem;
+    }
+  }
+
+  .botao-icone {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    color: var(--muted);
+    background-color: transparent;
+    transition:
+      transform 420ms var(--mola),
+      background-color 140ms,
+      color 140ms;
+  }
+  /* Zona de toque de 44 px sem mudar o desenho. */
+  .botao-icone::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+  }
+  .botao-icone > svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .botao-icone:focus-visible {
+    outline: 3px solid var(--anel-foco);
+    outline-offset: 1px;
+  }
+  .botao-icone:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .botao-icone:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--foreground) 8%, transparent);
+      color: var(--foreground);
+    }
+    .botao-icone-perigo:hover:not(:disabled) {
+      background-color: var(--erro-fundo);
+      color: var(--erro);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .botao-icone:active:not(:disabled) {
+      transform: scale(0.92);
+      transition-duration: 80ms;
+    }
+  }
+}
+
+/* Ponte: os botões dourados, vermelhos e brancos já escritos à mão em
+   cada página ganham o aspeto novo sem mexer em cada ficheiro (o dourado
+   "rounded-full bg-brand" passa a botão principal do tema: nogueira no
+   claro, ouro no escuro). Fica de fora o que está dentro de
+   "data-sem-ponte" (a grelha dos Horários, o tablet de check-in e a
+   janela de evento da Agenda) e os separadores (pílulas de navegação).
+   (A resposta ao toque — ceder e voltar com mola — vem da regra geral
+   mais acima.) */
+:where(button, a, [role='button']).rounded-full.bg-brand:not(.barra-item, [aria-current]):not(:where([data-sem-ponte] *)) {
+  background-image: var(--primario);
+  color: var(--primario-texto);
+  box-shadow: var(--primario-sombra);
+}
+:where(button, a, [role='button']).rounded-full.bg-brand:not(.barra-item, [aria-current]):not(:where([data-sem-ponte] *)) :where(svg) {
+  color: inherit;
+}
+:where(button, a, [role='button']).rounded-full.bg-brand:not(.barra-item, [aria-current]):not(:where([data-sem-ponte] *)):active:not(:disabled) {
+  filter: brightness(0.97);
+  box-shadow: var(--primario-sombra-baixa);
+}
+:where(button, a, [role='button']).rounded-full.bg-red-600:not(:where([data-sem-ponte] *)) {
+  background-image: linear-gradient(180deg, #c8405a, #a3263f);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 1px 2px rgb(120 20 40 / 0.3);
+}
+:where(button, a, [role='button']).rounded-full.border.border-border-strong.bg-surface:not(:where([data-sem-ponte] *)) {
+  background-color: var(--botao2);
+  border-color: var(--botao2-borda);
+  box-shadow: var(--botao2-sombra);
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(button, a, [role='button']).rounded-full.bg-brand:not(.barra-item, [aria-current]):not(:where([data-sem-ponte] *)):hover:not(:disabled, [aria-disabled='true'], :active) {
+    filter: var(--primario-hover);
+    box-shadow: var(--primario-sombra-alta);
+  }
+  :where(button, a, [role='button']).rounded-full.bg-red-600:not(:where([data-sem-ponte] *)):hover:not(:disabled, [aria-disabled='true']) {
+    filter: brightness(0.92);
+  }
+}
+:where(button, a, [role='button']).rounded-full:is(.bg-brand, .bg-red-600):not(:where([data-sem-ponte] *)):is(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+  filter: none;
+}
+
+/* ── Peças do sistema (28 dez 2026) ───────────────────────────────────
+   Para as páginas usarem em vez de classes à mão (tabela "antes →
+   depois" em docs/notas/aspeto.md). Na camada "components": uma classe
+   utilitária ao lado (w-40, mt-2…) continua a mandar. */
+@layer components {
+  /* Campo de escrever ou escolher: 36 px com o rato, 44 px e letra de
+     16 px no toque (o iPhone não aproxima). Foco: borda e anel de 3 px. */
+  .campo {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--campo-borda);
+    border-radius: 10px;
+    background-color: var(--campo-fundo);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    outline: none;
+    transition:
+      border-color 140ms,
+      box-shadow 140ms,
+      background-color 140ms;
+  }
+  .campo::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+  }
+  .campo:hover:not(:disabled, :focus) {
+    border-color: var(--campo-borda-forte);
+  }
+  .campo:focus,
+  .campo:focus-visible {
+    outline: none;
+    border-color: var(--campo-foco);
+    box-shadow: 0 0 0 3px var(--campo-anel);
+  }
+  .campo:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .campo[aria-invalid='true'] {
+    border-color: var(--erro-cheio);
+  }
+  .campo[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--erro-cheio) 25%, transparent);
+  }
+  textarea.campo {
+    height: auto;
+    min-height: 5rem;
+    padding-block: 0.5rem;
+    line-height: 1.4;
+  }
+  select.campo {
+    padding-right: 2rem;
+  }
+  .campo-denso {
+    height: 2rem;
+    padding: 0 0.625rem;
+    border-radius: 8px;
+    font-size: 0.8125rem;
+  }
+  @media (pointer: coarse) {
+    .campo:not(.campo-denso) {
+      height: 2.75rem;
+      font-size: 1rem;
+    }
+    textarea.campo:not(.campo-denso) {
+      height: auto;
+    }
+  }
+  /* Rótulo por cima de um campo. */
+  .rotulo-campo {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--foreground) 85%, transparent);
+  }
+  /* Etiqueta de secção ("PRÓXIMOS TREINOS"). */
+  .rotulo-seccao {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Cartão: o material do tema (creme no claro, vidro no escuro). */
+  .cartao {
+    position: relative;
+    border: 1px solid var(--cartao-borda);
+    border-radius: 1.375rem;
+    background-color: color-mix(in srgb, var(--surface) 74%, transparent);
+    background-image: var(--cartao-reflexo), var(--cartao-fundo);
+    box-shadow:
+      inset 0 1px 0 var(--aresta),
+      var(--shadow-card-value);
+    padding: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .cartao {
+      padding: 1.25rem;
+    }
+  }
+  .cartao-compacto {
+    border-radius: 1rem;
+    padding: 0.75rem 0.875rem;
+  }
+  @media (min-width: 40rem) {
+    .cartao-compacto {
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  /* Cartão de número compacto, numa só linha (maquetes de 28 dez 2026):
+     círculo do ícone na cor do estado, rótulo e o número à direita.
+     60 px no claro; no escuro 68 px, com o número primeiro, o rótulo
+     por baixo e o ícone num anel à direita. O estado vai no ícone; o
+     número fica na cor do texto. Tons: tom-sucesso, tom-atencao,
+     tom-erro, tom-info, tom-realce, tom-ouro (sem tom: nogueira). */
+  .cartao-numero {
+    --tom: var(--nogueira);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    height: 3.75rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--cartao-borda);
+    border-radius: 1rem;
+    background-color: color-mix(in srgb, var(--surface) 74%, transparent);
+    background-image: var(--cartao-reflexo), var(--cartao-fundo);
+    box-shadow:
+      inset 0 1px 0 var(--aresta),
+      var(--shadow-card-value);
+    color: var(--foreground);
+    text-decoration: none;
+    overflow: hidden;
+    container: cartao-numero / inline-size;
+  }
+  .cartao-numero-icone {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 9999px;
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--tom) 80%, white), var(--tom));
+    color: #fff8ec;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      0 4px 10px -4px color-mix(in srgb, var(--tom) 70%, transparent);
+  }
+  .cartao-numero-icone > svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+  }
+  .cartao-numero-texto {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .cartao-numero-rotulo {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cartao-numero-valor {
+    flex: none;
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .tom-sucesso {
+    --tom: var(--sucesso-cheio);
+  }
+  .tom-atencao {
+    --tom: var(--atencao-cheio);
+  }
+  .tom-erro {
+    --tom: var(--erro-cheio);
+  }
+  .tom-info {
+    --tom: var(--info-cheio);
+  }
+  .tom-realce {
+    --tom: var(--realce);
+  }
+  .tom-ouro {
+    --tom: #c9a24e;
+  }
+  .tom-ouro .cartao-numero-icone {
+    color: #3f2716;
+  }
+  :where(.contraste, .dark) .cartao-numero:not(:where(.ilha-clara, .ilha-clara *)) {
+    --tom: #e6cb86;
+    height: 4.25rem;
+    padding: 0 1rem 0 1.125rem;
+    border-radius: 1.375rem;
+  }
+  :where(.contraste, .dark) :where(.tom-sucesso, .tom-atencao, .tom-erro, .tom-info) .cartao-numero-icone,
+  :where(.contraste, .dark) .cartao-numero-icone {
+    order: 3;
+    background: color-mix(in srgb, var(--tom) 12%, transparent);
+    color: var(--tom);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tom) 55%, transparent);
+  }
+  :where(.contraste, .dark) .cartao-numero-texto {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  :where(.contraste, .dark) .cartao-numero-rotulo {
+    font-weight: 500;
+    color: var(--muted);
+  }
+  :where(.contraste, .dark) .cartao-numero-valor {
+    font-weight: 600;
+  }
+  /* No escuro o anel é champanhe quando o cartão não tem estado; com
+     estado (tom-…), leva a cor clara desse estado. */
+  :where(.contraste, .dark) .tom-sucesso {
+    --tom: var(--sucesso);
+  }
+  :where(.contraste, .dark) .tom-atencao {
+    --tom: var(--atencao);
+  }
+  :where(.contraste, .dark) .tom-erro {
+    --tom: var(--erro);
+  }
+  :where(.contraste, .dark) .tom-info {
+    --tom: var(--info);
+  }
+  /* Cartão estreito (quatro numa linha num ecrã pequeno, valores em
+     euros): o rótulo vai para cima do número, para não ficar cortado. */
+  @container cartao-numero (max-width: 15rem) {
+    .cartao-numero-texto {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+    .cartao-numero-rotulo {
+      max-width: 100%;
+      font-size: 0.75rem;
+    }
+    :where(.contraste, .dark) .cartao-numero-texto {
+      flex-direction: column-reverse;
+    }
+    .cartao-numero-valor {
+      font-size: 1.375rem;
+    }
+  }
+  /* Telemóvel: rótulo pequeno com um ponto na cor do estado, número por
+     baixo; o ícone sai (cabem três por linha). */
+  @media (max-width: 37.5rem) {
+    .cartao-numero,
+    :where(.contraste, .dark) .cartao-numero:not(:where(.ilha-clara, .ilha-clara *)) {
+      height: 4rem;
+      padding: 0 0.75rem;
+      border-radius: 1rem;
+    }
+    .cartao-numero-icone {
+      display: none;
+    }
+    .cartao-numero-texto,
+    :where(.contraste, .dark) .cartao-numero-texto {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.3125rem;
+    }
+    .cartao-numero-rotulo {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      max-width: 100%;
+      font-size: 0.65625rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cartao-numero-rotulo::before {
+      content: '';
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--tom);
+    }
+    .cartao-numero-valor {
+      font-size: 1.625rem;
+    }
+  }
+
+  /* Etiqueta de estado (Ativo, Pendente, Pago…): uma só medida. "pilula"
+     é o mesmo nome. Tons: -sucesso, -atencao, -erro, -info, -nogueira,
+     -areia, -neutra, -marca, -realce. */
+  .etiqueta,
+  .pilula {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--et-borda, transparent);
+    border-radius: 9999px;
+    background-color: var(--et-fundo, var(--areia));
+    color: var(--et-texto, var(--muted));
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+  :is(.etiqueta, .pilula) > svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-sucesso, .pilula-sucesso) {
+    --et-fundo: var(--sucesso-fundo);
+    --et-texto: var(--sucesso);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-atencao, .pilula-atencao) {
+    --et-fundo: var(--atencao-fundo);
+    --et-texto: var(--atencao);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-erro, .pilula-erro) {
+    --et-fundo: var(--erro-fundo);
+    --et-texto: var(--erro);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-info, .pilula-info) {
+    --et-fundo: var(--info-fundo);
+    --et-texto: var(--info);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-nogueira, .pilula-nogueira) {
+    --et-fundo: var(--nogueira-fundo);
+    --et-texto: var(--nogueira);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-areia, .pilula-areia) {
+    --et-fundo: var(--areia);
+    --et-texto: var(--foreground);
+    --et-borda: var(--areia-forte);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-neutra, .pilula-neutra) {
+    --et-fundo: color-mix(in srgb, var(--foreground) 7%, transparent);
+    --et-texto: var(--muted);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-marca, .pilula-marca) {
+    --et-fundo: var(--accent-soft);
+    --et-texto: var(--accent);
+  }
+  :is(.etiqueta, .pilula):is(.etiqueta-realce, .pilula-realce) {
+    --et-fundo: var(--realce-fundo);
+    --et-texto: var(--realce-texto);
+    --et-borda: var(--realce-borda);
+  }
+
+  /* Mensagem (erro, guardado, atenção, informação): ícone de 16 px à
+     esquerda, entra com calma. */
+  .aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--av-borda, var(--border-subtle));
+    border-radius: 0.875rem;
+    background-color: var(--av-fundo, var(--areia));
+    color: var(--av-texto, var(--foreground));
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  .aviso > svg:first-child {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+  }
+  .aviso-erro {
+    --av-fundo: var(--erro-fundo);
+    --av-texto: var(--erro);
+    --av-borda: var(--erro-borda);
+  }
+  .aviso-sucesso {
+    --av-fundo: var(--sucesso-fundo);
+    --av-texto: var(--sucesso);
+    --av-borda: var(--sucesso-borda);
+  }
+  .aviso-atencao {
+    --av-fundo: var(--atencao-fundo);
+    --av-texto: var(--atencao);
+    --av-borda: var(--atencao-borda);
+  }
+  .aviso-info {
+    --av-fundo: var(--info-fundo);
+    --av-texto: var(--info);
+    --av-borda: var(--info-borda);
+  }
+
+  /* Lista vazia: uma linha calma, sem caixa tracejada. */
+  .vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .vazio > svg:first-child {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--fraco);
+  }
+
+  /* Linha de lista ou tabela: responde ao rato e ao toque, e não pinta
+     o que está fora do ecrã (listas longas mais leves). */
+  .linha-lista {
+    transition: background-color 120ms;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3.75rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .linha-lista:hover {
+      background-color: color-mix(in srgb, var(--foreground) 3.5%, transparent);
+    }
+  }
+  .linha-lista:active {
+    background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+    transition-duration: 60ms;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aviso {
+    animation: rc-aviso-entra 240ms var(--mola);
+  }
+  .vazio {
+    animation: rc-vazio 400ms var(--curva-suave);
+  }
+  /* Cartões que abrem outra página: cedem um pouco ao toque. */
+  a:is(.cartao-ligacao, .cartao-numero):active {
+    transform: scale(0.98);
+    transition: transform 80ms;
+  }
+}
+@keyframes rc-aviso-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  a.cartao-numero {
+    transition:
+      transform 180ms var(--curva-suave),
+      box-shadow 180ms var(--curva-suave);
+  }
+  a.cartao-numero:hover {
+    box-shadow:
+      inset 0 1px 0 var(--aresta),
+      var(--shadow-card-hover-value);
+  }
+}
+
+/* Rodinha de "A processar…" dos botões de enviar: aparece num fundido. */
+.rc-gira {
+  animation:
+    rc-gira 0.9s linear infinite,
+    aparecer 150ms ease-out;
+}
+@keyframes rc-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Movimento (Liquid Glass) ──────────────────────────────────────────
+   Tudo só com "Reduzir movimento" desligado; nenhuma animação fica
+   aplicada no fim (nada de "both"/"forwards"). */
+@media (prefers-reduced-motion: no-preference) {
+  /* Menus que abrem da barra: nascem do botão que os abriu. */
+  .menu-entra {
+    transform-origin: top left;
+    animation: rc-menu-entra 220ms var(--mola);
+  }
+  /* Barra de baixo e barra de cima: a gota e a pílula deslizam. */
+  .gota-separador,
+  .indicador-pilula {
+    transition:
+      transform 400ms var(--mola-viva),
+      width 400ms var(--mola-viva),
+      height 400ms var(--mola-viva),
+      opacity 150ms;
+  }
+  /* O ícone do separador escolhido dá um pequeno salto. */
+  .rc-icone-ativo {
+    animation: rc-icone-salta 300ms var(--curva-suave);
+  }
+  /* Contadores da navegação: o número novo entra com uma mola. */
+  .rc-pop {
+    animation: rc-pop 320ms var(--mola-viva);
+  }
+  /* Gráficos: o ponto sob o rato aparece a crescer; a dica sobe um nada;
+     o ponto da linha do saldo cresce sem saltar. */
+  .rc-ponto {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: rc-ponto 180ms var(--mola);
+  }
+  .rc-dica {
+    animation: rc-dica 140ms var(--curva-suave);
+  }
+  .rc-ponto-r {
+    transition:
+      r 180ms var(--mola),
+      stroke-width 180ms var(--mola);
+  }
+  /* Listas vazias: entram com calma, em vez de aparecerem de repente. */
+  .rc-vazio {
+    animation: rc-vazio 400ms var(--curva-suave);
+  }
+  /* Barra de cima: a letra da pílula só muda de cor quando a pílula
+     dourada lá chega (a pílula leva cerca de 0,3 s). */
+  .com-indicador [data-pilula] {
+    transition:
+      transform 420ms var(--mola),
+      color 180ms ease 180ms,
+      background-color 160ms,
+      border-color 160ms;
+  }
+  /* Troca de tema: fundido curto entre o tema antigo e o novo. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 300ms;
+  }
+}
+/* Ao passar o rato num mês, os outros esbatem (só opacidade). */
+.rc-barra-grupo {
+  transition: opacity 150ms;
+}
+@keyframes rc-menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+@keyframes rc-icone-salta {
+  50% {
+    transform: scale(1.12);
+  }
+}
+@keyframes rc-pop {
+  from {
+    opacity: 0.4;
+    transform: scale(0.6);
+  }
+}
+@keyframes rc-ponto {
+  from {
+    transform: scale(0.6);
+  }
+}
+@keyframes rc-dica {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes rc-vazio {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* "Como funciona" (components/Ajuda.tsx): abre e fecha a deslizar, onde
+   o browser o sabe fazer; nos outros abre de uma vez, como antes. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    details.abre-suave {
+      interpolate-size: allow-keywords;
+    }
+    details.abre-suave::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 260ms var(--curva-suave),
+        content-visibility 260ms allow-discrete;
+    }
+    details.abre-suave[open]::details-content {
+      height: auto;
+    }
+  }
+}
+
+/* Acessibilidade: "Reduzir transparência" tira o vidro (fundo opaco);
+   "Mais contraste" firma o contorno e a letra em cima do vidro. */
+@media (prefers-reduced-transparency: reduce) {
+  .vidro,
+  .vidro-espesso,
+  .vidro-fino {
+    background: var(--vidro-opaco) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .vidro,
+  .vidro-espesso,
+  .vidro-fino,
+  .vidro-popover,
+  .barra-flutuante {
+    border-color: var(--border-strong);
+  }
+  :root,
+  .claro,
+  .contraste,
+  .dark,
+  .contraste :where(.bg-white, .ilha-clara):not(:where(.dark, .dark *)) {
+    --texto-vidro: var(--foreground);
+  }
 }

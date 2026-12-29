@@ -1,3 +1,4 @@
+import MostrarMais from '../MostrarMais'
 import Link from '@/components/LinkRapido'
 import { CabecalhoDefinicoes } from '@/components/ListaDefinicoes'
 import { CalendarDays, History, Trash2 } from 'lucide-react'
@@ -15,9 +16,9 @@ import type { RegistoAuditoria } from '@/lib/supabase/database.types'
 const TABELAS = ['pagamentos', 'planos', 'config', 'fechos_caixa'] as const
 const NOME_TABELA: Record<string, string> = { fechos_caixa: 'fechos de caixa' }
 const COR_ACAO: Record<string, string> = {
-  INSERT: 'text-emerald-600 dark:text-emerald-400',
-  UPDATE: 'text-amber-700 dark:text-amber-400',
-  DELETE: 'text-red-600 dark:text-red-400',
+  INSERT: 'text-sucesso',
+  UPDATE: 'text-atencao',
+  DELETE: 'text-erro',
 }
 
 export default async function AuditoriaPage({
@@ -79,8 +80,8 @@ export default async function AuditoriaPage({
         <StatCard destaque icone={History} label="7 dias" valor={ultimos7.length} sufixo="alterações" />
         <StatCard icone={CalendarDays} label="Hoje" valor={nHoje} />
         <StatCard icone={Trash2} label="Apagados · 7 dias" valor={nApagados} />
-        <div className="col-span-2 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card lg:col-span-1 lg:row-span-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">Quem alterou · 7 dias</p>
+        <div className="col-span-2 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4 lg:col-span-1 lg:row-span-1">
+          <p className="rotulo-seccao">Quem alterou · 7 dias</p>
           <BarrasPessoas linhas={pessoas.slice(0, 4).map(([nome, n]) => ({ id: nome, rotulo: nome, valor: n, texto: String(n) }))} />
         </div>
       </div>
@@ -98,10 +99,11 @@ export default async function AuditoriaPage({
 
       <div className="mt-2 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-border-subtle bg-surface">
         {registos.length === 0 && <p className="px-3 py-2 text-sm text-muted">Sem registos.</p>}
-        {registos.map((r) => {
+        <MostrarMais
+          itens={registos.map((r) => {
           const diferencas = diferencasAuditoria(r.dados_antigos, r.dados_novos)
           return (
-            <div key={r.id} className="grid gap-x-4 gap-y-0.5 px-3 py-1 text-[13px] md:grid-cols-[15rem_1fr]">
+            <div key={r.id} className="linha-lista grid gap-x-4 gap-y-0.5 px-3 py-1 text-[13px] md:grid-cols-[15rem_1fr]">
               <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
                 <span className="tabular-nums">{new Date(r.criado_em).toLocaleString('pt-PT', { timeZone: 'Europe/Lisbon', dateStyle: 'short', timeStyle: 'short' })}</span>
                 <span className={`font-semibold ${COR_ACAO[r.acao] ?? ''}`}>{r.acao}</span>
@@ -125,6 +127,7 @@ export default async function AuditoriaPage({
             </div>
           )
         })}
+        />
       </div>
     </div>
   )

@@ -87,14 +87,14 @@ function Seccao({
     <section>
       <h2
         className={`text-xs font-semibold uppercase tracking-wider ${
-          destaque === 'urgente' && tarefas.length ? 'text-red-700 dark:text-red-300' : 'text-muted'
+          destaque === 'urgente' && tarefas.length ? 'text-erro' : 'text-muted'
         }`}
       >
         {titulo} ({tarefas.length})
       </h2>
       {nota && <p className="mt-0.5 text-xs text-muted">{nota}</p>}
       {tarefas.length === 0 ? (
-        <p className="mt-2 rounded-xl border border-dashed border-border-subtle px-3 py-4 text-sm text-muted">{vazio}</p>
+        <p className="vazio mt-2 items-start px-3 py-4 text-left">{vazio}</p>
       ) : (
         <ul className={`mt-2 divide-y divide-border-subtle/60 rounded-xl border bg-surface ${destaque === 'foco' ? 'border-brand' : 'border-border-subtle'}`}>
           {tarefas.map((t) => (
@@ -254,7 +254,7 @@ export default async function VistaTarefas({
         )}
         <div className={`flex flex-wrap items-end justify-between gap-3 ${voltarPara ? 'mt-3' : ''}`}>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">Tarefas</h1>
+            <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Tarefas</h1>
             
             <Ajuda className="mt-1">
               Para concluir uma tarefa indica-se quem a fez. As que não têm prazo ficam em “Para ir fazendo”; a estrela põe uma tarefa no foco da
@@ -263,9 +263,9 @@ export default async function VistaTarefas({
           </div>
         </div>
 
-        {sp.error && <p className="mt-4 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{sp.error}</p>}
+        {sp.error && <p role="alert" className="mt-4 aviso aviso-erro">{sp.error}</p>}
         {sp.ok && MENSAGENS_OK[sp.ok] && (
-          <p className="mt-4 rounded-md bg-emerald-500/15 px-3 py-2 text-sm text-emerald-800 dark:text-emerald-300">{MENSAGENS_OK[sp.ok]}</p>
+          <p role="status" className="mt-4 aviso aviso-sucesso">{MENSAGENS_OK[sp.ok]}</p>
         )}
 
         {/* Vistas, filtros e "Nova tarefa" numa só barra: em cima como se
@@ -342,7 +342,7 @@ export default async function VistaTarefas({
         {vista === 'lista' && (
           <div className="mt-6 flex flex-col gap-6">
             {abertas.length === 0 && grupos.feitas.length === 0 && (
-              <p className="rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+              <p className="vazio">
                 Ainda não há tarefas
                 {pessoa || sp.estudio || sp.lista ? ' com estes filtros' : ''}. Cria a primeira em “Nova tarefa”.
               </p>
@@ -363,7 +363,7 @@ export default async function VistaTarefas({
               ctx={ctx}
             />
             {grupos.feitas.length > 0 && (
-              <details>
+              <details className="abre-suave">
                 <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-muted">
                   Feitas nos últimos {DIAS_FEITAS_VISIVEIS} dias ({grupos.feitas.length})
                 </summary>
@@ -466,7 +466,7 @@ export default async function VistaTarefas({
                   </div>
                   <p className="mt-0.5 text-xs text-muted">
                     {g.urgentes.length > 0 && (
-                      <span className="font-semibold text-red-700 dark:text-red-300">{g.urgentes.length} em atraso ou para hoje · </span>
+                      <span className="font-semibold text-erro">{g.urgentes.length} em atraso ou para hoje · </span>
                     )}
                     {g.foco.length} em foco · {g.paraIrFazendo.length} para ir fazendo
                   </p>
@@ -485,7 +485,7 @@ export default async function VistaTarefas({
                             {t.titulo}
                           </AbrirTarefa>
                           {t.prazo && (
-                            <span className={`shrink-0 font-mono text-[11px] ${t.prazo <= hoje ? 'font-bold text-red-700 dark:text-red-300' : 'text-muted'}`}>
+                            <span className={`shrink-0 text-[11px] tabular-nums ${t.prazo <= hoje ? 'font-bold text-erro' : 'text-muted'}`}>
                               {dataCurta(t.prazo)}
                             </span>
                           )}

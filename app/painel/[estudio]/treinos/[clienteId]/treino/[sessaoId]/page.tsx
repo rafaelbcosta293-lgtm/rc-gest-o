@@ -134,14 +134,14 @@ export default async function EditarTreinoPage({
   }))
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/treinos/${clienteId}`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" /> {cliente.nome}
       </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         {sessao.na_app && !sessao.agenda_evento_id ? 'Plano de treino' : sessao.correu ? 'Treino' : sessao.data > hoje ? 'Planear treino' : 'Treino de hoje'}
       </h1>
       <p className="mt-1 text-sm text-muted">{cliente.nome}</p>
@@ -153,7 +153,7 @@ export default async function EditarTreinoPage({
           // não precisa de treino da Agenda: fica sem o aviso.
           (treinoLigado && treinoLigado.estado !== 'Cancelado') || (!treinoLigado && sessao.na_app)
             ? 'border-border-subtle text-foreground'
-            : 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+            : 'border-atencao-borda bg-atencao-fundo text-atencao'
         }`}
       >
         {treinoLigado ? (
@@ -171,7 +171,7 @@ export default async function EditarTreinoPage({
           </span>
         )}
         {outrosTreinos.length > 0 && (
-          <details className="ml-auto">
+          <details className="abre-suave ml-auto">
             <summary className="cursor-pointer text-xs font-semibold underline underline-offset-2">
               {treinoLigado ? 'Mudar de treino' : 'Associar a um treino'}
             </summary>

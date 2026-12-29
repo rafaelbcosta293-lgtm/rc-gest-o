@@ -27,12 +27,12 @@ export default function CopiarResumo({ texto }: { texto: string }) {
       <button
         type="button"
         onClick={copiar}
-        className="inline-flex items-center gap-2 rounded-full bg-brand px-4 py-2 text-sm font-bold text-black hover:bg-brand-strong"
+        className="botao botao-primario"
       >
         {estado === 'copiado' ? <Check className="h-4 w-4" strokeWidth={3} /> : <Copy className="h-4 w-4" />}
         {estado === 'copiado' ? 'Copiado' : 'Copiar resumo para o contabilista'}
       </button>
-      {estado === 'manual' && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Não foi possível copiar sozinho — o texto está selecionado em baixo, usa Ctrl+C.</p>}
+      {estado === 'manual' && <p className="mt-2 text-xs text-atencao">Não foi possível copiar sozinho — o texto está selecionado em baixo, usa Ctrl+C.</p>}
       <textarea
         id="resumo-contabilista"
         readOnly

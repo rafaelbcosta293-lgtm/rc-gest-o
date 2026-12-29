@@ -56,10 +56,10 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
     <div className="definicoes-densas mx-auto max-w-4xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Acessos" separadores={<SeparadoresAdmin grupo="acessos" ativo="protecao" />} />
 
-      {error && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>}
-      {ok && !error && <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">Guardado.</p>}
+      {error && <p role="alert" className="aviso aviso-erro mt-2">{error}</p>}
+      {ok && !error && <p className="aviso aviso-sucesso mt-2">Guardado.</p>}
 
-      <TituloSeccao cor="vermelho">Passwords de acesso</TituloSeccao>
+      <TituloSeccao cor="neutro">Passwords de acesso</TituloSeccao>
       <ListaDefinicoes>
         {(
           [
@@ -79,7 +79,7 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
         ))}
       </ListaDefinicoes>
 
-      <TituloSeccao cor="vermelho">Computadores autorizados</TituloSeccao>
+      <TituloSeccao cor="neutro">Computadores autorizados</TituloSeccao>
       <Ajuda className="mt-1">
         Restringe a conta partilhada de cada estúdio a computadores já autorizados aqui — para a password do estúdio não
         servir para entrar fora dele (ex.: em casa). Autoriza primeiro todos os computadores desse estúdio antes de ativar a
@@ -124,9 +124,9 @@ export default async function AcessosPage({ searchParams }: { searchParams: Prom
         ))}
       </ListaDefinicoes>
       <ListaDefinicoes className="!mt-2">
-        <Link href="/painel/admin/servicos#zsgo" className="block hover:bg-brand/[.04]">
+        <Link href="/painel/admin/servicos#zsgo" className="block transition-colors hover:bg-foreground/[.04]">
           <LinhaDefinicao rotulo="Códigos dos artigos" detalhe="Mensalidades e taxas, em Serviços / Produtos">
-            <span className="text-xs font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
+            <span className="text-xs font-semibold text-nogueira">Abrir →</span>
           </LinhaDefinicao>
         </Link>
       </ListaDefinicoes>

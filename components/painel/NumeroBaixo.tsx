@@ -4,8 +4,9 @@ import NumeroQueConta from '@/components/NumeroQueConta'
 
 // O cartão baixo de um número, igual em todas as páginas (Início do
 // estúdio, Pagamentos, Presenças, Leads…): rótulo pequeno em maiúsculas
-// com ícone, número fino a contar. "destaque" é o cartão dourado (o
-// número principal da página); "aviso" pinta o número de vermelho.
+// com ícone, número a contar. "destaque" é o cartão dourado (o número
+// principal da página; uma ilha clara, também no tema escuro); "aviso"
+// pinta o número de rubi; "tom" de salva (bom) ou mel (atenção).
 export default function NumeroBaixo({
   label,
   valor,
@@ -34,14 +35,14 @@ export default function NumeroBaixo({
   destaque?: boolean
 }) {
   const classe = `flex min-w-0 flex-col justify-between rounded-2xl px-3 py-2.5 shadow-card sm:px-4 sm:py-3 ${
-    destaque ? 'text-zinc-900' : 'border border-border-subtle bg-surface'
+    destaque ? 'ilha-clara text-[color:var(--ouro-texto)]' : 'border border-border-subtle bg-surface'
   } ${href ? 'cartao-ligacao' : ''}`
-  const estilo = destaque ? { background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' } : undefined
+  const estilo = destaque ? { background: 'var(--ouro-cartao)' } : undefined
   const conteudo = (
     <>
       <span
-        className={`flex min-w-0 items-center gap-1 text-[10px] leading-tight font-semibold tracking-wider uppercase sm:text-[11px] ${
-          destaque ? 'text-zinc-900/70' : 'text-muted'
+        className={`flex min-w-0 items-center gap-1 text-[10.5px] leading-tight font-semibold tracking-[0.05em] uppercase sm:text-[11px] ${
+          destaque ? 'text-[color:var(--ouro-texto)]/70' : 'text-muted'
         }`}
       >
         {Icone && <Icone className="h-3.5 w-3.5 shrink-0 max-sm:hidden" strokeWidth={2.25} />}
@@ -49,21 +50,21 @@ export default function NumeroBaixo({
       </span>
       <span className="mt-1.5 flex items-baseline gap-1.5">
         <span
-          className={`block text-2xl leading-none font-light tracking-tight tabular-nums sm:text-[28px] ${
+          className={`block text-2xl leading-none font-medium tracking-[-0.025em] tabular-nums sm:text-[26px] ${
             aviso
-              ? 'text-red-600 dark:text-red-400'
+              ? 'text-erro'
               : tom === 'bom'
-                ? 'text-emerald-700 dark:text-emerald-400'
+                ? 'text-sucesso'
                 : tom === 'atencao'
-                  ? 'text-amber-700 dark:text-amber-400'
-                  : destaque ? 'text-zinc-900' : 'text-foreground'
+                  ? 'text-atencao'
+                  : destaque ? 'text-[color:var(--ouro-texto)]' : 'text-foreground'
           }`}
         >
           <NumeroQueConta valor={valor} />
         </span>
-        {sufixo && <span className={`truncate text-xs ${destaque ? 'text-zinc-900/70' : 'text-muted'}`}>{sufixo}</span>}
+        {sufixo && <span className={`truncate text-xs ${destaque ? 'text-[color:var(--ouro-texto)]/70' : 'text-muted'}`}>{sufixo}</span>}
       </span>
-      {nota && <span className={`mt-1 line-clamp-2 text-[11px] leading-snug ${destaque ? 'text-zinc-900/70' : 'text-muted'}`}>{nota}</span>}
+      {nota && <span className={`mt-1 line-clamp-2 text-[11px] leading-snug ${destaque ? 'text-[color:var(--ouro-texto)]/70' : 'text-muted'}`}>{nota}</span>}
     </>
   )
   return href ? (

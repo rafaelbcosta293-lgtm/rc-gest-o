@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 // Um número que conta de 0 até ao valor quando aparece (guia visual do
 // dono, 21 dez 2026: "os KPIs contam de 0 até ao valor"). Recebe o texto
@@ -38,7 +38,7 @@ export function escreverNumero(n: Numero, v: number): string {
   return dec ? `${comMilhares},${dec}` : comMilhares
 }
 
-function Conta({ texto, duracao }: { texto: string; duracao: number }) {
+function Conta({ texto, duracao, de: valorAnterior }: { texto: string; duracao: number; de?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   // Verdadeiro quando este número veio já desenhado do servidor (primeira
   // abertura da página); falso quando nasce no browser (navegação).
@@ -51,6 +51,8 @@ function Conta({ texto, duracao }: { texto: string; duracao: number }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const n = lerNumero(texto)
     if (!n || n.valor === 0) return
+    const de = valorAnterior ?? 0
+    if (de === n.valor) return
     const antes = texto.slice(0, n.inicio)
     const depois = texto.slice(n.fim)
     const t0 = performance.now()
@@ -58,24 +60,33 @@ function Conta({ texto, duracao }: { texto: string; duracao: number }) {
     const passo = (t: number) => {
       const p = Math.min(1, (t - t0) / duracao)
       const suave = 1 - Math.pow(1 - p, 4)
-      el.textContent = antes + escreverNumero(n, n.valor * suave) + depois
+      el.textContent = antes + escreverNumero(n, de + (n.valor - de) * suave) + depois
       if (p < 1) pedido = requestAnimationFrame(passo)
     }
-    el.textContent = antes + escreverNumero(n, 0) + depois
+    el.textContent = antes + escreverNumero(n, de) + depois
     pedido = requestAnimationFrame(passo)
     return () => {
       cancelAnimationFrame(pedido)
       el.textContent = texto
     }
-  }, [texto, duracao])
+  }, [texto, duracao, valorAnterior])
 
   return <span ref={ref}>{texto}</span>
 }
 
 export default function NumeroQueConta({ valor, duracao = 800 }: { valor: string | number; duracao?: number }) {
   const texto = String(valor)
+  // O valor anterior deste número (Liquid Glass, 28 dez 2026): ao mudar
+  // de período, conta do anterior para o novo (600 ms); ao chegar à
+  // página, este componente nasce de novo e conta de 0, como antes.
+  const [visto, setVisto] = useState(texto)
+  const [de, setDe] = useState<number | undefined>(undefined)
+  if (visto !== texto) {
+    setDe(lerNumero(visto)?.valor)
+    setVisto(texto)
+  }
   // Uma "key" com o texto: se o valor mudar (outro estúdio, outro mês),
   // o número volta a contar e o React nunca escreve por cima do que a
   // animação lá deixou.
-  return <Conta key={texto} texto={texto} duracao={duracao} />
+  return <Conta key={texto} texto={texto} duracao={de === undefined ? duracao : Math.min(duracao, 600)} de={de} />
 }

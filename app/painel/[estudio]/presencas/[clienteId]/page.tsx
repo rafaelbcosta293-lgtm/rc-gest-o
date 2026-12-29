@@ -35,7 +35,7 @@ type PresencaComPt = PresencaResumo & {
 
 function textoSaldo(r: ResumoMes, atual: boolean) {
   if (r.saldo == null) return { texto: '—', classe: 'text-muted' }
-  if (r.saldo > 0) return { texto: `${r.saldo} por ${atual ? 'repor/marcar' : 'repor'}`, classe: 'font-semibold text-[#7A5F14] dark:text-[#ffd230]' }
+  if (r.saldo > 0) return { texto: `${r.saldo} por ${atual ? 'repor/marcar' : 'repor'}`, classe: 'font-semibold text-atencao' }
   if (r.saldo < 0) return { texto: `${-r.saldo} a mais`, classe: 'text-muted' }
   return { texto: 'certo', classe: 'text-muted' }
 }
@@ -164,7 +164,7 @@ export default async function PresencasClientePage({
   const linkMes = (x: { ano: number; mes: number }) => `/painel/${slug}/presencas/${clienteId}?ano=${x.ano}&mes=${x.mes}`
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/presencas?ano=${ano}&mes=${mes}`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -173,7 +173,7 @@ export default async function PresencasClientePage({
       </Link>
       <AtalhosDoCliente slug={slug} clienteId={clienteId} atual="presencas" />
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">{cliente.nome}</h1>
+      <h1 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">{cliente.nome}</h1>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <span>
           {resumo.porSemana
@@ -196,22 +196,22 @@ export default async function PresencasClientePage({
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {/* Mesmas cores do calendário: verde = presente, vermelho = falta. */}
         <div className="rounded-lg p-3" style={{ background: PRESENCAS.Presente.bg, color: PRESENCAS.Presente.tx }}>
-          <strong className="block text-lg">{resumo.realizados}</strong>
+          <strong className="block text-lg font-semibold tabular-nums">{resumo.realizados}</strong>
           <span className="text-xs opacity-80">treinos realizados</span>
         </div>
-        <div className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
-          <strong className="block text-lg text-foreground">{resumo.previstos ?? '—'}</strong>
+        <div className="rounded-lg bg-foreground/[.04] p-3">
+          <strong className="block text-lg font-semibold tabular-nums text-foreground">{resumo.previstos ?? '—'}</strong>
           <span className="text-xs text-muted">previstos no mês</span>
         </div>
         <div className="rounded-lg p-3" style={{ background: PRESENCAS.Faltou.bg, color: PRESENCAS.Faltou.tx }}>
-          <strong className="block text-lg">{resumo.faltas.length}</strong>
+          <strong className="block text-lg font-semibold tabular-nums">{resumo.faltas.length}</strong>
           <span className="text-xs opacity-80">
             {resumo.faltas.length === 1 ? 'falta' : 'faltas'}
             {resumo.faltasQueContam > 0 && ` · ${resumo.faltasQueContam} conta${resumo.faltasQueContam === 1 ? '' : 'm'} como feito`}
           </span>
         </div>
-        <div className={`rounded-lg p-3 ${repor && repor.total > 0 ? 'bg-[#F6ECD0] dark:bg-[#461901]/60' : 'bg-zinc-50 dark:bg-zinc-900'}`}>
-          <strong className={`block text-lg ${repor && repor.total > 0 ? 'text-[#7A5F14] dark:text-[#ffd230]' : 'text-foreground'}`}>
+        <div className={`rounded-lg p-3 ${repor && repor.total > 0 ? 'bg-atencao-fundo' : 'bg-foreground/[.04]'}`}>
+          <strong className={`block text-lg font-semibold tabular-nums ${repor && repor.total > 0 ? 'text-atencao' : 'text-foreground'}`}>
             {repor ? repor.total : '—'}
           </strong>
           <span className="text-xs text-muted">
@@ -243,10 +243,10 @@ export default async function PresencasClientePage({
               <div
                 key={iso}
                 title={titulo}
-                className={`flex aspect-square items-center justify-center rounded-lg text-xs font-medium ${iso === hoje ? 'ring-2 ring-brand' : ''}`}
+                className={`flex h-9 items-center justify-center rounded-lg text-[13px] font-medium tabular-nums sm:h-10 ${iso === hoje ? 'ring-2 ring-brand' : ''}`}
                 style={st ? { background: st.bg, color: st.tx } : undefined}
               >
-                <span className={!st ? 'text-zinc-500' : undefined}>{Number(iso.slice(8, 10))}</span>
+                <span className={!st ? 'text-muted' : undefined}>{Number(iso.slice(8, 10))}</span>
               </div>
             )
           })}
@@ -302,7 +302,7 @@ export default async function PresencasClientePage({
       </div>
 
       {error && (
-        <p className="mt-6 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>
+        <p role="alert" className="aviso aviso-erro mt-6">{error}</p>
       )}
 
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">Marcar presença</h2>
@@ -315,7 +315,7 @@ export default async function PresencasClientePage({
             type="date"
             name="data"
             defaultValue={hoje}
-            className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo w-auto"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -323,7 +323,7 @@ export default async function PresencasClientePage({
           <select
             name="estado"
             defaultValue="Presente"
-            className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo w-auto"
           >
             {Object.keys(PRESENCAS).map((k) => (
               <option key={k} value={k}>
@@ -337,12 +337,12 @@ export default async function PresencasClientePage({
           <input
             name="nota"
             placeholder="ex.: avisou de manhã"
-            className="w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo"
           />
         </div>
         <SubmitButton
           pendingText="A registar…"
-          className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+          className="botao botao-principal"
         >
           Registar
         </SubmitButton>
@@ -353,7 +353,7 @@ export default async function PresencasClientePage({
         Registos de {MESES[mes - 1]} ({linhas.length})
       </h2>
       {linhas.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Sem registos neste mês.
         </div>
       )}
@@ -378,7 +378,7 @@ export default async function PresencasClientePage({
                     action={apagarPresenca}
                     confirmacao={`Tens a certeza que queres apagar o registo de ${fmt(f.data)}? Esta ação não pode ser desfeita.`}
                     campos={{ estudio_slug: slug, cliente_id: clienteId, id: daFicha.id }}
-                    className="ml-auto text-lg text-zinc-400 hover:text-red-600"
+                    className="botao-icone botao-icone-perigo ml-auto text-lg"
                     ariaLabel="Apagar"
                   >
                     ×
@@ -388,7 +388,7 @@ export default async function PresencasClientePage({
             )
           }
           const p = l.p
-          const st = PRESENCAS[p.estado as keyof typeof PRESENCAS] ?? { bg: '#F2F5FA', tx: '#6B7688' }
+          const st = PRESENCAS[p.estado as keyof typeof PRESENCAS] ?? { bg: 'var(--pal-neutro-fundo)', tx: 'var(--muted)' }
           return (
             <div key={p.id} className="flex items-center gap-3 rounded-2xl border border-border-subtle bg-surface shadow-card p-3">
               <span className="w-20 text-xs text-muted">{fmt(p.data)}</span>
@@ -407,7 +407,7 @@ export default async function PresencasClientePage({
                 action={apagarPresenca}
                 confirmacao={`Tens a certeza que queres apagar a presença de ${fmt(p.data)}? Esta ação não pode ser desfeita.`}
                 campos={{ estudio_slug: slug, cliente_id: clienteId, id: p.id }}
-                className="ml-auto text-lg text-zinc-400 hover:text-red-600"
+                className="botao-icone botao-icone-perigo ml-auto text-lg"
                 ariaLabel="Apagar"
               >
                 ×

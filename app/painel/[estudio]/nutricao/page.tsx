@@ -31,9 +31,9 @@ function diaPorExtenso(data: string, hoje: string) {
 const hhmm = (h: string) => h.slice(0, 5)
 const fimDe = (c: Pick<ConsultaNutricao, 'hora_inicio' | 'duracao_min'>) => hora(minutos(c.hora_inicio) + c.duracao_min)
 
-const inputCls = 'rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-brand'
-const botaoSec = 'rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]'
-const botaoPri = 'rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black shadow-pop hover:bg-brand-strong'
+const inputCls = 'campo w-auto'
+const botaoSec = 'botao botao-secundario botao-pequeno'
+const botaoPri = 'botao botao-primario botao-pequeno'
 
 function Escondidos({ slug, estudioId, id }: { slug: string; estudioId?: number; id?: string }) {
   return (
@@ -47,19 +47,19 @@ function Escondidos({ slug, estudioId, id }: { slug: string; estudioId?: number;
 
 function Etiqueta({ children, tom = 'neutro' }: { children: React.ReactNode; tom?: 'neutro' | 'verde' | 'ambar' | 'vermelho' }) {
   const cores = {
-    neutro: 'bg-foreground/[.06] text-muted',
-    verde: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-    ambar: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-    vermelho: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300',
+    neutro: 'etiqueta-neutra',
+    verde: 'etiqueta-sucesso',
+    ambar: 'etiqueta-atencao',
+    vermelho: 'etiqueta-erro',
   }
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[12px] font-semibold ${cores[tom]}`}>{children}</span>
+  return <span className={`etiqueta text-[12px] ${cores[tom]}`}>{children}</span>
 }
 
 // Ajustar (dia, hora, duração) e cancelar uma consulta.
 function AcoesConsulta({ c, slug }: { c: ConsultaNutricao; slug: string }) {
   return (
     <div className="mt-2 flex flex-wrap items-start gap-2">
-      <details className="group">
+      <details className="abre-suave group">
         <summary className={`${botaoSec} inline-flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden`}>
           <CalendarClock className="h-3.5 w-3.5" /> Ajustar horário
         </summary>
@@ -83,7 +83,7 @@ function AcoesConsulta({ c, slug }: { c: ConsultaNutricao; slug: string }) {
               ))}
             </select>
           </label>
-          <SubmitButton pendingText="…" className={botaoPri}>
+          <SubmitButton pendingText="A guardar…" className={botaoPri}>
             Guardar
           </SubmitButton>
         </form>
@@ -93,7 +93,7 @@ function AcoesConsulta({ c, slug }: { c: ConsultaNutricao; slug: string }) {
         confirmacao={`Cancelar a consulta de ${c.cliente_nome} (${hhmm(c.hora_inicio)})? O horário fica livre na app.`}
       >
         <Escondidos slug={slug} id={c.id} />
-        <SubmitButton pendingText="…" className={`${botaoSec} text-red-700`}>
+        <SubmitButton pendingText="A cancelar…" className="botao botao-perigo-suave botao-pequeno">
           Cancelar
         </SubmitButton>
       </ConfirmarAcao>
@@ -128,7 +128,7 @@ function LinhaConsulta({ c, slug, comAprovar, dia }: { c: ConsultaNutricao; slug
         {comAprovar && (
           <form action={aprovarConsulta} className="mt-2">
             <Escondidos slug={slug} id={c.id} />
-            <SubmitButton pendingText="…" className={`${botaoPri} inline-flex items-center gap-1`}>
+            <SubmitButton pendingText="A guardar…" className={`${botaoPri} inline-flex items-center gap-1`}>
               <Check className="h-3.5 w-3.5" /> Aprovar
             </SubmitButton>
           </form>
@@ -190,8 +190,8 @@ export default async function NutricaoPage({
   for (const d of disponibilidade) dispPorDia.set(d.data, [...(dispPorDia.get(d.data) ?? []), d])
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground">Nutrição</h1>
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
+      <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Nutrição</h1>
       <p className="mt-1 text-sm text-muted">
         {estudio.nome} · {marcadas.length} {marcadas.length === 1 ? 'consulta marcada' : 'consultas marcadas'}
       </p>
@@ -201,15 +201,15 @@ export default async function NutricaoPage({
         se vem.
       </Ajuda>
 
-      {erro && <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{erro}</p>}
-      {ok && <p className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{ok}</p>}
+      {erro && <p role="alert" className="mt-4 aviso aviso-erro">{erro}</p>}
+      {ok && <p role="status" className="mt-4 aviso aviso-sucesso">{ok}</p>}
 
       {(porRever.length > 0 || canceladasNaApp.length > 0) && (
         <section className="mt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-atencao"><span className="h-1.5 w-1.5 rounded-full bg-atencao-cheio" aria-hidden />
             Por rever ({porRever.length + canceladasNaApp.length})
           </h2>
-          <ul className="mt-2 divide-y divide-border-subtle overflow-hidden rounded-xl border border-amber-300 bg-surface dark:border-amber-800">
+          <ul className="mt-2 divide-y divide-border-subtle overflow-hidden rounded-2xl border border-atencao-borda bg-surface">
             {porRever.map((c) => (
               <LinhaConsulta key={c.id} c={c} slug={slug} comAprovar dia={diaPorExtenso(c.data, hoje)} />
             ))}
@@ -222,7 +222,7 @@ export default async function NutricaoPage({
                 </p>
                 <form action={aprovarConsulta}>
                   <Escondidos slug={slug} id={c.id} />
-                  <SubmitButton pendingText="…" className={botaoSec}>
+                  <SubmitButton pendingText="A guardar…" className={botaoSec}>
                     Visto
                   </SubmitButton>
                 </form>
@@ -251,7 +251,7 @@ export default async function NutricaoPage({
           ))
         )}
 
-        <details className="mt-4 rounded-2xl border border-border-subtle bg-surface shadow-card px-4 py-3">
+        <details className="abre-suave cartao cartao-compacto mt-4">
           <summary className="cursor-pointer text-sm font-semibold text-foreground">Marcar uma consulta</summary>
           <form action={marcarConsulta} className="mt-3 grid gap-3 sm:grid-cols-2">
             <Escondidos slug={slug} estudioId={estudio.id} />
@@ -348,7 +348,7 @@ export default async function NutricaoPage({
                         <Escondidos slug={slug} id={p.id} />
                         <span className="inline-flex items-center gap-1 rounded-full bg-foreground/[.06] py-0.5 pl-3 pr-1 text-sm tabular-nums text-foreground">
                           {p.hora_inicio}–{p.hora_fim}
-                          <SubmitButton pendingText="…" aria-label="Apagar" className="rounded-full p-1 text-muted hover:text-red-600">
+                          <SubmitButton pendingText="A apagar…" aria-label="Apagar" className="rounded-full p-1 text-muted hover:bg-erro-fundo hover:text-erro">
                             <Trash2 className="h-3.5 w-3.5" />
                           </SubmitButton>
                         </span>

@@ -200,15 +200,15 @@ export default async function ObjetivosPage({
   const custoPorLead = await custoPorLeadAVir
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Objetivos</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Objetivos</h1>
       <p className="mt-1 text-sm text-muted">
         {estudio.nome} · {mes}/{ano} · dia {diaDoMes} de {diasDoMes}
       </p>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
@@ -233,7 +233,7 @@ export default async function ObjetivosPage({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-foreground">{m.label}</h2>
-                  <p className="mt-1 font-mono text-lg tabular-nums text-foreground">
+                  <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
                     {realizado != null ? Math.round(realizado * 10) / 10 : '—'}
                     {m.sufixo} <span className="text-sm text-muted">/ {goal.meta}{m.sufixo}</span>
                   </p>
@@ -251,7 +251,7 @@ export default async function ObjetivosPage({
                   >
                     <input type="hidden" name="estudio_slug" value={slug} />
                     <input type="hidden" name="id" value={goal.id} />
-                    <button type="submit" aria-label="Apagar meta" className="rounded-full p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950">
+                    <button type="submit" aria-label="Apagar meta" className="botao-icone botao-icone-perigo">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </ConfirmarAcao>
@@ -282,7 +282,7 @@ export default async function ObjetivosPage({
         <input type="hidden" name="mes" value={mes} />
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-medium text-foreground/80">Métrica</label>
-          <select name="metrica" className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand">
+          <select name="metrica" className="campo w-auto">
             {METRICAS.filter((m) => !m.soAdmin || ehAdmin).map((m) => (
               <option key={m.chave} value={m.chave}>
                 {m.label}
@@ -297,12 +297,12 @@ export default async function ObjetivosPage({
             name="meta"
             step="any"
             required
-            className="w-32 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo w-32"
           />
         </div>
         <SubmitButton
           pendingText="A guardar…"
-          className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+          className="botao botao-principal"
         >
           Guardar
         </SubmitButton>

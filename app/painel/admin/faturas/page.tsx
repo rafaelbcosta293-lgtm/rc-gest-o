@@ -183,20 +183,20 @@ export default async function AdminFaturasPage({
 
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina titulo="Faturação" separadores={<SeparadoresAdmin grupo="faturacao" ativo={separador.chave} estudio={sp.estudio} contagens={{ pendentes: nPendentes }} />} dados={series.length > 0 ? `Série ${series.join(', ')}` : undefined} />
 
       <SincronizarNifs />
 
 
       {sp.ok && (
-        <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{sp.ok}</p>
+        <p className="aviso aviso-sucesso mt-4">{sp.ok}</p>
       )}
       {sp.error && (
-        <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{sp.error}</p>
+        <p role="alert" className="aviso aviso-erro mt-4">{sp.error}</p>
       )}
       {erroLigacao && (
-        <p className="mt-4 rounded-md bg-amber-50 dark:bg-amber-950 px-3 py-2 text-sm text-amber-700 dark:text-amber-300">
+        <p className="aviso aviso-atencao mt-4">
           Não foi possível ler os artigos/métodos do ZS Go: {erroLigacao}
         </p>
       )}
@@ -217,11 +217,11 @@ export default async function AdminFaturasPage({
       )}
 
       {todosPedidos.length > 0 && pedidos.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">Nenhuma fatura com estes filtros.</div>
+        <div className="vazio mt-6">Nenhuma fatura com estes filtros.</div>
       )}
 
       {todosPedidos.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-6">
           {separador.chave === 'pendentes' ? 'Não há pedidos de fatura por validar.' : 'Nada para mostrar.'}
         </div>
       )}
@@ -244,7 +244,7 @@ export default async function AdminFaturasPage({
                 <span className="text-base font-semibold text-foreground">{r.cliente.nome}</span>
               )}
               {p.receita && (
-                <span className="rounded-full bg-violet-50 dark:bg-violet-950 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:text-violet-200">
+                <span className="pilula pilula-info">
                   {p.receita.categoria === 'Voucher' ? 'Voucher' : `Venda · ${p.receita.categoria}`}
                   {p.cliente_id ? '' : ' · não é cliente'}
                 </span>
@@ -265,10 +265,10 @@ export default async function AdminFaturasPage({
               <div key={p.id} id={`pedido-${p.id}`} className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card">
                 {cabecalho}
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                  <span className="font-mono">{fmtEuro(totalRascunho(r))}</span>
+                  <span className="tabular-nums">{fmtEuro(totalRascunho(r))}</span>
                   {p.estado === 'emitida' ? (
                     <>
-                      <span className="font-semibold text-teal-700 dark:text-teal-400">{p.zsgo_numero ?? 'Emitida'}</span>
+                      <span className="font-semibold text-sucesso">{p.zsgo_numero ?? 'Emitida'}</span>
                       {p.zsgo_pdf_url && (
                         <a
                           href={p.zsgo_pdf_url}
@@ -279,10 +279,10 @@ export default async function AdminFaturasPage({
                           PDF <ExternalLink className="h-3 w-3" />
                         </a>
                       )}
-                      {p.ultimo_erro && <span className="text-xs text-amber-700 dark:text-amber-400">Aviso: {p.ultimo_erro}</span>}
+                      {p.ultimo_erro && <span className="text-xs text-atencao">Aviso: {p.ultimo_erro}</span>}
                     </>
                   ) : (
-                    <span className="text-xs text-red-700 dark:text-red-400">
+                    <span className="text-xs text-erro">
                       Rejeitado{p.motivo_rejeicao ? `: ${p.motivo_rejeicao}` : ''}
                     </span>
                   )}
@@ -306,7 +306,7 @@ export default async function AdminFaturasPage({
               data-pesquisa={`${textoPesquisa} ${p.zsgo_numero ?? ''}`}
               data-linha
               {...Object.fromEntries(Object.entries(valoresFiltroDaLista(p)).map(([k, v]) => [`data-f-${k}`, v]))}
-              className="rounded-2xl border border-border-subtle bg-surface p-3 shadow-card"
+              className="linha-lista [contain-intrinsic-size:auto_9rem] rounded-2xl border border-border-subtle bg-surface p-3 shadow-card"
             >
               {p.estado === 'a_emitir' ? (
                 cabecalho
@@ -318,32 +318,32 @@ export default async function AdminFaturasPage({
                   <div className="min-w-0 flex-1">{cabecalho}</div>
                 </div>
               )}
-              {p.nota_pedido && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Nota da equipa: {p.nota_pedido}</p>}
+              {p.nota_pedido && <p className="mt-1 text-xs text-atencao">Nota da equipa: {p.nota_pedido}</p>}
               {anulado && (
-                <p className="mt-2 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+                <p role="alert" className="aviso aviso-erro mt-2">
                   Atenção: {p.receita ? 'esta venda foi anulada' : 'este pagamento foi anulado'}
                   {p.estado === 'emitida' ? ' depois de a fatura sair: emita uma nota de crédito no ZS Go.' : ' depois do pedido.'}
                 </p>
               )}
               {!metodoPago && p.estado !== 'a_emitir' && !anulado && (
-                <form action={definirMetodoPagamento} className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                <form action={definirMetodoPagamento} className="aviso aviso-atencao mt-2 flex-wrap items-center gap-2">
                   <input type="hidden" name="id" value={p.id} />
                   <span className="font-semibold">Pagamento sem forma de pagamento.</span>
-                  <select name="metodo" required defaultValue="" aria-label="Forma de pagamento" className="rounded-md border border-amber-300 bg-white px-2 py-1 text-xs text-zinc-900">
+                  <select name="metodo" required defaultValue="" aria-label="Forma de pagamento" className="campo campo-denso w-auto">
                     <option value="" disabled>Escolher…</option>
                     {['Numerário', 'Multibanco', 'MB Way', 'Transferência'].map((m) => (
                       <option key={m} value={m}>{m}</option>
                     ))}
                   </select>
-                  <SubmitButton className="rounded-full bg-amber-600 px-3 py-1 text-xs font-semibold text-white hover:bg-amber-700">Gravar</SubmitButton>
+                  <SubmitButton className="botao botao-primario botao-pequeno">Gravar</SubmitButton>
                 </form>
               )}
               {p.estado === 'erro' && p.ultimo_erro && (
-                <p className="mt-2 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-xs text-red-700 dark:text-red-300">Última tentativa falhou: {p.ultimo_erro}</p>
+                <p role="alert" className="aviso aviso-erro mt-2">Última tentativa falhou: {p.ultimo_erro}</p>
               )}
 
               {p.estado === 'a_emitir' ? (
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-amber-700 dark:text-amber-300">
+                <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-atencao">
                   A emitir no ZS Go… Se ficar preso aqui, confirma no ZS Go se a fatura foi criada.
                   <form action={desbloquearPedidoFatura}>
                     <input type="hidden" name="id" value={p.id} />
@@ -375,11 +375,11 @@ export default async function AdminFaturasPage({
                     <input
                       name="motivo"
                       placeholder="Motivo (opcional, a equipa vê)"
-                      className="w-56 rounded-lg border border-border-subtle bg-surface px-2 py-0.5 text-xs outline-none focus:border-brand"
+                      className="campo campo-denso w-56"
                     />
                     <SubmitButton
                       pendingText="…"
-                      className="rounded-full border border-red-300 dark:border-red-800 px-2.5 py-1 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950"
+                      className="botao botao-perigo-suave botao-pequeno"
                     >
                       Rejeitar
                     </SubmitButton>

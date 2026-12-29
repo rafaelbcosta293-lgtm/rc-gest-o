@@ -8,7 +8,7 @@ import SubmitButton from '@/components/SubmitButton'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 
 const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-brand'
+  'campo'
 const labelCls = 'text-xs font-semibold text-muted'
 
 const ESTADOS_EDITAVEIS = Object.keys(ESTADOS_LEAD).filter((k) => k !== 'Ganha')
@@ -74,7 +74,7 @@ export default function LeadForm({
       )}
 
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro">
           {error}
         </p>
       )}
@@ -428,7 +428,7 @@ export default function LeadForm({
 
       <SubmitButton
         pendingText="A guardar…"
-        className="mt-2 self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+        className="botao botao-principal mt-2 self-start"
       >
         {lead ? 'Guardar alterações' : 'Criar lead'}
       </SubmitButton>

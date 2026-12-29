@@ -1,7 +1,8 @@
 import { CalendarX2 } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import ListaDias, { type DiaDeAulas } from '@/components/ListaDias'
-import { Etiqueta, Vazio } from '@/components/ui'
+import AoConfirmar from '@/components/AoConfirmar'
+import { corDoServico, Etiqueta, Vazio } from '@/components/ui'
 import type { Aula, Pedido } from '@/lib/dados'
 import { quandoAbre, tituloDia } from '@/lib/datas'
 import { estadoAula, vagas } from '@/lib/vistas'
@@ -45,7 +46,7 @@ export default function ListaAulas({
   return <ListaDias dias={dias} hoje={hoje} cartoes={cartoes} />
 }
 
-// Um cartão de aula (hora, serviço, vagas e o botão para reservar,
+// Uma aula numa linha (hora, serviço, vagas e o botão para reservar,
 // cancelar ou entrar na lista de espera). Também usado nas vistas de
 // semana e de mês (VistasAulas), ao escolher um dia.
 export function CartaoAula({
@@ -68,82 +69,92 @@ export function CartaoAula({
   const e = estadoAula(a, eu, pedido, agora)
   const cancelada = e.tipo === 'cancelada'
   const recusa = pedido?.estado === 'recusado' && e.tipo !== 'em_curso' && new Date(pedido.criado_em).getTime() > agora.getTime() - 86400_000 ? pedido.resposta : null
+  const cor = corDoServico(a.servico)
+  const reservada = !cancelada && (e.tipo === 'cancelar' || e.tipo === 'inscrito')
+  const emEspera = e.tipo === 'cheia' && espera.has(a.id)
+  // Linha compacta (cerca de 64 px): hora · serviço com a lotação (ou o
+  // estado) · ação à direita. Os textos longos ficam numa linha pequena.
+  const nota =
+    e.tipo === 'inscrito'
+      ? 'Já não é possível cancelar pela app. Se não puder vir, avise a equipa.'
+      : emEspera
+        ? 'Se vagar um lugar, fica com ele e recebe um aviso aqui.'
+        : cancelada && eu
+          ? 'Esta aula foi cancelada pelo estúdio. A sua reserva ficou sem efeito.'
+          : null
   return (
-    <li
-      className={`rounded-2xl p-4 shadow-card ring-1 ${cancelada ? 'bg-soft/70 ring-border' : eu ? 'bg-surface ring-2 ring-emerald-500/70' : 'bg-surface ring-border'}`}
-    >
-      <div className="flex items-start gap-3.5">
-        <div className={`w-[3.4rem] shrink-0 ${cancelada ? 'text-muted' : ''}`}>
-          <p className={`text-xl leading-none font-bold tabular-nums ${cancelada ? 'line-through decoration-1' : ''}`}>{a.hora_inicio.slice(0, 5)}</p>
-          <p className="mt-1.5 text-xs text-muted">{a.duracao_min} min</p>
+    <li className={`relative grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-3 pr-3 pl-4 ${reservada ? 'bg-ok/[.07]' : ''}`}>
+      <span aria-hidden className="absolute top-3 bottom-3 left-0 w-[3px] rounded-r-full" style={{ background: cancelada ? 'var(--faint)' : cor }} />
+      <div className={cancelada ? 'text-muted' : ''}>
+        <p className={`text-[1.15rem] leading-none font-semibold tracking-[-0.02em] tabular-nums ${cancelada ? 'line-through decoration-1' : ''}`}>{a.hora_inicio.slice(0, 5)}</p>
+        <p className="mt-1 text-xs text-muted tabular-nums">{a.duracao_min} min</p>
+      </div>
+      <div className="min-w-0">
+        <p className={`truncate leading-tight font-semibold ${cancelada ? 'text-muted' : ''}`}>
+          {a.servico}
+          <span className="font-normal text-muted"> · {a.instrutor ?? 'a confirmar'}</span>
+        </p>
+        <div className="mt-1.5 flex min-h-5 items-center gap-2">
+          {cancelada ? (
+            <Etiqueta tom="neutro">Cancelada</Etiqueta>
+          ) : reservada ? (
+            <AoConfirmar chave={`inscrever_aula:${a.id}`}>
+              <Etiqueta tom="ok">Reservada</Etiqueta>
+            </AoConfirmar>
+          ) : emEspera ? (
+            <AoConfirmar chave={`lista_espera:${a.id}`}>
+              <Etiqueta tom="espera">Em espera · n.º {espera.get(a.id)}</Etiqueta>
+            </AoConfirmar>
+          ) : e.tipo === 'em_curso' ? (
+            <Etiqueta tom="espera">A confirmar…</Etiqueta>
+          ) : e.tipo === 'por_abrir' ? (
+            <p className="text-xs text-muted">
+              Reservas abrem <span className="font-medium text-foreground">{quandoAbre(e.abre, agora)}</span>
+            </p>
+          ) : (
+            <>
+              <div className="h-[3px] max-w-24 flex-1 overflow-hidden rounded-full bg-track" role="img" aria-label={`${a.ocupadas} de ${a.lotacao} lugares ocupados`}>
+                <div className="rc-barra h-full rounded-full" style={{ background: cor, transform: `scaleX(${Math.min(1, a.ocupadas / a.lotacao)})` }} />
+              </div>
+              <p className="shrink-0 text-xs font-medium text-muted tabular-nums">{vagas(a)}</p>
+            </>
+          )}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className={`leading-tight font-semibold ${cancelada ? 'text-muted' : ''}`}>{a.servico}</p>
-          <p className="mt-1 text-sm text-muted">{a.instrutor ? `com ${a.instrutor}` : 'Instrutor a confirmar'}</p>
-        </div>
-        {cancelada ? (
-          <Etiqueta tom="neutro">Cancelada</Etiqueta>
-        ) : eu ? (
-          <Etiqueta tom="ok">Reservada</Etiqueta>
-        ) : e.tipo === 'cheia' ? (
-          espera.has(a.id) ? <Etiqueta tom="espera">Em espera · n.º {espera.get(a.id)}</Etiqueta> : <Etiqueta tom="neutro">Cheia</Etiqueta>
-        ) : e.tipo === 'por_abrir' ? (
-          <Etiqueta tom="neutro">Em breve</Etiqueta>
-        ) : null}
       </div>
 
-      {!cancelada && e.tipo !== 'por_abrir' && (
-        <div className="mt-3.5 flex items-center gap-3">
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-soft" role="img" aria-label={`${a.ocupadas} de ${a.lotacao} lugares ocupados`}>
-            <div className="h-full rounded-full bg-ink" style={{ width: `${Math.min(100, (a.ocupadas / a.lotacao) * 100)}%` }} />
-          </div>
-          <p className="shrink-0 text-xs font-medium text-muted">{vagas(a)}</p>
-        </div>
-      )}
-
-      <div className="mt-3.5 empty:hidden">
-        {e.tipo === 'reservar' && <BotaoPedido tipo="inscrever_aula" alvo={a.id} rotulo="Reservar lugar" largo avisoAnterior={recusa} />}
+      {/* "contents": o botão fica na 3.ª coluna e um erro do pedido ocupa a linha de baixo. */}
+      <div className="contents">
+        {e.tipo === 'reservar' && <BotaoPedido tipo="inscrever_aula" alvo={a.id} rotulo="Reservar" compacto avisoAnterior={recusa} />}
         {e.tipo === 'cancelar' && (
           <BotaoPedido
             tipo="cancelar_aula"
             alvo={a.id}
-            rotulo="Cancelar reserva"
-            variante="secundario"
-            largo
+            rotulo="Cancelar"
+            variante="discreto"
+            perigoTexto
             avisoAnterior={recusa}
             confirmar={{
               titulo: 'Cancelar a reserva?',
               texto: `${a.servico}, ${tituloDia(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}. O seu lugar fica livre para outra pessoa.`,
-              botao: 'Sim, cancelar reserva',
+              botao: 'Sim, cancelar reserva', perigo: true,
             }}
           />
         )}
-        {e.tipo === 'em_curso' && <p className="text-sm font-medium text-violet-800 dark:text-violet-300">A confirmar com o estúdio…</p>}
-        {e.tipo === 'inscrito' && <p className="text-sm text-muted">Já não é possível cancelar pela app. Se não puder vir, avise a equipa.</p>}
-        {e.tipo === 'por_abrir' && (
-          <p className="text-sm text-muted">
-            As reservas abrem <span className="font-medium text-foreground">{quandoAbre(e.abre, agora)}</span>.
-          </p>
-        )}
         {e.tipo === 'cheia' &&
-          (espera.has(a.id) ? (
-            <>
-              <p className="text-sm leading-snug text-muted">Se vagar um lugar, fica com ele e recebe um aviso aqui.</p>
-              <div className="mt-1">
-                <BotaoPedido
-                  tipo="sair_lista_espera"
-                  alvo={a.id}
-                  rotulo="Sair da lista de espera"
-                  variante="discreto"
-                  confirmar={{ titulo: 'Sair da lista de espera?', texto: `${a.servico}, ${tituloDia(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}.`, botao: 'Sim, sair' }}
-                />
-              </div>
-            </>
+          (emEspera ? (
+            <BotaoPedido
+              tipo="sair_lista_espera"
+              alvo={a.id}
+              rotulo="Sair"
+              variante="discreto"
+              perigoTexto
+              confirmar={{ titulo: 'Sair da lista de espera?', texto: `${a.servico}, ${tituloDia(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}.`, botao: 'Sim, sair', perigo: true }}
+            />
           ) : (
-            <BotaoPedido tipo="lista_espera" alvo={a.id} rotulo="Entrar na lista de espera" variante="secundario" largo avisoAnterior={recusa} />
+            <BotaoPedido tipo="lista_espera" alvo={a.id} rotulo="Lista de espera" variante="secundario" compacto avisoAnterior={recusa} />
           ))}
-        {cancelada && <p className="text-sm text-muted">{eu ? 'Esta aula foi cancelada pelo estúdio. A sua reserva ficou sem efeito.' : 'Aula cancelada pelo estúdio.'}</p>}
       </div>
+      {nota && <p className="col-span-2 col-start-2 text-[0.8rem] leading-snug text-muted">{nota}</p>}
     </li>
   )
 }

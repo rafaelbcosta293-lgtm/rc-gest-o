@@ -83,8 +83,8 @@ function Calendario({
         {celulas.map((dia, i) => (
           <div
             key={i}
-            className={`min-h-[72px] rounded-xl border p-1.5 text-left align-top ${
-              dia === null ? 'border-transparent' : ehHoje(dia) ? 'border-brand bg-surface ring-1 ring-brand' : 'border-border-subtle bg-surface'
+            className={`min-h-[72px] rounded-xl p-1.5 text-left align-top ${
+              dia === null ? '' : ehHoje(dia) ? 'bg-foreground/[.025] ring-2 ring-brand' : 'bg-foreground/[.025]'
             }`}
           >
             {dia !== null && (
@@ -92,7 +92,7 @@ function Calendario({
                 {/* Hoje: o número num círculo dourado, como no Calendário do iPhone. */}
                 <span
                   className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] tabular-nums ${
-                    ehHoje(dia) ? 'bg-brand font-semibold text-black' : 'text-zinc-500'
+                    ehHoje(dia) ? 'bg-brand font-semibold text-black' : 'text-muted'
                   }`}
                 >
                   {dia}
@@ -101,7 +101,7 @@ function Calendario({
                   {(porDia.get(dia) ?? []).map((c) => (
                     <span
                       key={c.nome}
-                      className="truncate rounded-md bg-brand/20 px-1 py-0.5 text-[10px] font-medium text-[#54421b]"
+                      className="truncate rounded-md bg-brand/20 px-1 py-0.5 text-[10px] font-medium text-foreground"
                       title={`${c.nome} · faz ${c.idade} anos`}
                     >
                       🎂 {c.nome}
@@ -212,7 +212,7 @@ export default async function AniversariosPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/clientes`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -220,7 +220,7 @@ export default async function AniversariosPage({
         <ArrowLeft className="h-4 w-4" /> Clientes
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         Aniversários
       </h1>
       <p className="mt-1 text-sm text-muted">{estudio.nome} · SMS automático às 10:00 do próprio dia.</p>
@@ -239,7 +239,7 @@ export default async function AniversariosPage({
       )}
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-4">
           {error}
         </p>
       )}
@@ -263,20 +263,14 @@ export default async function AniversariosPage({
                 </span>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                  dias === 0
-                    ? 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300'
-                    : dias <= 7
-                      ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
-                      : 'bg-zinc-100 text-muted dark:bg-zinc-900'
-                }`}
+                className={`etiqueta ${dias === 0 ? 'etiqueta-sucesso' : dias <= 7 ? 'etiqueta-atencao' : 'etiqueta-neutra'}`}
               >
                 {dias === 0 ? 'É hoje!' : dias === 1 ? 'Amanhã' : `em ${dias} dias`}
               </span>
             </div>
 
             {mensagem && (
-              <p className="mt-3 rounded-md bg-zinc-50 p-3 text-sm text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+              <p className="aviso mt-3">
                 {mensagem}
               </p>
             )}
@@ -285,13 +279,13 @@ export default async function AniversariosPage({
               {mensagem && (
                 <CopiarTexto
                   texto={mensagem}
-                  className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-bold hover:bg-foreground/[.08]"
+                  className="botao botao-secundario botao-pequeno"
                 />
               )}
 
               {envio ? (
                 <>
-                  <span className="text-xs text-teal-700 dark:text-teal-400">
+                  <span className="text-xs text-sucesso">
                     ✓ Enviado em {fmt(envio.enviado_em)}
                     {envio.enviado?.nome && ` por ${envio.enviado.nome}`}
                   </span>
@@ -300,7 +294,7 @@ export default async function AniversariosPage({
                     <input type="hidden" name="id" value={envio.id} />
                     <SubmitButton
                       pendingText="…"
-                      className="text-xs text-zinc-400 underline hover:text-red-600"
+                      className="botao botao-discreto botao-pequeno"
                     >
                       desfazer
                     </SubmitButton>
@@ -313,7 +307,7 @@ export default async function AniversariosPage({
                   <input type="hidden" name="ano" value={anoAtual} />
                   <SubmitButton
                     pendingText="…"
-                    className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+                    className="botao botao-principal botao-pequeno"
                   >
                     Marcar como enviado
                   </SubmitButton>
@@ -325,7 +319,7 @@ export default async function AniversariosPage({
       </div>
 
       {lista.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-4">
           Nenhum cliente com data de nascimento registada.
         </div>
       )}
@@ -336,7 +330,7 @@ export default async function AniversariosPage({
         <div
           className={`mt-10 flex flex-col gap-2 rounded-xl border p-4 text-sm ${
             emCrise
-              ? 'border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200'
+              ? 'border-erro-borda bg-erro-fundo text-erro'
               : 'border-border-subtle bg-surface'
           }`}
         >
@@ -366,7 +360,7 @@ export default async function AniversariosPage({
             <input type="hidden" name="estudio_slug" value={slug} />
             <SubmitButton
               pendingText="A reenviar…"
-              className="self-start rounded-full border border-border-strong bg-surface px-4 py-1.5 text-xs font-bold hover:bg-brand/[.08]"
+              className="botao botao-secundario botao-pequeno self-start"
             >
               Tentar Reenvio de Parabéns Pendentes
             </SubmitButton>
@@ -375,16 +369,16 @@ export default async function AniversariosPage({
       )}
 
       {ehGestao && (
-        <details className="mt-4 rounded-xl border border-border-subtle">
-          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-800" />
+        <details className="abre-suave mt-4 rounded-xl border border-border-subtle">
+          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-muted">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-nogueira" />
             Editar mensagens
           </summary>
           <div className="flex flex-col gap-4 border-t border-border-subtle p-4">
             <Ajuda titulo="Como personalizar">
-              Usa <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-900">{'{nome}'}</code> onde
+              Usa <code className="rounded bg-foreground/[.06] px-1">{'{nome}'}</code> onde
               quiseres que apareça o nome da pessoa, e{' '}
-              <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-900">{'{estimado}'}</code> onde
+              <code className="rounded bg-foreground/[.06] px-1">{'{estimado}'}</code> onde
               quiseres &ldquo;estimado&rdquo;/&ldquo;estimada&rdquo; (ajusta-se ao género da ficha;
               sem género definido, usa &ldquo;estimado&rdquo;).
             </Ajuda>

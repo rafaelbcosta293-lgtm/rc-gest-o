@@ -28,6 +28,11 @@ export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: 
 
   const painel = useRef<HTMLDivElement>(null)
   const fundo = useRef<HTMLButtonElement>(null)
+  const corpo = useRef<HTMLDivElement>(null)
+  const caixa = useRef<HTMLDivElement>(null)
+  // Conteúdo mais alto do que o ecrã (iPhone pequeno, teclado aberto): desliza
+  // por dentro e a folha só se arrasta pela pega e pelo título.
+  const [rola, setRola] = useState(false)
   const arrasto = useRef<{ id: number; y0: number; y: number; t: number; v: number; ativo: boolean; arrastou: boolean } | null>(null)
 
   useEffect(() => {
@@ -41,6 +46,47 @@ export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: 
       document.body.style.overflow = anterior
     }
   }, [aberta, aoFechar])
+
+  // O foco entra na folha ao abrir e volta ao botão que a abriu ao fechar.
+  useEffect(() => {
+    if (!montada) return
+    const antes = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    painel.current?.focus({ preventScroll: true })
+    return () => {
+      if (antes?.isConnected) antes.focus({ preventScroll: true })
+    }
+  }, [montada])
+
+  // Teclado aberto no iPhone: o "100dvh" não encolhe, só a área visível
+  // (visualViewport). A folha sobe acima do teclado e fica com a altura que
+  // sobra; se não couber, passa a deslizar por dentro.
+  useEffect(() => {
+    const vv = window.visualViewport
+    const c = caixa.current
+    if (!montada || !vv || !c) return
+    const medir = () => {
+      c.style.setProperty('--vv-altura', `${vv.height}px`)
+      c.style.setProperty('--teclado', `${Math.max(0, window.innerHeight - vv.height - vv.offsetTop)}px`)
+    }
+    medir()
+    vv.addEventListener('resize', medir)
+    vv.addEventListener('scroll', medir)
+    return () => {
+      vv.removeEventListener('resize', medir)
+      vv.removeEventListener('scroll', medir)
+    }
+  }, [montada])
+
+  useEffect(() => {
+    const c = corpo.current
+    if (!montada || !c) return
+    const medir = () => setRola(c.scrollHeight > c.clientHeight + 1)
+    medir()
+    const r = new ResizeObserver(medir)
+    r.observe(c)
+    if (c.firstElementChild) r.observe(c.firstElementChild)
+    return () => r.disconnect()
+  }, [montada])
 
   // Reaberta a meio da saída: volta a subir a partir de onde está.
   useEffect(() => {
@@ -83,6 +129,8 @@ export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: 
   function aoPousar(e: React.PointerEvent) {
     if (e.button !== 0 || aSair) return
     if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')) return
+    // Com o conteúdo a deslizar por dentro, o arrasto só vale no topo dele.
+    if (rola && corpo.current?.contains(e.target as Node) && corpo.current.scrollTop > 0) return
     arrasto.current = { id: e.pointerId, y0: e.clientY, y: e.clientY, t: e.timeStamp, v: 0, ativo: false, arrastou: false }
   }
 
@@ -148,12 +196,13 @@ export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: 
   if (!montada) return null
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-end justify-center ${aSair ? 'pointer-events-none' : ''}`}
+      ref={caixa}
+      className={`fixed inset-0 z-50 flex items-end justify-center pb-[var(--teclado,0px)] ${aSair ? 'pointer-events-none' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={titulo}
     >
-      <button ref={fundo} type="button" aria-label="Fechar" onClick={aoFechar} className="absolute inset-0 animate-aparecer bg-black/45" />
+      <button ref={fundo} type="button" aria-label="Fechar" onClick={aoFechar} className="absolute inset-0 animate-aparecer bg-[rgba(20,12,6,0.42)]" />
       <div
         ref={painel}
         onPointerDown={aoPousar}
@@ -161,13 +210,18 @@ export default function Folha({ titulo, aberta, aoFechar, children }: { titulo: 
         onPointerUp={aoLargar}
         onPointerCancel={aoLargar}
         onClickCapture={aoCarregar}
-        className="relative w-full max-w-lg animate-subir touch-none rounded-t-3xl bg-surface px-5 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl will-change-transform dark:ring-1 dark:ring-white/10"
+        tabIndex={-1}
+        className={`vidro-folha relative flex max-h-[calc(var(--vv-altura,100dvh)-env(safe-area-inset-top)-12px)] w-full max-w-lg animate-subir flex-col outline-none will-change-transform ${rola ? '' : 'touch-none'}`}
       >
-        <div className="flex h-6 items-start justify-center" aria-hidden>
-          <div className="mt-1 h-[5px] w-9 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+        <div className="shrink-0 touch-none px-5 pt-2">
+          <div className="flex h-6 items-start justify-center" aria-hidden>
+            <div className="mt-1 h-[5px] w-9 rounded-full bg-faint/70" />
+          </div>
+          <h2 className="text-[1.15rem] leading-snug font-semibold tracking-tight">{titulo}</h2>
         </div>
-        <h2 className="text-lg font-bold tracking-tight">{titulo}</h2>
-        {children}
+        <div ref={corpo} className={`min-h-0 overflow-y-auto overscroll-contain px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] ${rola ? 'touch-pan-y' : ''}`}>
+          <div className="folha-conteudo">{children}</div>
+        </div>
       </div>
     </div>,
     document.body,

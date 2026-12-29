@@ -6,6 +6,7 @@ import type { CatalogoExercicios, ItemCatalogo } from '@/lib/data/catalogo'
 import { criarExercicioRapido, editarExercicioRapido, eliminarExercicioRapido } from './actions'
 import { categoriasDoTipo, exerciciosDoTipo, primeiroOsDoTipo } from '@/lib/data/tiposTreino'
 import { confirmar } from '@/components/confirmar'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 
 export default function ExercicioPicker({
   aberto,
@@ -139,17 +140,13 @@ export default function ExercicioPicker({
   const mostrarCategorias = doTipo.length === 0 || verCategorias || !!catId
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={fechar}>
-      <div
-        className="max-h-[85dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-2xl bg-zinc-50 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] dark:bg-zinc-900"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <MolduraJanela titulo="Escolher exercício" aoFechar={fechar}>
         <div className="flex items-center justify-between">
           <strong className="text-foreground">Escolher exercício</strong>
           <button
             type="button"
             onClick={fechar}
-            className="rounded-full p-1 text-muted hover:bg-black/[.06] dark:hover:bg-white/[.08] pointer-coarse:p-2.5"
+            className="botao-icone"
             aria-label="Fechar"
           >
             <X className="h-5 w-5" />
@@ -164,7 +161,7 @@ export default function ExercicioPicker({
             setErroNovo(null)
           }}
           placeholder="Pesquisar, ou escrever o nome de um exercício novo…"
-          className="mt-4 w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand pointer-coarse:py-3 pointer-coarse:text-base"
+          className="campo mt-4"
         />
 
         {!emPesquisa && (
@@ -183,7 +180,7 @@ export default function ExercicioPicker({
                         escolher(e)
                         fechar()
                       }}
-                      className="truncate rounded-md border border-teal-300 bg-teal-50 px-2.5 py-1.5 text-left text-xs font-medium pointer-coarse:rounded-lg pointer-coarse:py-2.5 pointer-coarse:text-sm text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-200"
+                      className="truncate rounded-md border border-brand/40 bg-brand/10 px-2.5 py-1.5 text-left text-xs font-medium pointer-coarse:rounded-lg pointer-coarse:py-2.5 pointer-coarse:text-sm text-foreground"
                     >
                       {e.nome}
                     </button>
@@ -194,7 +191,7 @@ export default function ExercicioPicker({
 
             {mostrarCategorias && (
             <>
-            <div className="mt-4 flex items-center gap-1.5 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+            <div className="mt-4 flex items-center gap-1.5 rounded-lg bg-foreground/[.06] p-1">
               {(['A', 'B'] as const).map((parte) => (
                 <button
                   key={parte}
@@ -205,7 +202,7 @@ export default function ExercicioPicker({
                   }}
                   className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition-colors pointer-coarse:py-2.5 pointer-coarse:text-sm ${
                     grupo === parte
-                      ? 'bg-white text-foreground shadow-sm dark:bg-zinc-900'
+                      ? 'bg-surface text-foreground shadow-sm'
                       : 'text-muted'
                   }`}
                 >
@@ -226,7 +223,7 @@ export default function ExercicioPicker({
                         ? 'border-brand bg-brand text-black'
                         : categoriasTipo.has(c.id)
                           ? 'border-brand/60 bg-brand/[.10] font-semibold'
-                          : 'border-border-subtle bg-white dark:bg-zinc-800'
+                          : 'border-border-subtle bg-surface'
                     }`}
                   >
                     {c.nome}
@@ -264,11 +261,12 @@ export default function ExercicioPicker({
             editId === e.id ? (
               <div
                 key={e.id}
-                className="flex items-center gap-1 rounded-md border border-brand bg-white px-2 py-1 dark:bg-zinc-900"
+                className="flex items-center gap-1 rounded-md border border-brand bg-surface px-2 py-1"
               >
                 <input
                   autoFocus
                   value={editNome}
+                  data-esc-proprio
                   onChange={(ev) => setEditNome(ev.target.value)}
                   onKeyDown={(ev) => {
                     if (ev.key === 'Enter') {
@@ -277,14 +275,14 @@ export default function ExercicioPicker({
                     }
                     if (ev.key === 'Escape') setEditId(null)
                   }}
-                  className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none"
+                  className="min-w-0 flex-1 rounded bg-transparent px-1 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
                 />
                 <button
                   type="button"
                   onClick={confirmarEdicao}
                   disabled={aGuardarEdit}
                   aria-label="Guardar nome"
-                  className="rounded p-1 text-teal-600 hover:bg-teal-50 disabled:opacity-50 dark:hover:bg-teal-950"
+                  className="rounded p-1 text-sucesso hover:bg-sucesso-fundo disabled:opacity-50"
                 >
                   <Check className="h-4 w-4" />
                 </button>
@@ -292,7 +290,7 @@ export default function ExercicioPicker({
                   type="button"
                   onClick={() => setEditId(null)}
                   aria-label="Cancelar"
-                  className="rounded p-1 text-zinc-400 hover:bg-black/[.06] dark:hover:bg-white/[.08]"
+                  className="rounded p-1 text-fraco hover:bg-foreground/[.06] hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -300,7 +298,7 @@ export default function ExercicioPicker({
             ) : (
               <div
                 key={e.id}
-                className="group flex items-center rounded-md border border-border-subtle bg-white hover:border-teal-500 hover:bg-teal-50 dark:bg-zinc-800 dark:hover:bg-teal-950"
+                className="group flex items-center rounded-md border border-border-subtle bg-surface hover:border-brand/60 hover:bg-brand/[.06]"
               >
                 <button
                   type="button"
@@ -316,7 +314,7 @@ export default function ExercicioPicker({
                   type="button"
                   onClick={() => iniciarEdicao(e)}
                   aria-label={`Editar ${e.nome}`}
-                  className="rounded p-1.5 text-zinc-400 hover:text-foreground pointer-coarse:p-3"
+                  className="rounded p-1.5 text-fraco hover:text-foreground pointer-coarse:p-3"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -325,14 +323,14 @@ export default function ExercicioPicker({
                   onClick={() => confirmarEliminacao(e)}
                   disabled={aEliminar && idAEliminar === e.id}
                   aria-label={`Eliminar ${e.nome}`}
-                  className="mr-1 rounded p-1.5 text-zinc-400 hover:text-red-600 disabled:opacity-50 pointer-coarse:p-3"
+                  className="mr-1 rounded p-1.5 text-fraco hover:text-erro disabled:opacity-50 pointer-coarse:p-3"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
             )
           )}
-          {erroGestao && <p className="text-xs text-red-600">{erroGestao}</p>}
+          {erroGestao && <p role="alert" className="text-xs text-erro">{erroGestao}</p>}
 
           {/* Só aparece quando faz sentido: a pesquisar e sem já existir
               um exercício exatamente com este nome — em vez de uma
@@ -343,14 +341,13 @@ export default function ExercicioPicker({
               type="button"
               disabled={aGuardar}
               onClick={adicionarNovo}
-              className="rounded-md border border-dashed border-teal-400 bg-teal-50 px-3 py-2.5 text-left text-sm font-medium text-teal-800 hover:bg-teal-100 disabled:opacity-50 dark:border-teal-700 dark:bg-teal-950 dark:text-teal-200"
+              className="rounded-md border border-dashed border-brand/60 bg-brand/10 px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-brand/20 disabled:opacity-50"
             >
               {aGuardar ? 'A adicionar…' : `+ Criar "${q.trim()}"`}
             </button>
           )}
-          {erroNovo && <p className="text-xs text-red-600">{erroNovo}</p>}
+          {erroNovo && <p role="alert" className="text-xs text-erro">{erroNovo}</p>}
         </div>
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }

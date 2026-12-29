@@ -76,7 +76,7 @@ export default async function ListaLeadsPage({
       <Link href={`/painel/${slug}/leads`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ChevronLeft className="h-4 w-4" /> Leads
       </Link>
-      <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground">Lista de leads</h1>
+      <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Lista de leads</h1>
       <p className="mt-1 text-sm text-muted">
         {estudio.nome} · {linhas.length} {linhas.length === 1 ? 'lead' : 'leads'}
       </p>

@@ -55,7 +55,7 @@ export default function SeparadoresEstudio({ slug, acessiveis }: { slug: string;
   if (itens.length < 2) return null
 
   return (
-    <nav aria-label="Separadores" className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-full bg-foreground/[.06] p-1 px-1 print:hidden">
+    <nav aria-label="Separadores" className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-full bg-[var(--seg-calha)] p-1 shadow-[var(--seg-calha-sombra)] px-1 print:hidden">
       {itens.map((i) => {
         const ativo = i.caminho === g.ativo
         return (
@@ -64,7 +64,7 @@ export default function SeparadoresEstudio({ slug, acessiveis }: { slug: string;
             href={`${base}${i.caminho}`}
             aria-current={ativo ? 'page' : undefined}
             className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-              ativo ? 'bg-surface text-foreground shadow-card' : 'text-muted hover:text-foreground'
+              ativo ? '[background:var(--seg-ativo)] text-[color:var(--seg-ativo-texto)] shadow-[var(--seg-ativo-sombra)]' : 'text-muted hover:text-foreground'
             }`}
           >
             {i.rotulo}

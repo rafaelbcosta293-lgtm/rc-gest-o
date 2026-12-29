@@ -2,11 +2,13 @@
 // pictogramas desportivos: figuras brancas de traço grosso, cabeça solta
 // do corpo, e o material (halteres, aro, kettlebell) numa cor de destaque.
 // Desenhadas à mão em SVG: pesam pouco e ficam nítidas em qualquer ecrã.
-// Os movimentos (classes ilu-*) estão em globals.css e só correm no
-// cartão que está à vista e se o telemóvel não pedir menos movimento.
+// Os movimentos (classes ilu-*) estão em globals.css e só correm quando
+// o cartão está à vista (QuandoVisivel) e o telemóvel não pede menos
+// movimento. Cores só da paleta da marca (ouro, nogueira, terracota,
+// salva, petróleo), em tons claros sobre o fundo do cartão.
 
 const BRANCO = '#ffffff'
-const AMARELO = '#FFD166'
+const AMARELO = '#F4E2AE'
 
 function Traco({ p, w, c = BRANCO, o }: { p: string; w: number; c?: string; o?: number }) {
   return <polyline points={p} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={o} />
@@ -63,7 +65,7 @@ function Pilates() {
 // Treino Personalizado: o treinador (boné e prancheta) a puxar pelo
 // cliente, que faz um agachamento com kettlebell.
 function Personalizado() {
-  const escuro = '#1e293b'
+  const escuro = '#2A1C12'
   return (
     <>
       <Halo />
@@ -134,8 +136,8 @@ function Acompanhado() {
       <Brilho x={100} y={22} s={0.8} />
       <Brilho x={30} y={70} s={0.6} atraso={0.9} />
       <Brilho x={172} y={74} s={0.6} atraso={1.7} />
-      <PessoaComHalteres x={52} y={122} s={0.82} camisola="#f0abfc" atraso={0.25} />
-      <PessoaComHalteres x={148} y={122} s={0.82} camisola="#a5f3fc" atraso={0.5} />
+      <PessoaComHalteres x={52} y={122} s={0.82} camisola="#F4E2AE" atraso={0.25} />
+      <PessoaComHalteres x={148} y={122} s={0.82} camisola="#EBB89A" atraso={0.5} />
       <PessoaComHalteres x={100} y={128} s={1.02} camisola={AMARELO} atraso={0} />
     </>
   )
@@ -150,36 +152,36 @@ function Nutricao() {
       <Brilho x={160} y={30} s={0.6} atraso={1.1} />
       <Sombra x={100} y={130} rx={48} />
       <g className="ilu-pauzinhos">
-        <line x1="126" y1="34" x2="150" y2="92" stroke="#7c4a2a" strokeWidth={4} strokeLinecap="round" />
-        <line x1="140" y1="30" x2="156" y2="90" stroke="#9a6036" strokeWidth={4} strokeLinecap="round" />
+        <line x1="126" y1="34" x2="150" y2="92" stroke="#6B4423" strokeWidth={4} strokeLinecap="round" />
+        <line x1="140" y1="30" x2="156" y2="90" stroke="#8E5124" strokeWidth={4} strokeLinecap="round" />
       </g>
-      <ellipse cx="100" cy="88" rx="56" ry="11" fill="#e7e5e4" />
-      <ellipse cx="72" cy="76" rx="16" ry="8" fill="#22c55e" transform="rotate(-25 72 76)" />
-      <ellipse cx="132" cy="78" rx="14" ry="7" fill="#16a34a" transform="rotate(25 132 78)" />
-      <ellipse cx="118" cy="70" rx="12" ry="6" fill="#4ade80" transform="rotate(10 118 70)" />
+      <ellipse cx="100" cy="88" rx="56" ry="11" fill="#F1E6D4" />
+      <ellipse cx="72" cy="76" rx="16" ry="8" fill="#6FA176" transform="rotate(-25 72 76)" />
+      <ellipse cx="132" cy="78" rx="14" ry="7" fill="#4F8A5B" transform="rotate(25 132 78)" />
+      <ellipse cx="118" cy="70" rx="12" ry="6" fill="#8DBB8F" transform="rotate(10 118 70)" />
       <g transform="rotate(-18 80 78)">
-        <ellipse cx="80" cy="78" rx="17" ry="12.5" fill="#2f6b1f" />
-        <ellipse cx="80" cy="78" rx="14" ry="10" fill="#d9f08a" />
-        <circle cx="83" cy="79" r="5.5" fill="#8b5a2b" />
+        <ellipse cx="80" cy="78" rx="17" ry="12.5" fill="#3B5F2E" />
+        <ellipse cx="80" cy="78" rx="14" ry="10" fill="#D8E4A8" />
+        <circle cx="83" cy="79" r="5.5" fill="#6B4423" />
       </g>
-      <ellipse cx="102" cy="70" rx="11" ry="8.5" fill={BRANCO} stroke="#e7e5e4" />
-      <circle cx="102" cy="71" r="4.8" fill="#ffc93c" />
-      <circle cx="122" cy="80" r="8" fill="#ff5a4e" />
-      <circle cx="122" cy="80" r="4.5" fill="#ff8a7a" />
-      <circle cx="110" cy="85" r="7" fill="#ff7849" />
-      <path d="M104 85h12" stroke="#ffb199" strokeWidth={1.4} />
+      <ellipse cx="102" cy="70" rx="11" ry="8.5" fill={BRANCO} stroke="#F1E6D4" />
+      <circle cx="102" cy="71" r="4.8" fill="#E6CB86" />
+      <circle cx="122" cy="80" r="8" fill="#D9663A" />
+      <circle cx="122" cy="80" r="4.5" fill="#EBA27F" />
+      <circle cx="110" cy="85" r="7" fill="#E07A4F" />
+      <path d="M104 85h12" stroke="#F2C4A8" strokeWidth={1.4} />
       <circle cx="94" cy="86" r="3.2" fill="#f3d19c" />
       <circle cx="99" cy="84" r="3.2" fill="#e9c085" />
       <circle cx="91" cy="82" r="3.2" fill="#f3d19c" />
       <path d="M42 88Q44 128 100 128Q156 128 158 88Z" fill={BRANCO} />
-      <path d="M50 104Q100 116 150 104" fill="none" stroke="#5eead4" strokeWidth={4} strokeLinecap="round" opacity={0.9} />
+      <path d="M50 104Q100 116 150 104" fill="none" stroke="#A8D5B4" strokeWidth={4} strokeLinecap="round" opacity={0.9} />
     </>
   )
 }
 
 // Aulas Virtuais: uma aula a passar no portátil.
 function Virtuais() {
-  const ciano = '#67e8f9'
+  const ciano = '#A9D3D9'
   return (
     <>
       <Halo />
@@ -187,10 +189,10 @@ function Virtuais() {
       <Brilho x={22} y={96} s={0.55} atraso={1.2} />
       <path className="ilu-piscar" d="M158 36a10 10 0 0 1 10 10M158 28a18 18 0 0 1 18 18" fill="none" stroke={BRANCO} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
       <Sombra x={100} y={124} rx={62} />
-      <rect x="46" y="28" width="108" height="72" rx="8" fill="#0b1437" stroke={BRANCO} strokeWidth={4} />
+      <rect x="46" y="28" width="108" height="72" rx="8" fill="#0F2C31" stroke={BRANCO} strokeWidth={4} />
       <path d="M30 104h140l-9 10h-122z" fill={BRANCO} />
-      <rect x="88" y="104" width="24" height="3" rx="1.5" fill="#cbd5e1" />
-      <circle cx="61" cy="42" r="6" fill="#ef4444" />
+      <rect x="88" y="104" width="24" height="3" rx="1.5" fill="#E8DCC8" />
+      <circle cx="61" cy="42" r="6" fill="#C4552B" />
       <path d="M59.3 39v6l5-3z" fill={BRANCO} />
       <g className="ilu-saltar">
         <Traco p="100,74 91,90" w={6} />
@@ -210,7 +212,7 @@ function Virtuais() {
 // Avaliação física extra: em cima da balança, ao lado da régua da altura,
 // com as barras da evolução a subir.
 function Avaliacao() {
-  const escuro = '#1a4d0f'
+  const escuro = '#4A3214'
   return (
     <>
       <Halo />
@@ -243,7 +245,7 @@ function Avaliacao() {
 
 // Voucher de oferta: uma caixa de presente com laço e o cartão do voucher.
 function Voucher() {
-  const fita = '#b45309'
+  const fita = '#8E5124'
   return (
     <>
       <Halo />

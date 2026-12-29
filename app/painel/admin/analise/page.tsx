@@ -29,7 +29,8 @@ import RelatorioComercial from '@/components/RelatorioComercial'
 import ImprimirButton from '@/components/ImprimirButton'
 import NumeroQueConta from '@/components/NumeroQueConta'
 import AnelProgresso from '@/components/AnelProgresso'
-import GraficoEvolucao from '@/components/GraficoEvolucao'
+import GraficoMeses from '../GraficoMeses'
+import { COR, ESTADO, SEQ } from '@/lib/data/coresGrafico'
 import CartaoNumero from '@/components/painel/CartaoNumero'
 import MapaOcupacao from '@/components/painel/MapaOcupacao'
 import { funilCurto, grelhaOcupacao, somarDiasISO } from '@/lib/data/visaoGeral'
@@ -165,7 +166,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10 print:py-0">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 print:py-0">
       <div className="flex items-center justify-between print:hidden">
         <Link href="/painel/admin" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Resumo
@@ -174,7 +175,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
       </div>
 
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-[28px] font-bold leading-tight tracking-tight text-foreground sm:text-3xl">Análise</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">Análise</h1>
         <Barra rotulo="Estúdio e período" className="w-fit max-w-full">
           <BarraOpcoes
             segmentado
@@ -229,7 +230,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             <CartaoNumero icone={Wallet} rotulo="Lucro" valor={euros(soma(lucro))} atual={soma(lucro)} anterior={soma(lucroAntes)} serie={totalMes(d.mensal.receita).map((r, k) => r - totalMes(d.mensal.despesas)[k])} porEstudio={dividir(lucro, euros)} />
             <CartaoNumero icone={TrendingUp} rotulo="Mensalidades por mês" valor={euros(soma(d.agora.mrr))} porEstudio={dividir(d.agora.mrr, euros)} nota="em vigor hoje (MRR)" />
           </Fila>
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
             <div className={`${cartao} ${estudios.length > 1 ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className={titulo}>Receita e despesas · {meses.length} meses</h3>
@@ -267,20 +268,20 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             <CartaoNumero icone={UserMinus} rotulo="Cancelamentos" valor={num(soma(d.periodo.cancelados))} atual={soma(d.periodo.cancelados)} anterior={soma(d.antes.cancelados)} descerEBom serie={totalMes(d.mensal.cancelados)} porEstudio={dividir(d.periodo.cancelados, num)} />
             <CartaoNumero icone={Percent} rotulo="Saídas (churn)" valor={`${pct(soma(d.periodo.cancelados), ativos)}%`} nota="cancelamentos a dividir pelos ativos" />
           </Fila>
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
             <div className={`${cartao} lg:col-span-4`}>
               <h3 className={titulo}>Estado dos clientes · hoje</h3>
               <div className="mt-4 flex items-center gap-5">
-                <AnelProgresso percent={pct(ativos, emCurso)} size={104} strokeWidth={10} color="var(--brand-strong)" trackColor="rgb(24 24 27 / .07)">
-                  <span className="text-2xl font-light tabular-nums text-foreground">
+                <AnelProgresso percent={pct(ativos, emCurso)} size={88} strokeWidth={8} color={ESTADO.bom} trackColor={COR.calha}>
+                  <span className="text-xl font-medium tabular-nums text-foreground">
                     <NumeroQueConta valor={`${pct(ativos, emCurso)}`} />
                     <span className="text-sm text-muted">%</span>
                   </span>
                 </AnelProgresso>
                 <ul className="min-w-0 flex-1 space-y-2 text-sm">
-                  <LinhaEstado cor="var(--brand-strong)" rotulo="Ativos" v={d.agora.ativos} estudios={estudios} />
-                  <LinhaEstado cor="#f59e0b" rotulo="Pendentes" v={d.agora.pendentes} estudios={estudios} />
-                  <LinhaEstado cor="#a1a1aa" rotulo="Suspensos" v={d.agora.suspensos} estudios={estudios} />
+                  <LinhaEstado cor={ESTADO.bom} rotulo="Ativos" v={d.agora.ativos} estudios={estudios} />
+                  <LinhaEstado cor={ESTADO.atencao} rotulo="Pendentes" v={d.agora.pendentes} estudios={estudios} />
+                  <LinhaEstado cor={COR.neutro} rotulo="Suspensos" v={d.agora.suspensos} estudios={estudios} />
                 </ul>
               </div>
               <p className="mt-4 border-t border-border-subtle pt-3 text-xs text-muted">
@@ -288,7 +289,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
               </p>
               {soma(d.agora.criticos) > 0 && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-red-600 dark:text-red-400">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-erro">
                     <AlertCircle className="h-4 w-4" /> {num(soma(d.agora.criticos))} alertas críticos
                   </span>
                   {estudios.map((e, i) =>
@@ -304,7 +305,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             <div className={`${cartao} lg:col-span-8`}>
               <h3 className={titulo}>Novos clientes por mês</h3>
               <div className="mt-3">
-                <GraficoEvolucao meses={mesesNum} series={series(d.mensal.novos)} unidade="numero" />
+                <GraficoMeses meses={mesesNum} series={series(d.mensal.novos)} unidade="numero" />
               </div>
             </div>
           </div>
@@ -323,7 +324,7 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             <CartaoNumero icone={Percent} rotulo="Conversão" valor={`${pct(soma(d.periodo.vendas), soma(d.periodo.leads))}%`} nota="vendas a dividir pelas leads novas" />
             <CartaoNumero icone={Dumbbell} rotulo="Experimentais marcadas" valor={num(soma(d.agora.experimentais))} porEstudio={dividir(d.agora.experimentais, num)} nota="de hoje em diante" />
           </Fila>
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
             <div className={`${cartao} lg:col-span-5`}>
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className={titulo}>Funil das leads · {nomePeriodo}</h3>
@@ -340,13 +341,13 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
                       <span className="text-foreground">{etapa.rotulo}</span>
                       <span className="font-semibold tabular-nums text-foreground">{etapa.total}</span>
                     </div>
-                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-900/[.06]">
+                    <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-[color:var(--calha)]">
                       <div
                         className="rc-cresce-x h-full rounded-full"
                         style={{
                           width: `${Math.max(etapa.total > 0 ? 3 : 0, (etapa.total / funilMax) * 100)}%`,
-                          background: i === d.funil.length - 1 ? 'var(--brand-strong)' : 'var(--brand)',
-                          opacity: 1 - i * 0.12,
+                          // Rampa dourada sólida (sem esbater): a 1.ª etapa no tom mais forte.
+                          background: SEQ[4 - Math.round((i * 3) / Math.max(1, d.funil.length - 1))],
                           ['--i' as string]: i,
                         }}
                       />
@@ -361,12 +362,12 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             <div className={`${cartao} lg:col-span-7`}>
               <h3 className={titulo}>Leads novas por mês</h3>
               <div className="mt-3">
-                <GraficoEvolucao meses={mesesNum} series={series(d.mensal.leads)} unidade="numero" />
+                <GraficoMeses meses={mesesNum} series={series(d.mensal.leads)} unidade="numero" />
               </div>
             </div>
           </div>
           {relatorio && (
-            <div className={`${cartao} mt-4`}>
+            <div className={`${cartao} mt-3`}>
               <RelatorioComercial
                 dados={relatorio!}
                 dia={fimOuHoje(atual.fimExclusivo, hoje)}
@@ -389,11 +390,11 @@ export default async function AnalisePage({ searchParams }: { searchParams: Prom
             <CartaoNumero icone={Percent} rotulo="Assiduidade" valor={assiduidade === null ? '—' : `${assiduidade}%`} atual={assiduidade ?? undefined} anterior={assiduidadeAntes} emNumero sufixo=" pp" nota="presenças entre presenças e faltas" />
             <CartaoNumero icone={Users} rotulo="Treinos por cliente ativo" valor={ativos ? (presentes / ativos).toFixed(1).replace('.', ',') : '—'} nota="no período" />
           </Fila>
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12">
             <div className={`${cartao} lg:col-span-7`}>
               <h3 className={titulo}>Treinos realizados por mês</h3>
               <div className="mt-3">
-                <GraficoEvolucao meses={mesesNum} series={series(d.mensal.treinos)} unidade="numero" />
+                <GraficoMeses meses={mesesNum} series={series(d.mensal.treinos)} unidade="numero" />
               </div>
             </div>
             <div className={`${cartao} lg:col-span-5`}>
@@ -416,14 +417,14 @@ function fimOuHoje(fimExclusivo: string, hoje: string): string {
 const soma = (v: number[]) => v.reduce((s, x) => s + x, 0)
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0)
 const euros = (n: number) => `€${Math.round(n).toLocaleString('pt-PT')}`
-const cartao = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 break-inside-avoid'
-const titulo = 'text-[11px] font-semibold uppercase tracking-wider text-muted'
+const cartao = 'rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4 break-inside-avoid'
+const titulo = 'rotulo-seccao'
 
 function Seccao({ titulo: t, periodo, controlos, children }: { titulo: string; periodo: string; controlos: ReactNode; children: ReactNode }) {
   return (
-    <section className="mt-10 scroll-mt-20">
+    <section className="mt-8 scroll-mt-20">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <h2 className="flex items-baseline gap-2 text-lg font-semibold tracking-tight text-foreground">
+        <h2 className="flex items-baseline gap-2 text-[17px] font-semibold tracking-tight text-foreground">
           {t} <span className="text-sm font-normal text-muted">{periodo}</span>
         </h2>
         {controlos}
@@ -434,7 +435,7 @@ function Seccao({ titulo: t, periodo, controlos, children }: { titulo: string; p
 }
 
 function Fila({ children }: { children: ReactNode }) {
-  return <div className="rc-cascata mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{children}</div>
+  return <div className="rc-cascata mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">{children}</div>
 }
 
 function LinhaEstado({ cor, rotulo, v, estudios }: { cor: string; rotulo: string; v: number[]; estudios: Est[] }) {
@@ -465,7 +466,7 @@ function Partilha({ valores, estudios, fmt }: { valores: number[]; estudios: Est
               <strong className="font-semibold">{fmt(valores[i])}</strong> <span className="text-xs text-muted">{Math.round((valores[i] / total) * 100)}%</span>
             </span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-900/[.06]">
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-[color:var(--calha)]">
             <div className="rc-cresce-x h-full rounded-full" style={{ width: `${(valores[i] / total) * 100}%`, background: corGraficoEstudio(e.slug), ['--i' as string]: i }} />
           </div>
         </li>

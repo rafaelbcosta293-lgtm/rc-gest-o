@@ -48,7 +48,7 @@ export default function FecharDia({
       >
         {aGravar ? 'A gravar…' : fechado ? 'Reabrir o dia' : 'Fechar o estúdio neste dia'}
       </button>
-      {erro && <span className="text-red-700 dark:text-red-300">{erro}</span>}
+      {erro && <span role="alert" className="text-erro">{erro}</span>}
     </>
   )
 }

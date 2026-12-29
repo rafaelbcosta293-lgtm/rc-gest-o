@@ -105,7 +105,7 @@ export default async function LeadsPage({
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Leads</h1>
+          <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Leads</h1>
           <p className="mt-1 text-sm text-muted">
             {estudio.nome} · {leads.length} {leads.length === 1 ? 'lead' : 'leads'}
           </p>
@@ -185,9 +185,9 @@ export default async function LeadsPage({
       {funil.total > 0 && <FunilVisual funil={funil} dias={JANELA_FUNIL_DIAS} agora={agora} />}
 
       {(visitasHoje.length > 0 || contactosHoje.length > 0) && (
-        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
-          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-200">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+        <div className="mt-5 rounded-2xl border border-atencao-borda bg-atencao-fundo p-3">
+          <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-atencao">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-atencao-cheio" aria-hidden />
             Para hoje
           </h2>
           <div className="mt-2 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
@@ -195,10 +195,10 @@ export default async function LeadsPage({
               <AbrirComBotaoDireito key={`visita-${l.id}`} alvo={l.id}>
               <Link
                 href={`/painel/${slug}/leads/${l.id}`}
-                className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-1.5 text-sm hover:bg-brand/[.06]"
+                className="linha-lista flex items-center justify-between gap-3 rounded-xl bg-surface px-3 py-1.5 text-sm"
               >
                 <span className="text-foreground">{l.nome}</span>
-                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
+                <span className="text-xs font-medium text-muted">
                   Visita{l.visita_hora ? ` às ${l.visita_hora.slice(0, 5)}` : ''}
                 </span>
               </Link>
@@ -210,10 +210,11 @@ export default async function LeadsPage({
                 <AbrirComBotaoDireito key={`contacto-${l.id}`} alvo={l.id}>
                 <Link
                   href={`/painel/${slug}/leads/${l.id}`}
-                  className="flex items-center justify-between gap-3 rounded-lg bg-surface px-3 py-1.5 text-sm hover:bg-brand/[.06]"
+                  className="linha-lista flex items-center justify-between gap-3 rounded-xl bg-surface px-3 py-1.5 text-sm"
                 >
                   <span className="text-foreground">{l.nome}</span>
-                  <span className={`text-xs font-medium ${atrasado ? 'text-red-600' : 'text-amber-700 dark:text-amber-400'}`}>
+                  <span className={`flex items-center gap-1.5 text-xs font-medium ${atrasado ? 'text-erro' : 'text-atencao'}`}>
+                    {atrasado && <span className="h-1.5 w-1.5 rounded-full bg-erro-cheio" aria-hidden />}
                     Contactar {atrasado ? '(em atraso)' : 'hoje'}
                   </span>
                 </Link>
@@ -225,7 +226,7 @@ export default async function LeadsPage({
       )}
 
       {leads.length === 0 ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-6">
           Ainda não há leads registados.
         </div>
       ) : (

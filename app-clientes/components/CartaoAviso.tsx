@@ -13,12 +13,13 @@ export default function CartaoAviso({ aviso, hoje, aResponder }: { aviso: Aviso;
   const eAula = aviso.alvo_tipo === 'aula'
 
   return (
-    <div className="mt-5 rounded-3xl bg-amber-50 dark:bg-amber-500/15 p-5 ring-1 ring-amber-300 dark:ring-amber-500/40">
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.1em] text-amber-900 dark:text-amber-200 uppercase">
+    // "Ganhou lugar" é boa notícia (salva); "Horário alterado" pede atenção (âmbar).
+    <div className={`mt-5 rounded-[22px] p-4 ring-1 ${lugar ? 'bg-ok-fundo ring-ok/30' : 'bg-aviso-fundo ring-aviso/30'}`}>
+      <p className={`flex items-center gap-2 text-xs font-semibold tracking-[0.1em] uppercase ${lugar ? 'text-ok-texto' : 'text-aviso-texto'}`}>
         {lugar ? <CircleCheckBig className="h-4 w-4" /> : <BellRing className="h-4 w-4" />}
         {lugar ? 'Ganhou lugar na aula' : 'Horário alterado'}
       </p>
-      <p className="mt-3 text-lg leading-snug font-semibold">{aviso.titulo}</p>
+      <p className="mt-2.5 text-[1.05rem] leading-snug font-semibold">{aviso.titulo}</p>
 
       {lugar || !aviso.hora_antes ? (
         <p className="mt-1 text-[0.95rem] text-label first-letter:uppercase">
@@ -35,7 +36,7 @@ export default function CartaoAviso({ aviso, hoje, aResponder }: { aviso: Aviso;
           <p className="mt-1 flex items-baseline gap-3 tabular-nums">
             <span className="text-lg text-muted line-through decoration-1">{aviso.hora_antes}</span>
             <span aria-hidden className="text-faint">→</span>
-            <span className="text-[2.2rem] leading-none font-bold tracking-tight">{aviso.hora}</span>
+            <span className="text-[2.2rem] leading-none font-semibold tracking-[-0.03em]">{aviso.hora}</span>
           </p>
           <p className="sr-only">
             Passou das {aviso.hora_antes} para as {aviso.hora}.
@@ -44,11 +45,11 @@ export default function CartaoAviso({ aviso, hoje, aResponder }: { aviso: Aviso;
       )}
 
       {aResponder ? (
-        <p className="mt-4 flex items-center gap-2 text-sm font-medium text-violet-800 dark:text-violet-300">
+        <p className={`mt-4 flex items-center gap-2 text-sm font-medium ${lugar ? 'text-ok-texto' : 'text-aviso-texto'}`}>
           <LoaderCircle className="h-4 w-4 animate-spin" /> A confirmar com o estúdio…
         </p>
       ) : (
-        <div className="mt-4 grid gap-2.5">
+        <div className={`mt-4 grid gap-2 ${lugar ? 'grid-cols-2' : ''}`}>
           <BotaoPedido tipo="responder_aviso" alvo={aviso.id} notaFixa="confirmou" rotulo={lugar ? 'Ótimo, vou' : 'Fico com o novo horário'} largo />
           {eAula ? (
             <BotaoPedido
@@ -61,7 +62,7 @@ export default function CartaoAviso({ aviso, hoje, aResponder }: { aviso: Aviso;
               confirmar={{
                 titulo: 'Cancelar a reserva?',
                 texto: `${aviso.titulo}, ${quando(aviso.data).toLowerCase()} às ${aviso.hora}. O lugar fica livre e pode escolher outra aula.`,
-                botao: 'Sim, cancelar reserva',
+                botao: 'Sim, cancelar reserva', perigo: true,
               }}
             />
           ) : (

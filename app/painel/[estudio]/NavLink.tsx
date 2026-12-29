@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import FolhaInferior from '@/components/FolhaInferior'
+import IndicadorSegmento from '@/components/IndicadorSegmento'
 import { createPortal } from 'react-dom'
 import Link from '@/components/LinkRapido'
 import { usePathname } from 'next/navigation'
@@ -45,7 +46,9 @@ const ATALHOS_DA_PASTA: Record<string, { caminho: string; nome: string; icone: L
 // ativa (dourada) ficam escuros.
 function classeContador(id: string, ativo = false): string {
   if (ativo) return 'bg-black/15 text-black'
-  return id === 'alertas' ? 'bg-red-600 text-white' : 'bg-zinc-500 text-white'
+  // Alertas a rubi (o red-600 da casa dá ≥ 5:1 com branco nos dois
+  // temas); os outros números em nogueira.
+  return id === 'alertas' ? 'bg-red-600 text-white' : 'bg-serie-3 text-white'
 }
 
 // Recebe só o id (uma string) e procura o ícone/cor aqui dentro — um
@@ -72,7 +75,7 @@ export function NavLinkInicio({ slug, comTexto = false }: { slug: string; comTex
       aria-label="Início"
       aria-current={ativo ? 'page' : undefined}
       className={`flex shrink-0 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-colors ${comTexto ? 'h-10 px-3.5' : 'p-2'} ${
-        ativo ? 'bg-brand text-black' : 'border border-border-subtle text-foreground hover:border-border-strong hover:bg-foreground/[.05]'
+        ativo ? 'bg-brand text-black' : 'text-foreground hover:bg-foreground/[.05] active:bg-foreground/[.08]'
       }`}
     >
       <Home className="h-[18px] w-[18px]" strokeWidth={2.25} />
@@ -91,15 +94,16 @@ export function NavLinkTopBar({ href, id, aviso = 0, rotulo }: { href: string; i
     <Link
       href={href}
       title={soIcone ? (aviso > 0 ? `${nome} (${aviso})` : nome) : undefined}
-      className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'border border-border-subtle hover:border-border-strong hover:bg-foreground/[.05]'}`}
+      className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'hover:bg-foreground/[.05] active:bg-foreground/[.08]'}`}
+      data-pilula={ativo ? 'ativa' : ''}
       style={{
         background: ativo ? 'var(--brand)' : undefined,
-        color: ativo ? '#000' : undefined,
+        color: ativo ? 'var(--ouro-texto)' : undefined,
       }}
     >
       <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
       {!soIcone && nome}
-      {aviso > 0 && <span className={`rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{aviso}</span>}
+      {aviso > 0 && <span key={aviso} className={`rc-pop rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{aviso}</span>}
     </Link>
   )
 }
@@ -171,15 +175,16 @@ export function NavLinkComSubpastas({
         ref={pillRef}
         href={clientesHref}
         title={soIcone ? nome : undefined}
-        className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'border border-border-subtle hover:border-border-strong hover:bg-foreground/[.05]'}`}
+        className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'hover:bg-foreground/[.05] active:bg-foreground/[.08]'}`}
+        data-pilula={ativo ? 'ativa' : ''}
         style={{
           background: ativo ? 'var(--brand)' : undefined,
-          color: ativo ? '#000' : undefined,
+          color: ativo ? 'var(--ouro-texto)' : undefined,
         }}
       >
         <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
         {!soIcone && nome}
-        {totalAvisos > 0 && <span className={`rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{totalAvisos}</span>}
+        {totalAvisos > 0 && <span key={totalAvisos} className={`rc-pop rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{totalAvisos}</span>}
         {modo === 'nomes' && <ChevronDown className="h-3 w-3 opacity-60" strokeWidth={2.5} />}
       </Link>
 
@@ -187,7 +192,7 @@ export function NavLinkComSubpastas({
         pos &&
         createPortal(
           <div onMouseEnter={manterAberto} onMouseLeave={agendarFechar} className="fixed z-50" style={{ left: pos.left, top: pos.top }}>
-            <div className="flex flex-col gap-0.5 rounded-xl border border-border-subtle bg-surface p-1 shadow-pop">
+            <div className="vidro-popover menu-entra flex flex-col gap-0.5 rounded-xl border p-1">
               {subModulos.map((m) => {
                 const href = `/painel/${slug}/${m.id}`
                 const subAtivo = estaAtivo(pathname, href)
@@ -197,7 +202,7 @@ export function NavLinkComSubpastas({
                     key={m.id}
                     href={href}
                     onClick={() => setAberto(false)}
-                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-brand/[.08]"
+                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-brand/[.08] active:bg-foreground/[.08]"
                     style={{
                       background: subAtivo ? PALETA[m.cor].bg : undefined,
                       color: subAtivo ? PALETA[m.cor].tx : undefined,
@@ -206,14 +211,14 @@ export function NavLinkComSubpastas({
                     <m.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} style={{ color: subAtivo ? undefined : PALETA[m.cor].tx }} />
                     {m.nome}
                     {(avisos[m.id] ?? 0) > 0 && (
-                      <span className={`ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(m.id)}`}>{avisos[m.id]}</span>
+                      <span key={avisos[m.id]} className={`rc-pop ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(m.id)}`}>{avisos[m.id]}</span>
                     )}
                   </Link>
                 ) : (
                   <span
                     key={m.id}
                     title={`${m.nome} — só para ${m.restrito === 'admin' ? 'administradores' : 'gestão'}`}
-                    className="flex cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-muted opacity-50"
+                    className="flex cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-semibold text-muted opacity-50"
                   >
                     <m.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
                     {m.nome}
@@ -228,7 +233,7 @@ export function NavLinkComSubpastas({
                     key={a.caminho}
                     href={href}
                     onClick={() => setAberto(false)}
-                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-brand/[.08]"
+                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-brand/[.08] active:bg-foreground/[.08]"
                     style={{ background: subAtivo ? PALETA.neutro.bg : undefined, color: subAtivo ? PALETA.neutro.tx : undefined }}
                   >
                     <a.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} style={{ color: subAtivo ? undefined : PALETA.neutro.tx }} />
@@ -302,10 +307,11 @@ export function NavLinkPastaHorarios({
         title={soIcone ? 'Instrutores' : undefined}
         aria-haspopup="menu"
         aria-expanded={aberto}
-        className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'border border-border-subtle hover:border-border-strong hover:bg-foreground/[.05]'}`}
+        className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'hover:bg-foreground/[.05] active:bg-foreground/[.08]'}`}
+        data-pilula={ativo ? 'ativa' : ''}
         style={{
           background: ativo ? 'var(--brand)' : undefined,
-          color: ativo ? '#000' : undefined,
+          color: ativo ? 'var(--ouro-texto)' : undefined,
         }}
       >
         <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -317,7 +323,7 @@ export function NavLinkPastaHorarios({
         pos &&
         createPortal(
           <div onMouseEnter={manterAberto} onMouseLeave={agendarFechar} className="fixed z-50" style={{ left: pos.left, top: pos.top }}>
-            <div role="menu" className="flex flex-col gap-0.5 rounded-xl border border-border-subtle bg-surface p-1 shadow-pop">
+            <div role="menu" className="vidro-popover menu-entra flex flex-col gap-0.5 rounded-xl border p-1">
               {itens.map(({ id, rotulo, modulo: m, href }) => {
                 const subAtivo = estaAtivo(pathname, href)
                 const motivo = bloqueados[id]
@@ -325,7 +331,7 @@ export function NavLinkPastaHorarios({
                   <span
                     key={id}
                     title={motivo}
-                    className="flex cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-xs font-semibold text-muted opacity-50"
+                    className="flex cursor-not-allowed items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-semibold text-muted opacity-50"
                   >
                     <m.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
                     {rotulo}
@@ -336,7 +342,7 @@ export function NavLinkPastaHorarios({
                     role="menuitem"
                     href={href}
                     onClick={() => setAberto(false)}
-                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:bg-brand/[.08]"
+                    className="flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-left text-[13px] font-medium text-foreground transition-colors hover:bg-brand/[.08] active:bg-foreground/[.08]"
                     style={{
                       background: subAtivo ? PALETA[m.cor].bg : undefined,
                       color: subAtivo ? PALETA[m.cor].tx : undefined,
@@ -364,7 +370,7 @@ export function NavLinkBloqueado({ id, titulo }: { id: string; titulo: string })
   return (
     <span
       title={titulo}
-      className={`flex shrink-0 cursor-not-allowed whitespace-nowrap border border-border-subtle font-medium tracking-tight text-muted opacity-40 ${formaPilula(modo)}`}
+      className={`flex shrink-0 cursor-not-allowed whitespace-nowrap font-medium tracking-tight text-muted opacity-40 ${formaPilula(modo)}`}
     >
       <Icone className="h-3.5 w-3.5" strokeWidth={2.5} />
       {!soIcone && nome}
@@ -386,10 +392,10 @@ export function NavLinkPhone({ href, id, aviso = 0, rotulo }: { href: string; id
       aria-current={ativo ? 'page' : undefined}
       className="item-separador relative flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5"
       // --accent: o dourado que se lê em cada tema (mais escuro no claro).
-      style={{ color: ativo ? 'var(--accent)' : 'var(--muted)' }}
+      style={{ color: ativo ? 'var(--accent)' : 'var(--texto-vidro)' }}
     >
-      <Icone className="h-[22px] w-[22px]" strokeWidth={ativo ? 2.75 : 2.25} />
-      {aviso > 0 && <span className={`absolute top-0 left-1/2 ml-1.5 rounded-full px-1.5 text-[10px] leading-4 font-semibold ${classeContador(id)}`}>{aviso}</span>}
+      <Icone className={`h-[22px] w-[22px] ${ativo ? 'rc-icone-ativo' : ''}`} strokeWidth={ativo ? 2.75 : 2.25} />
+      {aviso > 0 && <span key={aviso} className={`rc-pop absolute top-0 left-1/2 ml-1.5 rounded-full px-1.5 text-[10px] leading-4 font-semibold ${classeContador(id)}`}>{aviso}</span>}
       <span className={`max-w-full truncate text-[11px] ${ativo ? 'font-semibold' : 'font-medium'}`}>{curto ?? nome}</span>
     </Link>
   )
@@ -430,7 +436,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
       <nav
         aria-label="Módulos"
         // Pílula de vidro que flutua sobre o conteúdo (fase 3 da renovação).
-        className="barra-flutuante fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl rounded-[28px] bg-background/60 p-1 backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
+        className="barra-flutuante vidro-espesso fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl rounded-[28px] p-1 lg:hidden"
       >
         {principais.map((i, n) => (
           // O 5º e o 6º só cabem a partir do tablet.
@@ -444,6 +450,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
             onClick={() => setAberto(true)}
             aria-haspopup="dialog"
             aria-expanded={aberto}
+            data-ativo={ativoNoRestoTelemovel || undefined}
             className="item-separador relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 sm:py-2"
           >
             {(
@@ -452,19 +459,21 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
                 { ativo: ativoNoResto, avisos: avisosNoResto, cls: 'hidden sm:flex' },
               ] as const
             ).map((v) => (
-              <span key={v.cls} className={`relative flex flex-col items-center gap-0.5 ${v.cls}`} style={{ color: v.ativo ? 'var(--foreground)' : 'var(--muted)' }}>
+              <span key={v.cls} className={`relative flex flex-col items-center gap-0.5 ${v.cls}`} style={{ color: v.ativo ? 'var(--foreground)' : 'var(--texto-vidro)' }}>
                 <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={v.ativo ? 2.75 : 2.25} />
                 {v.avisos > 0 && (
-                  <span className="absolute -top-1.5 left-1/2 ml-1.5 rounded-full bg-zinc-500 px-1.5 text-[10px] leading-4 font-semibold text-white">{v.avisos}</span>
+                  <span key={v.avisos} className="rc-pop absolute -top-1.5 left-1/2 ml-1.5 rounded-full bg-serie-3 px-1.5 text-[10px] leading-4 font-semibold text-white">{v.avisos}</span>
                 )}
                 <span className={`text-[11px] ${v.ativo ? 'font-semibold' : 'font-medium'}`}>Mais</span>
               </span>
             ))}
           </button>
         )}
+        {/* Gota de vidro que desliza para o separador onde se está. */}
+        <IndicadorSegmento seletor='.item-separador[aria-current="page"], .item-separador[data-ativo]' alvoToque="a.item-separador" classe="gota-separador" />
       </nav>
 
-      <FolhaInferior aberta={aberto} aoFechar={() => setAberto(false)} titulo="Todos os módulos">
+      <FolhaInferior aberta={aberto} aoFechar={() => setAberto(false)} titulo="Todos os módulos" vidro>
         <ul className="grid grid-cols-3 gap-2 px-1 pt-1">
           {itens.flatMap((i) => {
             const { icone: Icone, cor, nome: nomeModulo, curto } = moduloPorId(i.id)
@@ -494,7 +503,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
                     href={href}
                     onClick={() => setAberto(false)}
                     aria-current={ativo ? 'page' : undefined}
-                    className={`flex h-full min-h-[5.5rem] flex-col items-center rounded-2xl px-1.5 py-2.5 text-foreground active:bg-foreground/[.06] ${ativo ? 'bg-foreground/[.06] ring-1 ring-border-strong' : ''}`}
+                    className={`flex h-full min-h-[5.5rem] flex-col items-center rounded-2xl px-1.5 py-2.5 text-foreground transition-colors active:bg-foreground/[.06] ${ativo ? 'bg-foreground/[.06] ring-1 ring-border-strong' : ''}`}
                   >
                     {conteudo}
                   </Link>
@@ -513,7 +522,7 @@ export function NavTelemovel({ slug, itens }: { slug: string; itens: ItemNavTele
                       href={hrefAtalho}
                       onClick={() => setAberto(false)}
                       aria-current={atalhoAtivo ? 'page' : undefined}
-                      className={`flex h-full min-h-[5.5rem] flex-col items-center rounded-2xl px-1.5 py-2.5 text-foreground active:bg-foreground/[.06] ${atalhoAtivo ? 'bg-foreground/[.06] ring-1 ring-border-strong' : ''}`}
+                      className={`flex h-full min-h-[5.5rem] flex-col items-center rounded-2xl px-1.5 py-2.5 text-foreground transition-colors active:bg-foreground/[.06] ${atalhoAtivo ? 'bg-foreground/[.06] ring-1 ring-border-strong' : ''}`}
                     >
                       <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: PALETA.neutro.bg, color: PALETA.neutro.tx }}>
                         <a.icone className="h-[22px] w-[22px]" strokeWidth={2.25} />

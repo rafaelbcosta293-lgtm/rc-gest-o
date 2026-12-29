@@ -25,7 +25,7 @@ function CartaoPessoa({ p, ano, estudios }: { p: PessoaEquipa; ano: number; estu
   return (
     <Link
       href={`${ROTA}/${p.id}${ano !== Number(hojeEmLisboa().slice(0, 4)) ? `?ano=${ano}` : ''}`}
-      className="cartao-ligacao block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5"
+      className="cartao-ligacao block rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4"
     >
       <div className="flex items-center gap-3">
         <Avatar nome={p.nome} foto={p.foto} tamanho={52} />
@@ -45,7 +45,7 @@ function CartaoPessoa({ p, ano, estudios }: { p: PessoaEquipa; ano: number; estu
           <span className="tabular-nums text-foreground">
             <strong className="font-semibold">{f.aprovados + f.pendentes}</strong>
             <span className="text-muted"> de {f.direito} · </span>
-            <span className={f.aMais > 0 ? 'font-semibold text-red-600' : 'text-muted'}>{textoFerias}</span>
+            <span className={f.aMais > 0 ? 'font-semibold text-erro' : 'text-muted'}>{textoFerias}</span>
           </span>
         </div>
         <div className="mt-1.5">
@@ -55,15 +55,15 @@ function CartaoPessoa({ p, ano, estudios }: { p: PessoaEquipa; ano: number; estu
 
       <div className="mt-4 grid grid-cols-3 gap-2 border-t border-border-subtle pt-3 text-center">
         <div>
-          <p className="text-lg font-light tabular-nums text-foreground">{p.faltas.justificadas}</p>
+          <p className="text-[17px] font-medium tabular-nums text-foreground">{p.faltas.justificadas}</p>
           <p className="text-[11px] leading-tight text-muted">faltas justif.</p>
         </div>
         <div>
-          <p className={`text-lg font-light tabular-nums ${p.faltas.injustificadas > 0 ? 'text-red-600' : 'text-foreground'}`}>{p.faltas.injustificadas}</p>
+          <p className={`text-[17px] font-medium tabular-nums ${p.faltas.injustificadas > 0 ? 'text-erro' : 'text-foreground'}`}>{p.faltas.injustificadas}</p>
           <p className="text-[11px] leading-tight text-muted">injustificadas</p>
         </div>
         <div>
-          <p className="inline-flex items-center gap-1 text-lg font-light tabular-nums text-foreground">{p.documentos}</p>
+          <p className="inline-flex items-center gap-1 text-[17px] font-medium tabular-nums text-foreground">{p.documentos}</p>
           <p className="text-[11px] leading-tight text-muted">documentos</p>
         </div>
       </div>
@@ -141,7 +141,7 @@ export default async function EquipaPage({ searchParams }: { searchParams: Promi
       )}
 
       {sairam.length > 0 && (
-        <details className="mt-8">
+        <details className="abre-suave mt-8">
           <summary className="cursor-pointer text-sm font-semibold text-muted">Já não estão na equipa ({sairam.length})</summary>
           <ul className="mt-3 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface shadow-card">
             {sairam.map((p) => (

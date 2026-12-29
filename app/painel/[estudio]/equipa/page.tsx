@@ -44,8 +44,8 @@ export default async function EquipaPage({
   const idsComAlgumAcesso = new Set((todosAcessos ?? []).map((a) => a.perfil_id))
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         Equipa — {estudio.nome}
       </h1>
       
@@ -58,13 +58,13 @@ export default async function EquipaPage({
       </Link>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
 
       {ok === 'eliminado' && (
-        <p className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">Instrutor eliminado. O histórico dele (escalas, horas, férias e ausências) ficou guardado.</p>
+        <p role="status" className="mt-4 aviso aviso-sucesso">Instrutor eliminado. O histórico dele (escalas, horas, férias e ausências) ficou guardado.</p>
       )}
 
       <div className="mt-6 flex flex-col gap-2">
@@ -80,7 +80,7 @@ export default async function EquipaPage({
                 <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                   {p.nome}
                   {porAprovar && (
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                    <span className="etiqueta etiqueta-atencao">
                       Por aprovar
                     </span>
                   )}
@@ -94,7 +94,8 @@ export default async function EquipaPage({
                   <select
                     name="papel"
                     defaultValue={p.papel}
-                    className="rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-brand"
+                    aria-label={`Papel de ${p.nome}`}
+                    className="campo campo-denso w-auto"
                   >
                     {PAPEIS.map((papel) => (
                       <option key={papel} value={papel}>
@@ -103,8 +104,8 @@ export default async function EquipaPage({
                     ))}
                   </select>
                   <SubmitButton
-                    pendingText="…"
-                    className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+                    pendingText="A guardar…"
+                    className="botao botao-secundario botao-pequeno"
                   >
                     Guardar
                   </SubmitButton>
@@ -116,11 +117,7 @@ export default async function EquipaPage({
                   <input type="hidden" name="tem_acesso" value={temAcesso ? '1' : '0'} />
                   <SubmitButton
                     pendingText="A atualizar…"
-                    className={`rounded-full px-4 py-1.5 text-xs font-medium ${
-                      temAcesso
-                        ? 'border border-border-subtle text-zinc-700 hover:bg-black/[.04] dark:text-zinc-300'
-                        : 'bg-brand text-black'
-                    }`}
+                    className={`botao botao-pequeno ${temAcesso ? 'botao-secundario' : 'botao-primario'}`}
                   >
                     {temAcesso ? 'Remover acesso' : 'Dar acesso'}
                   </SubmitButton>
@@ -134,7 +131,7 @@ export default async function EquipaPage({
                     <input type="hidden" name="perfil_id" value={p.id} />
                     <button
                       type="submit"
-                      className="rounded-full px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                      className="botao botao-perigo-suave botao-pequeno"
                     >
                       Eliminar de vez
                     </button>
@@ -147,7 +144,7 @@ export default async function EquipaPage({
       </div>
 
       {(perfis ?? []).length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-6">
           Ainda não há ninguém registado.
         </div>
       )}

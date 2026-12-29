@@ -24,9 +24,9 @@ export default function ApagarSessaoForm({
       <input type="hidden" name="cliente_id" value={clienteId} />
       <input type="hidden" name="id" value={sessaoId} />
       <SubmitButton
-        pendingText=""
+        pendingText="A eliminar…"
         aria-label="Eliminar treino"
-        className="rounded-md p-2 text-zinc-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/40"
+        className="botao-icone botao-icone-perigo"
       >
         <Trash2 className="h-4 w-4" />
       </SubmitButton>

@@ -2,6 +2,7 @@ import Link from '@/components/LinkRapido'
 import Image from 'next/image'
 import { requestPasswordReset } from './actions'
 import SubmitButton from '@/components/SubmitButton'
+import { classeDoTema, logotipoDoTema, temaAtual } from '@/lib/tema'
 
 export default async function RecuperarPasswordPage({
   searchParams,
@@ -9,12 +10,13 @@ export default async function RecuperarPasswordPage({
   searchParams: Promise<{ success?: string }>
 }) {
   const { success } = await searchParams
+  const tema = await temaAtual()
 
   return (
-    <div className="flex flex-1 items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-3xl border border-border-subtle bg-surface p-8 shadow-card-hover">
-        <Image src="/logo.png" alt="RC Private Fitness Studio" width={638} height={257} className="mx-auto h-9 w-auto" />
-        <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground">
+    <div className={`${classeDoTema(tema)} tema-proprio flex min-h-dvh flex-1 items-center justify-center px-4`}>
+      <div className="w-full max-w-sm rounded-3xl border border-border-subtle bg-surface p-6 shadow-card-hover sm:p-7">
+        <Image src={logotipoDoTema(tema)} alt="RC Private Fitness Studio" width={638} height={257} className="mx-auto h-9 w-auto" />
+        <h1 className="mt-6 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
           Recuperar palavra-passe
         </h1>
         <p className="mt-1 text-sm text-muted">
@@ -22,7 +24,7 @@ export default async function RecuperarPasswordPage({
         </p>
 
         {success && (
-          <p className="mt-4 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+          <p role="status" className="aviso aviso-info mt-4">
             {success}
           </p>
         )}
@@ -44,13 +46,13 @@ export default async function RecuperarPasswordPage({
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              className="rounded-lg border border-border-subtle bg-surface px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-brand/60"
+              className="campo"
             />
           </div>
 
           <SubmitButton
             pendingText="A enviar…"
-            className="mt-2 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+            className="botao botao-principal mt-2 w-full"
           >
             Enviar link
           </SubmitButton>

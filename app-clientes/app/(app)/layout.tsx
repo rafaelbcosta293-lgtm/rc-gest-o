@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import Marca from '@/components/Marca'
 import Navegacao from '@/components/Navegacao'
+import PuxarParaAtualizar from '@/components/PuxarParaAtualizar'
+import TransicaoDePagina from '@/components/TransicaoDePagina'
 import { contaAtual, ultimoPlanoId } from '@/lib/dados'
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -9,19 +11,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
       <header className="vidro vidro-topo sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 items-center justify-between px-4">
-          <Link href="/" aria-label="Início" className="transition-opacity active:opacity-60">
-            <Marca largura={84} />
+          <Link href="/" aria-label="Início" className="flex min-h-11 items-center transition-opacity active:opacity-60">
+            <Marca largura={92} />
           </Link>
           <Link
             href="/eu"
             aria-label="A minha conta"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-900 text-sm font-bold text-brand transition-transform active:scale-95 dark:bg-soft"
+            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full transition-transform active:scale-95"
           >
-            {conta.nome.trim().charAt(0).toUpperCase() || 'C'}
+            <span className="avatar flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold">{conta.nome.trim().charAt(0).toUpperCase() || 'C'}</span>
           </Link>
         </div>
       </header>
-      <main className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
+      <main className="fim-com-barra flex-1 px-4">
+        <TransicaoDePagina>{children}</TransicaoDePagina>
+      </main>
+      <PuxarParaAtualizar />
       <Navegacao comPlano={!!planoId || !!conta.aulas_virtuais} />
     </div>
   )

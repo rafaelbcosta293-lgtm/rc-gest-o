@@ -7,7 +7,7 @@ import CampoLocalidade from '@/components/CampoLocalidade'
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 
 const inputCls =
-  'rounded-md border border-border-strong bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900'
+  'campo'
 const labelCls = 'text-sm font-medium text-foreground/80'
 
 // Sugestões (pode escrever-se outra coisa): escolher da lista mantém os
@@ -61,7 +61,7 @@ export default function ClienteForm({
       )}
 
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro">
           {error}
         </p>
       )}
@@ -350,7 +350,7 @@ export default function ClienteForm({
 
       <SubmitButton
         pendingText="A guardar…"
-        className="mt-2 self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+        className="botao botao-principal mt-2 self-start"
       >
         {cliente ? 'Guardar alterações' : 'Criar cliente'}
       </SubmitButton>

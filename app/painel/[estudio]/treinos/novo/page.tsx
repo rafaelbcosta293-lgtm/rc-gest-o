@@ -25,7 +25,7 @@ export default async function NovoClientePage({
   const servicos = await carregarServicos(supabase, { soAtivos: true })
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/treinos`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -33,7 +33,7 @@ export default async function NovoClientePage({
         <ArrowLeft className="h-4 w-4" /> Treinos
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         Novo cliente
       </h1>
 

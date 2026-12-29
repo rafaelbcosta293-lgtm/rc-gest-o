@@ -27,7 +27,7 @@ export default function SeparadoresCoordenacao() {
   if (!grupo) return null
   return (
     <div className="px-4 pt-4 print:hidden">
-      <nav aria-label="Separadores" className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-full bg-foreground/[.06] p-1">
+      <nav aria-label="Separadores" className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-full bg-[var(--seg-calha)] p-1 shadow-[var(--seg-calha-sombra)]">
         {grupo.map((i) => {
           const ativo = i.href === pathname
           return (
@@ -36,7 +36,7 @@ export default function SeparadoresCoordenacao() {
               href={i.href}
               aria-current={ativo ? 'page' : undefined}
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-                ativo ? 'bg-surface text-foreground shadow-card' : 'text-muted hover:text-foreground'
+                ativo ? '[background:var(--seg-ativo)] text-[color:var(--seg-ativo-texto)] shadow-[var(--seg-ativo-sombra)]' : 'text-muted hover:text-foreground'
               }`}
             >
               {i.rotulo}

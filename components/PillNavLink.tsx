@@ -40,6 +40,7 @@ export default function PillNavLink({
     <Link
       href={href}
       title={modo === 'icones' ? nome : undefined}
+      aria-current={ativo ? 'page' : undefined}
       className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight transition-colors hover:bg-brand/[.08] ${formaPilula(modo)} ${
         ativo ? 'bg-brand/20 text-brand' : 'text-foreground'
       }`}

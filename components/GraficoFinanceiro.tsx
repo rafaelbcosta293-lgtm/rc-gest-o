@@ -164,7 +164,7 @@ export default function GraficoFinanceiro({
                 const ultimoNeg = segs.map((s) => s.v < 0).lastIndexOf(true)
                 const x = xCentro(i) - larguraBarraTotal / 2
                 return (
-                  <g key={i}>
+                  <g key={i} className="rc-barra-grupo" opacity={ativo !== null && ativo !== i ? 0.45 : 1}>
                     {segs.map((s, k) => {
                       const topo = y(s.ate)
                       // 2px de intervalo entre segmentos empilhados
@@ -176,7 +176,7 @@ export default function GraficoFinanceiro({
                 )
               }
               return (
-                <g key={i}>
+                <g key={i} className="rc-barra-grupo" opacity={ativo !== null && ativo !== i ? 0.45 : 1}>
                   {barras.map((b, k) => {
                     const v = b.valores[i] ?? 0
                     const x = xCentro(i) - larguraBarraTotal / 2 + k * (larguraBarra + 2)
@@ -207,7 +207,7 @@ export default function GraficoFinanceiro({
                   )
                 )}
                 {ativo !== null && l.valores[ativo] != null && (
-                  <circle cx={xCentro(ativo)} cy={y(l.valores[ativo]!)} r={4} fill={l.cor} stroke="var(--surface)" strokeWidth={2} />
+                  <circle key={ativo} className="rc-ponto" cx={xCentro(ativo)} cy={y(l.valores[ativo]!)} r={4} fill={l.cor} stroke="var(--surface)" strokeWidth={2} />
                 )}
               </g>
             )
@@ -237,7 +237,7 @@ export default function GraficoFinanceiro({
 
         {ativo !== null && (
           <div
-            className="pointer-events-none absolute top-2 z-10 min-w-40 ilha rounded-lg border border-border-subtle bg-surface/95 px-3 py-2 text-xs shadow-card backdrop-blur"
+            className="rc-dica pointer-events-none absolute top-2 z-10 min-w-40 ilha rounded-lg border border-border-subtle bg-surface/95 px-3 py-2 text-xs shadow-card backdrop-blur"
             style={tooltipEsquerda ? { right: largura - xCentro(ativo) + 12 } : { left: xCentro(ativo) + 12 }}
           >
             <p className="mb-1 font-semibold text-foreground">{rotulos[ativo]}</p>

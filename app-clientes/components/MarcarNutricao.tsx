@@ -4,24 +4,28 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { CalendarCheck } from 'lucide-react'
 import BotaoPedido from './BotaoPedido'
-import { diaPorExtenso, nomeMes } from '@/lib/datas'
+import Pastilha from './Pastilha'
+import { diaDoMes, diaPorExtenso, diaSemanaCurto, nomeMes } from '@/lib/datas'
 import { diasParaEscolher, estudiosComHoras, notaMarcacao, type NutricaoInfo } from '@/lib/nutricao'
 
-const rotulo = 'text-sm font-medium text-label'
+const rotulo = 'rotulo-campo'
 
 // Botões lado a lado, um escolhido (como os controlos segmentados do iPhone).
 function Segmentos<T extends string>({ opcoes, valor, aoEscolher, legenda }: { opcoes: { v: T; t: string }[]; valor: T | null; aoEscolher: (v: T) => void; legenda: string }) {
   return (
     <fieldset className="mt-5">
       <legend className={rotulo}>{legenda}</legend>
-      <div className="mt-2 grid gap-1 rounded-xl bg-track p-1" style={{ gridTemplateColumns: `repeat(${opcoes.length}, minmax(0, 1fr))` }}>
+      <div className="segmentado mt-2 grid" style={{ gridTemplateColumns: `repeat(${opcoes.length}, minmax(0, 1fr))` }}>
+        <Pastilha />
         {opcoes.map((o) => (
           <button
             key={o.v}
             type="button"
             aria-pressed={valor === o.v}
+            data-pastilha-item
+            data-ativo={valor === o.v}
             onClick={() => aoEscolher(o.v)}
-            className={`h-10 rounded-lg text-[0.9rem] font-semibold transition ${valor === o.v ? 'bg-surface text-foreground shadow-sm dark:bg-zinc-600' : 'text-label'}`}
+            className="segmentado-opcao"
           >
             {o.t}
           </button>
@@ -132,12 +136,12 @@ export default function MarcarNutricao({ info, contaId, estudioDoCliente, hoje }
                         setDia(d.data)
                         setHora(null)
                       }}
-                      className={`flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-2xl ring-1 transition active:scale-95 ${ativo ? 'bg-ink text-on-ink ring-ink' : 'bg-surface text-foreground ring-border'}`}
+                      className={`flex h-14 w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-2xl transition active:scale-95 ${ativo ? 'bg-ink text-on-ink' : 'cartao text-foreground'}`}
                     >
-                      <span className={`text-[0.65rem] leading-none font-semibold tracking-wide uppercase ${ativo ? 'text-brand dark:text-[#7a5f1a]' : 'text-muted'}`}>
+                      <span className={`text-[0.7rem] leading-none font-semibold tracking-wide uppercase ${ativo ? 'text-on-ink/70' : 'text-muted'}`}>
                         {['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][dt.getUTCDay()]}
                       </span>
-                      <span className="mt-1 text-lg leading-none font-bold tabular-nums">{dt.getUTCDate()}</span>
+                      <span className="mt-1 text-lg leading-none font-semibold tabular-nums">{dt.getUTCDate()}</span>
                     </button>
                   )
                 })}
@@ -155,7 +159,7 @@ export default function MarcarNutricao({ info, contaId, estudioDoCliente, hoje }
                           type="button"
                           aria-pressed={ativo}
                           onClick={() => setHora(h)}
-                          className={`h-11 rounded-xl text-[0.95rem] font-semibold tabular-nums ring-1 transition active:scale-95 ${ativo ? 'bg-ink text-on-ink ring-ink' : 'bg-surface text-foreground ring-border'}`}
+                          className={`h-11 rounded-full text-[0.95rem] font-semibold tabular-nums transition active:scale-95 ${ativo ? 'rc-confirma bg-ink text-on-ink' : 'botao-secundario text-foreground'}`}
                         >
                           {h.hora}
                         </button>
@@ -172,7 +176,7 @@ export default function MarcarNutricao({ info, contaId, estudioDoCliente, hoje }
                     tipo="marcar_nutricao"
                     alvo={contaId}
                     notaFixa={notaMarcacao({ estudio: horaAtual.estudio, data: diaAtual.data, hora: horaAtual.hora, primeira: primeira === 'sim', modo: modo! })}
-                    rotulo={`Marcar para ${diaPorExtenso(diaAtual.data, hoje).toLowerCase()} às ${horaAtual.hora}`}
+                    rotulo={`Marcar · ${diaSemanaCurto(diaAtual.data)} ${diaDoMes(diaAtual.data)}, ${horaAtual.hora}`}
                     icone={<CalendarCheck className="h-4 w-4" />}
                     largo
                     confirmar={{
@@ -181,7 +185,7 @@ export default function MarcarNutricao({ info, contaId, estudioDoCliente, hoje }
                       botao: 'Marcar consulta',
                     }}
                     depois={
-                      <Link href="/marcacoes" className="mt-2 inline-flex h-10 items-center text-sm font-semibold text-foreground underline underline-offset-4 active:opacity-60">
+                      <Link href="/marcacoes" className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-brand-ink underline underline-offset-4 active:opacity-60">
                         Ver nas Marcações
                       </Link>
                     }

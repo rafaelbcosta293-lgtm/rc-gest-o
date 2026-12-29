@@ -179,7 +179,7 @@ function Cabecalho({ dias }: { dias: string[] }) {
 // instrutor — essa é uma ferramenta de quem planeia a escala.
 function GrelhaSoLeitura({ dias, slots, corPorPt }: PropsSoLeitura) {
   return (
-    <div className="overflow-x-auto">
+    <div data-sem-ponte className="overflow-x-auto">
       <div
         className="grid min-w-[620px] gap-px overflow-hidden rounded-lg border border-border-subtle bg-black/10 text-[10px] dark:bg-white/10"
         style={{ gridTemplateColumns: COLUNAS_GRELHA }}
@@ -392,7 +392,7 @@ function GrelhaEditavelInterior({
   }
 
   return (
-    <div>
+    <div data-sem-ponte>
       {pts.length > 0 && (
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-medium text-muted">Pintar com:</span>

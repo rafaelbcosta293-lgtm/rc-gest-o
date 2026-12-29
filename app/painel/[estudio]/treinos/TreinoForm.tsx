@@ -64,9 +64,9 @@ type EstadoLinha = 'a guardar' | 'guardado' | 'erro'
 // por exercício — "guardado ✓" repetido exercício a exercício era mais
 // ruído visual do que informação, numa página já cheia de linhas.
 const COR_ESTADO: Record<EstadoLinha, string> = {
-  'a guardar': '#A1A1AA',
-  guardado: '#C4A04E',
-  erro: '#DC2626',
+  'a guardar': 'var(--fraco)',
+  guardado: 'var(--brand)',
+  erro: 'var(--erro-cheio)',
 }
 const TITULO_ESTADO: Record<EstadoLinha, string> = {
   'a guardar': 'A guardar…',
@@ -102,7 +102,7 @@ function CelulaGrid({ children, className = '' }: { children: React.ReactNode; c
 }
 
 const campoPreenchidoCls =
-  'w-full min-w-0 rounded-md bg-zinc-100 px-2 py-1.5 text-xs outline-none focus:bg-white focus:ring-2 focus:ring-brand/50 dark:bg-zinc-800 dark:focus:bg-zinc-900 ' +
+  'w-full min-w-0 rounded-md bg-areia px-2 py-1.5 text-xs outline-none focus:bg-surface focus:ring-2 focus:ring-brand/50 ' +
   'max-md:rounded-lg max-md:py-2.5 pointer-coarse:rounded-lg pointer-coarse:py-2.5 pointer-coarse:text-base'
 
 // Campo de uma célula. No telemóvel leva a legenda por cima (no
@@ -421,13 +421,13 @@ export default function TreinoForm({
   }
 
   const inputCls =
-    'rounded-lg border border-border-subtle bg-surface px-2.5 py-1.5 text-sm outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
+    'campo'
   const labelCompactoCls = 'text-[11px] font-semibold uppercase tracking-wide text-muted'
 
   return (
     <div className="mt-6 flex flex-col gap-6">
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro">
           {error}
         </p>
       )}
@@ -436,7 +436,7 @@ export default function TreinoForm({
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">1 · Plano (antes do treino)</h2>
           <span className="text-[11px] text-muted">
-            {estadoCabecalho === 'erro' ? <span className="text-red-600">não foi possível guardar</span> : 'guarda-se sozinho'}
+            {estadoCabecalho === 'erro' ? <span className="text-erro">não foi possível guardar</span> : 'guarda-se sozinho'}
           </span>
         </div>
 
@@ -477,7 +477,7 @@ export default function TreinoForm({
                 setPt(e.target.value)
                 void guardarCabecalho({ pt_id: e.target.value || null })
               }}
-              className={`${inputCls} ${pt ? '' : 'border-amber-500 bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}`}
+              className={`${inputCls} ${pt ? '' : 'border-atencao-borda bg-atencao-fundo text-atencao'}`}
             >
               <option value="">— Quem fez este plano? —</option>
               {pts.map((p) => (
@@ -532,7 +532,7 @@ export default function TreinoForm({
             />
           </div>
         )}
-        {erroCopia && <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{erroCopia}</p>}
+        {erroCopia && <p role="alert" className="mt-2 aviso aviso-erro">{erroCopia}</p>}
 
         {/* Computador/tablet: uma grelha só, com o cabeçalho das colunas
             uma única vez (desliza de lado se a janela for estreita).
@@ -542,7 +542,7 @@ export default function TreinoForm({
             {CABECALHOS_GRID.map((h, i) => (
               <span
                 key={i}
-                className="ilha hidden border-b-2 border-border-strong bg-zinc-50 px-1 py-2 text-center text-[10px] font-bold tracking-wide text-muted uppercase md:block pointer-coarse:py-2.5 pointer-coarse:text-[11px] dark:bg-white/[.03]"
+                className="hidden border-b-2 border-border-strong bg-areia/60 px-1 py-2 text-center text-[10px] font-bold tracking-wide text-muted uppercase md:block pointer-coarse:py-2.5 pointer-coarse:text-[11px]"
               >
                 {h}
               </span>
@@ -561,7 +561,7 @@ export default function TreinoForm({
                       onChange={(e) => aoMudarBloco(linha, indice, e.target.value as BlocoTipo)}
                       aria-label="Bloco"
                       style={{ color: BLOCO_COR[linha.bloco], boxShadow: `inset 3px 0 0 0 ${BLOCO_COR[linha.bloco]}` }}
-                      className="w-full min-w-0 rounded-md bg-zinc-100 px-1.5 py-1.5 text-xs font-medium max-md:w-auto max-md:rounded-lg max-md:py-2 max-md:pr-8 max-md:pl-3 max-md:text-sm md:text-center pointer-coarse:rounded-lg pointer-coarse:py-2.5 pointer-coarse:text-sm dark:bg-zinc-800"
+                      className="w-full min-w-0 rounded-md bg-areia px-1.5 py-1.5 text-xs font-medium max-md:w-auto max-md:rounded-lg max-md:py-2 max-md:pr-8 max-md:pl-3 max-md:text-sm md:text-center pointer-coarse:rounded-lg pointer-coarse:py-2.5 pointer-coarse:text-sm"
                     >
                       {BLOCOS.map((b) => (
                         <option key={b} value={b} style={{ color: BLOCO_COR[b] }}>
@@ -578,8 +578,8 @@ export default function TreinoForm({
                       title={estado ? TITULO_ESTADO[estado] : undefined}
                       className={`relative w-full min-w-0 rounded-md px-2 py-1.5 text-left text-xs max-md:rounded-lg max-md:px-3 max-md:py-2.5 max-md:text-[15px] max-md:font-semibold pointer-coarse:rounded-lg pointer-coarse:py-2.5 pointer-coarse:text-[15px] ${
                         linha.exercicio_nome
-                          ? 'bg-zinc-100 text-foreground dark:bg-zinc-800'
-                          : 'bg-amber-50 text-amber-700 italic dark:bg-amber-950/40 dark:text-amber-300'
+                          ? 'bg-areia text-foreground'
+                          : 'bg-atencao-fundo text-atencao italic'
                       }`}
                     >
                       <span className="block pr-3 md:truncate pointer-coarse:md:line-clamp-2 pointer-coarse:md:leading-tight pointer-coarse:md:whitespace-normal">
@@ -620,7 +620,7 @@ export default function TreinoForm({
                       onClick={() => setMenuPara(linha.key)}
                       aria-label="Mover ou duplicar este exercício"
                       title="Mover ou duplicar"
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:bg-foreground/[.06] hover:text-foreground max-md:h-10 max-md:w-10 pointer-coarse:h-10 pointer-coarse:w-10"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-fraco hover:bg-foreground/[.06] hover:text-foreground max-md:h-10 max-md:w-10 pointer-coarse:h-10 pointer-coarse:w-10"
                     >
                       <Ellipsis className="h-4 w-4 pointer-coarse:h-5 pointer-coarse:w-5" />
                     </button>
@@ -629,7 +629,7 @@ export default function TreinoForm({
                       onClick={() => removerLinha(linha)}
                       aria-label="Remover linha"
                       title="Remover"
-                      className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 hover:bg-red-50 hover:text-red-600 max-md:h-10 max-md:w-10 pointer-coarse:h-10 pointer-coarse:w-10 dark:hover:bg-red-950/40"
+                      className="flex h-7 w-7 items-center justify-center rounded-md text-fraco hover:bg-erro-fundo hover:text-erro max-md:h-10 max-md:w-10 pointer-coarse:h-10 pointer-coarse:w-10"
                     >
                       <Trash2 className="h-3.5 w-3.5 pointer-coarse:h-[18px] pointer-coarse:w-[18px]" />
                     </button>
@@ -684,7 +684,7 @@ export default function TreinoForm({
                 </button>
                 <button
                   type="button"
-                  className={`${opcaoCls} text-red-700 dark:text-red-400`}
+                  className={`${opcaoCls} text-erro`}
                   onClick={() => {
                     setMenuPara(null)
                     void removerLinha(linha)
@@ -714,7 +714,7 @@ export default function TreinoForm({
       />
 
       {ok === 'treino' && (
-        <p className="rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">Plano associado ao treino.</p>
+        <p role="status" className="aviso aviso-sucesso">Plano associado ao treino.</p>
       )}
       <section
         className={`rounded-2xl border-2 p-4 ${
@@ -723,7 +723,7 @@ export default function TreinoForm({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">2 · Depois do treino</h2>
-          {registado && <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">✓ Treino registado</span>}
+          {registado && <span className="text-xs font-semibold text-sucesso">✓ Treino registado</span>}
         </div>
 
         {!jaAconteceu ? (
@@ -786,14 +786,14 @@ export default function TreinoForm({
               </div>
             </div>
 
-            <div className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 dark:bg-amber-950">
-              <label className="block text-sm font-semibold text-amber-800 dark:text-amber-200">⚑ Nota para o próximo treino</label>
+            <div className="rounded-2xl border-2 border-atencao-borda bg-atencao-fundo p-4">
+              <label className="block text-sm font-semibold text-atencao">⚑ Nota para o próximo treino</label>
               <textarea
                 name="nota_proxima"
                 rows={3}
                 value={notaProxima}
                 onChange={(e) => setNotaProxima(e.target.value)}
-                className="mt-2 w-full rounded-md border border-amber-300 bg-white px-3 py-2 text-sm pointer-coarse:text-base dark:bg-zinc-900"
+                className="campo mt-2"
               />
             </div>
 
@@ -802,7 +802,7 @@ export default function TreinoForm({
               <SubmitButton
                 pendingText="A registar…"
                 disabled={!correu}
-                className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+                className="botao botao-principal"
               >
                 {registado ? 'Atualizar registo' : 'Concluir treino'}
               </SubmitButton>

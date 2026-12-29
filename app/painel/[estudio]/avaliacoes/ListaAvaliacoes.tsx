@@ -56,7 +56,7 @@ export default function ListaAvaliacoes({
             </div>
             <div className="flex shrink-0 items-center gap-2">
                 {l.reavaliacaoAtrasada && (
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                  <span className="etiqueta etiqueta-atencao">
                     Reavaliação prevista
                   </span>
                 )}
@@ -70,7 +70,7 @@ export default function ListaAvaliacoes({
       </div>
 
       {linhasFiltradas.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-6">
           {filtro ? 'Nenhum cliente ativo com esse nome.' : 'Ainda não há clientes ativos neste estúdio.'}
         </div>
       )}

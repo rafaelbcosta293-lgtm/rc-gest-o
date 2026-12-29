@@ -26,21 +26,25 @@ import { CANAIS_LEAD, CANAL_WALK_IN } from './relatorioComercial'
 // diferentes a competir lado a lado — unificado para a app parecer um
 // sistema só, não vários painéis pintados à parte.
 //
-// Paleta reduzida (pedido do dono): só branco, preto/cinzento e dourado;
-// o vermelho fica para os alertas. As famílias mantêm os nomes de sempre
-// (para não mexer em quem as usa), mas verde, azul, roxo e teal são
-// agora o mesmo cinzento, e laranja e âmbar o mesmo dourado.
-const CINZA = { bg: '#EFEFF1', tx: '#3F3F46' } as const
-const OURO = { bg: '#F6ECD0', tx: '#7A5F14' } as const
+// Cores próprias por família (decisão do Rafael, 28 dez 2026: acabou a
+// "paleta reduzida"). Os valores são variáveis do tema (app/globals.css):
+// trocam sozinhos entre o claro (Areia do Deserto) e o escuro (Gala
+// Nogueira), com a letra a ≥ 4,5:1 sobre o fundo. Servem em "style"
+// (background, color, stroke); não são hexadecimais, por isso não se
+// lhes junta transparência à mão (usar color-mix).
+//   verde = salva (bom) · teal = verde-água (bom, mais calmo) · ambar = mel
+//   (atenção) · laranja = terracota · vermelho = rubi (erro) · azul =
+//   petróleo (informação) · roxo = nogueira · areia = bege · neutro = pedra.
 export const PALETA = {
-  teal: CINZA,
-  roxo: CINZA,
-  azul: CINZA,
-  laranja: OURO,
-  ambar: OURO,
-  verde: CINZA,
-  vermelho: { bg: '#FBE4E3', tx: '#B3261E' },
-  neutro: CINZA,
+  teal: { bg: 'var(--pal-teal-fundo)', tx: 'var(--pal-teal)' },
+  roxo: { bg: 'var(--nogueira-fundo)', tx: 'var(--nogueira)' },
+  azul: { bg: 'var(--info-fundo)', tx: 'var(--info)' },
+  laranja: { bg: 'var(--pal-laranja-fundo)', tx: 'var(--pal-laranja)' },
+  ambar: { bg: 'var(--atencao-fundo)', tx: 'var(--atencao)' },
+  verde: { bg: 'var(--sucesso-fundo)', tx: 'var(--sucesso)' },
+  vermelho: { bg: 'var(--erro-fundo)', tx: 'var(--erro)' },
+  areia: { bg: 'var(--areia)', tx: 'var(--nogueira)' },
+  neutro: { bg: 'var(--pal-neutro-fundo)', tx: 'var(--muted)' },
 } as const
 
 // A única exceção: nos Horários a cor identifica a pessoa (quem está em
@@ -59,26 +63,30 @@ const CORES_PESSOAS = {
 // Cores por estúdio, só para a interface (a lista de estúdios em si vem
 // da base de dados, tabela "estudios"). Um estúdio novo que não esteja
 // aqui usa a cor por omissão.
+// Fátima é o ouro da marca; Leiria passa a nogueira (28 dez 2026; antes
+// era cinzento, que não se distinguia do texto secundário). São as séries
+// 1 e 3 dos gráficos, em variáveis do tema: o ponto do estúdio fica a
+// ≥ 3:1 sobre o cartão, no claro e no escuro.
 const CORES_ESTUDIO: Record<string, { cor: string; bg: string }> = {
-  fatima: { cor: '#A8853A', bg: OURO.bg },
-  leiria: { cor: '#71717B', bg: CINZA.bg },
+  fatima: { cor: 'var(--serie-1)', bg: 'var(--atencao-fundo)' },
+  leiria: { cor: 'var(--serie-3)', bg: 'var(--nogueira-fundo)' },
 }
-const COR_ESTUDIO_OMISSAO = { cor: CINZA.tx, bg: CINZA.bg }
+const COR_ESTUDIO_OMISSAO = { cor: 'var(--neutro-grafico)', bg: 'var(--pal-neutro-fundo)' }
 
 export function corEstudio(slug: string) {
   return CORES_ESTUDIO[slug] ?? COR_ESTUDIO_OMISSAO
 }
 
-// Cor de cada estúdio só para traços de gráfico — mais viva que a cor
-// de texto das pastilhas (CORES_ESTUDIO), que em cima do fundo escuro da
-// Administração lia quase cinzenta. Validada com o validador de paletas
-// (checks de luminância, croma, distinção CVD e contraste) para o fundo
-// escuro e o claro, em vez de escolhida a olho.
+// Cor de cada estúdio só para traços de gráfico: a paleta "RC Luxo" da
+// auditoria (ver lib/data/coresGrafico.ts), em variáveis do tema, para
+// cada um ter o tom certo no claro e no escuro. Fátima = ouro (série 1),
+// Leiria = nogueira (série 3): ΔE 15 no claro e no escuro, também para
+// daltónicos, e ≥ 3:1 sobre o cartão.
 export const CORES_GRAFICO_ESTUDIO: Record<string, string> = {
-  fatima: '#C4A04E',
-  leiria: '#71717B',
+  fatima: 'var(--serie-1)',
+  leiria: 'var(--serie-3)',
 }
-const COR_GRAFICO_OMISSAO = '#27272A'
+const COR_GRAFICO_OMISSAO = 'var(--neutro-grafico)'
 
 export function corGraficoEstudio(slug: string) {
   return CORES_GRAFICO_ESTUDIO[slug] ?? COR_GRAFICO_OMISSAO
@@ -95,7 +103,7 @@ export const TELEFONE_ESTUDIO: Record<string, string> = {
 }
 
 export const ALERTAS = {
-  Nenhum: { ...PALETA.verde, dot: '#71717B', label: 'Sem alertas' },
+  Nenhum: { ...PALETA.verde, dot: 'var(--fraco)', label: 'Sem alertas' },
   Lesão: { ...PALETA.vermelho, dot: PALETA.vermelho.tx, label: 'Lesão' },
   Doença: { ...PALETA.vermelho, dot: PALETA.vermelho.tx, label: 'Doença' },
   'Prova/Evento': { ...PALETA.roxo, dot: PALETA.roxo.tx, label: 'Prova a chegar' },
@@ -113,9 +121,9 @@ export type TipoNota = (typeof TIPOS_NOTA)[number]
 
 const ESTILO_NOTA_NEUTRA = { caixa: 'bg-foreground/[.05] text-foreground', botao: 'border-border-strong bg-foreground/[.07] text-foreground' }
 const ESTILOS_NOTA: Partial<Record<TipoNota, { caixa: string; botao: string }>> = {
-  Excelente: { caixa: 'bg-emerald-100 text-emerald-900', botao: 'border-emerald-600 bg-emerald-100 text-emerald-900' },
-  Lesão: { caixa: 'bg-red-100 text-red-900', botao: 'border-red-600 bg-red-100 text-red-900' },
-  Doença: { caixa: 'bg-red-100 text-red-900', botao: 'border-red-600 bg-red-100 text-red-900' },
+  Excelente: { caixa: 'bg-sucesso-fundo text-sucesso', botao: 'border-sucesso-cheio bg-sucesso-fundo text-sucesso' },
+  Lesão: { caixa: 'bg-erro-fundo text-erro', botao: 'border-erro-cheio bg-erro-fundo text-erro' },
+  Doença: { caixa: 'bg-erro-fundo text-erro', botao: 'border-erro-cheio bg-erro-fundo text-erro' },
 }
 
 // "caixa": fundo e texto de onde a nota aparece; "botao": o botão do
@@ -137,11 +145,11 @@ export const CORREU = {
   Interrompido: PALETA.vermelho,
 } as const
 
-// Exceção à paleta reduzida (pedido do Rafael, 18 de dezembro de 2026):
-// nas presenças, presente é verde e qualquer falta, avisada ou não, é
-// vermelha, para se perceber logo pelas cores.
+// Nas presenças (pedido do Rafael, 18 de dezembro de 2026), presente é
+// verde e qualquer falta, avisada ou não, é vermelha, para se perceber
+// logo pelas cores.
 export const PRESENCAS = {
-  Presente: CORES_PESSOAS.verde,
+  Presente: PALETA.verde,
   Faltou: PALETA.vermelho,
   'Faltou (avisou)': PALETA.vermelho,
   Remarcado: PALETA.neutro,
@@ -156,7 +164,7 @@ export const PRESENCAS = {
 export const ESTADOS_CLIENTE = {
   Ativo: { ...PALETA.verde, label: 'Ativo' },
   Pendente: { ...PALETA.vermelho, label: 'Pendente' },
-  Suspenso: { ...PALETA.neutro, label: 'Suspenso' },
+  Suspenso: { ...PALETA.areia, label: 'Suspenso' },
   Inativo: { ...PALETA.neutro, label: 'Inativo' },
 } as const
 
@@ -165,12 +173,12 @@ export const ESTADOS_CLIENTE = {
 // e dos filtros, por isso a ordem aqui importa tanto quanto a cor.
 export const ESTADOS_LEAD = {
   Nova: PALETA.azul,
-  Contactada: PALETA.ambar,
-  Qualificada: PALETA.laranja,
+  Contactada: PALETA.areia,
+  Qualificada: PALETA.ambar,
   'Experimental agendada': PALETA.roxo,
   'Experimental realizada': PALETA.teal,
   'Falhou a experimental': PALETA.vermelho,
-  'Proposta / Em decisão': PALETA.ambar,
+  'Proposta / Em decisão': PALETA.laranja,
   Ganha: PALETA.verde,
   Perdida: PALETA.neutro,
 } as const
@@ -234,7 +242,7 @@ export type BlocoTipo = (typeof BLOCOS)[number]
 
 export const BLOCO_COR: Record<BlocoTipo, string> = {
   Aquecimento: PALETA.teal.tx,
-  Principal: '#18181B',
+  Principal: 'var(--foreground)',
   Acessório: PALETA.roxo.tx,
   Final: PALETA.verde.tx,
 }

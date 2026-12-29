@@ -8,6 +8,7 @@ import type { EstadoCliente, GeneroCliente } from '@/lib/supabase/database.types
 import { useAvisoSairSemGuardar } from '@/hooks/useAvisoSairSemGuardar'
 import { nifValido } from '@/lib/data/faturas'
 import { confirmar } from '@/components/confirmar'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 
 export type ClienteEdicao = {
   id: string
@@ -23,8 +24,7 @@ export type ClienteEdicao = {
   genero: GeneroCliente | null
 }
 
-const inputCls =
-  'w-full rounded-lg border border-border-strong bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900'
+const inputCls = 'campo'
 const labelCls = 'text-sm font-medium text-foreground'
 
 // Edição rápida, aberta com o botão direito do rato em cima do nome, na
@@ -49,9 +49,8 @@ export default function EditarClienteModal({
   // que fecha sempre direto) pergunta primeiro se há alterações por
   // guardar — o mesmo cuidado do resto da app, aplicado aqui porque o
   // hook só interceta cliques em links, não o fundo/botão deste modal.
-  async function fecharComAviso() {
-    if (sujo && !(await confirmar('Tens alterações por guardar. Fechar sem guardar?', { botao: 'Fechar sem guardar', perigo: true }))) return
-    onFechar()
+  async function podeFechar() {
+    return !sujo || (await confirmar('Tens alterações por guardar. Fechar sem guardar?', { botao: 'Fechar sem guardar', perigo: true }))
   }
 
   function aoSubmeter(formData: FormData) {
@@ -99,24 +98,16 @@ export default function EditarClienteModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={fecharComAviso}>
-      <div
-        className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-5 shadow-pop"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <MolduraJanela titulo="Editar cliente" largura="max-w-md" aoFechar={onFechar} podeFechar={podeFechar}>
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-foreground">Editar cliente</h2>
-          <button
-            type="button"
-            onClick={fecharComAviso}
-            className="rounded-full p-1 text-muted hover:bg-brand/[.06] hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
+          <h2 className="text-lg font-semibold text-foreground">Editar cliente</h2>
+          <button type="button" aria-label="Fechar" className="botao-icone">
+            <X />
           </button>
         </div>
 
         {erro && (
-          <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
+          <p role="alert" className="aviso aviso-erro mt-2 text-xs">
             {erro}
           </p>
         )}
@@ -263,13 +254,13 @@ export default function EditarClienteModal({
             <button
               type="submit"
               disabled={aPendente}
-              className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover disabled:opacity-60"
+              aria-busy={aPendente || undefined}
+              className="botao botao-principal"
             >
               {aPendente ? 'A guardar…' : 'Guardar'}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }

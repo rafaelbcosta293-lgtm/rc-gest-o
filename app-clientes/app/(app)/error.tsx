@@ -10,7 +10,7 @@ export default function Erro({ retry }: { error: unknown; retry: () => void }) {
       </span>
       <h1 className="mt-4 text-xl font-bold tracking-tight">Não foi possível carregar</h1>
       <p className="mt-1.5 text-[0.95rem] leading-snug text-muted">Verifique a ligação à internet e tente de novo.</p>
-      <button type="button" onClick={() => retry()} className="mt-6 h-12 rounded-xl bg-ink px-6 text-[0.95rem] font-semibold text-on-ink active:bg-ink-press">
+      <button type="button" onClick={() => retry()} className="botao botao-principal mt-6 px-6">
         Tentar de novo
       </button>
     </div>

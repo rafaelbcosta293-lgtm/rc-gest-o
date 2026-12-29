@@ -31,8 +31,8 @@ export const viewport: Viewport = {
   // app/globals.css e nas barras de cima e de baixo.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f0e0c" },
+    { media: "(prefers-color-scheme: light)", color: "#ede3d1" },
+    { media: "(prefers-color-scheme: dark)", color: "#060504" },
   ],
 };
 

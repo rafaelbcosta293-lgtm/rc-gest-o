@@ -24,7 +24,7 @@ export default async function NovoLeadPage({
   const pts = await getEquipaDoEstudio(supabase, estudio.id)
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/leads`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -32,7 +32,7 @@ export default async function NovoLeadPage({
         <ArrowLeft className="h-4 w-4" /> Leads
       </Link>
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Novo lead</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Novo lead</h1>
 
       <LeadForm
         estudioSlug={slug}

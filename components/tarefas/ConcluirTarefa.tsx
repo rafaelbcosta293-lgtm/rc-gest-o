@@ -58,7 +58,7 @@ export default function ConcluirTarefa({
       : variante === 'mini'
         ? 'flex h-4 w-4 items-center justify-center rounded-full border border-current text-transparent hover:text-current'
         : `flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-            feita ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-border-strong text-transparent hover:border-emerald-600 hover:text-emerald-600'
+            feita ? 'border-sucesso-cheio bg-sucesso-cheio text-white' : 'border-border-strong text-transparent hover:border-sucesso-cheio hover:text-sucesso'
           }`
   const conteudo =
     variante === 'botao' ? (

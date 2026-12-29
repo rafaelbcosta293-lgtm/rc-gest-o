@@ -351,7 +351,7 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
   const posicao = arrasto ?? (duracao > 0 ? tempo / duracao : 0)
   const mostrarBotoes = aberto && (botoes || fase === 'pausa' || arrasto !== null)
   const redondo =
-    'flex items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition active:scale-95 focus-visible:outline-2 focus-visible:outline-white'
+    'flex items-center justify-center rounded-full bg-black/50 text-white ring-[0.5px] ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_14px_-4px_rgba(0,0,0,0.5)] backdrop-blur-xl backdrop-saturate-150 transition duration-300 ease-[cubic-bezier(0.34,1.4,0.64,1)] active:scale-90 active:duration-75 focus-visible:outline-2 focus-visible:outline-white'
 
   return (
     <div className="relative aspect-video bg-black">
@@ -359,11 +359,13 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
         ref={caixaRef}
         tabIndex={0}
         role="group"
+        // Gestos sobre o vídeo não fazem "puxar para atualizar".
+        data-sem-puxar
         aria-label={`Vídeo: ${titulo}`}
         onKeyDown={teclas}
         onContextMenu={(e) => e.preventDefault()}
         onMouseMove={fase === 'a-tocar' ? acordar : undefined}
-        className={`overflow-hidden bg-black outline-none select-none ${cobrir ? 'fixed z-[100] touch-none' : 'absolute inset-0'}`}
+        className={`overflow-hidden bg-black outline-none select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-strong ${cobrir ? 'fixed z-[100] touch-none' : 'absolute inset-0'}`}
         style={
           cobrir
             ? deitado
@@ -387,8 +389,8 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
             <div className="absolute top-[30%] right-0 bottom-[30%] w-[22%]" />
           </>
         ) : fase === 'erro' ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-zinc-900 px-6 text-center">
-            <p className="text-sm leading-snug text-zinc-200">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#1c120b] px-6 text-center">
+            <p className="text-sm leading-snug text-white/85">
               Não foi possível abrir este vídeo.
               <br />
               Tente daqui a pouco ou fale connosco no estúdio.
@@ -397,11 +399,11 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
         ) : fase === 'capa' || fase === 'a-abrir' || fase === 'fim' ? (
           // Antes de começar e no fim: a nossa capa (tapa o ecrã inicial e
           // as sugestões do YouTube).
-          <button type="button" onClick={tocar} disabled={fase === 'a-abrir'} aria-label={fase === 'fim' ? 'Ver de novo' : 'Ver a aula'} className="absolute inset-0 block bg-zinc-900">
+          <button type="button" onClick={tocar} disabled={fase === 'a-abrir'} aria-label={fase === 'fim' ? 'Ver de novo' : 'Ver a aula'} className="absolute inset-0 block bg-[#1c120b]">
             {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pela app */}
             <img src={capa} alt="" draggable={false} className="h-full w-full object-cover" />
             <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/30">
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-black shadow-lg">
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-[#17100a] shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_8px_24px_-6px_rgba(217,185,106,0.7)]">
                 {fase === 'a-abrir' ? (
                   <Loader2 className="h-7 w-7 animate-spin" />
                 ) : fase === 'fim' ? (
@@ -429,8 +431,8 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
                 {/* A fila do meio não tapa o vídeo: só os três botões recebem toques. */}
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center gap-7 *:pointer-events-auto" onClick={(e) => e.stopPropagation()}>
                   <button type="button" onClick={() => irPara(tempo - SALTO_S)} aria-label={`Recuar ${SALTO_S} segundos`} className={`${redondo} relative h-11 w-11`}>
-                    <RotateCcw className="h-6 w-6" />
-                    <span className="absolute text-[0.5rem] font-bold">{SALTO_S}</span>
+                    <RotateCcw className="h-8 w-8" strokeWidth={1.8} />
+                    <span className="absolute pt-px text-[0.7rem] font-bold tabular-nums">{SALTO_S}</span>
                   </button>
                   <button type="button" onClick={alternar} aria-label={fase === 'a-tocar' ? 'Pausa' : 'Continuar'} className={`${redondo} h-16 w-16`}>
                     {aEspera ? (
@@ -442,8 +444,8 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
                     )}
                   </button>
                   <button type="button" onClick={() => irPara(tempo + SALTO_S)} aria-label={`Avançar ${SALTO_S} segundos`} className={`${redondo} relative h-11 w-11`}>
-                    <RotateCw className="h-6 w-6" />
-                    <span className="absolute text-[0.5rem] font-bold">{SALTO_S}</span>
+                    <RotateCw className="h-8 w-8" strokeWidth={1.8} />
+                    <span className="absolute pt-px text-[0.7rem] font-bold tabular-nums">{SALTO_S}</span>
                   </button>
                 </div>
 
@@ -477,7 +479,7 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
                       setArrasto(null)
                     }}
                     onPointerCancel={() => setArrasto(null)}
-                    className="relative h-9 min-w-0 flex-1 cursor-pointer touch-none focus-visible:outline-2 focus-visible:outline-white"
+                    className="relative h-11 min-w-0 flex-1 cursor-pointer touch-none focus-visible:outline-2 focus-visible:outline-white"
                   >
                     <span className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/30">
                       <span className="absolute inset-y-0 left-0 bg-white/40" style={{ width: `${carregado * 100}%` }} />
@@ -489,10 +491,10 @@ export default function LeitorVideo({ youtubeId, titulo, capa }: { youtubeId: st
                     />
                   </div>
                   <span className="w-10 shrink-0 text-center text-xs font-semibold text-white tabular-nums">{relogioDoVideo(duracao)}</span>
-                  <button type="button" onClick={alternarSom} aria-label={mudo ? 'Ligar o som' : 'Tirar o som'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15">
+                  <button type="button" onClick={alternarSom} aria-label={mudo ? 'Ligar o som' : 'Tirar o som'} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15">
                     {mudo ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
                   </button>
-                  <button type="button" onClick={() => void alternarEcra()} aria-label={emGrande ? 'Sair do ecrã inteiro' : 'Ecrã inteiro'} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15">
+                  <button type="button" onClick={() => void alternarEcra()} aria-label={emGrande ? 'Sair do ecrã inteiro' : 'Ecrã inteiro'} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15">
                     {emGrande ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                   </button>
                 </div>

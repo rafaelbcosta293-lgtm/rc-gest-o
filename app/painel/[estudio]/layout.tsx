@@ -16,6 +16,7 @@ import { listarContactosAgendados } from '@/lib/data/contactosAgendados'
 import BarraSmsGatewayOffline from '@/components/BarraSmsGatewayOffline'
 import AlertaContactosAgendados from '@/components/AlertaContactosAgendados'
 import BarraAjustavel from '@/components/BarraAjustavel'
+import IndicadorSegmento from '@/components/IndicadorSegmento'
 import AvisosFerias from './ferias/AvisosFerias'
 import AvisosHorario from '@/components/AvisosHorario'
 import AvisoAcessos from '@/components/AvisoAcessos'
@@ -64,9 +65,10 @@ const SUBPASTAS_HORARIOS = new Set(['assiduidade', 'ferias'])
 // das classes.)
 const COR_ESTUDIO: Record<string, { etiqueta: string; fio: string }> = {
   fatima: { etiqueta: 'bg-brand text-black', fio: 'var(--brand)' },
-  leiria: { etiqueta: 'bg-white text-black', fio: '#ffffff' },
+  // Leiria em nogueira (a mesma cor de Leiria nos gráficos).
+  leiria: { etiqueta: 'bg-serie-3 text-white', fio: 'var(--serie-3)' },
 }
-const COR_OUTRO_ESTUDIO = { etiqueta: 'bg-zinc-600 text-white', fio: '#71717a' }
+const COR_OUTRO_ESTUDIO = { etiqueta: 'bg-foreground/70 text-background', fio: 'var(--fraco)' }
 
 // O nome do estúdio no separador do browser ("Fátima · RC Gestão"), para
 // se distinguirem dois separadores abertos lado a lado.
@@ -215,7 +217,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
             estúdio — os módulos ficam na barra de separadores do fundo,
             sempre ao alcance do polegar, ao estilo iOS. */}
         <div
-          className="shadow-deep flex items-center justify-end gap-1 border-b-[3px] bg-background/70 px-4 py-2 backdrop-blur-xl backdrop-saturate-150 lg:hidden"
+          className="vidro flex items-center justify-end gap-1 border-b-[3px] px-4 py-2 lg:hidden"
           style={{ borderBottomColor: corEstudio.fio }}
         >
           {/* Sempre à vista: volta ao menu inicial deste estúdio, e o
@@ -229,17 +231,17 @@ export default async function EstudioLayout({ children, painel, params }: Layout
               href={`/painel/${slug}/pesquisa`}
               title="Pesquisar"
               aria-label="Pesquisar"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-brand/[.07] hover:text-foreground"
+              className="botao-icone h-10 w-10"
             >
               <Search className="h-[18px] w-[18px]" strokeWidth={2.25} />
             </Link>
           )}
-          <BotaoTema tema={tema} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-brand/[.07] hover:text-foreground" />
+          <BotaoTema tema={tema} className="botao-icone h-10 w-10" />
           <Link
             href="/painel"
             title="Mudar estúdio"
             aria-label="Mudar estúdio"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-muted hover:bg-brand/[.07] hover:text-foreground"
+            className="botao-icone h-10 w-10"
           >
             <ArrowLeftRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
           </Link>
@@ -262,7 +264,12 @@ export default async function EstudioLayout({ children, painel, params }: Layout
           </Link>
           {estudio && <EtiquetaEstudio nome={estudio.nome} cor={corEstudio.etiqueta} />}
           <NavLinkInicio slug={slug} comTexto />
-          <BarraAjustavel className="min-w-0 flex-1" navClassName="flex items-center gap-2">
+          <BarraAjustavel
+            className="min-w-0 flex-1"
+            navClassName="relative isolate flex items-center gap-2"
+            // A pílula dourada desliza para o módulo onde se está.
+            indicador={<IndicadorSegmento seletor='[data-pilula="ativa"]' alvoToque={null} classe="indicador-pilula" vertical />}
+          >
             {MODULOS.filter((m) => !subpastasParaFiltrar.has(m.id) && !SUBPASTAS_HORARIOS.has(m.id) && !escondidoNoMenu(m.id)).map((m) =>
               m.id === 'horarios' ? (
                 <NavLinkPastaHorarios
@@ -298,17 +305,17 @@ export default async function EstudioLayout({ children, painel, params }: Layout
               href={`/painel/${slug}/pesquisa`}
               title="Pesquisar"
               aria-label="Pesquisar"
-              className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]"
+              className="botao-icone pointer-coarse:h-10 pointer-coarse:w-10"
             >
               <Search className="h-[18px] w-[18px]" strokeWidth={2.25} />
             </Link>
           )}
-          <BotaoTema tema={tema} className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />
+          <BotaoTema tema={tema} className="botao-icone pointer-coarse:h-10 pointer-coarse:w-10" />
           <Link
             href="/painel"
             title="Mudar estúdio"
             aria-label="Mudar estúdio"
-            className="flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]"
+            className="botao-icone pointer-coarse:h-10 pointer-coarse:w-10"
           >
             <ArrowLeftRight className="h-[18px] w-[18px]" strokeWidth={2.25} />
           </Link>

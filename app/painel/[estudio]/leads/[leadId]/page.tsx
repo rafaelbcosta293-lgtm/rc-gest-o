@@ -147,7 +147,7 @@ export default async function LeadPage({
   ].sort((a, b) => (a.criadoEm < b.criadoEm ? 1 : -1))
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/leads`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -156,7 +156,7 @@ export default async function LeadPage({
       </Link>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">{lead.nome}</h1>
+        <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">{lead.nome}</h1>
         <span
           className="rounded-full px-2.5 py-1 text-xs font-medium"
           style={{ background: cor.bg, color: cor.tx }}
@@ -180,7 +180,7 @@ export default async function LeadPage({
           <input type="hidden" name="lead_id" value={lead.id} />
           <SubmitButton
             pendingText="A atualizar…"
-            className="rounded-full border border-red-600/40 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950"
+            className="botao botao-perigo-suave"
           >
             Sessão experimental não realizada
           </SubmitButton>
@@ -188,13 +188,13 @@ export default async function LeadPage({
       )}
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
 
       {anterior && (
-        <p className="ilha mt-4 rounded-xl border border-border-strong bg-surface px-3 py-2.5 text-sm text-foreground">
+        <p role="status" className="aviso aviso-info mt-4 block">
           Lead associada a <strong>{fichaAtual ? rotuloFicha(fichaAtual) : 'outra ficha'}</strong>. A ficha anterior,{' '}
           <strong>{rotuloFicha(anterior)}</strong>, deixou de estar ligada a esta lead. Se era um duplicado,{' '}
           <Link href={`/painel/${slug}/clientes/${anterior.id}`} className="font-semibold underline">
@@ -208,14 +208,14 @@ export default async function LeadPage({
         <>
           <Link
             href={`/painel/${slug}/treinos/${lead.cliente_id}`}
-            className="mt-4 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+            className="botao botao-principal mt-4"
           >
             ✓ Ganha — ver ficha de cliente{fichaAtual?.numero_socio ? ` (${fichaAtual.numero_socio})` : ''}
           </Link>
           {/* Ficou ligada à ficha errada (ex.: a pessoa já tinha ficha e
               converter criou outra)? Troca-se aqui para a certa. */}
-          <details className="ilha mt-3 rounded-xl border border-zinc-300 bg-zinc-100 p-4 dark:bg-zinc-900">
-            <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+          <details className="abre-suave cartao cartao-compacto mt-3">
+            <summary className="cursor-pointer rounded text-sm font-semibold text-foreground">
               Associar a outra ficha de cliente
             </summary>
             <p className="mt-2 text-xs text-muted">Para quando a pessoa tem duas fichas: escolhe a que fica.</p>
@@ -225,7 +225,7 @@ export default async function LeadPage({
               <ClienteCombobox clientes={opcoesFichas} placeholder="Escreve o nome do cliente…" />
               <SubmitButton
                 pendingText="A associar…"
-                className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+                className="botao botao-principal self-start"
               >
                 Associar a esta ficha
               </SubmitButton>
@@ -233,8 +233,8 @@ export default async function LeadPage({
           </details>
         </>
       ) : (
-        <details className="ilha mt-4 rounded-xl border border-teal-300 bg-teal-50 p-4 dark:bg-teal-950">
-          <summary className="cursor-pointer text-sm font-semibold text-teal-800 dark:text-teal-200">
+        <details className="abre-suave mt-4 rounded-2xl border border-sucesso-borda bg-sucesso-fundo px-3.5 py-3 sm:px-4">
+          <summary className="cursor-pointer rounded text-sm font-semibold text-sucesso">
             Converter em cliente
           </summary>
           <form action={converterEmCliente} className="mt-3 flex flex-col gap-3">
@@ -247,30 +247,30 @@ export default async function LeadPage({
                 required
                 defaultValue={lead.nome}
                 placeholder="Nome"
-                className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="campo"
               />
               <input
                 name="telefone"
                 defaultValue={lead.telefone ?? ''}
                 placeholder="Telefone"
-                className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="campo"
               />
               <input
                 name="email"
                 defaultValue={lead.email ?? ''}
                 placeholder="Email"
-                className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="campo"
               />
               <input
                 name="objetivo"
                 defaultValue={lead.objetivo ?? ''}
                 placeholder="Objetivo"
-                className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="campo"
               />
             </div>
             <SubmitButton
               pendingText="A criar cliente…"
-              className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+              className="botao botao-principal self-start"
             >
               Criar cliente a partir deste lead
             </SubmitButton>
@@ -282,8 +282,8 @@ export default async function LeadPage({
           a lead)? Associa-se à ficha que existe, em vez de criar outra com
           um nº de sócio novo. */}
       {!lead.cliente_id && lead.estado !== 'Perdida' && (
-        <details className="ilha mt-3 rounded-xl border border-zinc-300 bg-zinc-100 p-4 dark:bg-zinc-900">
-          <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        <details className="abre-suave cartao cartao-compacto mt-3">
+          <summary className="cursor-pointer rounded text-sm font-semibold text-foreground">
             Já é cliente? Associar a uma ficha existente
           </summary>
           <p className="mt-2 text-xs text-muted">A lead fica Ganha e ligada à ficha escolhida.</p>
@@ -293,7 +293,7 @@ export default async function LeadPage({
             <ClienteCombobox clientes={opcoesFichas} placeholder="Escreve o nome do cliente…" />
             <SubmitButton
               pendingText="A associar…"
-              className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+              className="botao botao-principal self-start"
             >
               Associar a esta ficha
             </SubmitButton>
@@ -302,8 +302,8 @@ export default async function LeadPage({
       )}
 
       {!lead.cliente_id && lead.estado !== 'Perdida' && (
-        <details className="ilha mt-3 rounded-xl border border-zinc-300 bg-zinc-100 p-4 dark:bg-zinc-900">
-          <summary className="cursor-pointer text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        <details className="abre-suave cartao cartao-compacto mt-3">
+          <summary className="cursor-pointer rounded text-sm font-semibold text-foreground">
             Agendar visita ou treino experimental
           </summary>
           <form action={agendarExperimental} className="mt-3 flex flex-wrap items-end gap-3">
@@ -316,7 +316,7 @@ export default async function LeadPage({
               <label htmlFor="visita_tipo" className="text-xs font-medium text-foreground/80">
                 Tipo de visita
               </label>
-              <select id="visita_tipo" name="visita_tipo" defaultValue="Treino experimental" className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand">
+              <select id="visita_tipo" name="visita_tipo" defaultValue="Treino experimental" className="campo">
                 {TIPOS_VISITA.map((t) => (
                   <option key={t} value={t}>
                     {t === 'Visita de condições' ? 'Visita para conhecer as condições' : t}
@@ -331,7 +331,7 @@ export default async function LeadPage({
                 name="data"
                 required
                 defaultValue={lead.visita_data ?? ''}
-                className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="campo"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -341,12 +341,12 @@ export default async function LeadPage({
                 name="hora_inicio"
                 required
                 defaultValue={lead.visita_hora ?? ''}
-                className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+                className="campo"
               />
             </div>
             <SubmitButton
               pendingText="A agendar…"
-              className="rounded-full bg-zinc-800 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+              className="botao botao-secundario"
             >
               Agendar e marcar na Agenda
             </SubmitButton>
@@ -354,7 +354,7 @@ export default async function LeadPage({
         </details>
       )}
 
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2 className="rotulo-seccao mt-8">
         Editar lead
       </h2>
       <LeadForm
@@ -366,7 +366,7 @@ export default async function LeadPage({
         outrosEstudios={outrosEstudios}
       />
 
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2 className="rotulo-seccao mt-8">
         Registar contacto
       </h2>
       <form action={adicionarContacto} className="mt-2 flex flex-wrap items-end gap-3">
@@ -378,7 +378,7 @@ export default async function LeadPage({
             type="date"
             name="data"
             defaultValue={hojeEmLisboa()}
-            className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -386,7 +386,7 @@ export default async function LeadPage({
           <select
             name="tipo"
             defaultValue="Telefone"
-            className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo"
           >
             {TIPOS_CONTACTO.map((t) => (
               <option key={t} value={t}>
@@ -400,7 +400,7 @@ export default async function LeadPage({
           euId={euId}
           rotulo="Quem contactou"
           className="flex flex-col gap-1.5 text-xs font-medium text-foreground/80"
-          campoCls="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          campoCls="campo"
         />
         <div className="flex flex-col justify-end gap-1.5 pb-2.5">
           <label className="flex items-center gap-2 text-sm text-foreground/80">
@@ -416,22 +416,22 @@ export default async function LeadPage({
             name="resultado"
             required
             placeholder="ex.: não atendeu, marcou visita para sexta"
-            className="w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+            className="campo"
           />
         </div>
         <SubmitButton
           pendingText="A registar…"
-          className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+          className="botao botao-secundario"
         >
           Registar
         </SubmitButton>
       </form>
 
-      <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
+      <h2 className="rotulo-seccao mt-8">
         Linha do tempo ({timeline.length})
       </h2>
       {timeline.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Ainda não há atividade registada.
         </div>
       )}
@@ -439,7 +439,7 @@ export default async function LeadPage({
 
       {ehGestao && !lead.cliente_id && outrosEstudios.length > 0 && (
         <div className="mt-8 border-t border-border-subtle pt-6">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <h2 className="rotulo-seccao">
             Corrigir estúdio
           </h2>
           
@@ -455,7 +455,7 @@ export default async function LeadPage({
                 <input type="hidden" name="lead_id" value={lead.id} />
                 <SubmitButton
                   pendingText="A mover…"
-                  className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-medium transition-colors hover:bg-foreground/[.08]"
+                  className="botao botao-secundario"
                 >
                   Mover para {e.nome}
                 </SubmitButton>
@@ -470,7 +470,7 @@ export default async function LeadPage({
           action={apagarLead}
           confirmacao={`Apagar o lead "${lead.nome}"? Apaga também os contactos e a linha do tempo registados. Não é possível desfazer.`}
           campos={{ estudio_slug: slug, id: lead.id }}
-          className="rounded-full border border-red-200 px-4 py-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950"
+          className="botao botao-perigo-suave"
         >
           Apagar lead
         </ApagarComConfirmacao>

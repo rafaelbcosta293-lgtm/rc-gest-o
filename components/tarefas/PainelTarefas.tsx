@@ -18,7 +18,7 @@ function Numero({ rotulo, valor, nota, aviso }: { rotulo: string; valor: string;
     <div className="rounded-xl border border-border-subtle bg-surface p-3">
       <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{rotulo}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-2xl font-bold text-foreground">
-        {aviso && <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" aria-label="Atenção" />}
+        {aviso && <AlertTriangle className="h-4 w-4 text-erro" aria-label="Atenção" />}
         {valor}
       </p>
       {nota && <p className="text-xs text-muted">{nota}</p>}
@@ -41,7 +41,7 @@ function LinhaDeBarra({ nome, valor, maximo, detalhe, href }: { nome: string; va
       )}
       <div className="flex items-center gap-2" title={`${nome}: ${detalhe}`}>
         <div className="h-3 flex-1 bg-[var(--viz-trilho)]" style={{ borderRadius: '0 4px 4px 0' }}>
-          <div className="h-3 bg-[var(--viz-serie)]" style={{ width: `${largura}%`, borderRadius: '0 4px 4px 0' }} />
+          <div className="rc-cresce-x h-3 bg-[var(--viz-serie)]" style={{ width: `${largura}%`, borderRadius: '0 4px 4px 0' }} />
         </div>
         <span className="w-6 text-right text-sm font-semibold text-foreground">{valor}</span>
       </div>
@@ -145,7 +145,7 @@ export default function PainelTarefas({
               </span>
             ))}
           </div>
-          <details className="mt-3">
+          <details className="abre-suave mt-3">
             <summary className="cursor-pointer text-xs font-semibold text-muted">Ver em tabela</summary>
             <table className="mt-2 w-full text-xs">
               <thead>
@@ -158,7 +158,7 @@ export default function PainelTarefas({
                 {est.porSemana.map((s) => (
                   <tr key={s.inicio} className="border-b border-border-subtle/60 last:border-0">
                     <td className="py-1 text-foreground">{dataCurta(s.inicio)}</td>
-                    <td className="py-1 text-right font-mono text-foreground">{s.total}</td>
+                    <td className="py-1 text-right tabular-nums text-foreground">{s.total}</td>
                   </tr>
                 ))}
               </tbody>

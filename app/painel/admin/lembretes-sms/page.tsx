@@ -98,7 +98,7 @@ export default async function LembretesSmsPage({
       </Ajuda>
 
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-2">
           {error}
         </p>
       )}
@@ -112,12 +112,12 @@ export default async function LembretesSmsPage({
         {estadosPorEstudio.map(({ estudio, estado, naoEnviadas }) => {
           const crise = gatewayEmCrise(estado)
           return (
-            <Link key={estudio.slug} href={`/painel/${estudio.slug}/mensagens`} className="block hover:bg-brand/[.04]">
+            <Link key={estudio.slug} href={`/painel/${estudio.slug}/mensagens`} className="block transition-colors hover:bg-foreground/[.04]">
               <LinhaDefinicao
                 rotulo={estudio.nome}
                 detalhe={`${naoEnviadas.length} não enviada${naoEnviadas.length === 1 ? '' : 's'} · ${crise ? 'telemóvel com falhas' : 'telemóvel a funcionar'}`}
               >
-                <span className={`text-xs font-semibold ${crise ? 'text-red-600 dark:text-red-400' : 'text-[#7a5f14] dark:text-brand'}`}>Mensagens →</span>
+                <span className={`text-xs font-semibold ${crise ? 'text-erro' : 'text-nogueira'}`}>Mensagens →</span>
               </LinhaDefinicao>
             </Link>
           )
@@ -125,9 +125,9 @@ export default async function LembretesSmsPage({
       </ListaDefinicoes>
 
       <ListaDefinicoes className="!mt-2">
-        <Link href="/painel/admin/lembretes-sms/numero-cliente" className="block hover:bg-brand/[.04]">
+        <Link href="/painel/admin/lembretes-sms/numero-cliente" className="block transition-colors hover:bg-foreground/[.04]">
           <LinhaDefinicao rotulo="SMS com o nº de cliente" detalhe="Mensagem única para o check-in no tablet">
-            <span className="text-xs font-semibold text-[#7a5f14] dark:text-brand">Abrir →</span>
+            <span className="text-xs font-semibold text-nogueira">Abrir →</span>
           </LinhaDefinicao>
         </Link>
       </ListaDefinicoes>
@@ -139,7 +139,7 @@ export default async function LembretesSmsPage({
           <p className="text-sm font-bold text-foreground">Mensagem padrão (todos os dias, para o dia seguinte)</p>
           <p className="text-xs text-muted">Enviada às 10:00 a quem tem treino amanhã.</p>
         </div>
-        {guardado === 'diario' && <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">Modelo padrão guardado.</p>}
+        {guardado === 'diario' && <p className="text-xs font-semibold text-sucesso">Modelo padrão guardado.</p>}
         <TemplateForm valorInicial={template} tipo="diario" />
         <PreVisualizacao texto={textoPreview} />
 
@@ -147,16 +147,16 @@ export default async function LembretesSmsPage({
           <p className="text-sm font-bold text-foreground">Mensagem de sábado (referente à segunda-feira)</p>
           <p className="text-xs text-muted">Enviada ao sábado a quem treina na segunda. Vazia usa a mensagem padrão.</p>
         </div>
-        {guardado === 'sabado' && <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">Modelo de sábado guardado.</p>}
+        {guardado === 'sabado' && <p className="text-xs font-semibold text-sucesso">Modelo de sábado guardado.</p>}
         <TemplateForm valorInicial={templateSabado ?? templateSabadoDerivado(template)} tipo="sabado" placeholder={templateSabadoDerivado(template)} />
         <PreVisualizacao texto={textoPreviewSabado} />
 
-        <div className="rounded-lg bg-brand/[.06] px-3 py-2 text-xs text-muted">
+        <div className="rounded-lg bg-areia/60 px-3 py-2 text-xs text-muted">
           <p className="font-semibold text-foreground">Variáveis disponíveis:</p>
           <ul className="mt-1.5 flex flex-col gap-0.5">
             {VARIAVEIS_TEMPLATE_LEMBRETE.map((v) => (
               <li key={v.variavel}>
-                <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-900">{v.variavel}</code> → {v.descricao}
+                <code className="rounded bg-areia px-1">{v.variavel}</code> → {v.descricao}
               </li>
             ))}
           </ul>
@@ -165,12 +165,12 @@ export default async function LembretesSmsPage({
 
       <TituloSeccao cor="azul">Enviar SMS de teste</TituloSeccao>
       {erroTeste && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-2">
           {erroTeste}
         </p>
       )}
       {testeEnviado && (
-        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-xs text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="aviso aviso-sucesso mt-2">
           SMS de teste enviado pelo telemóvel de {estudios.find((e) => e.slug === testeEnviado)?.nome ?? testeEnviado}.
         </p>
       )}

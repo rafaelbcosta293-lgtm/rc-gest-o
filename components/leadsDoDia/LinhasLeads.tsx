@@ -15,9 +15,8 @@ import { confirmar } from '@/components/confirmar'
 
 type Pessoa = { id: string; nome: string }
 
-const btn =
-  'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.05] disabled:opacity-50'
-const btnForte = 'inline-flex items-center whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-black hover:bg-brand-strong disabled:opacity-50'
+const btn = 'botao botao-secundario botao-pequeno'
+const btnForte = 'botao botao-primario botao-pequeno'
 
 // Um grupo de ações: mostra as primeiras e recolhe o resto em "Ver mais".
 export function GrupoLeads({
@@ -42,7 +41,7 @@ export function GrupoLeads({
         ))}
       </ul>
       {resto > 0 && (
-        <button type="button" onClick={() => setAberto(true)} className="w-full border-t border-border-subtle px-4 py-2.5 text-left text-sm font-semibold text-muted hover:text-foreground">
+        <button type="button" onClick={() => setAberto(true)} className="linha-lista w-full border-t border-border-subtle px-4 py-2.5 text-left text-sm font-semibold text-muted hover:text-foreground">
           Ver mais {resto} ▾
           <span className="font-normal">
             {' '}
@@ -85,14 +84,14 @@ function LinhaLead({ item, equipa, tituloAcao, mensagemAberta }: { item: ItemLea
   const fichaHref = `/painel/${item.estudioSlug}/leads/${item.leadId}`
 
   return (
-    <li className={`px-4 py-3 ${aGravar ? 'opacity-60' : ''}`}>
+    <li className={`px-4 py-3 transition-opacity duration-200 ${aGravar ? 'opacity-60' : ''}`}>
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-56">
           <p className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
             <Link href={fichaHref} className="hover:underline">
               {item.nome}
             </Link>
-            {item.temperatura === 'Quente' && <span className="rounded-md bg-brand/30 px-1.5 py-0.5 text-xs font-semibold text-foreground">Quente</span>}
+            {item.temperatura === 'Quente' && <span className="pilula pilula-realce">Quente</span>}
           </p>
           <p className="text-sm text-muted">
             {item.estudioNome} · {item.motivo}
@@ -101,7 +100,7 @@ function LinhaLead({ item, equipa, tituloAcao, mensagemAberta }: { item: ItemLea
 
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           {item.passadaA ? (
-            <span className="rounded-full bg-foreground/[.06] px-3 py-1.5 text-xs text-muted">
+            <span className={`pilula ${item.passadaA.feita ? 'pilula-sucesso' : 'pilula-neutra'}`}>
               {item.passadaA.feita ? '✓ Feito por ' : 'Passado a '}
               {item.passadaA.nome} · {item.passadaA.hora}
             </span>
@@ -201,14 +200,18 @@ function LinhaLead({ item, equipa, tituloAcao, mensagemAberta }: { item: ItemLea
 
       {item.mensagem && !item.passadaA && (
         verMensagem ? (
-          <p className="mt-2 select-all rounded-xl border border-border-subtle bg-foreground/[.03] px-3 py-2 text-sm text-foreground/85">{item.mensagem}</p>
+          <p className="mt-2 select-all rounded-xl border border-border-subtle bg-foreground/[.04] px-3 py-2 text-sm text-foreground/85">{item.mensagem}</p>
         ) : (
           <button type="button" onClick={() => setVerMensagem(true)} className="mt-1 text-xs text-muted hover:text-foreground">
             Ver a mensagem
           </button>
         )
       )}
-      {erro && <p className="mt-1 text-xs text-red-600">{erro}</p>}
+      {erro && (
+        <p role="alert" className="mt-1 text-xs font-medium text-erro">
+          {erro}
+        </p>
+      )}
     </li>
   )
 }

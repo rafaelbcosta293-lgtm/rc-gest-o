@@ -1,4 +1,4 @@
-import { UserPlus } from 'lucide-react'
+import { ChevronRight, UserPlus } from 'lucide-react'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { ehContaFixa, ehEmailSemConta, permissoesDaConta } from '@/lib/data/acessos'
 import { MODULOS } from '@/lib/data/constantes'
@@ -22,7 +22,7 @@ const PAPEIS: { valor: string; nome: string; ajuda: string }[] = [
   { valor: 'studio_manager', nome: 'Responsável de estúdio', ajuda: 'Gestão: aprova férias e horas, edita pagamentos' },
 ]
 
-const campo = 'mt-1 block w-full rounded-lg border border-border-subtle bg-background px-2.5 py-1.5 text-sm text-foreground'
+const campo = 'campo mt-1 block w-full'
 const rotulo = 'text-xs font-medium text-muted'
 
 type Pessoa = {
@@ -150,9 +150,10 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
         email e palavra-passe, com as permissões que escolheres.
       </Ajuda>
 
-      <details className="mt-2 rounded-2xl border border-dashed border-border-strong px-3 py-2">
+      <details className="abre-suave group mt-2 rounded-2xl border border-border-subtle bg-surface px-3 py-2 shadow-card">
         <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
           <UserPlus className="h-4 w-4" /> Adicionar instrutor
+          <ChevronRight className="ml-auto h-4 w-4 text-muted transition-transform group-open:rotate-90" aria-hidden />
         </summary>
         <form action={criarInstrutor} className="mt-2 flex flex-col gap-2">
           <CamposPerfil estudios={estudios} />
@@ -173,7 +174,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
               <CamposPermissoes />
             </div>
           </div>
-          <SubmitButton pendingText="A criar…" className="self-start rounded-full bg-brand px-5 py-2 text-sm font-bold text-black">
+          <SubmitButton pendingText="A criar…" className="botao botao-primario self-start">
             Adicionar
           </SubmitButton>
         </form>
@@ -183,23 +184,17 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
         {pessoas.length === 0 && <li className="px-3 py-2 text-sm text-muted">Ainda não há instrutores registados.</li>}
         {pessoas.map((p) => (
           <li key={p.id}>
-            <details className={p.ativo ? '' : 'opacity-60'}>
-              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 hover:bg-brand/[.04] [&::-webkit-details-marker]:hidden">
+            <details className={`abre-suave group ${p.ativo ? '' : 'opacity-60'}`}>
+              <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 transition-colors hover:bg-foreground/[.04] [&::-webkit-details-marker]:hidden">
                 <span className="text-sm font-medium text-foreground">{p.nome}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    !p.ativo
-                      ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
-                      : p.semConta
-                        ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
-                        : 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                  }`}
+                  className={`pilula ${!p.ativo || p.semConta ? 'pilula-neutra' : 'pilula-sucesso'}`}
                 >
                   {!p.ativo ? 'Desativado' : p.semConta ? 'Perfil (sem acesso)' : 'Conta'}
                 </span>
                 {!p.semConta && <span className="font-mono text-xs text-muted">{p.email}</span>}
                 {p.ativo && !p.semConta && !p.ultimoLogin && (
-                  <span className="rounded-full bg-amber-50 dark:bg-amber-950 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">Nunca entrou</span>
+                  <span className="pilula pilula-atencao">Nunca entrou</span>
                 )}
                 <span className="text-xs text-muted">{nomePapel.get(p.papel) ?? p.papel}</span>
                 <span className="ml-auto text-xs text-muted">
@@ -212,7 +207,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                   <input type="hidden" name="id" value={p.id} />
                   <CamposPerfil p={p} estudios={estudios} />
                   {!p.semConta && <CamposPermissoes p={p} />}
-                  <SubmitButton pendingText="A guardar…" className="self-start rounded-full bg-brand px-5 py-2 text-sm font-bold text-black">
+                  <SubmitButton pendingText="A guardar…" className="botao botao-primario self-start">
                     Guardar alterações
                   </SubmitButton>
                 </form>
@@ -248,7 +243,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                     </label>
                     <SubmitButton
                       pendingText="A guardar…"
-                      className="rounded-full border border-border-strong px-4 py-2 text-sm font-semibold text-foreground hover:bg-foreground/[.08]"
+                      className="botao botao-secundario"
                     >
                       {p.semConta ? 'Criar acesso' : 'Atualizar acesso'}
                     </SubmitButton>
@@ -262,7 +257,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                       confirmacao={`Tirar o acesso à app a ${p.nome}? O perfil mantém-se (escalas, horas, histórico), mas deixa de conseguir entrar.`}
                     >
                       <input type="hidden" name="id" value={p.id} />
-                      <button type="submit" className="rounded-full border border-border-subtle px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground">
+                      <button type="submit" className="botao botao-secundario botao-pequeno">
                         Tirar acesso à app
                       </button>
                     </ConfirmarAcao>
@@ -277,7 +272,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                   >
                     <input type="hidden" name="id" value={p.id} />
                     {!p.ativo && <input type="hidden" name="reativar" value="1" />}
-                    <button type="submit" className="rounded-full border border-border-subtle px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground">
+                    <button type="submit" className="botao botao-secundario botao-pequeno">
                       {p.ativo ? 'Desativar' : 'Reativar'}
                     </button>
                   </ConfirmarAcao>
@@ -286,7 +281,7 @@ export default async function GestaoEquipa({ estudios }: { estudios: { id: numbe
                     confirmacao={`Eliminar ${p.nome} de vez? Não dá para desfazer. Sai da equipa e a conta de acesso é apagada (deixa de poder entrar e o email fica livre). As escalas passadas, o registo de horas, as férias e as ausências ficam guardados no histórico.`}
                   >
                     <input type="hidden" name="id" value={p.id} />
-                    <button type="submit" className="rounded-full border border-red-300 dark:border-red-800 px-3 py-1.5 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950">
+                    <button type="submit" className="botao botao-perigo-suave botao-pequeno">
                       Eliminar de vez
                     </button>
                   </ConfirmarAcao>

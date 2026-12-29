@@ -14,7 +14,7 @@ import UsarVoucherForm from './UsarVoucherForm'
 import VendaProdutoForm, { type ProdutoVenda } from './VendaProdutoForm'
 
 const inputCls =
-  'w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
+  'campo'
 const labelCls = 'text-[11px] font-semibold uppercase tracking-wide text-muted'
 const METODOS = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
 
@@ -397,7 +397,7 @@ export default function RegistarPagamento({
           <div className="flex flex-wrap items-center gap-3 border-t border-border-subtle pt-3">
             <SubmitButton
               pendingText="A guardar…"
-              className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong"
+              className="botao botao-primario"
             >
               Registar {eur(total)}
             </SubmitButton>

@@ -1,6 +1,5 @@
-import Link from '@/components/LinkRapido'
 import { Barra, BarraPeriodo } from '@/components/Barra'
-import { ArrowLeft, MessageSquareWarning } from 'lucide-react'
+import { MessageSquareWarning } from 'lucide-react'
 import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios } from '@/lib/data/estudios'
@@ -8,7 +7,8 @@ import { areaBloqueada } from '@/lib/data/gate'
 import { somarDias } from '@/lib/data/horarios'
 import { diaCurto } from '@/lib/data/presencas'
 import { desbloquearCoordenacao } from '../actions'
-import { corEstudio, PALETA } from '@/lib/data/constantes'
+import { corEstudio } from '@/lib/data/constantes'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import PortaSenha from '@/components/PortaSenha'
 import RadialProgress from '@/components/RadialProgress'
 import type { Estudio } from '@/lib/supabase/database.types'
@@ -45,16 +45,8 @@ export default async function CoordenacaoChecklistPage({
   const estudios = await getEstudios(supabase)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link href="/painel/coordenacao" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Resumo
-      </Link>
-
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Checklists</h1>
-          
-        </div>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina titulo="Checklists" voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }}>
         <Barra rotulo="Dia">
           <BarraPeriodo
             anterior={`${ROTA}?data=${somarDias(data, -1)}`}
@@ -65,14 +57,14 @@ export default async function CoordenacaoChecklistPage({
             noPeriodoDeHoje={data === hoje}
           />
         </Barra>
-      </div>
+      </CabecalhoPagina>
 
-      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-2">
         {estudios.map((estudio) => (
           <section key={estudio.id}>
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: corEstudio(estudio.slug).cor }} />
-              <h2 className="text-lg font-semibold text-foreground">{estudio.nome}</h2>
+              <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{estudio.nome}</h2>
             </div>
             <Suspense key={`${estudio.id}-${data}`} fallback={<EsqueletoEstudio />}>
               <ChecklistEstudio estudio={estudio} data={data} />
@@ -85,7 +77,7 @@ export default async function CoordenacaoChecklistPage({
 }
 
 function EsqueletoEstudio() {
-  return <div className="mt-2 h-40 animate-pulse rounded-2xl border border-border-subtle bg-border-subtle" />
+  return <div className="esqueleto mt-3 h-40 rounded-2xl" />
 }
 
 // Resumo de cada checklist do dia, aqui mesmo (antes havia só um link
@@ -113,14 +105,14 @@ async function ChecklistEstudio({ estudio, data }: { estudio: Pick<Estudio, 'id'
   const respostas = (respostasData ?? []) as Resposta[]
 
   return (
-    <div className="mt-2 flex flex-col gap-3">
+    <div className="mt-3 flex flex-col gap-3">
       {TIPOS.map((tipo) => {
         // Se houver mais de um registo do mesmo tipo no dia, vale o último.
         const r = registos.filter((x) => x.tipo === tipo).pop()
         if (!r) {
           return (
-            <div key={tipo} className="flex items-center gap-4 rounded-2xl border border-dashed border-border-subtle p-4">
-              <RadialProgress valor={0} tamanho={48} espessura={5} cor="var(--accent)" />
+            <div key={tipo} className="cartao cartao-compacto flex items-center gap-4">
+              <RadialProgress valor={0} tamanho={48} espessura={5} cor="var(--serie-1)" />
               <div>
                 <p className="font-semibold text-foreground">{tipo}</p>
                 <p className="text-sm text-muted">Ainda não foi feita.</p>
@@ -134,13 +126,13 @@ async function ChecklistEstudio({ estudio, data }: { estudio: Pick<Estudio, 'id'
         const porSecao = new Map<string, string[]>()
         for (const x of porFazer) porSecao.set(x.secao, [...(porSecao.get(x.secao) ?? []), x.item])
         return (
-          <div key={tipo} className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
+          <div key={tipo} className="cartao">
             <div className="flex items-center gap-4">
               <RadialProgress
                 valor={r.total > 0 ? (r.concluidos / r.total) * 100 : 0}
                 tamanho={48}
                 espessura={5}
-                cor={completa ? PALETA.teal.tx : 'var(--accent)'}
+                cor={completa ? 'var(--sucesso-cheio)' : 'var(--serie-1)'}
               />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-foreground">{tipo}</p>
@@ -149,20 +141,16 @@ async function ChecklistEstudio({ estudio, data }: { estudio: Pick<Estudio, 'id'
                   {pt?.nome ? ` · ${pt.nome.trim()}` : ''} · {r.concluidos} de {r.total} feitos
                 </p>
               </div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                  completa ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'
-                }`}
-              >
+              <span className={`pilula ${completa ? 'pilula-sucesso' : 'pilula-atencao'}`}>
                 {completa ? 'Completa' : `${porFazer.length} por fazer`}
               </span>
             </div>
 
             {r.ocorrencia?.trim() ? (
-              <div className="mt-3 flex gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                <MessageSquareWarning className="mt-0.5 h-4 w-4 shrink-0" />
+              <div className="aviso aviso-atencao mt-3">
+                <MessageSquareWarning aria-hidden />
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider">Notas de turno</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em]">Notas de turno</p>
                   <p className="mt-0.5 whitespace-pre-line">{r.ocorrencia.trim()}</p>
                 </div>
               </div>
@@ -172,7 +160,7 @@ async function ChecklistEstudio({ estudio, data }: { estudio: Pick<Estudio, 'id'
 
             {porFazer.length > 0 && (
               <div className="mt-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Ficou por assinalar</p>
+                <p className="rotulo-seccao">Ficou por assinalar</p>
                 <div className="mt-1 flex flex-col gap-1.5">
                   {[...porSecao.entries()].map(([secao, itens]) => (
                     <div key={secao} className="text-sm">

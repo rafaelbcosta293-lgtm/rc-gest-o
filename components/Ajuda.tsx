@@ -13,7 +13,7 @@ export default function Ajuda({
   className?: string
 }) {
   return (
-    <details className={`text-xs text-muted ${className}`}>
+    <details className={`abre-suave text-xs text-muted ${className}`}>
       <summary className="inline-flex cursor-pointer list-none items-center gap-1 py-1 font-medium hover:text-foreground [&::-webkit-details-marker]:hidden">
         <CircleHelp className="h-3.5 w-3.5" /> {titulo}
       </summary>

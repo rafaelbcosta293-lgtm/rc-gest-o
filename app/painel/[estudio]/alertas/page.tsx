@@ -92,7 +92,7 @@ export default async function AlertasPage({
     <div className="mx-auto max-w-4xl px-4 py-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Alertas</h1>
+          <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Alertas</h1>
           <p className="mt-1 text-sm text-muted">
             {estudio.nome} · {alertasVisiveis.length} {alertasVisiveis.length === 1 ? 'alerta aberto' : 'alertas abertos'}
           </p>
@@ -121,7 +121,7 @@ export default async function AlertasPage({
       )}
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
@@ -184,7 +184,7 @@ export default async function AlertasPage({
                         >
                           Resolver
                         </BotaoQuemFez>
-                        <details className="group [&[open]]:w-full">
+                        <details className="abre-suave group [&[open]]:w-full">
                           <summary className="inline-flex cursor-pointer list-none items-center rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12] [&::-webkit-details-marker]:hidden">
                             Adiar…
                           </summary>
@@ -197,9 +197,10 @@ export default async function AlertasPage({
                               required
                               min={hojeEmLisboa()}
                               defaultValue={daquiAUmaSemana}
-                              className="rounded-lg border border-border-subtle bg-surface px-2 py-1 text-xs outline-none focus:border-brand"
+                              aria-label="Adiar até"
+                              className="campo campo-denso w-auto"
                             />
-                            <SubmitButton pendingText="…" className="rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12]">
+                            <SubmitButton pendingText="A adiar…" className="rounded-full bg-foreground/[.07] px-3 py-1 text-xs font-semibold text-foreground hover:bg-foreground/[.12]">
                               Confirmar
                             </SubmitButton>
                           </form>

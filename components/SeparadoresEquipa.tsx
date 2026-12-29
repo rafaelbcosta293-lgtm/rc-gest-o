@@ -37,7 +37,7 @@ export default function SeparadoresEquipa({
         <ArrowLeft className="h-4 w-4" /> Resumo
       </Link>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Equipa</h1>
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] text-foreground sm:text-[28px]">Equipa</h1>
         <Barra rotulo="O que ver" className="w-fit max-w-full">
           <BarraOpcoes
             segmentado

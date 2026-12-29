@@ -1,16 +1,16 @@
-import Link from '@/components/LinkRapido'
-import { ArrowLeft, Trash2 } from 'lucide-react'
+import { AlertCircle, ChevronDown, Flag, Plus, Trash2 } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios } from '@/lib/data/estudios'
 import { areaBloqueada } from '@/lib/data/gate'
 import { desbloquearCoordenacao } from '../actions'
 import { fmt } from '@/lib/data/presencas'
 import { somarDias } from '@/lib/data/horarios'
-import { PALETA } from '@/lib/data/constantes'
+import { COR } from '@/lib/data/coresGrafico'
 import { criarMarco, apagarMarco } from './actions'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 import PortaSenha from '@/components/PortaSenha'
-import LineChart from '@/components/LineChart'
+import GraficoFinanceiro from '@/components/GraficoFinanceiro'
 import CriarMarcoForm from './CriarMarcoForm'
 import type { MarcoEmpresa, KpiSnapshotDiario } from '@/lib/supabase/database.types'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -62,64 +62,68 @@ export default async function TimelineEmpresaPage({
   )
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Link
-        href="/painel/coordenacao"
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Coordenação
-      </Link>
-
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Timeline da empresa</h1>
-      <p className="mt-1 text-sm text-muted">Fátima + Leiria</p>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina
+        titulo="Timeline da empresa"
+        voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }}
+        dados={estudios.map((e) => e.nome).join(' + ')}
+      />
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-4">
+          <AlertCircle aria-hidden />
           {error}
         </p>
       )}
 
-      <div className="mt-6">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+      <section className="mt-6">
+        <h2 className="rotulo-seccao">
           Leads novas e vendas por dia · últimos {DIAS_HISTORICO} dias
         </h2>
-        <div className="mt-2 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
+        <div className="cartao mt-3">
           {diasComDados.length === 0 ? (
-            <p className="text-sm text-muted">Ainda sem histórico: começa a acumular a partir de hoje.</p>
+            <p className="vazio">Ainda sem histórico: começa a acumular a partir de hoje.</p>
           ) : (
-            <LineChart
-              rotulosEixoX={diasComDados.map((d) => d.slice(8, 10))}
-              series={[
-                { nome: 'Leads novas', cor: PALETA.azul.tx, valores: leadsNovasPorDia },
-                { nome: 'Vendas', cor: PALETA.verde.tx, valores: vendasPorDia },
+            <GraficoFinanceiro
+              rotulos={diasComDados.map((d) => fmt(d))}
+              rotulosCurtos={diasComDados.map((d) => d.slice(8, 10))}
+              formato="num"
+              altura={220}
+              linhas={[
+                { nome: 'Leads novas', cor: COR.safira, valores: leadsNovasPorDia },
+                { nome: 'Vendas', cor: COR.esmeralda, valores: vendasPorDia },
               ]}
             />
           )}
         </div>
-      </div>
+      </section>
 
-      <div className="mt-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Adicionar marco</h2>
+      <details className="abre-suave group mt-8 rounded-2xl border border-dashed border-border-strong px-3.5 py-3 sm:px-4">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+          <Plus className="h-4 w-4" aria-hidden /> Adicionar marco
+          <ChevronDown className="ml-auto h-4 w-4 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden />
+        </summary>
         <CriarMarcoForm hoje={hoje} estudios={estudios} action={criarMarco} />
-      </div>
+      </details>
 
-      <div className="mt-8">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Marcos ({marcos.length})</h2>
-        <div className="mt-2 flex flex-col gap-2">
+      <section className="mt-8">
+        <h2 className="rotulo-seccao">Marcos ({marcos.length})</h2>
+        <div className="mt-3 flex flex-col gap-2">
           {marcos.length === 0 && (
-            <div className="rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+            <p className="vazio">
+              <Flag aria-hidden />
               Ainda não há marcos registados.
-            </div>
+            </p>
           )}
           {marcos.map((m) => {
             const estudio = estudios.find((e) => e.id === m.estudio_id)
             return (
               <div
                 key={m.id}
-                className="flex items-start justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-sm"
+                className="cartao cartao-compacto flex items-start justify-between gap-3 text-sm"
               >
                 <div>
-                  <div className="flex items-center gap-2 text-xs text-muted">
+                  <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted tabular-nums">
                     <span>{fmt(m.data)}</span>
                     <span>· {m.tipo}</span>
                     <span>· {estudio ? estudio.nome : 'Ambos'}</span>
@@ -132,19 +136,15 @@ export default async function TimelineEmpresaPage({
                   confirmacao={`Tens a certeza que queres apagar o marco "${m.titulo}"?`}
                 >
                   <input type="hidden" name="id" value={m.id} />
-                  <button
-                    type="submit"
-                    aria-label="Apagar marco"
-                    className="rounded-full p-1.5 text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
-                  >
-                    <Trash2 className="h-4 w-4" />
+                  <button type="submit" aria-label={`Apagar o marco «${m.titulo}»`} className="botao-icone botao-icone-perigo">
+                    <Trash2 aria-hidden />
                   </button>
                 </ConfirmarAcao>
               </div>
             )
           })}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

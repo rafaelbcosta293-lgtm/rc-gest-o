@@ -31,12 +31,12 @@ export default function ListaTreinos({ linhas, slug }: { linhas: LinhaTreino[]; 
     <>
       <CampoPesquisa valor={filtro} aoMudar={setFiltro} placeholder="Procurar cliente…" className="mt-6" />
 
-      <div className="mt-3 flex flex-col overflow-hidden rounded-2xl border border-border-subtle">
+      <div className="mt-3 flex flex-col overflow-hidden rounded-2xl border border-border-subtle shadow-card">
         {linhasFiltradas.map((l, i) => (
           <Link
             key={l.id}
             href={`/painel/${slug}/treinos/${l.id}`}
-            className={`flex items-center gap-3 bg-surface px-4 py-3 text-sm ${i > 0 ? 'border-t border-border-subtle' : ''}`}
+            className={`linha-lista flex items-center gap-3 bg-surface px-4 py-3 text-sm ${i > 0 ? 'border-t border-border-subtle' : ''}`}
           >
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.alertaDot }} />
             <div className="min-w-0 flex-1">
@@ -58,7 +58,7 @@ export default function ListaTreinos({ linhas, slug }: { linhas: LinhaTreino[]; 
       </div>
 
       {linhasFiltradas.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-6">
           {filtro ? 'Nenhum cliente com esse nome.' : 'Ainda não há clientes neste estúdio.'}
         </div>
       )}

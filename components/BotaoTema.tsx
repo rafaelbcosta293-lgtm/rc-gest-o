@@ -26,7 +26,36 @@ export default function BotaoTema({ tema, className = '' }: { tema: 'claro' | 'e
             ? 'rc_tema=; path=/; max-age=0; samesite=lax'
             : `rc_tema=${proximo}; path=/; max-age=31536000; samesite=lax`
         document.cookie = `rc_sistema=${sistema}; path=/; max-age=31536000; samesite=lax`
-        iniciar(() => router.refresh())
+        const trocar = () => iniciar(() => router.refresh())
+        // Troca de tema num fundido curto (Liquid Glass, 28 dez 2026), em
+        // vez de um salto de brilho: o browser guarda a imagem do ecrã,
+        // espera que o tema novo chegue (no máximo 0,8 s) e funde as duas.
+        const doc = document as Document & { startViewTransition?: (f: () => Promise<void>) => unknown }
+        if (!doc.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          trocar()
+          return
+        }
+        const escuroAgora = () => !!document.querySelector('.contraste')
+        const querEscuro = proximo === 'escuro'
+        doc.startViewTransition(
+          () =>
+            new Promise<void>((pronto) => {
+              let feito = false
+              const acabar = () => {
+                if (feito) return
+                feito = true
+                observador.disconnect()
+                clearTimeout(limite)
+                pronto()
+              }
+              const observador = new MutationObserver(() => {
+                if (escuroAgora() === querEscuro) acabar()
+              })
+              observador.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true })
+              const limite = setTimeout(acabar, 800)
+              trocar()
+            })
+        )
       }}
       className={className}
     >

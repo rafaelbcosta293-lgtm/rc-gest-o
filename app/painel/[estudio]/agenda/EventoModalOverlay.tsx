@@ -13,9 +13,9 @@ import type { EstadoModal, PtOpcao, EstudioOpcao } from './AgendaInterativa'
 import { estadoDoPlano, exigeInstrutor } from '@/lib/data/controloInstrutores'
 import { planearTreinoDoEvento } from '../treinos/[clienteId]/treino/actions'
 import { confirmar } from '@/components/confirmar'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 
-const inputCls =
-  'w-full rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
+const inputCls = 'campo'
 
 const DURACOES_COMUNS = [30, 40, 45, 60, 90, 120]
 
@@ -154,17 +154,14 @@ export default function EventoModalOverlay({
     // centro. A barra de cima fica sempre à vista — Cancelar à esquerda,
     // o título ao centro e Guardar à direita — para não ser preciso
     // descer até ao fim do formulário para guardar.
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={onFechar}>
-      <div
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[20px] bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-pop sm:max-h-[90dvh] sm:rounded-[20px] pointer-coarse:sm:max-w-lg"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="sticky top-0 z-20 -mx-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2 mb-4 rounded-t-[20px] border-b border-border-subtle bg-surface/90 px-3 py-2.5 backdrop-blur-md">
-          <button
-            type="button"
-            onClick={onFechar}
-            className="justify-self-start rounded-lg px-2 py-1.5 text-[15px] text-muted hover:bg-foreground/[.06] hover:text-foreground"
-          >
+    <MolduraJanela
+      titulo={editar ? (somenteLeitura ? 'Evento' : 'Editar evento') : 'Novo evento'}
+      largura="max-w-md pointer-coarse:sm:max-w-lg"
+      aoFechar={onFechar}
+      semPonte
+      cabecalho={
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-2.5">
+          <button type="button" data-fechar className="botao botao-fantasma botao-pequeno justify-self-start text-[15px]">
             {somenteLeitura ? 'Fechar' : 'Cancelar'}
           </button>
           <h2 className="text-[16px] font-semibold text-foreground">
@@ -177,15 +174,18 @@ export default function EventoModalOverlay({
               type="submit"
               form={ID_FORMULARIO}
               disabled={aPendente}
-              className="justify-self-end rounded-full bg-brand px-4 py-1.5 text-[15px] font-semibold text-black hover:bg-brand-strong disabled:opacity-60"
+              aria-busy={aPendente || undefined}
+              className="botao botao-principal botao-pequeno justify-self-end text-[15px]"
             >
               {aPendente ? 'A guardar…' : 'Guardar'}
             </button>
           )}
         </div>
+      }
+    >
 
         {evento?.serie_id && (
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-brand/[.06] px-3 py-2">
+          <div className="aviso mt-2 flex-wrap items-center justify-between">
             <p className="text-xs text-muted">
               {participantes.length <= 1
                 ? 'Parte de uma série repetida — escolhe abaixo se guardar afeta só este dia, este e os seguintes, ou toda a série.'
@@ -196,7 +196,7 @@ export default function EventoModalOverlay({
                 type="button"
                 onClick={onPararSerie}
                 disabled={aPendente}
-                className="shrink-0 rounded-full border border-border-strong bg-surface px-2.5 py-1 text-xs font-bold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm hover:bg-foreground/[.08] disabled:opacity-60"
+                className="botao botao-secundario botao-pequeno shrink-0"
               >
                 Parar repetição
               </button>
@@ -205,20 +205,20 @@ export default function EventoModalOverlay({
         )}
 
         {somenteLeitura && (
-          <p className="mt-2 rounded-md bg-brand/[.06] px-3 py-2 text-xs text-muted">
+          <p className="aviso mt-2 text-xs text-muted">
             A tua conta só pode ver a Agenda.
           </p>
         )}
 
         {participantes.length > 1 && (
-          <p className="mt-2 rounded-lg bg-brand/[.06] px-3 py-2 text-xs text-muted">
+          <p className="aviso mt-2 text-xs text-muted">
             Treino em simultâneo: as alterações aplicam-se a todas as pessoas.
           </p>
         )}
 
         {editar && evento?.estado === 'Cancelado' && (
-          <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 dark:border-amber-800 dark:bg-amber-950/40">
-            <p className="text-xs font-bold text-amber-800 dark:text-amber-300">Evento desmarcado</p>
+          <div className="mt-2 rounded-xl border border-atencao-borda bg-atencao-fundo px-3 py-2">
+            <p className="text-xs font-bold text-atencao">Evento desmarcado</p>
             {somenteLeitura ? (
               <p className="mt-0.5 text-sm text-foreground">{evento.motivo_cancelamento ? `Motivo: ${evento.motivo_cancelamento}` : 'Sem motivo registado.'}</p>
             ) : (
@@ -236,7 +236,7 @@ export default function EventoModalOverlay({
                   type="button"
                   disabled={aPendente || !motivo.trim() || motivo.trim() === (evento.motivo_cancelamento ?? '')}
                   onClick={() => onGuardarMotivo(motivo)}
-                  className="shrink-0 rounded-full bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-40 pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                  className="botao botao-principal botao-pequeno shrink-0"
                 >
                   Guardar motivo
                 </button>
@@ -246,7 +246,7 @@ export default function EventoModalOverlay({
         )}
 
         {erro && (
-          <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-950 dark:text-red-300">
+          <p role="alert" className="aviso aviso-erro mt-2 text-xs">
             {erro}
           </p>
         )}
@@ -379,7 +379,7 @@ export default function EventoModalOverlay({
             defaultValue={evento?.pt_id ?? ''}
             required={exigeInstrutor(tipo)}
             aria-label="Instrutor"
-            className={`${inputCls} ${exigeInstrutor(tipo) ? 'invalid:border-red-500 invalid:text-red-700' : ''}`}
+            className={`${inputCls} ${exigeInstrutor(tipo) ? 'invalid:border-erro-cheio invalid:text-erro' : ''}`}
           >
             <option value="">{exigeInstrutor(tipo) ? '— Quem dá o treino? (obrigatório) —' : '— Sem instrutor —'}</option>
             {pts.map((p) => (
@@ -582,7 +582,7 @@ export default function EventoModalOverlay({
                       className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold disabled:opacity-60 pointer-coarse:py-3 ${
                         estado === 'feito'
                           ? 'bg-foreground/[.06] text-foreground hover:bg-foreground/[.1]'
-                          : 'bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-950 dark:text-red-300'
+                          : 'bg-atencao-fundo text-atencao hover:bg-[color-mix(in_srgb,var(--atencao)_16%,var(--surface))]'
                       }`}
                     >
                       {estado === 'feito' ? <ClipboardCheck className="h-4 w-4" /> : <ClipboardX className="h-4 w-4" />}
@@ -591,7 +591,7 @@ export default function EventoModalOverlay({
                     </button>
                   )
                 })}
-              {erroPlano && <p className="text-xs text-red-600">{erroPlano}</p>}
+              {erroPlano && <p role="alert" className="text-xs text-erro">{erroPlano}</p>}
             </div>
           )}
 
@@ -638,8 +638,8 @@ export default function EventoModalOverlay({
         )}
 
         {editar && aConfirmarDesmarcar && (
-          <div className="mt-3 flex flex-col gap-2 rounded-xl border-2 border-amber-300 bg-amber-50 p-3 dark:border-amber-800 dark:bg-amber-950/40">
-            <p className="text-xs font-bold text-amber-800 dark:text-amber-300">Desmarcar este evento</p>
+          <div className="mt-3 flex flex-col gap-2 rounded-xl border border-atencao-borda bg-atencao-fundo p-3">
+            <p className="text-xs font-bold text-atencao">Desmarcar este evento</p>
             <fieldset className="flex flex-col gap-1">
               <legend className="text-[11px] font-semibold text-muted">Motivo da desmarcação (obrigatório)</legend>
               <div className="flex flex-wrap gap-1">
@@ -749,7 +749,7 @@ export default function EventoModalOverlay({
                   if (contarComoRealizado === null || foiRemarcado === null || !motivo.trim()) return
                   onDesmarcar(contarComoRealizado, foiRemarcado, motivo)
                 }}
-                className="rounded-full bg-amber-600 px-3 py-1.5 text-xs font-bold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm text-white hover:bg-amber-700 disabled:opacity-50"
+                className="botao botao-principal botao-pequeno"
               >
                 {aPendente ? 'A desmarcar…' : 'Confirmar'}
               </button>
@@ -757,7 +757,7 @@ export default function EventoModalOverlay({
                 type="button"
                 disabled={aPendente}
                 onClick={() => setAConfirmarDesmarcar(false)}
-                className="rounded-full border border-border-subtle px-3 py-1.5 text-xs font-semibold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm hover:bg-foreground/[.06]"
+                className="botao botao-secundario botao-pequeno"
               >
                 Cancelar
               </button>
@@ -799,7 +799,7 @@ export default function EventoModalOverlay({
                 confirmar(aviso).then((ok) => ok && onApagar('um'))
               }}
               disabled={aPendente}
-              className="flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-[15px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-60 pointer-coarse:py-2.5 dark:text-red-300 dark:hover:bg-red-950"
+              className="botao botao-perigo-suave w-full text-[15px]"
             >
               <Trash2 className="h-4 w-4" /> Apagar evento
             </button>
@@ -807,8 +807,8 @@ export default function EventoModalOverlay({
         )}
 
         {editar && aConfirmarApagar && (
-          <div className="mt-3 flex flex-col gap-2 rounded-xl border-2 border-red-300 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/40">
-            <p className="text-xs font-bold text-red-700 dark:text-red-300">
+          <div className="mt-3 flex flex-col gap-2 rounded-xl border border-erro-borda bg-erro-fundo p-3">
+            <p className="text-xs font-bold text-erro">
               Apagar evento — esta é uma série repetida
             </p>
             <fieldset className="flex flex-col gap-1">
@@ -824,7 +824,7 @@ export default function EventoModalOverlay({
                   key={o.valor}
                   className={`cursor-pointer rounded-md border px-2 py-1.5 text-xs font-medium pointer-coarse:py-2.5 pointer-coarse:text-sm transition-colors ${
                     escopoApagar === o.valor
-                      ? 'border-red-400 bg-red-100 dark:bg-red-900/40'
+                      ? 'border-erro-cheio bg-surface text-erro'
                       : 'border-border-subtle bg-surface'
                   }`}
                 >
@@ -855,7 +855,7 @@ export default function EventoModalOverlay({
                   }
                   confirmar(avisos[escopoApagar]).then((ok) => ok && onApagar(escopoApagar))
                 }}
-                className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-bold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm text-white hover:bg-red-700 disabled:opacity-50"
+                className="botao botao-perigo botao-pequeno"
               >
                 {aPendente ? 'A apagar…' : 'Confirmar'}
               </button>
@@ -863,7 +863,7 @@ export default function EventoModalOverlay({
                 type="button"
                 disabled={aPendente}
                 onClick={() => setAConfirmarApagar(false)}
-                className="rounded-full border border-border-subtle px-3 py-1.5 text-xs font-semibold pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm hover:bg-foreground/[.06]"
+                className="botao botao-secundario botao-pequeno"
               >
                 Cancelar
               </button>
@@ -881,7 +881,6 @@ export default function EventoModalOverlay({
               )
           )}
 
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }

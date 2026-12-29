@@ -83,8 +83,8 @@ export default async function HorasDaEquipaPage({
     <div className="mx-auto max-w-7xl px-4 py-10">
       <SeparadoresEquipa ativo="horas" />
 
-      {sp.ok && MENSAGENS_OK[sp.ok] && <p className="mt-4 rounded-md bg-teal-50 dark:bg-teal-950 px-3 py-2 text-sm text-teal-700 dark:text-teal-300">{MENSAGENS_OK[sp.ok]}</p>}
-      {sp.error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{sp.error}</p>}
+      {sp.ok && MENSAGENS_OK[sp.ok] && <p className="aviso aviso-sucesso mt-4">{MENSAGENS_OK[sp.ok]}</p>}
+      {sp.error && <p role="alert" className="aviso aviso-erro mt-4">{sp.error}</p>}
 
       <Barra rotulo="Mês" className="mt-4">
         <BarraPeriodo
@@ -131,8 +131,8 @@ export default async function HorasDaEquipaPage({
           <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 lg:col-span-4">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Horas do mês cumpridas</h2>
             <div className="mt-4 flex items-center gap-4">
-              <AnelProgresso percent={pctCumprido} size={104} strokeWidth={10} color="var(--brand-strong)" trackColor="rgb(24 24 27 / .07)">
-                <span className="text-2xl font-light tabular-nums text-foreground">
+              <AnelProgresso percent={pctCumprido} size={88} strokeWidth={8} color="var(--serie-1)" trackColor="var(--calha)">
+                <span className="text-xl font-medium tabular-nums text-foreground">
                   <NumeroQueConta valor={`${pctCumprido}`} />
                   <span className="text-sm text-muted">%</span>
                 </span>
@@ -149,7 +149,7 @@ export default async function HorasDaEquipaPage({
       )}
 
       {linhas.length === 0 ? (
-        <p className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <p className="vazio mt-6">
           Ainda não há instrutores — cria-os em Definições → Contas.
         </p>
       ) : (
@@ -179,25 +179,25 @@ export default async function HorasDaEquipaPage({
                         {l.estudioNome} · {TIPOS_CONTRATO[l.tipoContrato]} · {formatarHoras(r.horasDiarias)}/dia
                       </p>
                     </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold text-foreground">{formatarHoras(r.horasRealizadas)}</td>
-                    <td className="px-4 py-3 text-right font-mono text-muted">{formatarHoras(r.horasEsperadas)}</td>
-                    <td className={`px-4 py-3 text-right font-mono font-semibold ${r.horasExtra > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted'}`}>
+                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-foreground">{formatarHoras(r.horasRealizadas)}</td>
+                    <td className="px-4 py-3 text-right tabular-nums text-muted">{formatarHoras(r.horasEsperadas)}</td>
+                    <td className={`px-4 py-3 text-right tabular-nums font-semibold ${r.horasExtra > 0 ? 'text-sucesso' : 'text-muted'}`}>
                       {formatarHoras(r.horasExtra)}
                     </td>
-                    <td className={`px-4 py-3 text-right font-mono ${r.saldo < 0 && !mesEmCurso ? 'font-semibold text-red-700 dark:text-red-300' : 'text-muted'}`}>
+                    <td className={`px-4 py-3 text-right tabular-nums ${r.saldo < 0 && !mesEmCurso ? 'font-semibold text-erro' : 'text-muted'}`}>
                       {r.saldo < 0 ? formatarHoras(-r.saldo) : '—'}
                     </td>
                     <td className="px-4 py-3">
                       {r.diasFerias.length ? (
                         <>
-                          <span className="font-mono font-semibold text-foreground">{r.diasFerias.length}</span>
+                          <span className="tabular-nums font-semibold text-foreground">{r.diasFerias.length}</span>
                           <span className="ml-1.5 text-xs text-muted">dia{r.diasFerias.length === 1 ? '' : 's'} {listarDiasDoMes(r.diasFerias)}</span>
                         </>
                       ) : (
                         <span className="text-muted">—</span>
                       )}
                     </td>
-                    <td className={`px-4 py-3 text-right font-mono ${r.diasSemRegisto.length ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-muted'}`}>
+                    <td className={`px-4 py-3 text-right tabular-nums ${r.diasSemRegisto.length ? 'font-semibold text-atencao' : 'text-muted'}`}>
                       {r.diasSemRegisto.length || '—'}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">

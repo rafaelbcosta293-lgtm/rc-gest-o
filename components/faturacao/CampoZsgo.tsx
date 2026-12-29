@@ -29,7 +29,7 @@ export default function CampoZsgo({
       <input type="hidden" name="destino" value={destino} />
       <LinhaDefinicao
         rotulo={<label htmlFor={`zsgo-${chave}`}>{label}</label>}
-        detalhe={!valor ? <span className="font-semibold text-amber-700 dark:text-amber-300">{semValor}</span> : undefined}
+        detalhe={!valor ? <span className="font-semibold text-atencao">{semValor}</span> : undefined}
       >
         {opcoes ? (
           <select id={`zsgo-${chave}`} name="valor" defaultValue={valor} className={`${campoCompacto} w-56 max-sm:flex-1`}>

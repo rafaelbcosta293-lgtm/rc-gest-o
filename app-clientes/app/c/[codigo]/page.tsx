@@ -14,7 +14,7 @@ export default async function ConvitePage({ params }: { params: Promise<{ codigo
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col px-6 pt-[max(3rem,10vh)] pb-8">
-      <div className="flex justify-center">
+      <div className="halo-marca rc-surge flex justify-center">
         <Marca largura={168} />
       </div>
       {convite ? (
@@ -32,7 +32,6 @@ export default async function ConvitePage({ params }: { params: Promise<{ codigo
           <p className="mt-2 text-[0.95rem] leading-snug text-muted">Este link já não é válido. Peça um novo a quem o convidou.</p>
         </>
       )}
-      <p className="mt-auto pt-8 text-center text-xs text-faint">RC Private Fitness Studio</p>
     </main>
   )
 }

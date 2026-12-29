@@ -34,14 +34,14 @@ export default function ItemModeloForm({
         name="secao"
         defaultValue={item.secao}
         placeholder="Secção"
-        className="w-28 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-brand"
+        className="campo campo-denso w-28"
       />
       <input
         name="item"
         defaultValue={item.item}
-        className="min-w-[160px] flex-1 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-brand"
+        className="campo campo-denso min-w-[160px] flex-1"
       />
-      <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]">
+      <SubmitButton pendingText="…" className="botao botao-secundario botao-pequeno">
         Guardar
       </SubmitButton>
       <SubmitButton
@@ -49,7 +49,7 @@ export default function ItemModeloForm({
         data-remover=""
         pendingText="…"
         aria-label="Remover item"
-        className="text-lg text-zinc-400 hover:text-red-600"
+        className="botao-icone botao-icone-perigo text-lg"
       >
         ×
       </SubmitButton>

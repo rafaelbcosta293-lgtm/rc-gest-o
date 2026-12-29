@@ -81,13 +81,13 @@ function LinhaCliente({
   return (
     <Link
       href={href}
-      className={`ilha flex items-center gap-3 bg-surface px-3.5 py-2 hover:bg-brand/[.04] ${primeira ? '' : 'border-t border-border-subtle'}`}
+      className={`linha-lista flex items-center gap-3 bg-surface px-3.5 py-2 ${primeira ? '' : 'border-t border-border-subtle'}`}
     >
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-foreground">{nome}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted">
           {estadoLabel && (
-            <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+            <span className="etiqueta etiqueta-neutra">
               {estadoLabel}
             </span>
           )}
@@ -95,7 +95,7 @@ function LinhaCliente({
         </span>
       </span>
       {pct != null && (
-        <AnelProgresso size={30} strokeWidth={3} percent={pct} color={pct >= 100 ? '#18181B' : '#C4A04E'}>
+        <AnelProgresso size={30} strokeWidth={3} percent={pct} color={pct >= 100 ? 'var(--sucesso-cheio)' : 'var(--brand-strong)'}>
           <span className="text-[9px] font-semibold text-foreground">{pct}%</span>
         </AnelProgresso>
       )}
@@ -106,7 +106,7 @@ function LinhaCliente({
 // Cores dos cartões e títulos: vermelho só onde há mesmo alguma coisa a
 // tratar; o resto fica neutro, para a página não gritar toda ao mesmo tempo.
 const tituloSeccao = (alerta: boolean) =>
-  `text-xs font-semibold uppercase tracking-wider ${alerta ? 'text-red-600' : 'text-muted'}`
+  `text-xs font-semibold uppercase tracking-wider ${alerta ? 'text-erro' : 'text-muted'}`
 
 const ALTURA_LISTA = 'max-h-80 overflow-y-auto'
 
@@ -226,7 +226,7 @@ export default function ListaPresencas({
       <CampoPesquisa valor={filtro} aoMudar={setFiltro} placeholder="Procurar por nome…" className="mt-4" />
 
       {semResultados ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-4">
           {aPesquisar ? 'Nenhum cliente com esse nome.' : 'Ainda não há clientes neste estúdio.'}
         </div>
       ) : (
@@ -310,12 +310,12 @@ export default function ListaPresencas({
                       {l.feitos}{l.alvo != null ? `/${l.alvo}` : ''} treinos
                     </span>
                     {l.faltas > 0 && (
-                      <span className="rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
+                      <span className="etiqueta etiqueta-erro">
                         {l.faltas} {l.faltas === 1 ? 'falta' : 'faltas'}
                       </span>
                     )}
                     {l.avisadas > 0 && (
-                      <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                      <span className="etiqueta etiqueta-neutra">
                         {l.avisadas} {l.avisadas === 1 ? 'avisada' : 'avisadas'}
                       </span>
                     )}
@@ -346,11 +346,11 @@ export default function ListaPresencas({
                 primeira={i === 0}
                 pct={l.pct}
               >
-                <span className="rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
+                <span className="etiqueta etiqueta-erro">
                   {l.faltas} {l.faltas === 1 ? 'falta' : 'faltas'}
                 </span>
                 {l.avisadas > 0 && (
-                  <span className="rounded-full bg-zinc-200/70 px-1.5 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+                  <span className="etiqueta etiqueta-neutra">
                     {l.avisadas} {l.avisadas === 1 ? 'avisada' : 'avisadas'}
                   </span>
                 )}
@@ -392,7 +392,7 @@ export default function ListaPresencas({
                     ` · ${d.naoRemarcadas} não remarcada${d.naoRemarcadas === 1 ? '' : 's'}`}
                 </span>
                 {!d.pago && (
-                  <span className="rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-700 dark:bg-red-950 dark:text-red-300">
+                  <span className="etiqueta etiqueta-erro">
                     sem pagamento em dia
                   </span>
                 )}

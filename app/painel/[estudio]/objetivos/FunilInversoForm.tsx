@@ -26,7 +26,7 @@ export default function FunilInversoForm({
           min={1}
           value={desejados}
           onChange={(e) => setDesejados(Math.max(1, Number(e.target.value) || 1))}
-          className="w-20 rounded-lg border border-border-subtle bg-surface px-2 py-1 text-center text-sm outline-none focus:border-brand"
+          className="campo campo-denso w-20 text-center"
         />
         clientes novos este mês
       </label>
@@ -40,24 +40,24 @@ export default function FunilInversoForm({
       ) : (
         <div className={`mt-3 grid gap-3 text-center ${custoPorLead != null ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
           <div>
-            <p className="font-mono text-xl tabular-nums text-foreground">{resultado.leadsNecessarias}</p>
+            <p className="text-xl font-semibold tabular-nums text-foreground">{resultado.leadsNecessarias}</p>
             <p className="text-xs text-muted">leads</p>
           </div>
           <div>
-            <p className="font-mono text-xl tabular-nums text-foreground">
+            <p className="text-xl font-semibold tabular-nums text-foreground">
               {resultado.contactosNecessarios}
             </p>
             <p className="text-xs text-muted">contactos</p>
           </div>
           <div>
-            <p className="font-mono text-xl tabular-nums text-foreground">
+            <p className="text-xl font-semibold tabular-nums text-foreground">
               {resultado.experimentaisNecessarias}
             </p>
             <p className="text-xs text-muted">experimentais</p>
           </div>
           {custoPorLead != null && (
             <div>
-              <p className="font-mono text-xl tabular-nums text-foreground">
+              <p className="text-xl font-semibold tabular-nums text-foreground">
                 {Math.round(resultado.leadsNecessarias * custoPorLead).toLocaleString('pt-PT')} €
               </p>
               <p className="text-xs text-muted">em anúncios</p>

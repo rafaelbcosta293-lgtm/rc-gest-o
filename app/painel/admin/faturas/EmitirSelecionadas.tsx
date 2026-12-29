@@ -67,7 +67,7 @@ export default function EmitirSelecionadas({
       <span className="text-sm font-semibold">
         {n === 1 ? '1 selecionada' : `${n} selecionadas`}
         {demais && (
-          <span className="ml-2 text-xs font-normal text-red-700 dark:text-red-400">
+          <span className="ml-2 text-xs font-normal text-erro">
             Máximo {MAXIMO_EMITIR_SELECIONADAS} de cada vez
           </span>
         )}
@@ -77,13 +77,13 @@ export default function EmitirSelecionadas({
           name="motivo"
           placeholder="Motivo (se rejeitar)"
           aria-label="Motivo da rejeição"
-          className="w-44 rounded-full border border-border-subtle bg-surface px-3 py-1 text-xs outline-none focus:border-brand"
+          className="campo campo-denso w-44"
         />
         <button
           type="submit"
           name="rejeitar"
           formAction={rejeitarAction}
-          className="rounded-full border border-red-300 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
+          className="botao botao-perigo-suave botao-pequeno"
         >
           Rejeitar selecionadas
         </button>
@@ -100,7 +100,7 @@ export default function EmitirSelecionadas({
         <SubmitButton
           disabled={demais}
           pendingText="A emitir…"
-          className="rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-black disabled:opacity-50"
+          className="botao botao-primario"
         >
           Emitir selecionadas
         </SubmitButton>

@@ -1,5 +1,6 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios } from '@/lib/data/estudios'
@@ -43,18 +44,10 @@ export default async function CoordenacaoPendenciasPage({
   const estudios = await getEstudios(supabase)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link
-        href="/painel/coordenacao"
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Resumo
-      </Link>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina titulo="Pendências" voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }} />
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Pendências</h1>
-      
-
-      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-2">
         {estudios.map((estudio) => (
           <section key={estudio.id}>
             <div className="flex flex-wrap items-center gap-2 [&>*]:whitespace-nowrap">
@@ -62,7 +55,7 @@ export default async function CoordenacaoPendenciasPage({
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ background: corEstudio(estudio.slug).cor }}
               />
-              <h2 className="text-lg font-semibold text-foreground">{estudio.nome}</h2>
+              <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{estudio.nome}</h2>
             </div>
             <Suspense fallback={<EsqueletoEstudio />}>
               <PendenciasEstudio estudio={estudio} />
@@ -75,7 +68,7 @@ export default async function CoordenacaoPendenciasPage({
 }
 
 function EsqueletoEstudio() {
-  return <div className="mt-2 h-24 animate-pulse rounded-2xl border border-border-subtle bg-border-subtle" />
+  return <div className="esqueleto mt-3 h-24 rounded-2xl" />
 }
 
 async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 'slug'> }) {
@@ -154,73 +147,78 @@ async function PendenciasEstudio({ estudio }: { estudio: Pick<Estudio, 'id' | 's
   }
   const segurosARenovar = segurosPorPagar(clientesAtivos, agora, segurosPagosData ?? [], reativacoesData ?? [])
 
+  const total = leadsParadas.length + reavaliacoes.length + pagamentosAtrasados.length + clientesInativos.length + segurosARenovar.length
+  if (total === 0) {
+    return (
+      <p className="vazio">
+        <CheckCircle2 aria-hidden />
+        Nada pendente — tudo em dia.
+      </p>
+    )
+  }
+
   return (
-    // Uma lista só, branca, com fio fino entre linhas; o vermelho fica no valor.
-    <div className="mt-2 flex flex-col overflow-hidden rounded-2xl border border-border-subtle">
+    // Uma lista só, com fio fino entre linhas. A cor fica no valor, com
+    // ponto: mel por omissão, rubi só na dívida e acima de 21 dias.
+    <div className="cartao mt-3 flex flex-col overflow-hidden p-0 sm:p-0">
       {leadsParadas.map((l) => (
-        <Link
+        <Linha
           key={`lead-${l.id}`}
           href={`/painel/${slug}/leads/${l.id}`}
-          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
-        >
-          <span className="text-foreground">{l.nome} · lead parada</span>
-          <span className="shrink-0 text-xs font-medium text-red-700">
-            {l.dias_sem_contacto} dias sem contacto
-          </span>
-        </Link>
+          texto={`${l.nome} · lead parada`}
+          valor={`${l.dias_sem_contacto} dias sem contacto`}
+          grave={l.dias_sem_contacto > LIMIAR_DIAS}
+        />
       ))}
       {reavaliacoes.map((r) => (
-        <Link
+        <Linha
           key={`reav-${r.cliente_id}`}
           href={`/painel/${slug}/avaliacoes/${r.cliente_id}`}
-          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
-        >
-          <span className="text-foreground">{r.nome} · reavaliação</span>
-          <span className="shrink-0 text-xs font-medium text-red-700">
-            {r.ultima_avaliacao ? `última em ${fmt(r.ultima_avaliacao)}` : 'nunca avaliado'}
-          </span>
-        </Link>
+          texto={`${r.nome} · reavaliação`}
+          valor={r.ultima_avaliacao ? `última em ${fmt(r.ultima_avaliacao)}` : 'nunca avaliado'}
+        />
       ))}
       {pagamentosAtrasados.map((p) => (
-        <Link
+        <Linha
           key={`pag-${p.cliente_id}`}
           href={`/painel/${slug}/pagamentos/${p.cliente_id}`}
-          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
-        >
-          <span className="text-foreground">{p.nome} · pagamento</span>
-          <span className="shrink-0 text-xs font-medium text-red-700">
-            {p.valido_ate ? `venceu em ${fmt(p.valido_ate)}` : 'sem pagamentos'}
-          </span>
-        </Link>
+          texto={`${p.nome} · pagamento`}
+          valor={p.valido_ate ? `venceu em ${fmt(p.valido_ate)}` : 'sem pagamentos'}
+          grave
+        />
       ))}
       {clientesInativos.map((c) => (
-        <Link
+        <Linha
           key={`inativo-${c.cliente_id}`}
           href={`/painel/${slug}/clientes/${c.cliente_id}`}
-          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
-        >
-          <span className="text-foreground">{c.nome} · Cliente Inativo / Sem Agendamento</span>
-          <span className="shrink-0 text-xs font-medium text-red-700">{c.dias_sem_treino} dias sem treinar</span>
-        </Link>
+          texto={`${c.nome} · Cliente Inativo / Sem Agendamento`}
+          valor={`${c.dias_sem_treino} dias sem treinar`}
+          grave={c.dias_sem_treino > LIMIAR_DIAS}
+        />
       ))}
       {segurosARenovar.map((c) => (
-        <Link
+        <Linha
           key={`seguro-${c.id}`}
           href={`/painel/${slug}/pagamentos/${c.id}`}
-          className="ilha flex items-center justify-between gap-3 border-border-subtle bg-surface px-3.5 py-2.5 text-sm not-first:border-t"
-        >
-          <span className="text-foreground">{c.nome} · renovação de seguro</span>
-          <span className="shrink-0 text-xs font-medium text-red-700">
-            em dívida desde {fmt(c.dataRenovacao)}
-          </span>
-        </Link>
+          texto={`${c.nome} · renovação de seguro`}
+          valor={`em dívida desde ${fmt(c.dataRenovacao)}`}
+        />
       ))}
-      {leadsParadas.length +
-        reavaliacoes.length +
-        pagamentosAtrasados.length +
-        clientesInativos.length +
-        segurosARenovar.length ===
-        0 && <p className="text-sm text-muted">Nada pendente — tudo em dia.</p>}
     </div>
+  )
+}
+
+// Acima disto (dias sem contacto ou sem treinar), o valor passa a rubi.
+const LIMIAR_DIAS = 21
+
+function Linha({ href, texto, valor, grave = false }: { href: string; texto: string; valor: string; grave?: boolean }) {
+  return (
+    <Link href={href} className="linha-lista flex items-center justify-between gap-3 border-border-subtle px-3.5 py-2.5 text-sm not-first:border-t">
+      <span className="min-w-0 text-foreground">{texto}</span>
+      <span className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${grave ? 'text-erro' : 'text-atencao'}`}>
+        <span className={`h-1.5 w-1.5 rounded-full ${grave ? 'bg-erro-cheio' : 'bg-atencao-cheio'}`} aria-hidden />
+        {valor}
+      </span>
+    </Link>
   )
 }

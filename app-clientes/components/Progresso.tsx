@@ -1,6 +1,7 @@
-import { ArrowDownRight, ArrowUpRight, ClipboardList, Minus } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, CalendarClock, ChevronDown, ClipboardList, Minus } from 'lucide-react'
 import NumeroQueConta from '@/components/NumeroQueConta'
 import GraficoLinha from '@/components/GraficoLinha'
+import QuandoVisivel from '@/components/QuandoVisivel'
 import { Cartao, Seccao, Vazio } from '@/components/ui'
 import type { Avaliacao, Presenca } from '@/lib/dados'
 import { dataCurta, hojeLisboa, nomeMes } from '@/lib/datas'
@@ -15,9 +16,9 @@ const num = (v: number | null, casas = 1) => (v == null ? '—' : Number(v).toLo
 function Variacao({ valor, unidade, bom }: { valor: number | null; unidade: string; bom?: 'descer' | 'subir' }) {
   if (valor == null) return null
   const Icone = valor === 0 ? Minus : valor < 0 ? ArrowDownRight : ArrowUpRight
-  const cor = !bom || valor === 0 ? 'text-muted' : (bom === 'descer' ? valor < 0 : valor > 0) ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-300'
+  const cor = !bom || valor === 0 ? 'bg-soft text-muted' : (bom === 'descer' ? valor < 0 : valor > 0) ? 'bg-ok-fundo text-ok-texto' : 'bg-aviso-fundo text-aviso-texto'
   return (
-    <p className={`mt-1.5 inline-flex items-center gap-0.5 text-xs font-semibold ${cor}`}>
+    <p className={`mt-2 inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${cor}`}>
       <Icone className="h-3.5 w-3.5" />
       {valor === 0 ? 'igual' : `${valor > 0 ? '+' : '−'}${num(Math.abs(valor))}${unidade ? ` ${unidade}` : ''}`}
     </p>
@@ -90,60 +91,63 @@ export default async function Progresso() {
           </Vazio>
         ) : (
           <>
-            <Cartao className="p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <p className="font-semibold">Última avaliação</p>
-                <p className="text-sm text-muted">{dataCurta(ultima.data, hoje)}</p>
-              </div>
-              <dl className="rc-cascata mt-3 grid grid-cols-2 gap-2.5">
-                {principais.map((m) => (
-                  <div key={m.rotulo} className="rounded-xl bg-soft p-3.5">
-                    <dt className="text-xs font-medium text-muted">{m.rotulo}</dt>
-                    <dd className="mt-1 text-2xl leading-none font-bold tabular-nums">
-                      <NumeroQueConta valor={num(m.v)} />
-                      {m.v != null && m.u && <span className="ml-1 text-sm font-semibold text-muted">{m.u}</span>}
-                    </dd>
-                    {varias && <Variacao valor={m.d} unidade={m.u} bom={m.bom} />}
+            {/* Um só nível de caixas: os quatro números soltos, cada um no seu cartão. */}
+            <p className="-mt-1 mb-2 px-1 text-sm text-muted">Última avaliação · {dataCurta(ultima.data, hoje)}</p>
+            <dl className="grid grid-cols-2 gap-2.5">
+              {principais.map((m) => (
+                <Cartao key={m.rotulo} className="p-4">
+                  <dt className="text-[0.8rem] font-medium text-muted">{m.rotulo}</dt>
+                  <dd className="mt-1 text-[1.75rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                    <NumeroQueConta valor={num(m.v)} />
+                    {m.v != null && m.u && <span className="ml-1 text-[0.8rem] font-medium tracking-normal text-muted">{m.u}</span>}
+                  </dd>
+                  {varias && <Variacao valor={m.d} unidade={m.u} bom={m.bom} />}
+                </Cartao>
+              ))}
+            </dl>
+            {varias && <p className="mt-2 px-1 text-xs leading-snug text-faint">Variação desde a primeira avaliação, em {dataCurta(primeira.data, hoje)}.</p>}
+            {(outros.length > 0 || ultima.proxima_reavaliacao) && (
+              <Cartao className="mt-3 divide-y divide-border/60 px-4 text-sm">
+                {outros.map((o) => (
+                  <div key={o.rotulo} className="flex items-center justify-between py-3">
+                    <span className="text-muted">{o.rotulo}</span>
+                    <span className="font-semibold tabular-nums">
+                      {num(o.v)}
+                      {o.u ? ` ${o.u}` : ''}
+                    </span>
                   </div>
                 ))}
-              </dl>
-              {varias && <p className="mt-3 text-xs leading-snug text-muted">Variação desde a primeira avaliação, em {dataCurta(primeira.data, hoje)}.</p>}
-              {outros.length > 0 && (
-                <dl className="mt-3 divide-y divide-border border-t border-border">
-                  {outros.map((o) => (
-                    <div key={o.rotulo} className="flex items-center justify-between py-2.5 text-sm last:pb-0">
-                      <dt className="text-muted">{o.rotulo}</dt>
-                      <dd className="font-semibold tabular-nums">
-                        {num(o.v)}
-                        {o.u ? ` ${o.u}` : ''}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </Cartao>
-
-            {ultima.proxima_reavaliacao && (
-              <p className="mt-3 rounded-xl bg-brand/20 px-4 py-3 text-sm leading-snug text-brand-ink">
-                Próxima reavaliação prevista para <span className="font-semibold">{dataCurta(ultima.proxima_reavaliacao, hoje)}</span>.
-              </p>
+                {ultima.proxima_reavaliacao && (
+                  <p className="flex items-center gap-2 py-3 text-brand-ink">
+                    <CalendarClock className="h-4 w-4 shrink-0" />
+                    <span>
+                      Próxima reavaliação prevista para <span className="font-semibold">{dataCurta(ultima.proxima_reavaliacao, hoje)}</span>.
+                    </span>
+                  </p>
+                )}
+              </Cartao>
             )}
 
             {graficos.length > 0 && (
-              <Cartao className="mt-3 p-4">
-                <p className="font-semibold">Evolução</p>
-                <div className="mt-3 grid gap-2.5">
+              <div className="mt-5">
+                <p className="mb-2 px-1 text-[0.8rem] font-semibold tracking-[0.1em] text-label uppercase">Evolução</p>
+                <div className="grid gap-2.5">
                   {graficos.map((g) => (
                     <GraficoLinha key={g.campo} titulo={g.titulo} pontos={g.pontos} unidade={g.unidade} hoje={hoje} />
                   ))}
                 </div>
-              </Cartao>
+              </div>
             )}
 
             {varias && (
-              <Cartao className="mt-3 overflow-hidden">
+              // Recolhido por omissão, para encurtar o ecrã.
+              <details className="group cartao mt-3 overflow-hidden rounded-[18px]">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold [&::-webkit-details-marker]:hidden">
+                  Histórico
+                  <ChevronDown className="h-5 w-5 text-faint transition-transform duration-200 group-open:rotate-180" />
+                </summary>
                 <table className="w-full text-sm">
-                  <caption className="px-4 pt-3.5 pb-1 text-left font-semibold">Histórico</caption>
+                  <caption className="sr-only">Histórico das avaliações</caption>
                   <thead>
                     <tr className="text-xs text-muted">
                       <th scope="col" className="py-2 pr-2 pl-4 text-left font-medium">
@@ -160,7 +164,7 @@ export default async function Progresso() {
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border border-t border-border tabular-nums">
+                  <tbody className="divide-y divide-border/60 border-t border-border/60 tabular-nums">
                     {avaliacoes.map((a) => (
                       <tr key={a.id}>
                         <td className="py-2.5 pr-2 pl-4 whitespace-nowrap">{dataCurta(a.data, hoje)}</td>
@@ -171,7 +175,7 @@ export default async function Progresso() {
                     ))}
                   </tbody>
                 </table>
-              </Cartao>
+              </details>
             )}
           </>
         )}
@@ -183,22 +187,19 @@ export default async function Progresso() {
             As suas presenças aparecem aqui.
           </Vazio>
         ) : (
+          // Um só cartão, sem caixas lá dentro. As barras crescem quando entram no ecrã.
           <Cartao className="p-4">
-            <div className="rounded-xl bg-soft p-3.5">
+            <QuandoVisivel>
               <div className="flex items-baseline justify-between gap-3">
-                <p className="text-xs font-medium text-muted">Este mês</p>
-                {objetivo != null && <p className="text-xs font-medium text-muted">Objetivo: {objetivo}</p>}
+                <p className="text-[0.8rem] font-medium text-muted">Este mês</p>
+                {objetivo != null && <p className="text-[0.8rem] font-medium text-muted tabular-nums">Objetivo: {objetivo}</p>}
               </div>
-              <p className="mt-1 text-2xl leading-none font-bold tabular-nums">
-                <NumeroQueConta valor={feitas} /> <span className="text-sm font-semibold text-muted">{feitas === 1 ? 'presença' : 'presenças'}</span>
+              <p className="mt-1 text-[1.75rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                <NumeroQueConta valor={feitas} /> <span className="text-[0.8rem] font-medium tracking-normal text-muted">{feitas === 1 ? 'presença' : 'presenças'}</span>
               </p>
               {objetivo != null && (
                 <>
-                  <div
-                    className="mt-3 h-2 overflow-hidden rounded-full bg-white dark:bg-zinc-700"
-                    role="img"
-                    aria-label={`${feitas} de ${objetivo} presenças do objetivo deste mês`}
-                  >
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-track" role="img" aria-label={`${feitas} de ${objetivo} presenças do objetivo deste mês`}>
                     <div className="rc-cresce-x h-full rounded-full bg-brand-strong" style={{ width: `${Math.min(100, (feitas / objetivo) * 100)}%` }} />
                   </div>
                   <p className="mt-2 text-xs leading-snug text-muted">
@@ -206,24 +207,27 @@ export default async function Progresso() {
                   </p>
                 </>
               )}
-            </div>
-            <p className="mt-4 text-sm text-muted">Presenças nos últimos {plural(meses.length, 'mês', 'meses')}</p>
-            <ul className="mt-3 space-y-3">
-              {meses.map((m, i) => (
-                <li key={m.mes}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="font-medium first-letter:uppercase">{nomeMes(m.mes)}</span>
-                    <span className="tabular-nums">
-                      <span className="font-bold">{m.presentes}</span>
-                      {m.faltas > 0 && <span className="text-muted"> · {plural(m.faltas, 'falta', 'faltas')}</span>}
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-soft">
-                    <div className="rc-cresce-x h-full rounded-full bg-ink" style={{ width: `${(m.presentes / maximo) * 100}%`, ['--i' as string]: i }} />
-                  </div>
-                </li>
-              ))}
-            </ul>
+              <p className="mt-5 border-t border-border/60 pt-4 text-sm text-muted">{meses.length === 1 ? 'Presenças no último mês' : `Presenças nos últimos ${plural(meses.length, 'mês', 'meses')}`}</p>
+              <ul className="mt-3 space-y-3">
+                {meses.map((m, i) => (
+                  <li key={m.mes}>
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="font-medium first-letter:uppercase">{nomeMes(m.mes)}</span>
+                      <span className="tabular-nums">
+                        <span className="font-semibold">{m.presentes}</span>
+                        {m.faltas > 0 && <span className="text-muted"> · {plural(m.faltas, 'falta', 'faltas')}</span>}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-track">
+                      <div
+                        className={`rc-cresce-x h-full rounded-full ${m.mes === mesAtual ? 'bg-brand-strong' : 'bg-nogueira/45'}`}
+                        style={{ width: `${(m.presentes / maximo) * 100}%`, ['--i' as string]: i }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </QuandoVisivel>
           </Cartao>
         )}
       </Seccao>

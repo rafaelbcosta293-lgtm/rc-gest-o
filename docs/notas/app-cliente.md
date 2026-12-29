@@ -217,3 +217,34 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
 - Plano: o erro do "Concluir treino" aparece na folha; a nota escrita
   guarda-se logo se a app for para segundo plano; espaço em baixo para o
   botão do descanso não tapar "Concluir treino".
+
+## Aspeto: Areia do Deserto e Gala Nogueira (28 de dezembro de 2026)
+
+Decisão do Rafael: tema claro "Areia do Deserto", tema escuro "Gala
+Nogueira"; a app segue o modo do telemóvel (`prefers-color-scheme`).
+
+- Cores só em `app-clientes/app/globals.css` (tokens). Estados com cor
+  própria e texto ≥ 4,5:1: `ok`, `aviso`, `erro`, `info`, `espera` (cada um
+  com `-texto` e `-fundo`). Serviços só na paleta: Treino Personalizado
+  ouro, Acompanhado nogueira, Pilates terracota, Nutrição salva, Aulas
+  Virtuais petróleo (`corDoServico` em `components/ui.tsx`). Nada de
+  zinc/emerald/amber/violeta nos componentes.
+- "Mais contraste" (`prefers-contrast: more`): cartões sólidos com linha,
+  sem fundo ambiente nem halo.
+- Classes únicas: `.cartao`, `.segmentado`/`.segmentado-opcao` (o único
+  seletor segmentado), `.campo`/`.rotulo-campo`, `.avatar`, `.acao-rapida`,
+  `.botao-compacto` (36 px à vista, 44 px de toque). Um estilo de botão por
+  função (`.botao-*`).
+- Dourado (`botao-marca`) no máximo num botão principal por ecrã. No Hoje
+  a prioridade é: registar presença > reservar > abrir plano. Reservar
+  numa linha de aula é `botao-principal` (nogueira).
+- Letra mínima 11 px; zonas de toque mínimas 44 px.
+- Aulas e marcações em linhas compactas agrupadas por dia (o dia não se
+  repete em cada linha); Progresso com um só nível de caixas.
+- Cada separador tem esqueleto próprio (`components/Esqueletos.tsx`); no
+  Eu, o Progresso carrega à parte (`Suspense`).
+- Cascata de entrada só na primeira página da visita (`html[data-entrou]`).
+  Animação ao reservar e ao confirmar (`components/AoConfirmar.tsx`).
+  O "puxar para atualizar" desce a página com o dedo.
+- A barra de baixo é uma cápsula flutuante: contraria a decisão antiga
+  "sem comprimido". Fica até o Rafael decidir com imagens.

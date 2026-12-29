@@ -37,9 +37,9 @@ type Pedido = {
 }
 
 const CORES_ESTADO: Record<Pedido['estado'], string> = {
-  Pendente: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
-  Aprovado: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
-  Recusado: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
+  Pendente: 'etiqueta etiqueta-atencao',
+  Aprovado: 'etiqueta etiqueta-sucesso',
+  Recusado: 'etiqueta etiqueta-erro',
 }
 const ROTULO_ESTADO: Record<Pedido['estado'], string> = {
   Pendente: 'Aguarda aprovação',
@@ -141,10 +141,10 @@ export default async function FeriasPage({
   const linkAno = (a: number) => `/painel/${slug}/ferias?ano=${a}`
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Mapa de Férias</h1>
+          <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Mapa de Férias</h1>
           <p className="mt-1 text-sm text-muted">{instrutor ? 'Escolhe os dias no calendário e envia o pedido.' : ehGestao ? 'Pedidos de férias da equipa, regras e mapa oficial.' : `Férias aprovadas da equipa de ${estudio.nome}.`}</p>
         </div>
         <Barra rotulo="Ano">
@@ -153,10 +153,10 @@ export default async function FeriasPage({
       </div>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>
+        <p role="alert" className="mt-4 aviso aviso-erro">{error}</p>
       )}
       {ok === 'pedido' && (
-        <p className="mt-4 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+        <p role="status" className="mt-4 aviso aviso-sucesso">
           Pedido enviado. Os dias ficam a aguardar aprovação da administração.
         </p>
       )}
@@ -164,16 +164,16 @@ export default async function FeriasPage({
       {instrutor && config && (
         <section className="mt-6">
           <div className="flex flex-wrap gap-3 text-sm">
-            <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            <span className="etiqueta etiqueta-sucesso text-[12px]">
               {diasAprovados} de {DIAS_FERIAS_ANO} dias úteis aprovados
             </span>
-            <span className="rounded-full bg-zinc-900/[.06] px-3 py-1 font-semibold text-foreground">
+            <span className="etiqueta etiqueta-neutra text-[12px]">
               {diasAprovados + diasPendentes > DIAS_FERIAS_ANO
                 ? `${diasAprovados + diasPendentes - DIAS_FERIAS_ANO} acima dos ${DIAS_FERIAS_ANO}`
                 : `Faltam marcar ${DIAS_FERIAS_ANO - diasAprovados - diasPendentes}`}
             </span>
             {diasPendentes > 0 && (
-              <span className="rounded-full bg-amber-100 px-3 py-1 font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              <span className="etiqueta etiqueta-atencao text-[12px]">
                 {diasPendentes} a aguardar aprovação
               </span>
             )}
@@ -201,7 +201,7 @@ export default async function FeriasPage({
                     <span className="text-muted">
                       {p.dias.length} {p.dias.length === 1 ? 'dia' : 'dias'} · {p.dias_uteis} úteis
                     </span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${CORES_ESTADO[p.estado]}`}>
+                    <span className={CORES_ESTADO[p.estado]}>
                       {ROTULO_ESTADO[p.estado]}
                     </span>
                     {p.estado === 'Recusado' && p.motivo_recusa && (
@@ -257,7 +257,7 @@ export default async function FeriasPage({
                     {pessoa.meses.map((n, i) => (
                       <td key={MESES[i]} className="px-1 py-2 text-center tabular-nums">
                         {n > 0 && (
-                          <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                          <span className="rounded bg-sucesso-fundo px-1.5 py-0.5 text-xs font-semibold text-sucesso">
                             {n}
                           </span>
                         )}
@@ -284,7 +284,7 @@ export default async function FeriasPage({
             <h2 className="text-lg font-semibold text-foreground">
               Pedidos por aprovar{' '}
               {pendentes.length > 0 && (
-                <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                <span className="etiqueta etiqueta-atencao ml-1 tabular-nums">
                   {pendentes.length}
                 </span>
               )}
@@ -310,7 +310,7 @@ export default async function FeriasPage({
                         .reduce((s, x) => s + x.dias_uteis, 0)
                       const comEste = jaAprovados + p.dias_uteis
                       return (
-                        <p className={`mt-1 text-xs ${comEste > DIAS_FERIAS_ANO ? 'font-semibold text-red-600' : 'text-muted'}`}>
+                        <p className={`mt-1 text-xs ${comEste > DIAS_FERIAS_ANO ? 'font-semibold text-erro' : 'text-muted'}`}>
                           Com este pedido fica com {comEste} de {DIAS_FERIAS_ANO} dias úteis em {ano}
                           {comEste > DIAS_FERIAS_ANO ? ` (${comEste - DIAS_FERIAS_ANO} a mais)` : ''}.
                         </p>
@@ -325,13 +325,13 @@ export default async function FeriasPage({
                         <input type="hidden" name="decisao" value="Aprovado" />
                         <SubmitButton
                           pendingText="A aprovar…"
-                          className="rounded-full bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700"
+                          className="botao botao-pequeno bg-green-700 text-white hover:bg-green-800"
                         >
                           Aprovar
                         </SubmitButton>
                       </form>
-                      <details className="group">
-                        <summary className="cursor-pointer list-none rounded-full border border-red-300 px-4 py-1.5 text-sm font-semibold text-red-600 hover:bg-red-50 dark:hover:bg-red-950">
+                      <details className="abre-suave group">
+                        <summary className="botao botao-perigo-suave botao-pequeno cursor-pointer list-none [&::-webkit-details-marker]:hidden">
                           Recusar…
                         </summary>
                         <form action={reverPedidoFerias} className="mt-2 flex flex-wrap items-center gap-2">
@@ -343,11 +343,12 @@ export default async function FeriasPage({
                             name="motivo"
                             required
                             placeholder="Motivo da recusa (o instrutor vai ver)"
-                            className="w-72 max-w-full rounded-lg border border-border-subtle bg-background px-3 py-1.5 text-sm"
+                            aria-label="Motivo da recusa"
+                            className="campo campo-denso w-72 max-w-full"
                           />
                           <SubmitButton
                             pendingText="A recusar…"
-                            className="rounded-full bg-red-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-700"
+                            className="botao botao-perigo botao-pequeno"
                           >
                             Confirmar recusa
                           </SubmitButton>
@@ -389,12 +390,12 @@ export default async function FeriasPage({
                         {MESES.map((m, i) => (
                           <td key={m} className="px-1 py-2 text-center tabular-nums">
                             {linha && linha.aprovados[i] > 0 && (
-                              <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                              <span className="rounded bg-sucesso-fundo px-1.5 py-0.5 text-xs font-semibold text-sucesso">
                                 {linha.aprovados[i]}
                               </span>
                             )}
                             {linha && linha.pendentes[i] > 0 && (
-                              <span className="ml-0.5 rounded border border-dashed border-amber-500 px-1 py-0.5 text-xs text-amber-700 dark:text-amber-300">
+                              <span className="ml-0.5 rounded border border-dashed border-atencao-borda px-1 py-0.5 text-xs text-atencao">
                                 {linha.pendentes[i]}
                               </span>
                             )}
@@ -422,7 +423,7 @@ export default async function FeriasPage({
                       <span className="font-medium tabular-nums text-foreground">
                         {dataCurta(b.inicio)} – {dataCurta(b.fim)}
                       </span>
-                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                      <span className="etiqueta etiqueta-neutra">
                         {b.estudio_id === null ? 'Todos' : nomeEstudio.get(b.estudio_id) ?? '—'}
                       </span>
                       <span className="text-muted">{b.motivo}</span>
@@ -431,10 +432,10 @@ export default async function FeriasPage({
                         <input type="hidden" name="ano" value={ano} />
                         <input type="hidden" name="bloqueio_id" value={b.id} />
                         <SubmitButton
-                          pendingText="…"
+                          pendingText="A apagar…"
                           aria-label="Apagar período"
                           title="Apagar período"
-                          className="rounded-full p-1.5 text-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                          className="botao-icone botao-icone-perigo"
                         >
                           <Trash2 className="h-4 w-4" />
                         </SubmitButton>
@@ -469,7 +470,7 @@ export default async function FeriasPage({
                   Motivo
                   <input name="motivo" required placeholder="Ex.: Período de pico" className="mt-1 block w-full rounded-lg border border-border-subtle bg-background px-2 py-1.5 text-sm text-foreground" />
                 </label>
-                <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-black">
+                <SubmitButton pendingText="A guardar…" className="botao botao-primario">
                   Adicionar
                 </SubmitButton>
               </form>
@@ -478,7 +479,7 @@ export default async function FeriasPage({
           </section>
 
           {decididos.length > 0 && (
-            <details className="mt-8">
+            <details className="abre-suave mt-8">
               <summary className="cursor-pointer text-sm font-semibold text-foreground">Histórico de decisões ({decididos.length})</summary>
               <ul className="mt-2 divide-y divide-border-subtle rounded-2xl border border-border-subtle bg-surface shadow-card">
                 {decididos.map((p) => (
@@ -486,7 +487,7 @@ export default async function FeriasPage({
                     <span className="font-medium text-foreground">{p.perfil?.nome?.trim() ?? '—'}</span>
                     <span className="text-foreground">{intervaloDias(p.dias)}</span>
                     <span className="text-muted">{p.dias_uteis} úteis</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${CORES_ESTADO[p.estado]}`}>{ROTULO_ESTADO[p.estado]}</span>
+                    <span className={CORES_ESTADO[p.estado]}>{ROTULO_ESTADO[p.estado]}</span>
                     {p.motivo_recusa && <span className="text-xs text-muted">{p.motivo_recusa}</span>}
                     {p.revisto_em && <span className="ml-auto text-xs text-muted">{dataCurta(p.revisto_em.slice(0, 10))}</span>}
                   </li>

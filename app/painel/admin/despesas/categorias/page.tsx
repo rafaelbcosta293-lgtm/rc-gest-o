@@ -47,7 +47,7 @@ export default async function CategoriasPage({
       <TituloSeccao cor="teal">Nova categoria</TituloSeccao>
       <form action={criarCategoria} className="mt-2 flex flex-wrap items-center gap-2">
         <input type="hidden" name="voltar" value={ROTA} />
-        <input name="nome" required placeholder="Nome da categoria" className={`${inputCls} min-w-64 flex-1`} />
+        <input name="nome" required placeholder="Nome da categoria" className={`${inputCls} min-w-0 flex-1 sm:min-w-64`} />
         <SubmitButton pendingText="…" className={botaoCls}>
           Adicionar categoria
         </SubmitButton>
@@ -56,7 +56,7 @@ export default async function CategoriasPage({
       <TituloSeccao cor="roxo">Categorias</TituloSeccao>
       <div className="mt-2 flex flex-col gap-3">
         {categorias.map((c) => (
-          <details key={c.id} className={`rounded-xl border border-border-subtle bg-surface ${c.ativo ? '' : 'opacity-60'}`}>
+          <details key={c.id} className={`abre-suave rounded-xl border border-border-subtle bg-surface ${c.ativo ? '' : 'opacity-60'}`}>
             <summary className="flex cursor-pointer items-center gap-3 px-4 py-3">
               <span className="text-sm font-bold text-foreground">{c.nome}</span>
               <span className="text-xs text-muted">
@@ -69,7 +69,7 @@ export default async function CategoriasPage({
                 <form action={renomearCategoria} className="flex flex-1 items-center gap-2">
                   <input type="hidden" name="voltar" value={ROTA} />
                   <input type="hidden" name="id" value={c.id} />
-                  <input name="nome" required defaultValue={c.nome} className={`${inputCls} min-w-48 flex-1`} />
+                  <input name="nome" required defaultValue={c.nome} className={`${inputCls} min-w-0 flex-1 sm:min-w-48`} />
                   <SubmitButton pendingText="…" className={botaoSecCls}>
                     Mudar nome
                   </SubmitButton>
@@ -90,7 +90,7 @@ export default async function CategoriasPage({
                     <form action={renomearSubcategoria} className="flex flex-1 items-center gap-2">
                       <input type="hidden" name="voltar" value={ROTA} />
                       <input type="hidden" name="id" value={s.id} />
-                      <input name="nome" required defaultValue={s.nome} className={`${inputCls} min-w-48 flex-1 py-1.5`} />
+                      <input name="nome" required defaultValue={s.nome} className={`${inputCls} campo-denso min-w-0 flex-1 sm:min-w-48`} />
                       <SubmitButton pendingText="…" className={botaoSecCls}>
                         Guardar
                       </SubmitButton>
@@ -111,7 +111,7 @@ export default async function CategoriasPage({
               <form action={criarSubcategoria} className="flex flex-wrap items-center gap-2">
                 <input type="hidden" name="voltar" value={ROTA} />
                 <input type="hidden" name="categoria_id" value={c.id} />
-                <input name="nome" required placeholder={`Nova subcategoria em ${c.nome}`} className={`${inputCls} min-w-48 flex-1 py-1.5`} />
+                <input name="nome" required placeholder={`Nova subcategoria em ${c.nome}`} className={`${inputCls} campo-denso min-w-0 flex-1 sm:min-w-48`} />
                 <SubmitButton pendingText="…" className={botaoCls}>
                   Adicionar
                 </SubmitButton>

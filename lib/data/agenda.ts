@@ -10,26 +10,20 @@ export const TIPOS_EVENTO_AGENDA: TipoEventoAgenda[] = [
   'Outro',
 ]
 
-// A Agenda mantém uma cor por tipo de evento (é a exceção à paleta
-// reduzida da app): estes pares são os de sempre, escritos aqui para não
-// dependerem da PALETA, que agora só tem cinzento, dourado e vermelho.
-const CORES_TIPO_EVENTO = {
-  teal: { bg: '#DFF5F3', tx: '#0D7D7C' },
-  azul: { bg: '#E2EEFC', tx: '#1D5FA8' },
-  roxo: { bg: '#EBE6F8', tx: '#5B3FA0' },
-  neutro: { bg: '#EEF1F5', tx: '#5B6472' },
-} as const
-
-const COR_TIPO_EVENTO: Record<TipoEventoAgenda, keyof typeof CORES_TIPO_EVENTO> = {
-  Treino: 'teal',
-  'Sessão experimental': 'teal',
-  Avaliação: 'azul',
-  Reunião: 'roxo',
-  Outro: 'neutro',
+// Uma cor por tipo de evento, a mesma dos blocos da grelha
+// (AgendaInterativa, COR_BLOCO): Treino nogueira, Sessão experimental
+// terracota, Avaliação petróleo, Reunião salva, Outro dourado. Cores
+// cheias, que se leem nos dois temas (Areia e Gala).
+const CORES_TIPO_EVENTO: Record<TipoEventoAgenda, { bg: string; tx: string }> = {
+  Treino: { bg: 'color-mix(in srgb, #7A5136 16%, var(--surface))', tx: '#7A5136' },
+  'Sessão experimental': { bg: 'color-mix(in srgb, #A6421C 16%, var(--surface))', tx: '#A6421C' },
+  Avaliação: { bg: 'color-mix(in srgb, #2F6DAE 16%, var(--surface))', tx: '#2F6DAE' },
+  Reunião: { bg: 'color-mix(in srgb, #2E6B3F 16%, var(--surface))', tx: '#2E6B3F' },
+  Outro: { bg: 'color-mix(in srgb, #C4962A 20%, var(--surface))', tx: '#C4962A' },
 }
 
 export function corTipoEvento(tipo: TipoEventoAgenda) {
-  return CORES_TIPO_EVENTO[COR_TIPO_EVENTO[tipo]]
+  return CORES_TIPO_EVENTO[tipo] ?? CORES_TIPO_EVENTO.Outro
 }
 
 // "SE - Nome" (ou "Visita - Nome", quando a pessoa vem só conhecer as

@@ -37,12 +37,12 @@ export default async function NumeroClienteSmsPage({
       <Link href="/painel/admin/lembretes-sms" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Lembretes SMS
       </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">SMS com o nº de cliente</h1>
+      <h1 className="mt-3 text-[26px] font-semibold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">SMS com o nº de cliente</h1>
       <p className="mt-1 text-sm text-muted">Mensagem única para o check-in no tablet. Cada cliente só a recebe uma vez.</p>
 
-      {sp.error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{sp.error}</p>}
+      {sp.error && <p role="alert" className="aviso aviso-erro mt-4">{sp.error}</p>}
       {sp.estudio && (
-        <div className={`mt-4 rounded-lg px-3 py-2 text-sm ${sp.offline ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-900'}`}>
+        <div className={`aviso mt-4 ${sp.offline ? 'aviso-atencao' : 'aviso-sucesso'}`}>
           {estudios.find((e) => e.slug === sp.estudio)?.nome}: {sp.enviados} enviado(s).
           {sp.falhas ? ` Números recusados: ${sp.falhas}.` : ''}
           {sp.offline ? ` O telemóvel-gateway não respondeu (${sp.offline}) — ficaram ${sp.porEnviar} por enviar; tente de novo daqui a pouco.` : ''}
@@ -71,8 +71,8 @@ export default async function NumeroClienteSmsPage({
                 </p>
               </div>
             )}
-            <details className="mt-3 text-sm">
-              <summary className="cursor-pointer font-semibold text-[#7a5f14] dark:text-brand">Ver a lista ({lista.length})</summary>
+            <details className="abre-suave mt-3 text-sm">
+              <summary className="cursor-pointer font-semibold text-nogueira">Ver a lista ({lista.length})</summary>
               <ul className="mt-2 grid gap-x-4 gap-y-0.5 text-xs text-muted sm:grid-cols-2">
                 {lista.map((d) => (
                   <li key={d.id}>
@@ -90,7 +90,7 @@ export default async function NumeroClienteSmsPage({
                 className="mt-4"
               >
                 <input type="hidden" name="estudio_slug" value={estudio.slug} />
-                <button type="submit" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-black hover:opacity-90">
+                <button type="submit" className="botao botao-primario">
                   Enviar {pendentes.length} SMS ({estudio.nome})
                 </button>
               </ConfirmarAcao>

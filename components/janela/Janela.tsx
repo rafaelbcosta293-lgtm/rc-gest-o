@@ -133,7 +133,7 @@ export function ProvedorJanela<D>({
                 <X className="h-4 w-4" />
               </button>
             </div>
-            {erro && <p className="mt-2 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
+            {erro && <p role="alert" className="aviso aviso-erro mt-2">{erro}</p>}
             {aCarregar && !dados && <p className="mt-4 text-sm text-muted">A carregar…</p>}
             {dados && (
               <fieldset disabled={aGuardar} className={`min-w-0 ${aGuardar ? 'opacity-60' : ''}`}>
@@ -270,7 +270,7 @@ export function JanelaServidor({
             <X className="h-4 w-4" />
           </button>
         </div>
-        {erro && <p className="mt-2 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
+        {erro && <p role="alert" className="aviso aviso-erro mt-2">{erro}</p>}
         <fieldset disabled={aGuardar} className={`min-w-0 ${aGuardar ? 'opacity-60' : ''}`}>
           {children}
         </fieldset>

@@ -231,9 +231,8 @@ export default function CalendarioAnual({
 
       {mensagem && (
         <p
-          className={`mt-3 rounded-md px-3 py-2 text-sm ${
-            mensagem.tipo === 'ok' ? 'bg-foreground/[.06] text-foreground' : 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300'
-          }`}
+          role={mensagem.tipo === 'ok' ? undefined : 'alert'}
+          className={`aviso mt-3 ${mensagem.tipo === 'ok' ? 'aviso-sucesso' : 'aviso-erro'}`}
         >
           {mensagem.texto}
         </p>
@@ -283,7 +282,7 @@ export default function CalendarioAnual({
                         : deFerias && aprovados > 0
                           ? 'bg-slate-500/25 text-foreground'
                           : d.eventos.length > 0
-                            ? 'bg-[#8e7cc3]/30 text-foreground'
+                            ? 'bg-serie-6/30 text-foreground'
                           : d.fimDeSemana
                             ? 'bg-foreground/[.06] text-muted'
                             : 'text-foreground/80 hover:bg-foreground/[.04]'
@@ -302,7 +301,7 @@ export default function CalendarioAnual({
                           } ${ferias.length > 0 && aprovados === 0 ? 'outline-1 -outline-offset-4 outline-dashed outline-slate-500' : ''}`}
                         >
                           {d.eventos.length > 0 && (
-                            <span className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-[#8e7cc3] ring-1 ring-surface" />
+                            <span className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full bg-serie-6 ring-1 ring-surface" />
                           )}
                           <span
                             className={`text-[11px] font-semibold tabular-nums ${
@@ -333,10 +332,10 @@ export default function CalendarioAnual({
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground/[.08]" /> Fim de semana</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-brand/40" /> Feriado</span>
         <span className="inline-flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-foreground" /> Estúdio fechado</span>
-        <span className="inline-flex items-center gap-1.5"><span className="relative h-3 w-3 rounded-sm bg-[#8e7cc3]/25"><span className="absolute top-0 right-0 h-1.5 w-1.5 rounded-full bg-[#8e7cc3]" /></span> Evento do estúdio</span>
-        <span className="inline-flex items-center gap-1.5"><span className="rounded-sm bg-slate-500/25 px-1 text-[9px] font-bold text-foreground">RC</span> De férias (iniciais)</span>
-        <span className="inline-flex items-center gap-1.5"><span className="rounded-full bg-foreground/80 px-1 text-[9px] font-bold text-background">2</span> Várias pessoas</span>
-        <span className="inline-flex items-center gap-1.5"><span className="rounded-sm border border-dashed border-slate-500 px-1 text-[9px] font-bold">RC</span> Por aprovar</span>
+        <span className="inline-flex items-center gap-1.5"><span className="relative h-3 w-3 rounded-sm bg-serie-6/25"><span className="absolute top-0 right-0 h-1.5 w-1.5 rounded-full bg-serie-6" /></span> Evento do estúdio</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-sm bg-slate-500/25 px-1 text-[10px] font-bold text-foreground">RC</span> De férias (iniciais)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-full bg-foreground/80 px-1 text-[10px] font-bold text-background">2</span> Várias pessoas</span>
+        <span className="inline-flex items-center gap-1.5"><span className="rounded-sm border border-dashed border-slate-500 px-1 text-[10px] font-bold">RC</span> Por aprovar</span>
         <span>Toca nos dias para os escolher; com Shift escolhes um intervalo.</span>
       </div>
 
@@ -352,9 +351,9 @@ export default function CalendarioAnual({
                     setEscolhidos([d.data])
                     ultimo.current = d.data
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#8e7cc3]/15 px-2.5 py-1 text-xs text-foreground hover:bg-[#8e7cc3]/25"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-serie-6/15 px-2.5 py-1 text-xs text-foreground hover:bg-serie-6/25"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#8e7cc3]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-serie-6" />
                   <span className="font-semibold tabular-nums">{diaCurto(d.data)}</span> {t}
                 </button>
               </li>
@@ -386,8 +385,9 @@ export default function CalendarioAnual({
                 type="button"
                 onClick={marcarEvento}
                 disabled={aGravar}
-                className="rounded-full bg-[#8e7cc3] px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+                className="botao botao-secundario"
               >
+                <span className="h-2 w-2 rounded-full bg-serie-6" aria-hidden />
                 Marcar evento
               </button>
               {algumEvento && (
@@ -395,7 +395,7 @@ export default function CalendarioAnual({
                   type="button"
                   onClick={apagarEvento}
                   disabled={aGravar}
-                  className="rounded-full border border-border-strong px-4 py-1.5 text-sm font-semibold text-foreground disabled:opacity-50"
+                  className="botao botao-secundario"
                 >
                   Apagar evento
                 </button>
@@ -405,7 +405,7 @@ export default function CalendarioAnual({
                   type="button"
                   onClick={fechar}
                   disabled={aGravar}
-                  className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-50"
+                  className="botao botao-primario"
                 >
                   {aGravar ? 'A gravar…' : 'Fechar o estúdio'}
                 </button>
@@ -415,7 +415,7 @@ export default function CalendarioAnual({
                   type="button"
                   onClick={reabrir}
                   disabled={aGravar}
-                  className="rounded-full border border-border-strong px-4 py-1.5 text-sm font-semibold text-foreground disabled:opacity-50"
+                  className="botao botao-secundario"
                 >
                   Reabrir
                 </button>

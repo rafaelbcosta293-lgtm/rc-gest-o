@@ -27,11 +27,11 @@ export default function ConfigAniversarioForm({
         name="valor"
         defaultValue={valorInicial}
         rows={3}
-        className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+        className="campo"
       />
       <SubmitButton
         pendingText="…"
-        className="self-start rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+        className="botao botao-secundario botao-pequeno self-start"
       >
         Guardar
       </SubmitButton>

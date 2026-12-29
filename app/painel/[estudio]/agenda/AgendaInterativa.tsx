@@ -32,6 +32,7 @@ import {
 import type { EventoAgenda, TipoEventoAgenda as TipoEvento } from '@/lib/supabase/database.types'
 import { useEdicaoAulas } from '../aulas/useEdicaoAulas'
 import { confirmar } from '@/components/confirmar'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 import { EVENTO_NOVO } from './BotaoNovoEvento'
 
 // Carregado só quando se abre mesmo o modal (criar/editar) — nunca faz
@@ -237,17 +238,16 @@ export const ZOOM_INICIAL = 3
 // Blocos ao estilo do Calendário do iPhone/iPad: cor sólida por tipo,
 // texto branco, cantos arredondados e SEM contorno — o que separa dois
 // blocos vizinhos é o fio branco da grelha que fica entre eles.
-// A Agenda é a exceção à paleta reduzida da app (pedido do dono): aqui a
-// cor distingue o tipo de evento, por isso as cores vão escritas em
-// hexadecimal — não passam pelas famílias de cor redefinidas no tema.
+// A cor distingue o tipo de evento. Cores cheias da paleta Areia/Gala
+// (28 dez 2026), iguais nos dois temas, todas com letra branca a ≥ 4,5:1
+// (menos o dourado de "Outro", com letra escura): Treino em nogueira,
+// Sessão experimental em terracota (já não é igual ao Treino), Avaliação
+// em petróleo e Reunião em salva.
 const COR_BLOCO: Record<string, string> = {
-  // Grafite neutro (era um castanho-acinzentado, que deixava a grelha
-  // baça). Todas um pouco mais claras a pedido do dono (21 dez 2026),
-  // sem perder a leitura da letra branca.
-  Treino: '#6E6E75',
-  'Sessão experimental': '#6E6E75',
-  Avaliação: '#3F7FC2',
-  Reunião: '#1F7A52',
+  Treino: '#7A5136',
+  'Sessão experimental': '#A6421C',
+  Avaliação: '#2F6DAE',
+  Reunião: '#2E6B3F',
   Outro: '#C4962A',
 }
 // Cor da letra sobre a cor cheia: branca, menos no dourado de "Outro",
@@ -255,10 +255,10 @@ const COR_BLOCO: Record<string, string> = {
 const COR_LETRA_BLOCO: Record<string, string> = { Outro: '#1A1405' }
 // Desmarcados: quase da cor do fundo, texto e contorno cinza-claro —
 // estão lá para consulta, sem competir com os treinos que aconteceram.
-const COR_BLOCO_CANCELADO = '#F5F3F0'
-const COR_TEXTO_CANCELADO = '#8A8279'
-const COR_CONTORNO_CANCELADO = '#E0DBD4'
-const COR_ABA_CANCELADO = '#D8B9B5'
+const COR_BLOCO_CANCELADO = 'color-mix(in srgb, var(--foreground) 4%, var(--surface))'
+const COR_TEXTO_CANCELADO = 'var(--fraco)'
+const COR_CONTORNO_CANCELADO = 'var(--border-subtle)'
+const COR_ABA_CANCELADO = 'var(--erro-borda)'
 // Largura (px) da aba que cada desmarcado deixa à vista, à direita, por
 // trás dos eventos ativos.
 const ABA_CANCELADO = 12
@@ -292,14 +292,6 @@ function PerguntaSerie({
   onEscolher: (escopo: EscopoEditar) => void
   onCancelar: () => void
 }) {
-  useEffect(() => {
-    function tecla(e: KeyboardEvent) {
-      if (e.key === 'Escape') onCancelar()
-    }
-    document.addEventListener('keydown', tecla)
-    return () => document.removeEventListener('keydown', tecla)
-  }, [onCancelar])
-
   const mudaDia = pedido.tipo === 'mover' && evento && pedido.data !== evento.data
   const descricao =
     pedido.tipo === 'mover'
@@ -307,17 +299,12 @@ function PerguntaSerie({
         ? `De ${diaLongo(evento.data)} ${diaMes(evento.data)} às ${evento.hora_inicio.slice(0, 5)} para ${diaLongo(pedido.data)} ${diaMes(pedido.data)} às ${pedido.horaInicio.slice(0, 5)}.`
         : `Passa a começar às ${pedido.horaInicio.slice(0, 5)}.`
       : `Passa a ser das ${pedido.horaInicio.slice(0, 5)}, com ${pedido.duracaoMin} min.`
-  const botao = 'w-full rounded-xl border border-border-subtle px-4 py-2.5 text-left text-sm hover:border-brand hover:bg-brand/[.08]'
+  const botao = 'w-full rounded-xl border border-border-subtle px-4 py-2.5 text-left text-sm transition-colors hover:border-brand hover:bg-brand/[.08] active:bg-brand/[.14]'
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onCancelar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Treino repetido"
-        className="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface p-5 shadow-pop"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 className="text-base font-bold text-foreground">Este treino repete-se</h2>
+    // Folha de escolha (no telemóvel sobe do fundo); a Esc, o fundo e o
+    // "Cancelar" fecham com a saída da MolduraJanela.
+    <MolduraJanela titulo="Treino repetido" largura="max-w-sm" aoFechar={onCancelar}>
+        <h2 className="text-base font-semibold text-foreground">Este treino repete-se</h2>
         <p className="mt-1 text-sm text-muted">{descricao} A que treinos aplicar?</p>
         <div className="mt-4 flex flex-col gap-2">
           <button type="button" autoFocus onClick={() => onEscolher('um')} className={botao}>
@@ -333,11 +320,10 @@ function PerguntaSerie({
         <p className="mt-3 text-xs text-muted">
           {mudaDia ? 'Os outros treinos mudam o mesmo número de dias. ' : ''}Os que já aconteceram ou foram desmarcados ficam como estão.
         </p>
-        <button type="button" onClick={onCancelar} className="mt-3 w-full text-center text-xs font-semibold text-muted underline hover:text-foreground">
+        <button type="button" data-fechar className="botao botao-fantasma botao-pequeno mt-3 w-full">
           Cancelar (não mudar nada)
         </button>
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }
 
@@ -641,7 +627,7 @@ export default function AgendaInterativa({
       {(erro || edicaoAulas.erro) && !modal.aberto && (
         <div
           role="alert"
-          className="mt-1.5 flex items-start justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="aviso aviso-erro mt-1.5 justify-between"
         >
           <span>{erro || edicaoAulas.erro}</span>
           <button
@@ -1440,7 +1426,7 @@ export function GrelhaInterativa({
                 key={d}
                 title={fechado ? `Estúdio fechado — ${fechado}` : fmt(d)}
                 className={`flex flex-col items-center rounded-t-lg px-1 pt-1 pb-1 ${
-                  fechado ? 'bg-[#fef3c6] text-[#7b3306] dark:bg-[#461901] dark:text-[#fee685]' : 'text-foreground'
+                  fechado ? 'bg-atencao-fundo text-atencao' : 'text-foreground'
                 }`}
               >
                 <span className={`text-[10px] leading-none font-semibold tracking-[0.08em] uppercase ${fechado || eHoje ? '' : 'text-muted'}`}>
@@ -1620,7 +1606,7 @@ function ColunaDia({
           aria-hidden
         >
           <div
-            className="absolute inset-x-1 rounded bg-[#fef3c6]/90 px-1.5 py-1 text-center text-[11px] font-semibold text-[#7b3306] dark:bg-[#461901]/90 dark:text-[#fee685]"
+            className="absolute inset-x-1 rounded bg-atencao-fundo px-1.5 py-1 text-center text-[11px] font-semibold text-atencao backdrop-blur-sm"
             style={{ top: HORA_INICIAL_VISIVEL * 60 * pxPorMinuto + 12 }}
           >
             Fechado — {fechado}
@@ -1657,10 +1643,10 @@ function ColunaDia({
         }${a.instrutorNome ? ` · ${a.instrutorNome}` : ''}`
         const cores =
           a.servicoChave === 'pilates'
-            ? // Pilates (rosa-lilás) e Treino Acompanhado (azul claro), em
-              // hexadecimal para manterem a cor (ver COR_BLOCO).
-              'border-[#f0abfc] border-l-[#d946ef] bg-[#fdf4ff] text-[#4a044e] hover:bg-[#fae8ff]'
-            : 'border-[#7dd3fc] border-l-[#0ea5e9] bg-[#f0f9ff] text-[#082f49] hover:bg-[#e0f2fe]'
+            ? // Pilates em terracota (no Gala, nogueira clara) e Treino
+              // Acompanhado em nogueira, como na Direção 2 (tokens do tema).
+              'border-realce-borda border-l-realce bg-realce-fundo text-foreground hover:bg-[color-mix(in_srgb,var(--realce)_20%,var(--surface))]'
+            : 'border-nogueira/25 border-l-nogueira bg-nogueira-fundo text-foreground hover:bg-[color-mix(in_srgb,var(--nogueira)_18%,var(--surface))]'
         const estilo = {
           top: minutosDoDia(a.hora_inicio) * pxPorMinuto,
           height: Math.max(a.duracao_min * pxPorMinuto, ALTURA_MIN_BLOCO) - 2,
@@ -1672,7 +1658,7 @@ function ColunaDia({
           <span className="block h-full overflow-hidden px-1.5 py-0.5">
             <span className="flex items-center justify-between gap-1">
               <span className="truncate font-semibold">{a.servicoNome}</span>
-              <span className={`shrink-0 rounded-full px-1 font-bold ${cheia ? 'bg-red-200 text-red-800' : 'bg-white/70 dark:bg-black/30'}`}>
+              <span className={`shrink-0 rounded-full px-1 font-bold ${cheia ? 'bg-atencao-fundo text-atencao' : 'bg-white/70 dark:bg-black/30'}`}>
                 {a.cancelada ? '—' : `${a.inscritos}/${a.lotacao}`}
               </span>
             </span>
@@ -1841,12 +1827,12 @@ function ColunaDia({
               cancelado
                 ? ''
                 : passado
-                  ? `bg-[color-mix(in_srgb,var(--cor-bloco)_24%,white)] text-[color-mix(in_srgb,var(--cor-bloco)_50%,black)] shadow-[inset_3px_0_0_var(--cor-bloco)] ${
+                  ? `bg-[color-mix(in_srgb,var(--cor-bloco)_24%,var(--surface))] text-[color-mix(in_srgb,var(--cor-bloco)_50%,var(--foreground))] shadow-[inset_3px_0_0_var(--cor-bloco)] ${
                       somenteLeitura ? '' : 'hover:bg-(--cor-bloco) hover:text-(--cor-letra)'
                     }`
                   : 'bg-(--cor-bloco) text-(--cor-letra)'
             } ${emSelecionado ? 'ring-2 ring-brand ring-offset-1' : ''} ${
-              cancelado ? 'hover:!z-30 hover:!text-zinc-700 hover:shadow-lg' : ''
+              cancelado ? 'hover:!z-30 hover:!text-foreground hover:shadow-lg' : ''
             }`}
             style={{
               // iPad: manter o dedo não abre o menu/lupa do sistema.
@@ -1878,7 +1864,7 @@ function ColunaDia({
                 ? { border: `1px solid ${COR_CONTORNO_CANCELADO}`, borderRight: `3px solid ${COR_ABA_CANCELADO}` }
                 : {}),
               // Cliente já fez check-in no tablet: barra verde à esquerda.
-              ...(!cancelado && chegadas.length ? { boxShadow: 'inset 4px 0 0 #16a34a' } : {}),
+              ...(!cancelado && chegadas.length ? { boxShadow: 'inset 4px 0 0 var(--sucesso-cheio)' } : {}),
             }}
           >
             {/* Conteúdo num wrapper à parte, só este com overflow-hidden
@@ -1940,27 +1926,27 @@ function ColunaDia({
                   )}
                   {avisos && (
                     <span title={avisos} aria-label={avisos} className="rounded-full bg-white p-[2px]">
-                      <TriangleAlert className="h-3 w-3 text-red-600" strokeWidth={2.5} />
+                      <TriangleAlert className="h-3 w-3 text-atencao" strokeWidth={2.5} />
                     </span>
                   )}
                   {nota && (
                     <span title={`Nota: ${nota}`} aria-label={`Nota: ${nota}`} className="rounded-full bg-white p-[2px]">
-                      <StickyNote className="h-3 w-3 text-[#2563eb]" strokeWidth={2.5} />
+                      <StickyNote className="h-3 w-3 text-info" strokeWidth={2.5} />
                     </span>
                   )}
                   {sinalPlano && (
                     <span title={sinalPlano} aria-label={sinalPlano} data-sinal="plano">
-                      <span className="block h-[9px] w-[9px] rounded-full border-2 border-red-600 bg-white @[96px]:hidden" />
+                      <span className="block h-[9px] w-[9px] rounded-full border-2 border-atencao-cheio bg-white @[96px]:hidden" />
                       <span className="hidden rounded-full bg-white p-[2px] @[96px]:block">
-                        <ClipboardX className="h-3 w-3 text-red-600" strokeWidth={2.5} />
+                        <ClipboardX className="h-3 w-3 text-atencao" strokeWidth={2.5} />
                       </span>
                     </span>
                   )}
                   {sinalInstrutor && (
                     <span title={sinalInstrutor} aria-label={sinalInstrutor} data-sinal="instrutor">
-                      <span className="block h-[9px] w-[9px] rounded-full bg-red-600 ring-1 ring-white @[96px]:hidden" />
+                      <span className="block h-[9px] w-[9px] rounded-full bg-atencao-cheio ring-1 ring-white @[96px]:hidden" />
                       <span className="hidden rounded-full bg-white p-[2px] @[96px]:block">
-                        <UserX className="h-3 w-3 text-red-600" strokeWidth={2.5} />
+                        <UserX className="h-3 w-3 text-atencao" strokeWidth={2.5} />
                       </span>
                     </span>
                   )}

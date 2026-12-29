@@ -23,11 +23,11 @@ export default function TemplateForm({
         placeholder={placeholder}
         defaultValue={valorInicial}
         rows={4}
-        className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+        className="campo min-h-24 [field-sizing:content]"
       />
       <SubmitButton
         pendingText="…"
-        className="self-start rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+        className="botao botao-primario botao-pequeno self-start"
       >
         Guardar modelo
       </SubmitButton>

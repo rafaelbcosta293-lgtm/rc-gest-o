@@ -81,26 +81,26 @@ export default async function ChecklistPage({
   const fechoCaixaFeitoHoje = fechoCaixaHoje != null
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         Abertura / Fecho
       </h1>
       <p className="mt-1 text-sm text-muted">{estudio.nome}</p>
       <Ajuda className="mt-1">Checklist diária do estúdio. {TEXTO_CHECKLIST.Abertura.nota.split('.')[0]}.</Ajuda>
 
       {registado && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p role="status" className="aviso aviso-sucesso mt-4">
           {registado} registad{registado === 'Abertura' ? 'a' : 'o'}. Obrigado!
         </p>
       )}
       {ok !== undefined && (
-        <p className="mt-4 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p role="status" className="aviso aviso-sucesso mt-4">
           {ok === '0' ? 'A checklist já tinha todos os itens do formulário.' : `Checklist atualizada: ${ok} itens acrescentados.`}
         </p>
       )}
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-4">
           {error}
         </p>
       )}
@@ -111,7 +111,7 @@ export default async function ChecklistPage({
           return (
             <div
               key={tipo}
-              className="rounded-2xl border border-border-subtle bg-surface shadow-card p-5"
+              className="rounded-2xl border border-border-subtle bg-surface shadow-card p-4"
             >
               <h2 className="font-semibold text-foreground">{tipo}</h2>
               {registo ? (
@@ -120,9 +120,9 @@ export default async function ChecklistPage({
                     {registo.concluidos} de {registo.total} feitos · {registo.hora.slice(0, 5)}
                     {registo.pt?.nome ? ` · ${registo.pt.nome.trim()}` : ''}
                   </p>
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-foreground/[.06]">
                     <div
-                      className="h-full rounded-full bg-teal-600"
+                      className={`rc-cresce-x h-full rounded-full ${registo.total && registo.concluidos >= registo.total ? 'bg-sucesso-cheio' : 'bg-brand'}`}
                       style={{
                         width: `${registo.total ? Math.round((registo.concluidos / registo.total) * 100) : 0}%`,
                       }}
@@ -130,7 +130,7 @@ export default async function ChecklistPage({
                   </div>
                   <Link
                     href={`/painel/${slug}/checklist/${registo.id}`}
-                    className="mt-3 inline-block rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+                    className="botao botao-principal mt-3"
                   >
                     {registo.concluidos >= registo.total ? 'Ver checklist' : 'Continuar'}
                   </Link>
@@ -160,7 +160,7 @@ export default async function ChecklistPage({
                   </label>
                   <SubmitButton
                     pendingText="A iniciar…"
-                    className="rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+                    className="botao botao-secundario"
                   >
                     Iniciar {tipo.toLowerCase()}
                   </SubmitButton>
@@ -178,8 +178,8 @@ export default async function ChecklistPage({
                     href={`/painel/${slug}/fecho-caixa`}
                     className={
                       fechoCaixaFeitoHoje
-                        ? 'shrink-0 rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]'
-                        : 'shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-black shadow-pop hover:bg-brand-strong'
+                        ? 'botao botao-secundario shrink-0'
+                        : 'botao botao-principal shrink-0'
                     }
                   >
                     {fechoCaixaFeitoHoje ? 'Ver' : 'Registar'}
@@ -196,7 +196,7 @@ export default async function ChecklistPage({
         Histórico recente
       </h2>
       {historico.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Ainda não há checklists de dias anteriores.
         </div>
       )}
@@ -219,9 +219,9 @@ export default async function ChecklistPage({
       </div>
 
       {ehGestao && (
-        <details className="mt-10 rounded-xl border border-border-subtle">
-          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-800" />
+        <details className="abre-suave mt-8 rounded-xl border border-border-subtle">
+          <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-muted">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-nogueira" />
             Editar checklist
           </summary>
           <div className="flex flex-col gap-6 border-t border-border-subtle p-4">
@@ -238,7 +238,7 @@ export default async function ChecklistPage({
                   <form action={aplicarChecklistPadrao}>
                     <input type="hidden" name="estudio_slug" value={slug} />
                     <input type="hidden" name="modo" value="acrescentar" />
-                    <SubmitButton pendingText="A acrescentar…" className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong">
+                    <SubmitButton pendingText="A acrescentar…" className="botao botao-principal botao-pequeno">
                       Acrescentar os {emFalta} itens em falta
                     </SubmitButton>
                   </form>
@@ -249,7 +249,7 @@ export default async function ChecklistPage({
                 >
                   <input type="hidden" name="estudio_slug" value={slug} />
                   <input type="hidden" name="modo" value="substituir" />
-                  <button type="submit" className="rounded-full border border-border-strong bg-surface px-4 py-1.5 text-xs font-semibold hover:bg-foreground/[.08]">
+                  <button type="submit" className="botao botao-secundario botao-pequeno">
                     Usar só a checklist do formulário
                   </button>
                 </ConfirmarAcao>
@@ -284,17 +284,17 @@ export default async function ChecklistPage({
                       name="secao"
                       placeholder="Secção"
                       defaultValue="Geral"
-                      className="w-28 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-brand"
+                      className="campo campo-denso w-28"
                     />
                     <input
                       name="item"
                       required
                       placeholder="Novo item…"
-                      className="min-w-[160px] flex-1 rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-xs outline-none focus:border-brand"
+                      className="campo campo-denso min-w-[160px] flex-1"
                     />
                     <SubmitButton
                       pendingText="…"
-                      className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
+                      className="botao botao-principal botao-pequeno"
                     >
                       + Item
                     </SubmitButton>

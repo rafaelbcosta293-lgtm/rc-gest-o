@@ -99,11 +99,11 @@ const chave = (i: Item) => `${i.tarefa.id}-${i.prevista ? 'p' : i.decorre ? 'd' 
 // se é para hoje; as previstas ficam a tracejado e as feitas apagadas.
 function estiloItem({ tarefa: t, prevista, decorre, atrasada }: Item, data: string, hoje: string): string {
   if (prevista) return 'border border-dashed border-border-strong text-muted'
-  if (atrasada) return 'bg-red-500/15 text-red-800 dark:text-red-200'
+  if (atrasada) return 'bg-erro-fundo text-erro'
   if (decorre) return 'bg-foreground/[.04] text-muted'
   if (t.estado === 'feito') return 'bg-foreground/[.05] text-muted line-through'
-  if (data < hoje) return 'bg-red-500/15 text-red-800 dark:text-red-200'
-  if (data === hoje) return 'bg-brand/25 text-[#54421b] dark:text-[#f6ecd0]'
+  if (data < hoje) return 'bg-erro-fundo text-erro'
+  if (data === hoje) return 'bg-accent-soft text-accent'
   return 'bg-foreground/[.07] text-foreground'
 }
 
@@ -139,7 +139,7 @@ function CartaoDaSemana({ item, data, ctx }: { item: Item; data: string; ctx: Co
       )}
       {item.prevista && <Repeat className="mt-0.5 h-3 w-3 shrink-0" />}
       <span className="min-w-0 flex-1">
-        {t.hora && <span className="mr-1 font-mono text-[10px] opacity-80">{horaCurta(t.hora)}</span>}
+        {t.hora && <span className="mr-1 text-[10px] tabular-nums opacity-80">{horaCurta(t.hora)}</span>}
         {item.prevista ? (
           <span className="font-medium">{t.titulo}</span>
         ) : (
@@ -226,7 +226,7 @@ export default function CalendarioTarefas({
           return (
             <div className="mt-4 flex flex-col gap-4">
               {itens.length === 0 && (
-                <p className="rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">Nada marcado para este dia.</p>
+                <p className="vazio">Nada marcado para este dia.</p>
               )}
               {reais.length > 0 && (
                 <ul className="divide-y divide-border-subtle/60 rounded-xl border border-border-subtle bg-surface">

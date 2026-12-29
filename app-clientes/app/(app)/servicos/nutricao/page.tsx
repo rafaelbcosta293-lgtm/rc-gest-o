@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { CalendarClock, ChevronLeft } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import IlustracaoServico from '@/components/IlustracaoServico'
 import MarcarNutricao from '@/components/MarcarNutricao'
 import { TEMAS } from '@/components/OutrosServicos'
-import { Cartao, Seccao } from '@/components/ui'
+import QuandoVisivel from '@/components/QuandoVisivel'
+import { Cartao, Seccao, Voltar } from '@/components/ui'
 import { consultasMarcadas, contaAtual, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
 import { diaPorExtenso, hojeLisboa, instanteAtual } from '@/lib/datas'
 import { ondeConsulta, precoTexto } from '@/lib/nutricao'
@@ -29,11 +30,10 @@ export default async function NutricaoPage() {
 
   return (
     <div>
-      <Link href="/descobrir" className="-ml-1 inline-flex h-11 items-center gap-0.5 pt-1 text-sm font-semibold text-muted active:text-foreground">
-        <ChevronLeft className="h-4 w-4" /> Descobrir
-      </Link>
+      <Voltar href="/descobrir">Descobrir</Voltar>
 
-      <section className="relative isolate mt-1 overflow-hidden rounded-3xl text-white shadow-[0_14px_30px_-14px_rgba(23,23,26,0.55)]" style={{ background: tema.fundo }}>
+      <QuandoVisivel repetir>
+      <section className="relative isolate mt-1 overflow-hidden rounded-3xl text-white shadow-[inset_0_1px_0_rgba(255,230,200,0.18),0_14px_30px_-14px_rgba(40,24,12,0.6)]" style={{ background: tema.fundo }}>
         <div className="relative h-36">
           <IlustracaoServico servico="Nutrição" className="absolute inset-0 h-full w-full" />
         </div>
@@ -41,18 +41,19 @@ export default async function NutricaoPage() {
           <h1 className="text-[1.7rem] leading-tight font-bold tracking-tight">Nutrição</h1>
           <p className="mt-1 text-[0.95rem] leading-snug text-white/90">Consultas com a Dra. Beatriz Ferreira, no estúdio ou online.</p>
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
-            {preco && <span className="text-[1.6rem] leading-none font-bold tabular-nums">{preco}</span>}
+            {preco && <span className="text-[1.6rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">{preco}</span>}
             <span className="text-sm text-white/85">{preco ? 'por consulta · ' : ''}paga no estúdio ou por MB Way</span>
           </div>
         </div>
       </section>
+      </QuandoVisivel>
 
       {consultas.length > 0 && (
         <Seccao titulo="As suas consultas">
-          <Cartao className="divide-y divide-border">
+          <Cartao className="divide-y divide-border/60 overflow-hidden">
             {consultas.map((c) => (
-              <Link key={c.id} href="/marcacoes" className="flex items-center gap-3 px-4 py-3.5 active:bg-soft">
-                <CalendarClock className="h-5 w-5 shrink-0 text-muted" />
+              <Link key={c.id} href="/marcacoes" className="flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 active:bg-soft active:duration-0">
+                <CalendarClock className="h-5 w-5 shrink-0 text-salva" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold first-letter:uppercase">
                     {diaPorExtenso(c.data, hoje)} às <span className="tabular-nums">{c.hora_inicio}</span>
@@ -69,13 +70,13 @@ export default async function NutricaoPage() {
 
       <Seccao titulo="Marcar uma consulta">
         {marcarEmCurso ? (
-          <p className="rounded-xl bg-soft px-4 py-3.5 text-[0.95rem] text-label">A confirmar a sua marcação com o estúdio…</p>
+          <p className="px-1 text-[0.95rem] text-label">A confirmar a sua marcação com o estúdio…</p>
         ) : consultas.length >= MAX_MARCADAS ? (
-          <p className="rounded-xl bg-soft px-4 py-3.5 text-[0.95rem] leading-snug text-label">
+          <p className="px-1 text-[0.95rem] leading-snug text-label">
             Já tem {MAX_MARCADAS} consultas marcadas. Para marcar outra, fale com o estúdio.
           </p>
         ) : info.dias.length === 0 ? (
-          <p className="rounded-xl bg-soft px-4 py-3.5 text-[0.95rem] leading-snug text-label">
+          <p className="px-1 text-[0.95rem] leading-snug text-label">
             Ainda não há horários para marcar. Peça informações e a equipa contacta-o.
           </p>
         ) : (

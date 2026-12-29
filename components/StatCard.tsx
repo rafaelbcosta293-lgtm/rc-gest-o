@@ -50,19 +50,19 @@ export default function StatCard({
   const subiu = tendencia ? tendencia.valor > 0 : null
   const bom = subiu === null ? null : (subiu && !tendenciaInvertida) || (!subiu && tendenciaInvertida)
   const corTendencia = destaque
-    ? 'text-zinc-900'
+    ? 'text-[color:var(--ouro-texto)]'
     : bom === null
       ? 'text-muted'
       : bom
-        ? 'text-accent'
-        : 'text-red-600 dark:text-red-400'
-  const tom = destaque ? 'text-zinc-900/70' : 'text-muted'
+        ? 'text-sucesso'
+        : 'text-erro'
+  const tom = destaque ? 'text-[color:var(--ouro-texto)]/70' : 'text-muted'
   const SetaTendencia = subiu ? ArrowUpRight : ArrowDownRight
 
   const conteudo = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <span className={`flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${tom}`}>
+        <span className={`flex min-w-0 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${tom}`}>
           {aoVivo && <span className="live-dot" aria-hidden />}
           {Icone && <Icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />}
           <span className="min-w-0">{label}</span>
@@ -76,7 +76,7 @@ export default function StatCard({
       </div>
 
       <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-        <span className={`text-[28px] leading-none font-light tracking-tight tabular-nums sm:text-[32px] ${destaque ? 'text-zinc-900' : 'text-foreground'}`}>
+        <span className={`text-[26px] leading-none font-medium tracking-[-0.025em] tabular-nums sm:text-[30px] ${destaque ? 'text-[color:var(--ouro-texto)]' : 'text-foreground'}`}>
           <NumeroQueConta valor={valor} />
         </span>
         {sufixo && <span className={`min-w-0 text-sm font-medium ${tom}`}>{sufixo}</span>}
@@ -93,9 +93,9 @@ export default function StatCard({
   )
 
   const fundo = destaque
-    ? 'rounded-2xl p-4 text-zinc-900 shadow-card sm:p-5'
-    : 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
-  const dourado = destaque ? { background: 'linear-gradient(135deg, #ecd9a3 0%, var(--brand) 55%, #c9a858 100%)' } : undefined
+    ? 'ilha-clara rounded-2xl p-3.5 text-[color:var(--ouro-texto)] shadow-card sm:p-4'
+    : 'rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4'
+  const dourado = destaque ? { background: 'var(--ouro-cartao)' } : undefined
 
   if (href) {
     return (
@@ -106,7 +106,7 @@ export default function StatCard({
         style={dourado}
       >
         {conteudo}
-        <ChevronRight className={`absolute right-3 bottom-3 h-4 w-4 transition-transform group-hover:translate-x-0.5 ${destaque ? 'text-zinc-900/60' : 'text-muted group-hover:text-foreground'}`} />
+        <ChevronRight className={`absolute right-3 bottom-3 h-4 w-4 transition-transform group-hover:translate-x-0.5 ${destaque ? 'text-[color:var(--ouro-texto)]/60' : 'text-muted group-hover:text-foreground'}`} />
       </Link>
     )
   }

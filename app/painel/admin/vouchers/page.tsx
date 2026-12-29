@@ -18,7 +18,7 @@ import Ajuda from '@/components/Ajuda'
 import { FiltrosDaLista } from '@/components/filtros/FiltrosEscolha'
 import { opcoesDe } from '@/components/filtros/opcoes'
 
-const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
+const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4'
 
 export const metadata = { title: 'Vouchers' }
 
@@ -57,10 +57,10 @@ const FILTROS = [
 type Filtro = (typeof FILTROS)[number][0]
 
 const COR_ESTADO: Record<EstadoVoucher, string> = {
-  por_usar: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
-  expirado: 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200',
-  usado: 'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-200',
-  anulado: 'bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+  por_usar: 'pilula-info',
+  expirado: 'pilula-atencao',
+  usado: 'pilula-sucesso',
+  anulado: 'pilula-neutra',
 }
 
 // Vouchers de oferta: o que se vendeu no ano, o que já foi usado (e por
@@ -130,7 +130,7 @@ export default async function AdminVouchersPage({
   const taxaUso = resumo.vendidos > 0 ? Math.round((resumo.usadosDoPeriodo / resumo.vendidos) * 100) : null
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina titulo="Pagamentos" separadores={<SeparadoresAdmin grupo="pagamentos" ativo="vouchers" estudio={sp.estudio} />} dados={estudios.map((e) => e.nome).join(' + ')}>
         <Barra rotulo="Filtros">
           <BarraOpcoes opcoes={FILTROS.map(([f, nome]) => ({ href: qs({ estado: f === 'todos' ? undefined : f }), rotulo: nome, ativo: filtro === f }))} />
@@ -173,7 +173,7 @@ export default async function AdminVouchersPage({
         Vouchers ({daLista.length})
       </h2>
       {daLista.length === 0 ? (
-        <div className="mt-2 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-2">
           {filtro === 'todos'
             ? `Sem vouchers vendidos em ${ano}. Vendem-se no estúdio, em Pagamentos → Vouchers de oferta.`
             : 'Nenhum voucher neste filtro.'}
@@ -194,7 +194,7 @@ export default async function AdminVouchersPage({
         <div data-lista="vouchers" className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle shadow-card">
           <table className="w-full min-w-[900px] text-sm">
             <thead>
-              <tr className="border-b border-border-subtle bg-border-subtle/40 text-left text-xs font-semibold uppercase tracking-wider text-muted">
+              <tr className="border-b border-border-subtle bg-surface text-left text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
                 <th className="px-4 py-2.5">Código</th>
                 <th className="px-4 py-2.5">Vale</th>
                 <th className="px-4 py-2.5">Comprou</th>
@@ -216,7 +216,7 @@ export default async function AdminVouchersPage({
                     data-f-metodo={v.metodo || 'Sem valor'}
                     data-f-estado={NOME_ESTADO[v.estado] ?? v.estado}
                     data-f-estudio={est?.nome ?? '—'}
-                    className={`border-t border-border-subtle bg-surface first:border-t-0 ${v.estado === 'anulado' ? 'opacity-60' : ''}`}>
+                    className={`linha-lista border-t border-border-subtle bg-surface first:border-t-0 hover:bg-foreground/[.03] ${v.estado === 'anulado' ? 'opacity-60' : ''}`}>
                     <td className="px-4 py-3 font-mono font-semibold text-foreground">
                       {v.codigo}
                       {estudios.length > 1 && est && (
@@ -243,7 +243,7 @@ export default async function AdminVouchersPage({
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${COR_ESTADO[v.estado]}`}>{ROTULO_ESTADO_VOUCHER[v.estado]}</span>
+                      <span className={`pilula ${COR_ESTADO[v.estado]}`}>{ROTULO_ESTADO_VOUCHER[v.estado]}</span>
                       <span className="mt-1 block text-xs text-muted">
                         {v.estado === 'usado' && v.usado_em && (
                           <>
@@ -261,7 +261,7 @@ export default async function AdminVouchersPage({
                         {(v.estado === 'por_usar' || v.estado === 'expirado') && v.usar_ate && `usar até ${fmt(v.usar_ate)}`}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold text-foreground">{eur(Number(v.valor))}</td>
+                    <td className="px-4 py-3 text-right tabular-nums font-semibold text-foreground">{eur(Number(v.valor))}</td>
                   </tr>
                 )
               })}

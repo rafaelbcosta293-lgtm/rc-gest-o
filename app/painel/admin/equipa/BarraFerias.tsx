@@ -6,7 +6,7 @@ export default function BarraFerias({ aprovados, pendentes }: { aprovados: numbe
   const total = Math.max(DIAS_FERIAS_ANO, aprovados + pendentes)
   const pc = (v: number) => `${(v / total) * 100}%`
   return (
-    <div className="flex h-2 overflow-hidden rounded-full bg-zinc-900/[.06]" aria-hidden>
+    <div className="flex h-2 overflow-hidden rounded-full bg-[color:var(--calha)]" aria-hidden>
       <div className="rc-cresce-x h-full" style={{ width: pc(aprovados), background: 'var(--brand-strong)' }} />
       <div className="rc-cresce-x h-full" style={{ width: pc(pendentes), background: 'color-mix(in srgb, var(--brand) 45%, transparent)', ['--atraso' as string]: '300ms' }} />
     </div>

@@ -8,8 +8,7 @@ import IndicadorSegmento from '@/components/IndicadorSegmento'
 import { registarFalta } from './actions'
 import { enviarFicheiro } from './ficheiros'
 
-const campo =
-  'mt-1 block w-full rounded-xl border border-border-subtle bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand'
+const campo = 'campo mt-1 block w-full'
 const rotulo = 'text-xs font-medium text-muted'
 
 export default function NovaFalta({ perfilId, hoje }: { perfilId: string; hoje: string }) {
@@ -169,13 +168,13 @@ export default function NovaFalta({ perfilId, hoje }: { perfilId: string; hoje: 
         />
       </label>
 
-      {erro && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{erro}</p>}
+      {erro && <p role="alert" className="aviso aviso-erro">{erro}</p>}
 
       <div className="flex justify-end">
         <button
           type="submit"
           disabled={aGravar}
-          className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-50"
+          className="botao botao-primario"
         >
           {aGravar ? 'A gravar…' : 'Registar falta'}
         </button>

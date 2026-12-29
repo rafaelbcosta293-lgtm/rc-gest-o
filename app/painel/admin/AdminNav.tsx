@@ -97,10 +97,19 @@ const ESTUDIOS = [
 
 const LARGURA_MENU = 290
 
+// Número de avisos: pastilha rubi, como nos estúdios.
+function Aviso({ n }: { n: number }) {
+  return (
+    <span className="rc-pop inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-600 px-1 text-[11px] leading-none font-semibold tabular-nums text-white">
+      {n}
+    </span>
+  )
+}
+
 // Botão de um grupo: abre o menu ao passar o rato (computador) ou ao
 // tocar/clicar (tablet), e fica aceso quando a página aberta é uma das
 // pastas lá dentro — nesse caso mostra também o nome dessa pasta.
-function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, number> }) {
+function GrupoPill({ grupo, avisos, escuro }: { grupo: Grupo; avisos: Record<string, number>; escuro: boolean }) {
   const pathname = usePathname()
   const modo = useModoBarra()
   const ativa = grupo.pastas.find((p) => pastaAtiva(pathname, p))
@@ -160,33 +169,34 @@ function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, num
         aria-haspopup="menu"
         aria-expanded={aberto}
         title={modo === 'icones' ? nomeComAviso : undefined}
-        className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight transition-colors hover:bg-brand/[.08] ${formaPilula(modo)} ${
+        className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight transition-[background-color,transform] hover:bg-foreground/[.06] active:scale-[.97] ${formaPilula(modo)} ${
           ativa ? 'bg-brand/20 text-brand' : 'text-foreground'
         }`}
       >
         <Icone className={modo === 'empilhado' ? 'h-4 w-4' : 'h-3.5 w-3.5'} strokeWidth={ativa ? 2.5 : 2.25} />
         {modo !== 'icones' && (
           <span>
-            {nomeComAviso}
+            {grupo.label}
             {ativa && modo === 'nomes' && <span className="font-normal opacity-80"> · {ativa.label}</span>}
           </span>
         )}
+        {modo !== 'icones' && totalAvisos > 0 && <Aviso n={totalAvisos} />}
         {modo === 'nomes' && <ChevronDown className="h-3 w-3 opacity-60" strokeWidth={2.5} />}
       </button>
 
       {aberto &&
         pos &&
         createPortal(
-          // "dark": o portal fica fora da Administração (no body), por
-          // isso tem de trazer consigo o tema escuro da área.
+          // O portal fica fora da Administração (no body), por isso traz
+          // consigo o tema da barra: escuro no Gala, claro na Areia.
           <div
             ref={menuRef}
             onMouseEnter={manterAberto}
             onMouseLeave={agendarFechar}
-            className="dark fixed z-50"
+            className={`${escuro ? 'dark' : 'claro'} fixed z-50`}
             style={{ left: pos.left, top: pos.top, width: LARGURA_MENU }}
           >
-            <div role="menu" className="flex flex-col gap-0.5 rounded-xl border border-border-subtle bg-surface p-1.5 text-foreground shadow-pop">
+            <div role="menu" className="vidro-popover menu-entra flex flex-col gap-0.5 rounded-xl border p-1.5 text-foreground">
               {grupo.pastas.map((p) => {
                 const IconePasta = p.icone
                 const ativo = pastaAtiva(pathname, p)
@@ -198,13 +208,13 @@ function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, num
                       role="menuitem"
                       onClick={() => setAberto(false)}
                       className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
-                        ativo ? 'bg-brand/20 text-brand' : 'text-foreground hover:bg-brand/[.08]'
+                        ativo ? 'bg-brand/20 text-brand' : 'text-foreground hover:bg-foreground/[.06]'
                       }`}
                     >
                       <IconePasta className="h-4 w-4 shrink-0" strokeWidth={ativo ? 2.5 : 2.25} />
                       <span className="truncate">{p.label}</span>
                       {aviso > 0 && (
-                        <span className="rounded-full bg-zinc-500 px-1.5 text-[11px] leading-5 font-semibold text-white">{aviso}</span>
+                        <Aviso n={aviso} />
                       )}
                     </Link>
                     {p.filtravel &&
@@ -214,7 +224,7 @@ function GrupoPill({ grupo, avisos }: { grupo: Grupo; avisos: Record<string, num
                           href={`${p.href}?estudio=${e.slug}`}
                           onClick={() => setAberto(false)}
                           title={`${p.label} — só ${e.nome}`}
-                          className="shrink-0 rounded-full border border-border-subtle px-2 py-0.5 text-[11px] font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
+                          className="inline-flex h-7 shrink-0 items-center rounded-full border border-border-subtle px-2.5 text-[11px] font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
                         >
                           {e.nome}
                         </Link>
@@ -241,14 +251,17 @@ export default function AdminNav({
   despesasAPagar = 0,
   lembretesPorTratar = 0,
   horasPorAprovar = 0,
+  escuro = true,
 }: {
   pendentesFaturas?: number
   despesasAPagar?: number
   lembretesPorTratar?: number
   horasPorAprovar?: number
+  // O tema da barra de cima (os menus seguem-no).
+  escuro?: boolean
 }) {
   const avisos: Record<string, number> = {
-    '/painel/admin/faturas': pendentesFaturas,
+    '/painel/admin/faturacao': pendentesFaturas,
     '/painel/admin/despesas': despesasAPagar,
     '/painel/admin/equipa': horasPorAprovar,
   }
@@ -280,11 +293,11 @@ export default function AdminNav({
           <PillNavLink href="/painel/admin" label="Resumo" icone={Home} exato />
           <PillNavLink href="/painel/admin/calendario" label="Calendário" icone={CalendarDays} aviso={lembretesPorTratar} />
           {GRUPOS.map((g) => (
-            <GrupoPill key={g.id} grupo={g} avisos={avisos} />
+            <GrupoPill key={g.id} grupo={g} avisos={avisos} escuro={escuro} />
           ))}
         </BarraAjustavel>
       </div>
-      <MenuTelemovel titulo="Administração" grupos={gruposTelemovel} escuro className="flex md:hidden" />
+      <MenuTelemovel titulo="Administração" grupos={gruposTelemovel} escuro={escuro} className="flex md:hidden" />
     </>
   )
 }

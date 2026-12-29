@@ -7,11 +7,11 @@ import type { CategoriaOpcao } from './CamposCategoria'
 
 export const ROTA_DESPESAS = '/painel/admin/despesas'
 
-export const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm text-foreground outline-none focus:border-brand'
-export const botaoCls = 'rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong'
-export const botaoSecCls =
-  'rounded-full border border-border-strong px-3 py-1 text-xs font-semibold text-foreground hover:bg-brand/[.08]'
+// As peças comuns da app (app/globals.css): o campo com anel de foco e os
+// botões. Os nomes ficam para não mexer em quem os usa.
+export const inputCls = 'campo'
+export const botaoCls = 'botao botao-primario botao-pequeno'
+export const botaoSecCls = 'botao botao-secundario botao-pequeno'
 
 export const eur = (v: number) =>
   `${v < 0 ? '−' : ''}€${Math.abs(v)
@@ -30,14 +30,14 @@ const COR_ESTADO: Record<EstadoDespesa, string> = {
   paga: ESTILO_PAGO,
   em_atraso: ESTILO_EM_ATRASO,
   a_vencer: ESTILO_POR_PAGAR,
-  por_pagar: 'bg-foreground/[.07] text-foreground',
+  por_pagar: 'pilula-neutra',
 }
 const SIMBOLO_ESTADO: Record<EstadoDespesa, typeof Check | null> = { paga: Check, em_atraso: CircleAlert, a_vencer: Clock, por_pagar: null }
 
 export function EtiquetaEstado({ estado }: { estado: EstadoDespesa }) {
   const Simbolo = SIMBOLO_ESTADO[estado]
   return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${COR_ESTADO[estado]}`}>
+    <span className={`pilula ${COR_ESTADO[estado]}`}>
       {Simbolo && <Simbolo className="h-3 w-3" strokeWidth={2.75} />}
       {ROTULO_ESTADO[estado]}
     </span>
@@ -85,8 +85,8 @@ export function Mensagens({ error, ok }: { error?: string; ok?: string }) {
   }
   return (
     <>
-      {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-950 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
-      {ok && TEXTOS[ok] && <p className="mt-4 rounded-md bg-emerald-50 dark:bg-emerald-950 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300">{TEXTOS[ok]}</p>}
+      {error && <p role="alert" className="aviso aviso-erro mt-4">{error}</p>}
+      {ok && TEXTOS[ok] && <p className="aviso aviso-sucesso mt-4">{TEXTOS[ok]}</p>}
     </>
   )
 }

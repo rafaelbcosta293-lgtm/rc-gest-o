@@ -62,12 +62,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <AvisoAcessos supabase={supabase} />
           <AvisosHorario supabase={supabase} userId={sessao.userId} email={sessao.email} />
         </Suspense>
-        <header className={`${classeCabecalho(tema)} tema-proprio shadow-deep flex items-center gap-3 border-b border-border-subtle bg-surface/80 px-4 py-3 backdrop-blur-xl`}>
+        <header className={`${classeCabecalho(tema)} tema-proprio shadow-deep flex items-center gap-3 border-b border-border-subtle bg-surface/80 px-4 py-2.5 backdrop-blur-xl`}>
           <Link href="/painel" className="flex shrink-0 items-center">
-            <Image src={logotipoDoTema(tema)} alt="RC Private Fitness Studio" width={638} height={257} className="h-9 w-auto" priority />
+            <Image src={logotipoDoTema(tema)} alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
           </Link>
-          <AdminNav pendentesFaturas={pendentesFaturas ?? 0} despesasAPagar={avisosDespesas.length} lembretesPorTratar={lembretesPorTratar} horasPorAprovar={horasPorAprovar} />
-          <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />
+          <AdminNav pendentesFaturas={pendentesFaturas ?? 0} despesasAPagar={avisosDespesas.length} lembretesPorTratar={lembretesPorTratar} horasPorAprovar={horasPorAprovar} escuro={tema === 'escuro'} />
+          <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-foreground/[.06] hover:text-foreground pointer-coarse:p-[11px]" />
         </header>
       </div>
       <div className="flex-1">{children}</div>

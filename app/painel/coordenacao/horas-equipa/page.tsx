@@ -1,12 +1,12 @@
-import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { Clock } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { Suspense } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios } from '@/lib/data/estudios'
 import { inicioDaSemana, somarDias } from '@/lib/data/horarios'
 import { areaBloqueada } from '@/lib/data/gate'
 import { desbloquearCoordenacao } from '../actions'
-import { corEstudio, PALETA } from '@/lib/data/constantes'
+import { corEstudio } from '@/lib/data/constantes'
 import PortaSenha from '@/components/PortaSenha'
 import BarMeter from '@/components/BarMeter'
 import type { Estudio } from '@/lib/supabase/database.types'
@@ -37,18 +37,10 @@ export default async function CoordenacaoHorasEquipaPage({
   const estudios = await getEstudios(supabase)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link
-        href="/painel/coordenacao"
-        className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> Resumo
-      </Link>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina titulo="Horas da equipa" voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }} dados="Esta semana" />
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Horas da equipa</h1>
-      <p className="mt-1 text-sm text-muted">Esta semana.</p>
-
-      <div className="mt-6 grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-8 lg:grid-cols-2">
         {estudios.map((estudio) => (
           <section key={estudio.id}>
             <div className="flex flex-wrap items-center gap-2 [&>*]:whitespace-nowrap">
@@ -56,7 +48,7 @@ export default async function CoordenacaoHorasEquipaPage({
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ background: corEstudio(estudio.slug).cor }}
               />
-              <h2 className="text-lg font-semibold text-foreground">{estudio.nome}</h2>
+              <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{estudio.nome}</h2>
             </div>
             <Suspense fallback={<EsqueletoEstudio />}>
               <HorasEstudio estudio={estudio} />
@@ -69,7 +61,7 @@ export default async function CoordenacaoHorasEquipaPage({
 }
 
 function EsqueletoEstudio() {
-  return <div className="mt-2 h-24 animate-pulse rounded-2xl border border-border-subtle bg-border-subtle" />
+  return <div className="esqueleto mt-3 h-24 rounded-2xl" />
 }
 
 async function HorasEstudio({ estudio }: { estudio: Pick<Estudio, 'id'> }) {
@@ -97,7 +89,7 @@ async function HorasEstudio({ estudio }: { estudio: Pick<Estudio, 'id'> }) {
     .sort((a, b) => b.horas - a.horas)
 
   return (
-    <div className="mt-2 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
+    <div className="cartao mt-3 flex flex-col gap-3">
       {horasEquipa.map((h) => (
         <BarMeter
           key={h.nome}
@@ -105,10 +97,15 @@ async function HorasEstudio({ estudio }: { estudio: Pick<Estudio, 'id'> }) {
           valor={h.horas}
           total={horasEquipa[0].horas}
           mostrarPct={false}
-          cor={PALETA.verde.tx}
+          cor="var(--serie-1)"
         />
       ))}
-      {horasEquipa.length === 0 && <p className="text-sm text-muted">Sem registos de horas esta semana.</p>}
+      {horasEquipa.length === 0 && (
+        <p className="vazio py-3">
+          <Clock aria-hidden />
+          Sem registos de horas esta semana.
+        </p>
+      )}
     </div>
   )
 }

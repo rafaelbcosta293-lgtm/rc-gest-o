@@ -157,7 +157,7 @@ export default async function AdminPagamentosPage({
     `/painel/admin/pagamentos?vista=${v}${extra ? `&${extra}` : ''}${qsEstudio}`
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina titulo="Pagamentos" separadores={<SeparadoresAdmin grupo="pagamentos" ativo="pagamentos" estudio={sp.estudio} />} dados={estudios.map((e) => e.nome).join(' + ')}>
         <Barra rotulo="Período">
           <BarraOpcoes

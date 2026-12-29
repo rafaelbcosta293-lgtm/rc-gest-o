@@ -1,5 +1,6 @@
 import Link from '@/components/LinkRapido'
-import { ArrowLeft } from 'lucide-react'
+import { PhoneCall } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios, filtrarPorEstudio, getEquipaDoEstudio } from '@/lib/data/estudios'
@@ -60,14 +61,12 @@ export default async function LeadsDoDiaPage({
   const lista: ItemLeadsDoDia[] = ver === 'instrutores' ? dados.comInstrutores : dados.porFazer
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/painel/coordenacao" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Resumo
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Leads do dia</h1>
-      <p className="mt-1 text-sm text-muted">
-        {nomeDoDia(hoje)} · {estudios.map((e) => e.nome).join(' e ')}
-      </p>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina
+        titulo="Leads do dia"
+        voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }}
+        dados={`${nomeDoDia(hoje)} · ${estudios.map((e) => e.nome).join(' e ')}`}
+      />
 
       <Barra className="mt-5 w-fit max-w-full" rotulo="Leads do dia">
         <BarraOpcoes
@@ -90,10 +89,10 @@ export default async function LeadsDoDiaPage({
         dados.feitasHoje.length === 0 ? (
           <Vazio texto="Ainda não há contactos registados hoje." />
         ) : (
-          <section className="mt-4 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+          <section className="cartao mt-4 overflow-hidden p-0 sm:p-0">
             <ul className="divide-y divide-border-subtle">
               {dados.feitasHoje.map((f) => (
-                <li key={f.leadId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
+                <li key={f.leadId} className="linha-lista flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                   <Link href={`/painel/${f.estudioSlug}/leads/${f.leadId}`} className="font-semibold text-foreground hover:underline">
                     <span className="mr-2 inline-block h-2 w-2 rounded-full" style={{ background: corEstudio(f.estudioSlug).cor }} />
                     {f.nome}
@@ -115,11 +114,11 @@ export default async function LeadsDoDiaPage({
             const itens = lista.filter((i) => i.acao === acao.id)
             if (itens.length === 0) return null
             return (
-              <section key={acao.id} className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+              <section key={acao.id} className="cartao overflow-hidden p-0 sm:p-0">
                 <header className="flex flex-wrap items-baseline gap-x-2.5 border-b border-border-subtle px-4 py-3">
                   <h2 className="text-[15px] font-semibold text-foreground">{acao.titulo}</h2>
                   <span className="text-sm text-muted">{itens.length}</span>
-                  <span className={`ml-auto text-xs ${acao.id === 'ultima' ? 'text-red-600 dark:text-red-400' : 'text-muted'}`}>{acao.dica}</span>
+                  <span className={`ml-auto text-xs ${acao.id === 'ultima' ? 'font-medium text-erro' : 'text-muted'}`}>{acao.dica}</span>
                 </header>
                 <GrupoLeads itens={itens} equipaPorEstudio={equipaPorEstudio} tituloAcao={acao.titulo} mostrar={acao.id === 'remarcar' || acao.id === 'parada' ? 2 : 3} />
               </section>
@@ -132,5 +131,10 @@ export default async function LeadsDoDiaPage({
 }
 
 function Vazio({ texto }: { texto: string }) {
-  return <p className="mt-6 rounded-2xl border border-border-subtle bg-surface px-4 py-8 text-center text-sm text-muted">{texto}</p>
+  return (
+    <p className="vazio mt-4">
+      <PhoneCall aria-hidden />
+      {texto}
+    </p>
+  )
 }

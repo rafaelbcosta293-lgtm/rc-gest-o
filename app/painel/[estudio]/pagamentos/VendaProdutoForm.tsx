@@ -9,7 +9,7 @@ export type ProdutoVenda = { id: string; nome: string; valor: number; categoria:
 
 const METODOS = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
 const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
+  'campo'
 const labelCls = 'text-[11px] font-semibold uppercase tracking-wide text-muted'
 
 const eur = (v: number) => `${v.toFixed(2).replace('.', ',')} €`
@@ -132,7 +132,7 @@ export default function VendaProdutoForm({
             <ClienteCombobox clientes={clientes} placeholder="Sem cliente — escreve para associar" />
           </div>
         )}
-        <SubmitButton pendingText="A registar…" className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
+        <SubmitButton pendingText="A registar…" className="botao botao-primario">
           Registar venda
         </SubmitButton>
       </div>

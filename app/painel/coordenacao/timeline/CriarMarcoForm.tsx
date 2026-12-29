@@ -21,26 +21,29 @@ export default function CriarMarcoForm({
     <form
       action={action}
       onChange={marcarSujo}
-      className="mt-2 flex flex-col gap-3 rounded-2xl border border-border-subtle bg-surface p-4 shadow-card"
+      className="mt-3 flex flex-col gap-3"
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <input
           name="titulo"
           required
+          aria-label="Título"
           placeholder="ex.: Campanha Instagram outubro"
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          className="campo"
         />
         <input
           type="date"
           name="data"
           required
           defaultValue={hoje}
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          aria-label="Data"
+          className="campo"
         />
         <select
           name="tipo"
           defaultValue="Outro"
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          aria-label="Tipo"
+          className="campo"
         >
           {TIPOS_MARCO.map((t) => (
             <option key={t} value={t}>
@@ -51,7 +54,8 @@ export default function CriarMarcoForm({
         <select
           name="estudio_id"
           defaultValue=""
-          className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          aria-label="Estúdio"
+          className="campo"
         >
           <option value="">Ambos os estúdios</option>
           {estudios.map((e) => (
@@ -65,12 +69,10 @@ export default function CriarMarcoForm({
         name="descricao"
         rows={2}
         placeholder="Notas (opcional)"
-        className="rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+        aria-label="Notas"
+        className="campo"
       />
-      <SubmitButton
-        pendingText="A guardar…"
-        className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
-      >
+      <SubmitButton pendingText="A guardar…" className="botao botao-primario self-start">
         Adicionar
       </SubmitButton>
     </form>

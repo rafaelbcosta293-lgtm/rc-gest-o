@@ -1,4 +1,3 @@
-import Link from '@/components/LinkRapido'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios, getEquipaDoEstudio } from '@/lib/data/estudios'
 import { fmt, intervaloCurto } from '@/lib/data/presencas'
@@ -13,15 +12,13 @@ import TituloSeccao from '@/components/TituloSeccao'
 import PortaSenha from '@/components/PortaSenha'
 import GrelhaHorarios, { type SlotPt, type CorPt } from '@/components/GrelhaHorarios'
 import type { Estudio, Perfil } from '@/lib/supabase/database.types'
-import { ArrowLeft, Copy } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronDown, Copy, Info } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { Barra, BarraEspaco, BarraPeriodo } from '@/components/Barra'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import Ajuda from '@/components/Ajuda'
 import ConfirmacoesHorario from '@/components/ConfirmacoesHorario'
 import { confirmacoesDaSemana } from '@/lib/data/avisosHorario'
-
-const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-2 py-1.5 text-sm outline-none focus:border-brand'
 
 type TurnoSemana = { data: string; hora: number; minuto: number; pt: { id: string; nome: string } | null }
 type SP = Record<string, string | undefined>
@@ -66,20 +63,16 @@ export default async function HorariosCoordenacaoPage({
   const estudios = await getEstudios(supabase)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <Link href="/painel/coordenacao" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Coordenação
-      </Link>
-
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">
-        Planeamento da semana
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        {estudios.map((e) => e.nome).join(' e ')}
-      </p>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina
+        titulo="Planeamento da semana"
+        voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }}
+        dados={estudios.map((e) => e.nome).join(' e ')}
+      />
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-4">
+          <AlertCircle aria-hidden />
           {error}
         </p>
       )}
@@ -95,7 +88,7 @@ export default async function HorariosCoordenacaoPage({
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{ background: corEstudio(estudio.slug).cor }}
               />
-              <h2 className="text-lg font-semibold text-foreground">{estudio.nome}</h2>
+              <h2 className="text-[17px] font-semibold tracking-tight text-foreground">{estudio.nome}</h2>
             </div>
             <PainelHorariosEstudio estudio={estudio} sp={sp} />
           </section>
@@ -214,17 +207,20 @@ async function PainelHorariosEstudio({
         </ConfirmarAcao>
       </Barra>
       {sp[pk('copia')] === 'ok' && (
-        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p role="status" className="aviso aviso-sucesso mt-2">
+          <CheckCircle2 aria-hidden />
           Horário da semana anterior copiado. Faz agora os ajustes que quiseres.
         </p>
       )}
       {sp[pk('copia')] === 'vazia' && (
-        <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+        <p role="status" className="aviso aviso-atencao mt-2">
+          <Info aria-hidden />
           A semana anterior não tem horário marcado — não há nada para copiar.
         </p>
       )}
       {sp[pk('copia')] === 'erro' && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-2">
+          <AlertCircle aria-hidden />
           Não foi possível copiar o horário. Tenta de novo.
         </p>
       )}
@@ -251,14 +247,14 @@ async function PainelHorariosEstudio({
         />
       </div>
 
-      <h3 className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">
+      <h3 className="rotulo-seccao mt-3">
         Horas planeadas esta semana
       </h3>
       <div className="mt-1.5 flex flex-wrap gap-2">
         {resumoEscalaSemana.map((r) => (
           <div
             key={r.id}
-            className="flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs"
+            className="flex items-center gap-1.5 rounded-xl border border-border-subtle bg-surface px-2.5 py-1.5 text-xs"
           >
             <span
               className="rounded px-1.5 py-0.5 font-medium"
@@ -266,7 +262,7 @@ async function PainelHorariosEstudio({
             >
               {r.nome}
             </span>
-            <span className="text-muted">{r.horas}h</span>
+            <span className="tabular-nums text-muted">{r.horas}h</span>
           </div>
         ))}
         {resumoEscalaSemana.length === 0 && (
@@ -274,35 +270,31 @@ async function PainelHorariosEstudio({
         )}
       </div>
 
-      <details className="mt-6 rounded-xl border border-border-subtle">
-        <summary className="flex cursor-pointer items-center gap-1.5 p-4 text-xs font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-800" />
+      <details className="abre-suave group cartao mt-6 p-0 sm:p-0">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-[inherit] p-4 text-xs font-semibold uppercase tracking-[0.06em] text-nogueira [&::-webkit-details-marker]:hidden">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-nogueira" aria-hidden />
           Instrutores
+          <ChevronDown className="ml-auto h-4 w-4 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden />
         </summary>
         <div className="border-t border-border-subtle p-4">
-          
-
           <form
             action={criarInstrutor}
-            className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-dashed border-border-strong p-3"
+            className="flex flex-wrap items-end gap-2 rounded-xl border border-dashed border-border-strong p-3"
           >
             <input type="hidden" name="estudio_id" value={estudio.id} />
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-muted">Nome</label>
-              <input name="nome" required className={inputCls} />
+            <div className="flex flex-col">
+              <label htmlFor={`instrutor-nome-${slug}`} className="rotulo-campo">Nome</label>
+              <input id={`instrutor-nome-${slug}`} name="nome" required className="campo" />
             </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-muted">Email</label>
-              <input name="email" type="email" required className={inputCls} />
+            <div className="flex flex-col">
+              <label htmlFor={`instrutor-email-${slug}`} className="rotulo-campo">Email</label>
+              <input id={`instrutor-email-${slug}`} name="email" type="email" required className="campo" />
             </div>
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-muted">Telefone (opcional)</label>
-              <input name="telefone" className={inputCls} />
+            <div className="flex flex-col">
+              <label htmlFor={`instrutor-telefone-${slug}`} className="rotulo-campo">Telefone (opcional)</label>
+              <input id={`instrutor-telefone-${slug}`} name="telefone" className="campo" />
             </div>
-            <SubmitButton
-              pendingText="A criar…"
-              className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong"
-            >
+            <SubmitButton pendingText="A criar…" className="botao botao-primario">
               Criar instrutor
             </SubmitButton>
           </form>
@@ -315,7 +307,7 @@ async function PainelHorariosEstudio({
               return (
                 <div
                   key={p.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface p-3 text-sm"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-3 py-2 text-sm"
                 >
                   <div className="flex items-center gap-2">
                     {cor && <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: cor.tx }} />}
@@ -333,11 +325,7 @@ async function PainelHorariosEstudio({
                     <input type="hidden" name="destino" value="coordenacao/horarios" />
                     <SubmitButton
                       pendingText="…"
-                      className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                        temAcesso
-                          ? 'border border-border-subtle text-zinc-700 hover:bg-black/[.04] dark:text-zinc-300'
-                          : 'bg-brand text-black'
-                      }`}
+                      className={`botao botao-pequeno ${temAcesso ? 'botao-secundario' : 'botao-primario'}`}
                     >
                       {temAcesso ? 'Remover' : 'Adicionar'}
                     </SubmitButton>

@@ -7,7 +7,7 @@ import { fimDoMes, validadeSugerida } from '@/lib/data/validadePagamento'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 
 const campoCls =
-  'rounded-md border border-border-strong bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-brand/50 dark:bg-zinc-900'
+  'campo'
 
 // Gastar um voucher na ficha de pagamentos de um cliente: escolhe-se o
 // voucher pelo código e até quando o plano fica válido (como num
@@ -37,7 +37,7 @@ export default function UsarVoucherForm({
   ]
 
   return (
-    <form action={action} className="mt-3 flex flex-wrap items-start gap-3 rounded-xl border border-violet-300 p-3 dark:border-violet-800">
+    <form action={action} className="mt-3 flex flex-wrap items-start gap-3 rounded-xl border border-nogueira/30 bg-nogueira-fundo p-3">
       <input type="hidden" name="estudio_slug" value={estudioSlug} />
       <input type="hidden" name="cliente_id" value={clienteId} />
       <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1.5 text-sm font-medium text-foreground/80">
@@ -72,7 +72,7 @@ export default function UsarVoucherForm({
               className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                 validoAte === o.valor
                   ? 'border-brand bg-brand text-black'
-                  : 'border-zinc-300 text-zinc-600 dark:border-white/20 dark:text-zinc-300'
+                  : 'border-border-strong text-muted hover:text-foreground'
               }`}
             >
               {o.label}
@@ -83,7 +83,7 @@ export default function UsarVoucherForm({
       <QuemFez pessoas={pessoas} euId={euId} rotulo="Registado por" className="flex flex-col gap-1.5 text-sm font-medium text-foreground/80" />
       <SubmitButton
         pendingText="A guardar…"
-        className="mt-[26px] rounded-full border border-border-strong bg-surface px-4 py-2 text-sm font-bold hover:bg-foreground/[.08]"
+        className="botao botao-secundario mt-[26px]"
       >
         Usar voucher
       </SubmitButton>

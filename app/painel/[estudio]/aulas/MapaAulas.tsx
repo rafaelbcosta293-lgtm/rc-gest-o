@@ -67,7 +67,7 @@ export default function MapaAulas({
       {edicao.erro && (
         <div
           role="alert"
-          className="mt-1.5 flex items-start justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300"
+          className="aviso aviso-erro mt-1.5 justify-between"
         >
           <span>{edicao.erro}</span>
           <button type="button" onClick={edicao.limparErro} className="shrink-0 text-xs font-semibold underline">
@@ -123,8 +123,7 @@ export default function MapaAulas({
   )
 }
 
-const campoCls =
-  'w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-sm text-zinc-900 outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
+const campoCls = 'campo'
 const rotuloCls = 'flex min-w-0 flex-col gap-1 text-xs font-semibold text-muted'
 
 // A janela de criar uma aula a partir do mapa: o dia e a hora vêm do
@@ -202,13 +201,13 @@ function NovaAula({
             type="button"
             onClick={onFechar}
             aria-label="Fechar"
-            className="flex h-8 w-8 items-center justify-center rounded-full text-muted hover:bg-foreground/[.08] hover:text-foreground pointer-coarse:h-10 pointer-coarse:w-10"
+            className="botao-icone"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {erro && <p role="alert" className="mt-2 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
+        {erro && <p role="alert" className="aviso aviso-erro mt-2">{erro}</p>}
 
         <form onSubmit={submeter} className="mt-3 flex flex-col gap-3">
           <fieldset disabled={aGravar} className={`flex min-w-0 flex-col gap-3 ${aGravar ? 'opacity-60' : ''}`}>
@@ -258,7 +257,7 @@ function NovaAula({
                     aria-pressed={ativa}
                     onClick={() => setDuracao(String(min))}
                     className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors pointer-coarse:px-3.5 pointer-coarse:py-2 pointer-coarse:text-sm ${
-                      ativa ? 'border-brand bg-brand text-black' : 'border-border-subtle text-muted hover:border-border-strong hover:text-foreground'
+                      ativa ? 'border-brand bg-brand text-[color:var(--ouro-texto)]' : 'border-border-subtle text-muted hover:border-border-strong hover:text-foreground'
                     }`}
                   >
                     {min === 60 ? '1 h' : `${min} min`}
@@ -318,14 +317,15 @@ function NovaAula({
             <button
               type="button"
               onClick={onFechar}
-              className="rounded-full border border-border-strong bg-surface px-4 py-2 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:py-2.5 pointer-coarse:text-sm"
+              className="botao botao-secundario botao-pequeno"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={aGravar}
-              className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong disabled:opacity-60 pointer-coarse:py-2.5 pointer-coarse:text-sm"
+              aria-busy={aGravar}
+              className="botao botao-primario botao-pequeno"
             >
               {aGravar ? 'A criar…' : 'Criar aula'}
             </button>

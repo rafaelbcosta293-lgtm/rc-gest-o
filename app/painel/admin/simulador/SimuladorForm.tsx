@@ -12,6 +12,7 @@ import {
 } from '@/lib/data/simulador'
 import { formatarValor, rotuloMes, somarMeses } from '@/lib/data/analiseFinanceira'
 import GraficoFinanceiro from '@/components/GraficoFinanceiro'
+import { COR } from '@/lib/data/coresGrafico'
 import { guardarCenario, apagarCenario } from './actions'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
@@ -150,7 +151,7 @@ export default function SimuladorForm({
   ]
 
   return (
-    <div className="mt-6 flex flex-col gap-6">
+    <div className="mt-6 flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted">Rácios calculados de {base.janela}. Valores a âmbar ainda não têm dados reais — são referências.</p>
         <button
@@ -159,15 +160,15 @@ export default function SimuladorForm({
             setCenario(inicial)
             setEditando(null)
           }}
-          className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle px-3 py-1.5 text-xs font-semibold text-muted hover:text-foreground"
+          className="botao botao-secundario botao-pequeno"
         >
           <RotateCcw className="h-3.5 w-3.5" /> Repor valores reais
         </button>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Rácios do negócio</h2>
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="cartao">
+          <h2 className="rotulo-seccao">Rácios do negócio</h2>
           <div className="mt-3 flex flex-col gap-4">
             {CAMPOS_RACIOS.map((c) => {
               const v = cenario[c.chave]
@@ -179,7 +180,7 @@ export default function SimuladorForm({
                     <span className="font-medium text-foreground">
                       {c.label} <span className="text-muted">· {c.ajuda}</span>
                     </span>
-                    <span className="font-mono tabular-nums text-foreground">{fmtRacio(v, c.formato)}</span>
+                    <span className="font-medium tabular-nums text-foreground">{fmtRacio(v, c.formato)}</span>
                   </div>
                   <input
                     type="range"
@@ -188,10 +189,10 @@ export default function SimuladorForm({
                     step={c.step}
                     value={v}
                     onChange={(e) => mudarRacio(c.chave, Number(e.target.value))}
-                    className="mt-1.5 w-full"
+                    className="mt-1.5 w-full accent-[var(--serie-1)]"
                     aria-label={c.label}
                   />
-                  <p className={`mt-0.5 text-[11px] ${semDados ? 'text-amber-700 dark:text-amber-400' : 'text-muted'}`}>
+                  <p className={`mt-0.5 text-[11px] ${semDados ? 'text-atencao' : 'text-muted'}`}>
                     {semDados ? 'Sem dados reais — valor de referência' : `Real: ${fmtRacio(real, c.formato)}`}
                     {v !== real && (
                       <button type="button" onClick={() => mudarRacio(c.chave, real)} className="ml-2 underline hover:text-foreground">
@@ -205,8 +206,8 @@ export default function SimuladorForm({
           </div>
         </section>
 
-        <section className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Metas (ligadas entre si)</h2>
+        <section className="cartao">
+          <h2 className="rotulo-seccao">Metas (ligadas entre si)</h2>
           <p className="mt-1 text-xs text-muted">Escreve uma meta: as outras ajustam-se.</p>
           <div className="mt-3 flex flex-col gap-3">
             {METAS.map((m) => {
@@ -223,7 +224,7 @@ export default function SimuladorForm({
                       onChange={(e) => mudarMeta(m.meta, e.target.value)}
                       onFocus={() => setEditando({ meta: m.meta, texto: v == null ? '' : String(Math.round(v * 10 ** m.casas) / 10 ** m.casas) })}
                       onBlur={() => setEditando(null)}
-                      className="w-32 rounded-lg border border-border-subtle bg-background px-2 py-1.5 text-right font-mono text-sm tabular-nums text-foreground"
+                      className="campo campo-denso w-32 text-right tabular-nums"
                     />
                   </span>
                 </label>
@@ -233,8 +234,8 @@ export default function SimuladorForm({
         </section>
       </div>
 
-      <section className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Hoje vs simulado (estado estável)</h2>
+      <section className="cartao">
+        <h2 className="rotulo-seccao">Hoje vs simulado (estado estável)</h2>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[560px] text-sm">
             <thead>
@@ -249,15 +250,15 @@ export default function SimuladorForm({
               {linhas.map((l) => (
                 <tr key={l.nome} className="border-t border-border-subtle">
                   <td className="py-1.5 text-foreground">{l.nome}</td>
-                  <td className="py-1.5 text-right font-mono tabular-nums text-muted">{l.hoje}</td>
-                  <td className="py-1.5 text-right font-mono font-semibold tabular-nums text-foreground">{l.sim}</td>
+                  <td className="py-1.5 text-right tabular-nums text-muted">{l.hoje}</td>
+                  <td className="py-1.5 text-right font-semibold tabular-nums text-foreground">{l.sim}</td>
                   <td
-                    className={`py-1.5 text-right font-mono tabular-nums ${
+                    className={`py-1.5 text-right font-medium tabular-nums ${
                       l.delta == null || Math.abs(l.delta) < 0.0005
                         ? 'text-muted'
                         : (l.delta > 0) !== !!l.inverter
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-red-700 dark:text-red-400'
+                          ? 'text-sucesso'
+                          : 'text-erro'
                     }`}
                   >
                     {l.delta == null ? '' : `${l.delta > 0 ? '+' : ''}${(l.delta * 100).toFixed(0)}%`}
@@ -269,9 +270,9 @@ export default function SimuladorForm({
         </div>
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Clientes nos próximos 24 meses</h2>
+      <section className="grid gap-3 lg:grid-cols-2">
+        <div className="cartao">
+          <h2 className="rotulo-seccao">Clientes nos próximos 24 meses</h2>
           <div className="mt-2">
             <GraficoFinanceiro
               formato="num"
@@ -279,22 +280,22 @@ export default function SimuladorForm({
               rotulos={proxMeses.map((m) => rotuloMes(m))}
               rotulosCurtos={proxMeses.map((m) => rotuloMes(m, true))}
               linhas={[
-                { nome: 'Com os rácios atuais', cor: '#7c8594', valores: trajReal.map((p) => Math.round(p.clientes)), tracejado: true },
-                { nome: 'Simulado', cor: '#c4a04e', valores: trajSim.map((p) => Math.round(p.clientes)) },
+                { nome: 'Com os rácios atuais', cor: COR.neutro, valores: trajReal.map((p) => Math.round(p.clientes)), tracejado: true },
+                { nome: 'Simulado', cor: COR.ouro, valores: trajSim.map((p) => Math.round(p.clientes)) },
               ]}
             />
           </div>
         </div>
-        <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Receita mensal nos próximos 24 meses</h2>
+        <div className="cartao">
+          <h2 className="rotulo-seccao">Receita mensal nos próximos 24 meses</h2>
           <div className="mt-2">
             <GraficoFinanceiro
               altura={220}
               rotulos={proxMeses.map((m) => rotuloMes(m))}
               rotulosCurtos={proxMeses.map((m) => rotuloMes(m, true))}
               linhas={[
-                { nome: 'Com os rácios atuais', cor: '#7c8594', valores: trajReal.map((p) => Math.round(p.receita)), tracejado: true },
-                { nome: 'Simulado', cor: '#c4a04e', valores: trajSim.map((p) => Math.round(p.receita)) },
+                { nome: 'Com os rácios atuais', cor: COR.neutro, valores: trajReal.map((p) => Math.round(p.receita)), tracejado: true },
+                { nome: 'Simulado', cor: COR.ouro, valores: trajSim.map((p) => Math.round(p.receita)) },
               ]}
             />
           </div>
@@ -313,19 +314,19 @@ export default function SimuladorForm({
           value={JSON.stringify({ ...r, clientes: r.clientesEstaveis })}
         />
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted">Nome do cenário</label>
+          <label className="rotulo-campo">Nome do cenário</label>
           <input
             name="nome"
             required
             value={nomeCenario}
             onChange={(e) => setNomeCenario(e.target.value)}
             placeholder="ex.: Expansão 2027"
-            className="rounded-md border border-border-subtle bg-background px-3 py-2 text-sm text-foreground"
+            className="campo"
           />
         </div>
         <SubmitButton
           pendingText="A guardar…"
-          className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+          className="botao botao-primario"
         >
           Guardar cenário
         </SubmitButton>
@@ -333,7 +334,7 @@ export default function SimuladorForm({
 
       {cenarios.length > 0 && (
         <div>
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">Cenários guardados ({cenarios.length})</h2>
+          <h2 className="rotulo-seccao">Cenários guardados ({cenarios.length})</h2>
           <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full text-left text-sm">
               <thead className="text-xs uppercase tracking-wider text-muted">
@@ -364,7 +365,7 @@ export default function SimuladorForm({
                         <button
                           type="submit"
                           aria-label="Apagar cenário"
-                          className="rounded-full p-1.5 text-zinc-600 dark:text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                          className="botao-icone botao-icone-perigo"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

@@ -16,8 +16,7 @@ import {
 import type { ProdutoZsgo, MetodoPagamentoZsgo } from '@/lib/zsgo'
 import { confirmarClique } from '@/components/confirmar'
 
-const inputCls =
-  'w-full rounded-lg border border-border-subtle bg-transparent px-2 py-1 text-sm outline-none focus:border-brand'
+const inputCls = 'campo campo-denso w-full'
 const labelCls = 'text-[11px] font-semibold uppercase tracking-wider text-muted'
 
 const fmtEuro = (n: number) =>
@@ -90,21 +89,21 @@ export default function FaturaEditor({
           <summary className="flex min-w-0 cursor-pointer list-none items-center gap-2 text-sm select-none">
             <Plus className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-open:rotate-45" />
             <span className="min-w-0 truncate">{resumoLinhas}</span>
-            <strong className="shrink-0 font-mono">{fmtEuro(total)}</strong>
+            <strong className="shrink-0 tabular-nums">{fmtEuro(total)}</strong>
             <span className="shrink-0 text-xs text-muted">
               NIF {semNif ? '— consumidor final' : nifLimpo || '—'}
             </span>
             {faltaArtigo && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 dark:text-amber-500">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-atencao">
                 <TriangleAlert className="h-3 w-3" /> artigo por escolher
               </span>
             )}
             {Math.abs(diferenca) >= 0.01 && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-amber-700 dark:text-amber-500">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs text-atencao">
                 <TriangleAlert className="h-3 w-3" /> diferença {fmtEuro(diferenca)}
               </span>
             )}
-            {nifInvalido && <span className="shrink-0 text-xs text-red-500">NIF inválido</span>}
+            {nifInvalido && <span className="shrink-0 text-xs text-erro">NIF inválido</span>}
           </summary>
 
           <div className="mt-2 flex flex-col gap-2 border-t border-border-subtle pt-2">
@@ -123,9 +122,9 @@ export default function FaturaEditor({
                   disabled={semNif}
                   inputMode="numeric"
                   maxLength={11}
-                  className={`${inputCls} ${nifInvalido ? 'border-red-500' : ''} ${semNif ? 'opacity-50' : ''}`}
+                  className={`${inputCls} ${nifInvalido ? 'border-erro' : ''} ${semNif ? 'opacity-50' : ''}`}
                 />
-                {nifInvalido && <span className="text-xs text-red-500">NIF inválido.</span>}
+                {nifInvalido && <span className="text-xs text-erro">NIF inválido.</span>}
                 <label className="flex items-center gap-1.5 text-xs text-muted">
                   <input
                     type="checkbox"
@@ -258,7 +257,7 @@ export default function FaturaEditor({
                       name="linha_produto"
                       value={l.produto_referencia ?? ''}
                       onChange={(e) => mudar(i, 'produto_referencia', e.target.value)}
-                      className={`${inputCls} sm:col-span-3 ${l.produto_referencia ? '' : 'border-amber-500'}`}
+                      className={`${inputCls} sm:col-span-3 ${l.produto_referencia ? '' : 'border-atencao-borda'}`}
                     >
                       <option value="">— escolhe o artigo —</option>
                       {produtos.map((p) => (
@@ -317,7 +316,7 @@ export default function FaturaEditor({
                       type="button"
                       aria-label="Remover linha"
                       onClick={() => setLinhas((ls) => ls.filter((_, j) => j !== i))}
-                      className="rounded-md p-1.5 text-muted hover:text-red-500"
+                      className="botao-icone botao-icone-perigo"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -342,11 +341,11 @@ export default function FaturaEditor({
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-2 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span>
-                  Total da fatura: <strong className="font-mono">{fmtEuro(total)}</strong>
+                  Total da fatura: <strong className="tabular-nums">{fmtEuro(total)}</strong>
                 </span>
                 <span className="text-muted">Valor pago: {fmtEuro(valorPago)}</span>
                 {Math.abs(diferenca) >= 0.01 && (
-                  <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-500">
+                  <span className="inline-flex items-center gap-1 text-atencao">
                     <TriangleAlert className="h-3.5 w-3.5" />
                     Diferença de {fmtEuro(diferenca)}
                   </span>
@@ -379,7 +378,7 @@ export default function FaturaEditor({
               `Emitir ${tipo} de ${fmtEuro(total)} no ZS Go?\n\nFica comunicada às Finanças e não pode ser apagada — só anulada com nota de crédito.`
             )
           }}
-          className="shrink-0 rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong"
+          className="botao botao-primario shrink-0"
         >
           Emitir
         </SubmitButton>

@@ -82,7 +82,7 @@ export default async function FichaEquipaPage({
       <div className={`${cartao} mt-3 flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left`}>
         <FotoPessoa perfilId={pessoa.id} nome={pessoa.nome} foto={pessoa.foto} />
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{pessoa.nome}</h1>
+          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">{pessoa.nome}</h1>
           <p className="mt-1 text-sm text-muted">
             {NOMES_PAPEIS[pessoa.papel] ?? pessoa.papel}
             {nomesEstudios.length > 0 && ` · ${nomesEstudios.join(' e ')}`}
@@ -91,12 +91,12 @@ export default async function FichaEquipaPage({
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-2 sm:justify-start">
             {pessoa.telefone && (
-              <a href={`tel:${pessoa.telefone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1 rounded-full bg-zinc-900/[.05] px-3 py-1 text-xs font-medium text-foreground">
+              <a href={`tel:${pessoa.telefone.replace(/\s+/g, '')}`} className="inline-flex items-center gap-1 rounded-full bg-areia px-3 py-1 text-xs font-medium text-foreground">
                 <Phone className="h-3.5 w-3.5" /> {pessoa.telefone}
               </a>
             )}
             {!pessoa.ativo && (
-              <span className="rounded-full bg-zinc-900/[.06] px-3 py-1 text-xs font-medium text-muted">
+              <span className="rounded-full bg-areia px-3 py-1 text-xs font-medium text-muted">
                 {pessoa.saiuEm ? `Saiu a ${pessoa.saiuEm.slice(8, 10)}/${pessoa.saiuEm.slice(5, 7)}/${pessoa.saiuEm.slice(0, 4)}` : 'Inativo'}
               </span>
             )}
@@ -119,7 +119,7 @@ export default async function FichaEquipaPage({
             )}
           </div>
           <div className="mt-3 flex items-end gap-2">
-            <p className="text-4xl font-light leading-none tabular-nums text-foreground">{f.aprovados}</p>
+            <p className="text-[30px] font-medium leading-none tracking-[-0.025em] tabular-nums text-foreground">{f.aprovados}</p>
             <p className="pb-0.5 text-sm text-muted">de {DIAS_FERIAS_ANO} dias úteis gozados ou marcados</p>
           </div>
           <div className="mt-3">
@@ -133,7 +133,7 @@ export default async function FichaEquipaPage({
               <span className="h-2 w-2 rounded-full" style={{ background: 'color-mix(in srgb, var(--brand) 45%, transparent)' }} /> Por aprovar {f.pendentes}
             </span>
             {f.aMais > 0 ? (
-              <span className="font-semibold text-red-600">{f.aMais} acima dos {DIAS_FERIAS_ANO}</span>
+              <span className="font-semibold text-erro">{f.aMais} acima dos {DIAS_FERIAS_ANO}</span>
             ) : (
               <span>Por marcar {f.porMarcar}</span>
             )}
@@ -145,7 +145,7 @@ export default async function FichaEquipaPage({
                   <span className="min-w-0 flex-1 text-foreground">{blocosDeDias(p.dias.filter((d) => d.startsWith(`${ano}-`)))}</span>
                   <span className="tabular-nums text-muted">{p.dias_uteis} úteis</span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.estado === 'Aprovado' ? 'bg-zinc-900/[.06] text-foreground' : 'text-accent'}`}
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${p.estado === 'Aprovado' ? 'bg-areia text-foreground' : 'text-accent'}`}
                     style={p.estado === 'Pendente' ? { background: 'color-mix(in srgb, var(--brand) 22%, transparent)' } : undefined}
                   >
                     {p.estado === 'Aprovado' ? 'Aprovado' : 'Por aprovar'}
@@ -165,12 +165,12 @@ export default async function FichaEquipaPage({
             <NovaFalta perfilId={pessoa.id} hoje={hoje} />
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-zinc-900/[.04] px-3 py-2.5">
-              <p className="text-3xl font-light leading-none tabular-nums text-foreground">{pessoa.faltas.justificadas}</p>
+            <div className="rounded-xl bg-areia px-3 py-2.5">
+              <p className="text-[26px] font-medium leading-none tracking-[-0.025em] tabular-nums text-foreground">{pessoa.faltas.justificadas}</p>
               <p className="mt-1 text-xs text-muted">dias justificados</p>
             </div>
-            <div className={`rounded-xl px-3 py-2.5 ${pessoa.faltas.injustificadas > 0 ? 'bg-red-50' : 'bg-zinc-900/[.04]'}`}>
-              <p className={`text-3xl font-light leading-none tabular-nums ${pessoa.faltas.injustificadas > 0 ? 'text-red-600' : 'text-foreground'}`}>
+            <div className={`rounded-xl px-3 py-2.5 ${pessoa.faltas.injustificadas > 0 ? 'bg-erro-fundo' : 'bg-areia'}`}>
+              <p className={`text-[26px] font-medium leading-none tracking-[-0.025em] tabular-nums ${pessoa.faltas.injustificadas > 0 ? 'text-erro' : 'text-foreground'}`}>
                 {pessoa.faltas.injustificadas}
               </p>
               <p className="mt-1 text-xs text-muted">dias injustificados</p>
@@ -182,7 +182,7 @@ export default async function FichaEquipaPage({
                 const doc = x.documento_id ? docPorId.get(x.documento_id) : null
                 return (
                   <li key={x.id} className="flex items-center gap-3 py-2.5">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${x.justificada ? 'bg-zinc-400' : 'bg-red-600'}`} aria-hidden />
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${x.justificada ? 'bg-atencao-cheio' : 'bg-erro-cheio'}`} aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm text-foreground">
                         {intervalo(x.inicio, x.fim)}
@@ -191,7 +191,7 @@ export default async function FichaEquipaPage({
                           · {x.dias_uteis} {x.dias_uteis === 1 ? 'dia útil' : 'dias úteis'}
                         </span>
                       </span>
-                      <span className={`block text-xs ${x.justificada ? 'text-muted' : 'font-medium text-red-600'}`}>
+                      <span className={`block text-xs ${x.justificada ? 'text-muted' : 'font-medium text-erro'}`}>
                         {rotuloFalta(x)}
                         {x.nota && <span className="font-normal text-muted"> · {x.nota}</span>}
                       </span>
@@ -231,7 +231,7 @@ export default async function FichaEquipaPage({
                     const Icone = imagem ? IconeImagem : FileText
                     return (
                       <li key={d.id} className="flex items-center gap-3 py-2">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-900/[.05] text-muted">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-areia text-muted">
                           <Icone className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1">

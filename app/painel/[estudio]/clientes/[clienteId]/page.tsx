@@ -16,7 +16,7 @@ import { fmt, intervaloMes, MESES } from '@/lib/data/presencas'
 import ApagarClienteModal from './ApagarClienteModal'
 import CartaoAppCliente from './CartaoAppCliente'
 import type { Cliente, EstadoPagamento } from '@/lib/supabase/database.types'
-import { ArrowLeft, ChevronRight, IdCard, Mail, MapPin, Pencil, Phone } from 'lucide-react'
+import { ArrowLeft, ChevronRight, IdCard, Mail, MapPin, Pencil, Phone, TriangleAlert } from 'lucide-react'
 import { moradaCompleta } from '@/lib/data/fichaCliente'
 
 type AvaliacaoResumo = {
@@ -125,7 +125,7 @@ export default async function FichaCompletaClientePage({
 
   return (
     <JanelaClientes slug={slug}>
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/clientes`}
         className="oculto-no-painel inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -137,9 +137,9 @@ export default async function FichaCompletaClientePage({
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-3xl font-bold tracking-tight text-foreground">{c.nome}</h1>
+            <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">{c.nome}</h1>
             <span
-              className="rounded-full px-2.5 py-0.5 text-xs font-medium"
+              className="etiqueta"
               style={{ background: est.bg, color: est.tx }}
             >
               {est.label}
@@ -188,39 +188,43 @@ export default async function FichaCompletaClientePage({
       </div>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-4">
           {decodeURIComponent(error)}
         </p>
       )}
 
       {c.alerta !== 'Nenhum' && (
         <div
-          className="mt-4 rounded-lg px-4 py-2.5 text-sm"
-          style={{ background: a.bg, color: a.tx }}
+          role="note"
+          className="aviso mt-3"
+          style={{ background: a.bg, color: a.tx, borderColor: 'transparent' }}
         >
+          <TriangleAlert aria-hidden />
+          <span>
           <strong>{a.label}</strong>
           {c.alerta_detalhe && <span> — {c.alerta_detalhe}</span>}
+          </span>
         </div>
       )}
 
       {/* Dados gerais */}
       <div className="mt-6 grid grid-cols-3 gap-2">
-        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
-          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
+        <div className="rounded-2xl bg-foreground/[.04] px-4 py-3">
+          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground tabular-nums">
             {meses !== null ? meses : '—'}
           </strong>
           <span className="block text-xs leading-tight text-muted">
             {c.inicio_contrato ? `meses ativo · entrou a ${fmt(c.inicio_contrato)}` : 'meses ativo · sem data de entrada'}
           </span>
         </div>
-        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
-          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
+        <div className="rounded-2xl bg-foreground/[.04] px-4 py-3">
+          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground tabular-nums">
             {c.frequencia_semanal ?? '—'}
           </strong>
           <span className="block text-xs leading-tight text-muted">{c.frequencia_semanal === 1 ? 'treino' : 'treinos'} por semana</span>
         </div>
-        <div className="rounded-2xl bg-zinc-50 px-4 py-3 dark:bg-white/[.07]">
-          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground">
+        <div className="rounded-2xl bg-foreground/[.04] px-4 py-3">
+          <strong className="block text-[22px] leading-tight font-semibold tracking-[-0.01em] text-foreground tabular-nums">
             {c.nascimento ? fmtDiaMes(new Date(`${c.nascimento}T00:00:00`)) : '—'}
           </strong>
           <span className="block text-xs leading-tight text-muted">
@@ -270,12 +274,12 @@ export default async function FichaCompletaClientePage({
       {/* Avaliações */}
       <Link
         href={`/painel/${slug}/avaliacoes/${clienteId}`}
-        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="cartao-ligacao block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Avaliações
-            <span className="font-mono text-[11px] font-semibold normal-case tracking-normal">{totalAvaliacoes ?? 0}</span>
+            <span className="text-[11px] font-semibold tabular-nums normal-case tracking-normal">{totalAvaliacoes ?? 0}</span>
           </h2>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
@@ -290,7 +294,7 @@ export default async function FichaCompletaClientePage({
           <p className="mt-2 text-sm text-muted">Ainda não há avaliações.</p>
         )}
         {avaliacao?.proxima_reavaliacao && (
-          <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+          <p className="mt-1 text-xs text-atencao">
             Próxima reavaliação: {fmt(avaliacao.proxima_reavaliacao)}
           </p>
         )}
@@ -299,12 +303,12 @@ export default async function FichaCompletaClientePage({
       {/* Planos de treino */}
       <Link
         href={`/painel/${slug}/treinos/${clienteId}`}
-        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="cartao-ligacao block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Planos de treino
-            <span className="font-mono text-[11px] font-semibold normal-case tracking-normal">{totalSessoes ?? 0}</span>
+            <span className="text-[11px] font-semibold tabular-nums normal-case tracking-normal">{totalSessoes ?? 0}</span>
           </h2>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
@@ -323,7 +327,7 @@ export default async function FichaCompletaClientePage({
       {/* Presenças */}
       <Link
         href={`/painel/${slug}/presencas/${clienteId}`}
-        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="cartao-ligacao block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -332,15 +336,15 @@ export default async function FichaCompletaClientePage({
           <ChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </div>
         <div className="mt-2 flex gap-4 text-sm">
-          <span className="text-green-700 dark:text-green-400">{feitos} feitos</span>
-          <span className="text-red-700 dark:text-red-400">{faltas} faltas</span>
+          <span className="text-sucesso"><b className="font-semibold tabular-nums">{feitos}</b> feitos</span>
+          <span className="text-erro"><b className="font-semibold tabular-nums">{faltas}</b> faltas</span>
         </div>
       </Link>
 
       {/* Pagamentos */}
       <Link
         href={`/painel/${slug}/pagamentos/${clienteId}`}
-        className="block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card transition-shadow hover:shadow-card-hover"
+        className="cartao-ligacao block rounded-2xl border border-border-subtle bg-surface p-4 shadow-card"
       >
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -350,7 +354,7 @@ export default async function FichaCompletaClientePage({
         </div>
         {estadoPagamento ? (
           <p
-            className={`mt-2 text-sm ${estadoPagamento.em_dia ? 'text-teal-700 dark:text-teal-400' : 'text-red-700 dark:text-red-400'}`}
+            className={`mt-2 text-sm ${estadoPagamento.em_dia ? 'text-sucesso' : 'text-erro'}`}
           >
             {estadoPagamento.em_dia
               ? `Em dia · válido até ${fmt(estadoPagamento.valido_ate)}`

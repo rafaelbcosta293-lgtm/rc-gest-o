@@ -10,6 +10,7 @@ import {
   History,
   ListTodo,
   MonitorPlay,
+  Package,
 } from 'lucide-react'
 import PillNavLink from '@/components/PillNavLink'
 import BarraAjustavel from '@/components/BarraAjustavel'
@@ -29,6 +30,7 @@ const PASTAS = [
   { href: '/painel/coordenacao/tarefas', label: 'A tratar', icone: ListTodo, tambem: ['/painel/coordenacao/pendencias'] },
   { href: '/painel/coordenacao/leads-do-dia', label: 'Comercial do dia', icone: PhoneCall, tambem: ['/painel/coordenacao/sessoes-experimentais'] },
   { href: '/painel/coordenacao/checklist', label: 'Checklist', icone: KeyRound },
+  { href: '/painel/coordenacao/inventario', label: 'Inventário', icone: Package },
   { href: '/painel/coordenacao/horarios', label: 'Equipa', icone: AlarmClock, tambem: ['/painel/coordenacao/horas-equipa'] },
   { href: '/painel/coordenacao/faturacao', label: 'Faturação', icone: Receipt },
   { href: '/painel/coordenacao/aulas-virtuais', label: 'Aulas virtuais', icone: MonitorPlay },
@@ -37,8 +39,10 @@ const PASTAS = [
 ]
 
 // tarefasUrgentes: tarefas com o prazo passado ou para hoje.
-export default function CoordenacaoNav({ tarefasUrgentes = 0 }: { tarefasUrgentes?: number }) {
-  const avisoDe = (href: string) => (href === '/painel/coordenacao/tarefas' ? tarefasUrgentes : 0)
+// produtosATerminar: produtos do inventário no mínimo ou abaixo.
+export default function CoordenacaoNav({ tarefasUrgentes = 0, produtosATerminar = 0 }: { tarefasUrgentes?: number; produtosATerminar?: number }) {
+  const avisoDe = (href: string) =>
+    href === '/painel/coordenacao/tarefas' ? tarefasUrgentes : href === '/painel/coordenacao/inventario' ? produtosATerminar : 0
   return (
     <>
       <div className="hidden min-w-0 flex-1 md:flex">

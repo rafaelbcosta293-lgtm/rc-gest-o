@@ -1,5 +1,5 @@
-import Link from '@/components/LinkRapido'
-import { ArrowDown, ArrowLeft, ArrowUp, Eye, EyeOff, Trash2 } from 'lucide-react'
+import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, ChevronDown, Eye, EyeOff, Info, MonitorPlay, Plus, Smartphone, Trash2, Users } from 'lucide-react'
+import CabecalhoPagina from '@/components/painel/CabecalhoPagina'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import {
@@ -28,8 +28,7 @@ const MENSAGENS_OK: Record<string, string> = {
   apagada: 'Aula apagada.',
 }
 
-const botaoIcone =
-  'flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle text-muted hover:bg-brand/[.08] hover:text-foreground disabled:opacity-30 pointer-coarse:h-10 pointer-coarse:w-10'
+const botaoIcone = 'botao-icone'
 
 // Aulas virtuais: a biblioteca de aulas em vídeo que os clientes com o
 // serviço "Aulas Virtuais" veem na app do cliente. Aqui a Coordenação
@@ -71,30 +70,39 @@ export default async function AulasVirtuaisPage({
     : { count: 0 }
 
   const cartoes = [
-    { valor: publicadas, rotulo: 'Aulas publicadas' },
-    { valor: aulas.length - publicadas, rotulo: 'Rascunhos (escondidas)' },
-    { valor: ativos.length, rotulo: 'Clientes com o serviço em dia' },
-    { valor: comApp ?? 0, rotulo: 'Destes, com a app ativa' },
+    { valor: publicadas, rotulo: 'Aulas publicadas', icone: Eye, tom: 'tom-sucesso' },
+    { valor: aulas.length - publicadas, rotulo: 'Rascunhos (escondidas)', icone: EyeOff, tom: '' },
+    { valor: ativos.length, rotulo: 'Clientes com o serviço em dia', icone: Users, tom: 'tom-info' },
+    { valor: comApp ?? 0, rotulo: 'Destes, com a app ativa', icone: Smartphone, tom: 'tom-ouro' },
   ]
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <Link href="/painel/coordenacao" className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
-        <ArrowLeft className="h-4 w-4" /> Resumo
-      </Link>
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Aulas virtuais</h1>
-      <p className="mt-1 text-sm text-muted">Vídeos para os clientes com o serviço «{servico?.nome ?? 'Aulas Virtuais'}».</p>
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+      <CabecalhoPagina titulo="Aulas virtuais" voltar={{ href: '/painel/coordenacao', rotulo: 'Resumo' }} dados={`Serviço «${servico?.nome ?? 'Aulas Virtuais'}»`} />
 
-      {sp.error && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{sp.error}</p>}
+      {sp.error && (
+        <p role="alert" className="aviso aviso-erro mt-4">
+          <AlertCircle aria-hidden />
+          {sp.error}
+        </p>
+      )}
       {sp.ok && MENSAGENS_OK[sp.ok] && (
-        <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">{MENSAGENS_OK[sp.ok]}</p>
+        <p role="status" className="aviso aviso-sucesso mt-4">
+          <CheckCircle2 aria-hidden />
+          {MENSAGENS_OK[sp.ok]}
+        </p>
       )}
 
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="rc-cascata mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cartoes.map((c) => (
-          <div key={c.rotulo} className="rounded-xl border border-border-subtle bg-surface p-3 shadow-card">
-            <strong className="block text-2xl text-foreground">{c.valor}</strong>
-            <span className="text-xs font-semibold tracking-wide text-muted uppercase">{c.rotulo}</span>
+          <div key={c.rotulo} className={`cartao-numero ${c.tom}`}>
+            <span className="cartao-numero-icone">
+              <c.icone aria-hidden />
+            </span>
+            <span className="cartao-numero-texto">
+              <span className="cartao-numero-rotulo" title={c.rotulo}>{c.rotulo}</span>
+              <span className="cartao-numero-valor">{c.valor}</span>
+            </span>
           </div>
         ))}
       </div>
@@ -104,14 +112,18 @@ export default async function AulasVirtuaisPage({
         </p>
       )}
       {servico && !planos && (
-        <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+        <p role="status" className="aviso aviso-atencao mt-3">
+          <Info aria-hidden />
           Ainda não há nenhum plano de preço para as Aulas Virtuais. Crie pelo menos um em Administração → Serviços / Produtos → Planos
           (escolhendo o serviço «{servico.nome}»), para se poderem registar os pagamentos.
         </p>
       )}
 
-      <details className="mt-4 rounded-xl border border-border-subtle bg-surface p-3 text-sm">
-        <summary className="cursor-pointer font-semibold text-foreground">Como funciona</summary>
+      <details className="abre-suave group cartao cartao-compacto mt-4 text-sm">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+          Como funciona
+          <ChevronDown className="ml-auto h-4 w-4 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden />
+        </summary>
         <div className="mt-2 grid gap-4 text-muted sm:grid-cols-2">
           <div>
             <p className="font-semibold text-foreground">Pôr uma aula</p>
@@ -132,23 +144,31 @@ export default async function AulasVirtuaisPage({
         </div>
       </details>
 
-      <details open={aulas.length === 0} className="mt-4 rounded-xl border border-dashed border-border-strong bg-surface p-3">
-        <summary className="cursor-pointer text-sm font-semibold text-foreground">+ Nova aula</summary>
+      <details open={aulas.length === 0} className="abre-suave group mt-3 rounded-2xl border border-dashed border-border-strong px-3.5 py-3 sm:px-4">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+          <Plus className="h-4 w-4" aria-hidden /> Nova aula
+          <ChevronDown className="ml-auto h-4 w-4 text-muted transition-transform duration-200 group-open:rotate-180" aria-hidden />
+        </summary>
         <div className="mt-3">
           <FormAulaVirtual categorias={categorias} />
         </div>
       </details>
 
-      {aulas.length === 0 && <p className="mt-6 text-sm text-muted">Ainda não há aulas. Acrescente a primeira em cima.</p>}
+      {aulas.length === 0 && (
+        <p className="vazio mt-4">
+          <MonitorPlay aria-hidden />
+          Ainda não há aulas. Acrescente a primeira em cima.
+        </p>
+      )}
 
       {grupos.map((g) => (
         <section key={g.categoria} className="mt-8">
-          <h2 className="text-xs font-semibold tracking-wider text-muted uppercase">
-            {g.categoria} · {g.aulas.length}
+          <h2 className="rotulo-seccao">
+            {g.categoria} · <span className="tabular-nums">{g.aulas.length}</span>
           </h2>
           <ul className="mt-2 flex flex-col gap-2">
             {g.aulas.map((a, i) => (
-              <li key={a.id} className={`rounded-xl border border-border-subtle bg-surface p-3 shadow-card ${a.publicada ? '' : 'opacity-80'}`}>
+              <li key={a.id} className={`cartao cartao-compacto ${a.publicada ? '' : 'opacity-80'}`}>
                 <div className="flex flex-wrap items-center gap-3">
                   <a href={ligacaoYoutube(a.youtube_id)} target="_blank" rel="noreferrer" title="Abrir no YouTube" className="shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element -- capa servida pelo YouTube */}
@@ -161,11 +181,7 @@ export default async function AulasVirtuaisPage({
                     </p>
                     {a.descricao && <p className="mt-1 line-clamp-2 text-xs text-muted">{a.descricao}</p>}
                   </div>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                      a.publicada ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
-                    }`}
-                  >
+                  <span className={`pilula ${a.publicada ? 'pilula-sucesso' : 'pilula-neutra'}`}>
                     {a.publicada ? 'Publicada' : 'Rascunho'}
                   </span>
                   <div className="flex items-center gap-1.5">
@@ -188,7 +204,7 @@ export default async function AulasVirtuaisPage({
                       <input type="hidden" name="publicar" value={a.publicada ? '0' : '1'} />
                       <SubmitButton
                         pendingText="…"
-                        className="gap-1 rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                        className="botao botao-secundario botao-pequeno"
                       >
                         {a.publicada ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         {a.publicada ? 'Esconder' : 'Publicar'}
@@ -199,14 +215,14 @@ export default async function AulasVirtuaisPage({
                       confirmacao={`Apagar a aula «${a.titulo}»? Deixa de aparecer na app dos clientes. (O vídeo continua no YouTube.)`}
                       campos={{ id: a.id }}
                       ariaLabel={`Apagar «${a.titulo}»`}
-                      className={`${botaoIcone} hover:!bg-red-50 hover:!text-red-700 dark:hover:!bg-red-950`}
+                      className="botao-icone botao-icone-perigo"
                     >
                       <Trash2 className="h-4 w-4" />
                     </ApagarComConfirmacao>
                   </div>
                 </div>
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-xs font-semibold text-muted hover:text-foreground">Editar</summary>
+                  <summary className="inline-flex cursor-pointer rounded-md text-xs font-semibold text-muted hover:text-foreground">Editar</summary>
                   <div className="mt-3">
                     <FormAulaVirtual aula={a} categorias={categorias} />
                   </div>

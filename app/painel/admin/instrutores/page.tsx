@@ -31,7 +31,7 @@ const pct = (v: number | null) => (v == null ? '—' : `${Math.round(v * 100)} %
 // Cor da taxa de treinos com plano: verde a partir de 90 %, âmbar a
 // partir de 60 %, vermelho abaixo.
 const corDaTaxa = (v: number | null) =>
-  v == null ? 'text-muted' : v >= 0.9 ? 'text-teal-700 dark:text-teal-300' : v >= 0.6 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-300'
+  v == null ? 'text-muted' : v >= 0.9 ? 'text-sucesso' : v >= 0.6 ? 'text-atencao' : 'text-erro'
 
 // Avaliação dos instrutores, por trimestre ou por mês: os treinos que
 // cada um deu (e a que clientes), quantos tinham plano de treino, e os
@@ -112,7 +112,7 @@ export default async function AdminInstrutoresPage({
       </Barra>
 
       {antesDoControlo || aindaNaoComecou ? (
-        <p className="mt-6 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <p className="vazio mt-6">
           {antesDoControlo
             ? `Sem dados neste período: o controlo dos instrutores começou a ${diaCurto(INICIO_CONTROLO)}.`
             : 'Este período ainda não começou.'}
@@ -148,8 +148,8 @@ export default async function AdminInstrutoresPage({
             <div className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5 lg:col-span-4">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted">Treinos com plano</h2>
               <div className="mt-4 flex items-center gap-4">
-                <AnelProgresso percent={Math.round((taxaTotal ?? 0) * 100)} size={104} strokeWidth={10} color="var(--brand-strong)" trackColor="rgb(24 24 27 / .07)">
-                  <span className="text-2xl font-light tabular-nums text-foreground">
+                <AnelProgresso percent={Math.round((taxaTotal ?? 0) * 100)} size={88} strokeWidth={8} color="var(--serie-1)" trackColor="var(--calha)">
+                  <span className="text-xl font-medium tabular-nums text-foreground">
                     <NumeroQueConta valor={`${Math.round((taxaTotal ?? 0) * 100)}`} />
                     <span className="text-sm text-muted">%</span>
                   </span>
@@ -198,7 +198,7 @@ export default async function AdminInstrutoresPage({
             {r.linhas
               .filter((l) => l.clientes.length > 0)
               .map((l) => (
-                <details key={l.ptId} className="rounded-xl border border-border-subtle bg-surface">
+                <details key={l.ptId} className="abre-suave rounded-xl border border-border-subtle bg-surface">
                   <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                     <strong className="text-foreground">{l.nome}</strong>
                     <span className="text-muted">
@@ -231,7 +231,7 @@ export default async function AdminInstrutoresPage({
                 </details>
               ))}
             {r.linhas.every((l) => l.clientes.length === 0) && (
-              <p className="rounded-xl border border-dashed border-border-subtle p-4 text-center text-sm text-muted">
+              <p className="vazio">
                 Ainda não há treinos com instrutor associado neste período.
               </p>
             )}
@@ -275,12 +275,12 @@ function LinhaDoInstrutor({ l }: { l: LinhaInstrutor }) {
       <td className={`${num} text-foreground`}>{l.treinos}</td>
       <td className={`${num} text-muted`}>{l.clientes.length}</td>
       <td className={`${num} text-muted`}>{l.comPlano}</td>
-      <td className={`${num} ${l.semPlano > 0 ? 'font-semibold text-red-700 dark:text-red-300' : 'text-muted'}`}>{l.semPlano}</td>
+      <td className={`${num} ${l.semPlano > 0 ? 'font-semibold text-erro' : 'text-muted'}`}>{l.semPlano}</td>
       <td className={`${num} font-semibold ${corDaTaxa(taxa)}`}>{pct(taxa)}</td>
       <td className={`${num} text-muted`}>{l.registados}</td>
       <td className={`${num} text-muted`}>
         {l.planosFeitos}
-        {l.planosVazios > 0 && <span className="ml-1 text-xs text-amber-700 dark:text-amber-400">(+{l.planosVazios} vazios)</span>}
+        {l.planosVazios > 0 && <span className="ml-1 text-xs text-atencao">(+{l.planosVazios} vazios)</span>}
       </td>
       <td className={`${num} text-muted`}>{l.planosFeitos > 0 ? `${l.planosATempo} de ${l.planosFeitos}` : '—'}</td>
     </tr>

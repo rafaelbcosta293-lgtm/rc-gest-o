@@ -165,15 +165,15 @@ export default async function SimuladorPage({
   const cenarios = (cenariosData ?? []) as CenarioSimulador[]
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina titulo="Financeiro" separadores={<SeparadoresAdmin grupo="financeiro" ativo="simulador" estudio={estudioParam} />} dados={<>Rácios reais de {estudios.map((e) => e.nome).join(' + ')} (últimos 12 meses fechados).</>} />
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>
+        <p role="alert" className="aviso aviso-erro mt-4">{error}</p>
       )}
 
       {/* De onde vem o custo por lead (ou porque ainda não há). */}
-      {custoMkt === 0 && <p className="mt-4 rounded-md bg-foreground/[.06] px-3 py-2 text-xs text-muted">Custo por lead — {explicarCustoPorLead(contaCustoPorLead)}</p>}
+      {custoMkt === 0 && <p className="aviso aviso-info mt-4">Custo por lead — {explicarCustoPorLead(contaCustoPorLead)}</p>}
 
       <SimuladorForm base={baseReal} cenarios={cenarios} />
     </div>

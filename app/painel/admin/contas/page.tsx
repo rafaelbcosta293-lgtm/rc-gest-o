@@ -76,27 +76,27 @@ export default async function ContasEstudiosPage({
     <div className="definicoes-densas mx-auto max-w-4xl px-4 py-5">
       <CabecalhoDefinicoes titulo="Acessos" separadores={<SeparadoresAdmin grupo="acessos" ativo="contas" />} />
 
-      <TituloSeccao cor="vermelho">Contas partilhadas</TituloSeccao>
+      <TituloSeccao cor="neutro">Contas partilhadas</TituloSeccao>
 
       {sucesso && (
-        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="aviso aviso-sucesso mt-2">
           {sucesso === 'criada'
             ? 'Conta criada — já dá para entrar com esse email e a palavra-passe que escreveste.'
             : 'Palavra-passe atualizada — já dá para entrar com ela.'}
         </p>
       )}
       {sucessoAcesso && (
-        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="aviso aviso-sucesso mt-2">
           Acesso corrigido.
         </p>
       )}
       {ok && MENSAGENS_OK[ok] && (
-        <p className="mt-2 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+        <p className="aviso aviso-sucesso mt-2">
           {MENSAGENS_OK[ok]}
         </p>
       )}
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-2">
           {error}
         </p>
       )}
@@ -109,11 +109,11 @@ export default async function ContasEstudiosPage({
           textoBotao={coordenacao.encontrada ? 'Guardar' : 'Criar conta'}
           estado={
             !coordenacao.encontrada ? (
-              <span className="text-red-700 dark:text-red-400">Ainda não existe — defina uma palavra-passe para a criar</span>
+              <span className="text-erro">Ainda não existe — defina uma palavra-passe para a criar</span>
             ) : coordenacaoCompleta ? (
-              <span className="text-teal-700 dark:text-teal-400">✓ Coordenação e {coordenacao.ligados.map((l) => l.nome).join(' + ')}</span>
+              <span className="text-sucesso">✓ Coordenação e {coordenacao.ligados.map((l) => l.nome).join(' + ')}</span>
             ) : (
-              <span className="text-amber-700 dark:text-amber-400">Não está ligada a todos os estúdios — guarde a palavra-passe outra vez</span>
+              <span className="text-atencao">Não está ligada a todos os estúdios — guarde a palavra-passe outra vez</span>
             )
           }
         />
@@ -130,11 +130,11 @@ export default async function ContasEstudiosPage({
               textoBotao={acesso.encontrada ? 'Guardar' : 'Criar conta'}
               estado={
                 !acesso.encontrada ? (
-                  <span className="text-red-700 dark:text-red-400">Ainda não existe — defina uma palavra-passe para a criar</span>
+                  <span className="text-erro">Ainda não existe — defina uma palavra-passe para a criar</span>
                 ) : correto ? (
-                  <span className="text-teal-700 dark:text-teal-400">✓ Ligada só a {estudio.nome}</span>
+                  <span className="text-sucesso">✓ Ligada só a {estudio.nome}</span>
                 ) : (
-                  <span className="text-amber-700 dark:text-amber-400">
+                  <span className="text-atencao">
                     {acesso.ligados.length === 0
                       ? 'Não está ligada a nenhum estúdio'
                       : `Ligada a: ${acesso.ligados.map((l) => l.nome).join(', ')} (devia ser só ${estudio.nome})`}
@@ -148,7 +148,7 @@ export default async function ContasEstudiosPage({
                     <input type="hidden" name="estudio_id" value={estudio.id} />
                     <SubmitButton
                       pendingText="A corrigir…"
-                      className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                      className="botao botao-secundario botao-pequeno"
                     >
                       Ligar só a {estudio.nome}
                     </SubmitButton>
@@ -183,8 +183,8 @@ function LinhaConta({
   textoBotao: string
 }) {
   return (
-    <details className="group">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 hover:bg-brand/[.04] [&::-webkit-details-marker]:hidden">
+    <details className="abre-suave group">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 transition-colors hover:bg-foreground/[.04] [&::-webkit-details-marker]:hidden">
         <div className="min-w-0 flex-1 basis-56">
           <p className="text-sm font-medium text-foreground">
             {nome} <span className="ml-1 font-mono text-xs font-normal text-muted">{email}</span>
@@ -197,11 +197,11 @@ function LinhaConta({
           <span className="hidden group-open:inline">Fechar</span>
         </span>
       </summary>
-      <form action={definirPasswordEstudio} className="grid gap-3 border-t border-border-subtle bg-black/[.02] px-3 py-1.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:bg-white/[.02]">
+      <form action={definirPasswordEstudio} className="grid gap-3 border-t border-border-subtle bg-areia/40 px-3 py-1.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <input type="hidden" name="email" value={email} />
         <PasswordInput id={`password-${idBase}`} name="password" label="Nova palavra-passe" autoComplete="new-password" minLength={6} />
         <PasswordInput id={`confirmPassword-${idBase}`} name="confirmPassword" label="Confirmar" autoComplete="new-password" minLength={6} />
-        <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-sm font-bold text-black hover:bg-brand-strong">
+        <SubmitButton pendingText="A guardar…" className="botao botao-primario">
           {textoBotao}
         </SubmitButton>
       </form>

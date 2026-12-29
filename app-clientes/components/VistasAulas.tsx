@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import Pastilha from '@/components/Pastilha'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import ListaDias, { type DiaDeAulas } from '@/components/ListaDias'
 import { diaDoMes, nomeMes, somarDias, tituloDia } from '@/lib/datas'
+import { corDoServico as corServico } from '@/components/ui'
 
 // "Reservar aula" vista de três formas, à escolha de cada pessoa (pedido
 // do Rafael, 22 dez 2026): Lista (a de sempre), Semana e Mês. Na semana
@@ -25,17 +27,8 @@ function diaDaSemana(dia: string): number {
 }
 const inicioDaSemana = (dia: string) => somarDias(dia, -diaDaSemana(dia))
 
-// Cor de cada serviço, a mesma da Agenda da gestão.
-function corServico(servico: string): string {
-  return /pilates/i.test(servico) ? '#d946ef' : '#0ea5e9'
-}
-const sigla = (servico: string) =>
-  servico
-    .split(/\s+/)
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
+// Cor de cada serviço: só da paleta da marca (components/ui.tsx). A cor
+// diz o serviço; a reservada vai em salva com ✓.
 
 export default function VistasAulas({
   aulas,
@@ -56,6 +49,7 @@ export default function VistasAulas({
   }, [])
   function escolher(v: Vista) {
     setVista(v)
+    setSentido(0)
     try {
       window.localStorage.setItem(CHAVE, v)
     } catch {}
@@ -70,6 +64,8 @@ export default function VistasAulas({
   const [escolhido, setEscolhido] = useState(primeiroComAulas)
   const [semana, setSemana] = useState(inicioDaSemana(primeiroComAulas))
   const [mes, setMes] = useState(primeiroComAulas.slice(0, 7))
+  // Para que lado se mudou de semana ou de mês (o calendário novo entra desse lado).
+  const [sentido, setSentido] = useState(0)
   const ultimo = aulas.length > 0 ? aulas[aulas.length - 1].data : hoje
   const servicos = [...new Set(aulas.map((a) => a.servico))]
 
@@ -81,7 +77,8 @@ export default function VistasAulas({
 
   return (
     <>
-      <div className="mt-2.5 flex rounded-xl bg-soft p-1" role="group" aria-label="Forma de ver as aulas">
+      <div className="segmentado mt-2.5 flex" role="group" aria-label="Forma de ver as aulas">
+        <Pastilha />
         {(
           [
             ['lista', 'Lista'],
@@ -93,10 +90,10 @@ export default function VistasAulas({
             key={v}
             type="button"
             aria-pressed={vista === v}
+            data-pastilha-item
+            data-ativo={vista === v}
             onClick={() => escolher(v)}
-            className={`h-9 flex-1 rounded-lg text-sm font-semibold transition-colors ${
-              vista === v ? 'bg-surface text-foreground shadow-card' : 'text-muted active:text-foreground'
-            }`}
+            className="segmentado-opcao flex-1"
           >
             {rotulo}
           </button>
@@ -107,7 +104,7 @@ export default function VistasAulas({
 
       {vista !== 'lista' && (
         <>
-          <div className="mt-4 rounded-2xl bg-surface p-3 shadow-card ring-1 ring-border">
+          <div className="mt-4">
             {vista === 'semana' ? (
               <Semana
                 inicio={semana}
@@ -116,7 +113,11 @@ export default function VistasAulas({
                 porDia={porDia}
                 podeAntes={semana > inicioDaSemana(hoje)}
                 podeDepois={somarDias(semana, 7) <= ultimo}
-                mudar={(n) => setSemana(somarDias(semana, n * 7))}
+                sentido={sentido}
+                mudar={(n) => {
+                  setSentido(n)
+                  setSemana(somarDias(semana, n * 7))
+                }}
                 escolher={setEscolhido}
               />
             ) : (
@@ -127,28 +128,32 @@ export default function VistasAulas({
                 porDia={porDia}
                 podeAntes={mes > hoje.slice(0, 7)}
                 podeDepois={mes < ultimo.slice(0, 7)}
-                mudar={(n) => setMes(somarMes(mes, n))}
+                sentido={sentido}
+                mudar={(n) => {
+                  setSentido(n)
+                  setMes(somarMes(mes, n))
+                }}
                 escolher={setEscolhido}
               />
             )}
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[0.7rem] text-muted">
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs text-muted">
               {servicos.map((s) => (
                 <span key={s} className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full" style={{ background: corServico(s) }} /> {s}
                 </span>
               ))}
               <span className="inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" /> Reservada
+                <span className="h-2 w-2 rounded-full bg-ok" /> Reservada
               </span>
             </div>
           </div>
 
           <section className="pt-5">
-            <h3 className="mb-2.5 px-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase">{tituloDia(escolhido, hoje)}</h3>
+            <h3 className="mb-2 px-1 text-[0.8rem] font-semibold tracking-[0.1em] text-label uppercase">{tituloDia(escolhido, hoje)}</h3>
             {doDia.length > 0 ? (
-              <ul className="space-y-3">{doDia.map((a) => cartoes[a.id])}</ul>
+              <ul className="cartao divide-y divide-border/60 overflow-hidden rounded-[18px]">{doDia.map((a) => cartoes[a.id])}</ul>
             ) : (
-              <p className="rounded-2xl bg-surface px-4 py-5 text-center text-sm text-muted ring-1 ring-border">Sem aulas neste dia.</p>
+              <p className="py-6 text-center text-sm text-muted">Sem aulas neste dia.</p>
             )}
           </section>
         </>
@@ -156,6 +161,9 @@ export default function VistasAulas({
     </>
   )
 }
+
+// Classe de entrada do calendário conforme o sentido (nada no primeiro desenho).
+const entrada = (sentido: number) => (sentido > 0 ? 'rc-vem-direita' : sentido < 0 ? 'rc-vem-esquerda' : '')
 
 function somarMes(mes: string, n: number): string {
   const [a, m] = mes.split('-').map(Number)
@@ -166,11 +174,11 @@ function somarMes(mes: string, n: number): string {
 function Cabecalho({ titulo, podeAntes, podeDepois, mudar }: { titulo: string; podeAntes: boolean; podeDepois: boolean; mudar: (n: number) => void }) {
   return (
     <div className="mb-2 flex items-center justify-between px-1">
-      <button type="button" onClick={() => mudar(-1)} disabled={!podeAntes} aria-label="Anterior" className="grid h-11 w-11 place-items-center rounded-full text-foreground active:bg-soft disabled:opacity-25">
+      <button type="button" onClick={() => mudar(-1)} disabled={!podeAntes} aria-label="Anterior" className="botao-icone text-foreground active:bg-soft disabled:opacity-25">
         <ChevronLeft className="h-5 w-5" />
       </button>
       <p className="text-[0.95rem] font-semibold capitalize">{titulo}</p>
-      <button type="button" onClick={() => mudar(1)} disabled={!podeDepois} aria-label="Seguinte" className="grid h-11 w-11 place-items-center rounded-full text-foreground active:bg-soft disabled:opacity-25">
+      <button type="button" onClick={() => mudar(1)} disabled={!podeDepois} aria-label="Seguinte" className="botao-icone text-foreground active:bg-soft disabled:opacity-25">
         <ChevronRight className="h-5 w-5" />
       </button>
     </div>
@@ -183,6 +191,7 @@ type PropsGrelha = {
   porDia: Map<string, AulaResumo[]>
   podeAntes: boolean
   podeDepois: boolean
+  sentido: number
   mudar: (n: number) => void
   escolher: (dia: string) => void
 }
@@ -194,7 +203,7 @@ function Semana({ inicio, ...p }: PropsGrelha & { inicio: string }) {
   return (
     <>
       <Cabecalho titulo={titulo} podeAntes={p.podeAntes} podeDepois={p.podeDepois} mudar={p.mudar} />
-      <div className="grid grid-cols-7 gap-1">
+      <div key={inicio} className={`grid grid-cols-7 gap-1 ${entrada(p.sentido)}`}>
         {dias.map((d, i) => {
           const aulas = p.porDia.get(d) ?? []
           const passado = d < p.hoje
@@ -207,13 +216,13 @@ function Semana({ inicio, ...p }: PropsGrelha & { inicio: string }) {
               disabled={passado}
               aria-pressed={sel}
               aria-label={`${tituloDia(d, p.hoje)}: ${aulas.length === 0 ? 'sem aulas' : `${aulas.length} ${aulas.length === 1 ? 'aula' : 'aulas'}`}`}
-              className={`flex min-h-[7.5rem] flex-col items-stretch gap-1 rounded-xl p-1 pt-1.5 transition-colors ${
-                sel ? 'bg-ink/[.06] ring-2 ring-ink dark:bg-white/10' : 'active:bg-soft'
+              className={`flex min-h-[6.5rem] flex-col items-stretch gap-1 rounded-xl p-1 pt-1.5 transition-[background-color,box-shadow,transform] duration-200 active:scale-[.96] ${
+                sel ? 'bg-brand/15 ring-1 ring-brand-strong/60' : 'active:bg-soft'
               } ${passado ? 'opacity-35' : ''}`}
             >
-              <span className="text-center text-[0.65rem] font-semibold tracking-wide text-muted uppercase">{DIAS_CURTOS[i]}</span>
+              <span className="text-center text-[0.7rem] font-semibold tracking-wide text-muted uppercase">{DIAS_CURTOS[i]}</span>
               <span
-                className={`mx-auto grid h-7 w-7 place-items-center rounded-full text-sm font-bold tabular-nums ${
+                className={`mx-auto grid h-7 w-7 place-items-center rounded-full text-sm font-semibold tabular-nums ${
                   d === p.hoje ? 'bg-ink text-on-ink' : 'text-foreground'
                 }`}
               >
@@ -222,16 +231,16 @@ function Semana({ inicio, ...p }: PropsGrelha & { inicio: string }) {
               {aulas.map((a) => (
                 <span
                   key={a.id}
-                  className={`rounded-md px-0.5 py-1 text-center text-[0.62rem] leading-none font-semibold tabular-nums ${
+                  className={`rounded-md py-1 text-center text-[0.72rem] leading-none font-semibold tracking-[-0.02em] tabular-nums ${
                     a.estado === 'cancelada' ? 'line-through opacity-50' : a.estado === 'cheia' ? 'opacity-55' : ''
-                  } ${a.estado === 'reservada' ? 'ring-2 ring-emerald-500' : ''}`}
-                  style={{
-                    background: a.estado === 'reservada' ? 'color-mix(in srgb, #10b981 30%, transparent)' : `color-mix(in srgb, ${corServico(a.servico)} 18%, transparent)`,
-                    boxShadow: `inset 0 2px 0 ${corServico(a.servico)}`,
-                  }}
+                  } ${a.estado === 'reservada' ? 'bg-ok text-[var(--sobre-ok)]' : ''}`}
+                  style={
+                    a.estado === 'reservada'
+                      ? undefined
+                      : { background: `color-mix(in srgb, ${corServico(a.servico)} 20%, transparent)`, boxShadow: `inset 0 2px 0 ${corServico(a.servico)}` }
+                  }
                 >
                   {a.hora.slice(0, 5)}
-                  <span className="mt-0.5 block text-[0.55rem] font-bold opacity-70">{sigla(a.servico)}</span>
                 </span>
               ))}
             </button>
@@ -251,9 +260,9 @@ function Mes({ mes, ...p }: PropsGrelha & { mes: string }) {
   return (
     <>
       <Cabecalho titulo={nomeMes(mes)} podeAntes={p.podeAntes} podeDepois={p.podeDepois} mudar={p.mudar} />
-      <div className="grid grid-cols-7 gap-1 text-center">
+      <div key={mes} className={`grid grid-cols-7 gap-1 text-center ${entrada(p.sentido)}`}>
         {LETRAS.map((l, i) => (
-          <span key={i} className="pb-1 text-[0.65rem] font-semibold text-muted">
+          <span key={i} className="pb-1 text-[0.7rem] font-semibold text-muted">
             {l}
           </span>
         ))}
@@ -274,13 +283,13 @@ function Mes({ mes, ...p }: PropsGrelha & { mes: string }) {
               disabled={passado}
               aria-pressed={sel}
               aria-label={`${tituloDia(d, p.hoje)}: ${aulas.length === 0 ? 'sem aulas' : `${aulas.length} ${aulas.length === 1 ? 'aula' : 'aulas'}`}${reservada ? ', com reserva' : ''}`}
-              className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl transition-colors ${
-                sel ? 'bg-ink text-on-ink' : d === p.hoje ? 'ring-2 ring-ink' : aulas.length > 0 ? 'bg-soft active:bg-soft/70' : ''
+              className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl transition-[background-color,box-shadow,transform] duration-200 active:scale-[.96] ${
+                sel ? 'bg-ink text-on-ink' : d === p.hoje ? 'ring-1 ring-brand-strong' : aulas.length > 0 ? 'bg-[var(--botao-sec)] active:bg-soft' : ''
               } ${passado ? 'opacity-30' : ''}`}
             >
-              <span className={`text-[0.95rem] tabular-nums ${aulas.length > 0 ? 'font-bold' : 'font-medium text-muted'} ${sel ? '!text-on-ink' : ''}`}>{diaDoMes(d)}</span>
+              <span className={`text-[0.95rem] tabular-nums ${aulas.length > 0 ? 'font-semibold' : 'font-medium text-muted'} ${sel ? '!text-on-ink' : d === p.hoje ? 'text-brand-ink' : ''}`}>{diaDoMes(d)}</span>
               <span className="flex h-1.5 items-center gap-0.5">
-                {reservada && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                {reservada && <span className="h-1.5 w-1.5 rounded-full bg-ok" />}
                 {!reservada && cores.map((c) => <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />)}
               </span>
             </button>

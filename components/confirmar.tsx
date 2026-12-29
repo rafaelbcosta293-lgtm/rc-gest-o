@@ -82,7 +82,9 @@ function Confirmacao({
     return () => document.removeEventListener('keydown', tecla, true)
   })
 
-  const corBotao = perigo ? 'text-red-600' : 'text-[#0a7aff]'
+  // Ação a dourado escuro (champanhe no escuro); se apaga, a rubi. Cancelar
+  // na cor do texto (era o azul do iOS, fora da paleta).
+  const corBotao = perigo ? 'text-erro' : 'text-accent'
   return (
     <div
       className={`fixed inset-0 z-[100] flex items-end justify-center p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] transition-opacity duration-200 sm:items-center sm:p-4 ${aSair ? 'pointer-events-none opacity-0' : ''}`}
@@ -92,18 +94,18 @@ function Confirmacao({
     >
       <button type="button" aria-label="Cancelar" tabIndex={-1} onClick={() => responder(false)} className="animate-aparecer absolute inset-0 bg-black/40" />
       <div
-        className={`relative w-full max-w-sm text-center text-zinc-900 transition-transform duration-200 ${aSair ? 'translate-y-4 sm:translate-y-0 sm:scale-95' : ''} animate-subir sm:animate-[rc-alerta-entra_0.25s_cubic-bezier(0.32,0.72,0,1)]`}
+        className={`relative w-full max-w-sm text-center text-foreground transition-transform duration-200 ${aSair ? 'translate-y-4 sm:translate-y-0 sm:scale-95' : ''} animate-subir sm:animate-[rc-alerta-entra_0.25s_cubic-bezier(0.32,0.72,0,1)]`}
       >
-        <div className="overflow-hidden rounded-2xl bg-white/95 shadow-2xl backdrop-blur-xl sm:bg-white">
+        <div className="vidro-espesso overflow-hidden rounded-2xl border shadow-2xl">
           <div className="px-5 pt-4 pb-3.5">
             <p className="text-[0.95rem] leading-snug font-semibold">{titulo}</p>
-            {texto && <p className="mt-1 text-[0.82rem] leading-snug whitespace-pre-line text-zinc-500">{texto}</p>}
+            {texto && <p className="mt-1 text-[0.82rem] leading-snug whitespace-pre-line text-muted">{texto}</p>}
           </div>
-          <div className="flex flex-col border-t border-zinc-200 sm:flex-row-reverse">
+          <div className="flex flex-col border-t border-border-subtle sm:flex-row-reverse">
             <button
               type="button"
               onClick={() => responder(true)}
-              className={`h-14 w-full text-[1.05rem] font-semibold active:bg-zinc-100 sm:h-12 sm:flex-1 sm:text-[0.95rem] ${corBotao}`}
+              className={`h-14 w-full text-[1.05rem] font-semibold active:bg-foreground/[.06] sm:h-12 sm:flex-1 sm:text-[0.95rem] ${corBotao}`}
             >
               {botao}
             </button>
@@ -111,7 +113,7 @@ function Confirmacao({
               ref={cancelar}
               type="button"
               onClick={() => responder(false)}
-              className="hidden h-12 flex-1 border-r border-zinc-200 text-[0.95rem] text-[#0a7aff] active:bg-zinc-100 sm:block"
+              className="hidden h-12 flex-1 border-r border-border-subtle text-[0.95rem] font-medium text-foreground active:bg-foreground/[.06] sm:block"
             >
               Cancelar
             </button>}
@@ -121,7 +123,7 @@ function Confirmacao({
         {!opcoes.soOk && <button
           type="button"
           onClick={() => responder(false)}
-          className="mt-2 h-14 w-full rounded-2xl bg-white text-[1.05rem] font-semibold text-[#0a7aff] shadow-2xl active:bg-zinc-100 sm:hidden"
+          className="vidro-espesso mt-2 h-14 w-full rounded-2xl border text-[1.05rem] font-semibold text-foreground shadow-2xl active:bg-foreground/[.06] sm:hidden"
         >
           Cancelar
         </button>}
@@ -133,6 +135,9 @@ function Confirmacao({
 export function confirmar(mensagem: string, opcoes: OpcoesConfirmar = {}): Promise<boolean> {
   return new Promise((resolver) => {
     const caixa = document.createElement('div')
+    // A folha fica no body, fora da classe do tema: no tema escuro (Gala
+    // Nogueira) leva "dark" para ter as cores escuras; no claro, as do :root.
+    if (document.querySelector('.contraste')) caixa.className = 'dark'
     document.body.appendChild(caixa)
     const raiz = createRoot(caixa)
     const anterior = document.activeElement as HTMLElement | null

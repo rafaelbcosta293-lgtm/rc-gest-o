@@ -291,9 +291,9 @@ export default async function PagamentosPage({
   }))
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-6 sm:py-8">
 
-      <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground">Pagamentos</h1>
+      <h1 className="mt-3 text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">Pagamentos</h1>
       {/* Os números (atrasados, seguros, em dia) estão nos cartões em baixo. */}
       <p className="mt-1 text-sm text-muted">{estudio.nome} · {clientesBase.length - inativos.length} clientes</p>
 
@@ -320,32 +320,34 @@ export default async function PagamentosPage({
         inativos={linhasInativos}
       />
 
-      <section id="vouchers" className="mt-10 scroll-mt-24">
+      <section id="vouchers" className="mt-8 scroll-mt-24">
         {(vouchersPorUsar.length > 0 || erroVoucher || voucherFeito) && (
           <h2 className="text-lg font-bold text-foreground">Vouchers de oferta</h2>
         )}
-        {erroVoucher && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVoucher}</p>}
-        {voucherFeito === 'anulado' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Voucher anulado.</p>}
+        {erroVoucher && <p role="alert" className="mt-3 aviso aviso-erro">{erroVoucher}</p>}
+        {voucherFeito === 'anulado' && <p role="status" className="mt-3 aviso aviso-sucesso">Voucher anulado.</p>}
         {voucherFeito === 'fatura' && (
-          <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Fatura pedida à Administração.</p>
+          <p role="status" className="mt-3 aviso aviso-sucesso">Fatura pedida à Administração.</p>
         )}
         {voucherFeito && voucherFeito !== 'anulado' && voucherFeito !== 'fatura' && (
-          <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">
-            Voucher vendido. Código: <strong className="font-mono">{voucherFeito}</strong> — escreve-o no voucher que entregas.
-            {faturaPedida === 'pedida' && ' Fatura pedida à Administração.'}
+          <p role="status" className="mt-3 aviso aviso-sucesso">
+            <span>
+              Voucher vendido. Código: <strong className="font-mono">{voucherFeito}</strong> — escreve-o no voucher que entregas.
+              {faturaPedida === 'pedida' && ' Fatura pedida à Administração.'}
+            </span>
           </p>
         )}
 
         {vouchersPorUsar.length > 0 && (
           <div className="mt-4 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full text-sm sm:min-w-[720px]">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
                   <th className="px-4 py-2 font-semibold">Por usar ({vouchersPorUsar.length})</th>
-                  <th className="px-4 py-2 font-semibold">Vale</th>
-                  <th className="px-4 py-2 font-semibold">Comprou</th>
-                  <th className="px-4 py-2 font-semibold">Para</th>
-                  <th className="px-4 py-2 font-semibold">Vendido</th>
+                  <th className="hidden px-4 py-2 font-semibold sm:table-cell">Vale</th>
+                  <th className="hidden px-4 py-2 font-semibold sm:table-cell">Comprou</th>
+                  <th className="hidden px-4 py-2 font-semibold sm:table-cell">Para</th>
+                  <th className="hidden px-4 py-2 font-semibold sm:table-cell">Vendido</th>
                   <th className="px-4 py-2 text-right font-semibold">Pago</th>
                   <th className="px-4 py-2 text-right font-semibold">Fatura</th>
                   <th className="px-4 py-2" />
@@ -353,26 +355,37 @@ export default async function PagamentosPage({
               </thead>
               <tbody>
                 {vouchersPorUsar.map((v) => (
-                  <tr key={v.id} className="border-b border-border-subtle/60 last:border-0">
-                    <td className="px-4 py-2 font-mono font-semibold text-foreground">{v.codigo}</td>
-                    <td className="px-4 py-2 text-foreground">
-                      {v.plano}
-                      {v.nota && <span className="block text-xs text-muted">{v.nota}</span>}
-                    </td>
-                    <td className="px-4 py-2 text-muted">
-                      {v.comprador}
-                      {v.telefone && <span className="block text-xs">{v.telefone}</span>}
-                    </td>
-                    <td className="px-4 py-2 text-muted">{v.beneficiario ?? '—'}</td>
-                    <td className="px-4 py-2 text-muted">
-                      {fmt(v.dataVenda)}
+                  <tr key={v.id} className="linha-lista border-b border-border-subtle/60 last:border-0">
+                    <td className="px-4 py-2">
+                      <span className="font-mono font-semibold text-foreground">{v.codigo}</span>
+                      {/* No telemóvel, o comprador e o prazo vão por baixo do código. */}
+                      <span className="block text-xs text-muted sm:hidden">
+                        {v.plano} · {v.comprador}
+                      </span>
                       {v.usarAte && (
-                        <span className={`block text-xs ${v.prazoPassou ? 'font-semibold text-red-600' : ''}`}>
+                        <span className={`block text-xs sm:hidden ${v.prazoPassou ? 'font-semibold text-erro' : 'text-muted'}`}>
                           {v.prazoPassou ? 'prazo passou em' : 'usar até'} {fmt(v.usarAte)}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2 text-right font-mono font-semibold text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
+                    <td className="hidden px-4 py-2 text-foreground sm:table-cell">
+                      {v.plano}
+                      {v.nota && <span className="block text-xs text-muted">{v.nota}</span>}
+                    </td>
+                    <td className="hidden px-4 py-2 text-muted sm:table-cell">
+                      {v.comprador}
+                      {v.telefone && <span className="block text-xs">{v.telefone}</span>}
+                    </td>
+                    <td className="hidden px-4 py-2 text-muted sm:table-cell">{v.beneficiario ?? '—'}</td>
+                    <td className="hidden px-4 py-2 text-muted sm:table-cell">
+                      {fmt(v.dataVenda)}
+                      {v.usarAte && (
+                        <span className={`block text-xs ${v.prazoPassou ? 'font-semibold text-erro' : ''}`}>
+                          {v.prazoPassou ? 'prazo passou em' : 'usar até'} {fmt(v.usarAte)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
                     <td className="px-4 py-2 text-right">
                       {v.receitaId && (
                         <FaturaDaVenda
@@ -398,9 +411,9 @@ export default async function PagamentosPage({
                           required
                           placeholder="Motivo"
                           aria-label={`Motivo para anular o voucher ${v.codigo}`}
-                          className="w-28 rounded-md border border-border-subtle bg-surface px-2 py-1 text-xs outline-none focus:border-brand"
+                          className="campo campo-denso w-28"
                         />
-                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
+                        <SubmitButton pendingText="A anular…" className="botao botao-perigo-suave botao-pequeno">
                           Anular
                         </SubmitButton>
                       </ConfirmarAcao>
@@ -413,12 +426,12 @@ export default async function PagamentosPage({
         )}
       </section>
 
-      <section id="vendas" className="mt-10 scroll-mt-24">
+      <section id="vendas" className="mt-8 scroll-mt-24">
         {(vendasHoje.length > 0 || erroVenda || venda) && <h2 className="text-lg font-bold text-foreground">Vendas de hoje</h2>}
-        {erroVenda && <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{erroVenda}</p>}
-        {venda === 'ok' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda registada.</p>}
-        {venda === 'anulada' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Venda anulada.</p>}
-        {venda === 'fatura' && <p className="mt-3 rounded-md bg-teal-50 px-3 py-2 text-sm text-teal-700">Fatura pedida à Administração.</p>}
+        {erroVenda && <p role="alert" className="mt-3 aviso aviso-erro">{erroVenda}</p>}
+        {venda === 'ok' && <p role="status" className="mt-3 aviso aviso-sucesso">Venda registada.</p>}
+        {venda === 'anulada' && <p role="status" className="mt-3 aviso aviso-sucesso">Venda anulada.</p>}
+        {venda === 'fatura' && <p role="status" className="mt-3 aviso aviso-sucesso">Fatura pedida à Administração.</p>}
         {produtos.length === 0 && (
           <p className="mt-3 text-xs text-muted">Ainda não há produtos. A administração cria-os em Administração → Serviços / Produtos.</p>
         )}
@@ -439,14 +452,14 @@ export default async function PagamentosPage({
               </thead>
               <tbody>
                 {vendasHoje.map((v) => (
-                  <tr key={v.id} className="border-b border-border-subtle/60 last:border-0">
+                  <tr key={v.id} className="linha-lista border-b border-border-subtle/60 last:border-0">
                     <td className="px-4 py-2 text-foreground">
                       {v.descricao} <span className="text-xs text-muted">· {v.hora}</span>
                     </td>
                     <td className="px-4 py-2 text-muted">{v.categoria}</td>
                     <td className="px-4 py-2 text-muted">{v.cliente ?? '—'}</td>
                     <td className="px-4 py-2 text-muted">{v.metodo}</td>
-                    <td className="px-4 py-2 text-right font-mono font-semibold text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
+                    <td className="whitespace-nowrap px-4 py-2 text-right font-semibold tabular-nums text-foreground">{v.valor.toFixed(2).replace('.', ',')} €</td>
                     <td className="px-4 py-2 text-right">
                       <FaturaDaVenda
                         slug={slug}
@@ -461,7 +474,7 @@ export default async function PagamentosPage({
                       <ConfirmarAcao action={anularVendaProduto} confirmacao={`Anular a venda de ${v.descricao}?`}>
                         <input type="hidden" name="estudio_slug" value={slug} />
                         <input type="hidden" name="id" value={v.id} />
-                        <SubmitButton pendingText="…" className="rounded-full border border-border-strong bg-surface px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50">
+                        <SubmitButton pendingText="A anular…" className="botao botao-perigo-suave botao-pequeno">
                           Anular
                         </SubmitButton>
                       </ConfirmarAcao>
@@ -473,7 +486,7 @@ export default async function PagamentosPage({
                     <td className="px-4 py-2" colSpan={4}>
                       Total de hoje
                     </td>
-                    <td className="px-4 py-2 text-right font-mono">{totalVendasHoje.toFixed(2).replace('.', ',')} €</td>
+                    <td className="whitespace-nowrap px-4 py-2 text-right tabular-nums">{totalVendasHoje.toFixed(2).replace('.', ',')} €</td>
                     <td colSpan={2} />
                   </tr>
                 )}

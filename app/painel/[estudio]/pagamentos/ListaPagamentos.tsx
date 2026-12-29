@@ -149,7 +149,7 @@ function SeletorOrdem<T>({
       <select
         value={campo.valor}
         onChange={(e) => onCampo(e.target.value)}
-        className="max-w-[9.5rem] min-w-0 rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[10px] font-medium normal-case tracking-normal text-muted outline-none transition-colors hover:border-border-strong"
+        className="max-w-[9.5rem] min-w-0 rounded-full border border-border-subtle bg-surface px-2 py-0.5 text-[10px] font-medium normal-case tracking-normal text-muted transition-colors hover:border-border-strong"
         title="Ordenar por"
       >
         {campos.map((c) => (
@@ -210,7 +210,7 @@ function LinhaCompacta({
     <Link
       href={href}
       onContextMenu={onContextMenu}
-      className={`flex items-center justify-between gap-2 px-3.5 py-2.5 text-[13px] ${corFundo} ${
+      className={`linha-lista flex items-center justify-between gap-2 px-3.5 py-2.5 text-[13px] ${corFundo} ${
         primeira ? '' : corBorda
       }`}
     >
@@ -335,7 +335,9 @@ function SeccaoColapsavel({
   )
 }
 
-const ALTURA_LISTA = 'max-h-80 overflow-y-auto'
+// No computador cada lista tem altura própria; no telemóvel (uma coluna)
+// cresce com a página, para não haver deslize dentro do deslize.
+const ALTURA_LISTA = 'sm:max-h-80 sm:overflow-y-auto'
 
 export default function ListaPagamentos({
   slug,
@@ -443,14 +445,15 @@ export default function ListaPagamentos({
       <CampoPesquisa valor={filtro} aoMudar={setFiltro} placeholder="Procurar por nome…" className="mt-4" />
 
       {semResultados ? (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-6">
           {aPesquisar ? 'Nenhum cliente com esse nome.' : 'Ainda não há clientes neste estúdio.'}
         </div>
       ) : (
         <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-red-600">
+              <h2 className="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-erro">
+                <span className="h-1.5 w-1.5 rounded-full bg-erro-cheio" aria-hidden />
                 Por regularizar ({atrasadosFiltrados.length})
               </h2>
               {atrasadosFiltrados.length > 1 && (
@@ -475,11 +478,11 @@ export default function ListaPagamentos({
                       colunas={
                         // A data sozinha, por baixo do título da coluna — sem
                         // repetir "venceu em" em todas as linhas.
-                        <span className="text-right text-red-700 dark:text-red-300">
+                        <span className="text-right text-erro">
                           {l.dataReferencia ? fmt(l.dataReferencia) : 'sem pagamentos'}
                         </span>
                       }
-                      corFundo="ilha bg-surface"
+                      corFundo="bg-surface"
                       corBorda="border-t border-border-subtle"
                       primeira={i === 0}
                       onContextMenu={abrirMenuEstado(l)}
@@ -493,7 +496,8 @@ export default function ListaPagamentos({
           </div>
 
           <div>
-            <h2 className="flex min-h-[1.625rem] items-center text-xs font-semibold uppercase tracking-wider text-amber-600">
+            <h2 className="flex min-h-[1.625rem] items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-atencao">
+              <span className="h-1.5 w-1.5 rounded-full bg-atencao-cheio" aria-hidden />
               Seguro a renovar ({segurosFiltrados.length})
             </h2>
             {segurosFiltrados.length > 0 ? (
@@ -506,9 +510,9 @@ export default function ListaPagamentos({
                       href={`/painel/${slug}/pagamentos/${l.clienteId}`}
                       nome={l.nome}
                       colunas={
-                        <ColunaData valor={fmt(l.dataReferencia)} cor="text-amber-700 dark:text-amber-300" />
+                        <ColunaData valor={fmt(l.dataReferencia)} cor="text-atencao" />
                       }
-                      corFundo="ilha bg-surface"
+                      corFundo="bg-surface"
                       corBorda="border-t border-border-subtle"
                       primeira={i === 0}
                       onContextMenu={abrirMenuEstado(l)}
@@ -523,7 +527,8 @@ export default function ListaPagamentos({
 
           <div>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+              <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-sucesso">
+                <span className="h-1.5 w-1.5 rounded-full bg-sucesso-cheio" aria-hidden />
                 Em dia ({emDiaFiltrados.length})
               </h2>
               {emDiaFiltrados.length > 1 && (
@@ -547,11 +552,11 @@ export default function ListaPagamentos({
                     nome={l.nome}
                     colunas={
                       <>
-                        <ColunaData valor={fmt(l.dataPagamento)} cor="text-teal-700 dark:text-teal-400" />
-                        <ColunaData valor={fmt(l.dataReferencia)} cor="text-teal-700 dark:text-teal-400" />
+                        <ColunaData valor={fmt(l.dataPagamento)} cor="text-sucesso" />
+                        <ColunaData valor={fmt(l.dataReferencia)} cor="text-sucesso" />
                       </>
                     }
-                    corFundo="ilha bg-surface hover:bg-brand/[.06]"
+                    corFundo="bg-surface"
                     corBorda="border-t border-border-subtle"
                     primeira={i === 0}
                     onContextMenu={abrirMenuEstado(l)}
@@ -583,7 +588,7 @@ export default function ListaPagamentos({
               href={`/painel/${slug}/pagamentos/${l.clienteId}`}
               nome={l.nome}
               colunas={<span className="text-muted">{l.semPagarDesdeLabel}</span>}
-              corFundo="ilha bg-surface hover:bg-brand/[.06]"
+              corFundo="bg-surface"
               corBorda="border-t border-border-subtle"
               primeira={i === 0}
               onContextMenu={abrirMenuEstado(l)}

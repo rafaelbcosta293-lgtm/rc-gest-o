@@ -47,11 +47,12 @@ export default async function TabletCheckinPage({
   const postos = (postosData ?? []) as Posto[]
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
+    // "data-sem-ponte": os botões do tablet ficam com o aspeto de antes.
+    <div data-sem-ponte className="mx-auto max-w-3xl px-4 py-6 sm:py-8">
       <Link href={`/painel/${slug}/presencas`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> Presenças
       </Link>
-      <h1 className="mt-3 flex items-center gap-2 text-3xl font-bold tracking-tight text-foreground">
+      <h1 className="mt-3 flex items-center gap-2 text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
         <Tablet className="h-7 w-7" /> Tablet de check-in
       </h1>
       <p className="mt-1 text-sm text-muted">
@@ -59,7 +60,7 @@ export default async function TabletCheckinPage({
         <strong className="text-foreground">{(checkinsHoje ?? []).length}</strong> check-in{(checkinsHoje ?? []).length === 1 ? '' : 's'}.
       </p>
 
-      {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>}
+      {error && <p role="alert" className="aviso aviso-erro mt-4">{error}</p>}
 
       {!ehGestao ? (
         <p className="mt-6 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-muted">
@@ -69,7 +70,7 @@ export default async function TabletCheckinPage({
         <>
           <section className="mt-6 space-y-3">
             {postos.length === 0 && (
-              <p className="rounded-xl border border-dashed border-border-strong bg-surface p-4 text-sm text-muted">
+              <p className="vazio">
                 Ainda não há nenhum tablet configurado neste estúdio.
               </p>
             )}
@@ -85,7 +86,7 @@ export default async function TabletCheckinPage({
                     >
                       <input type="hidden" name="estudio_slug" value={slug} />
                       <input type="hidden" name="id" value={p.id} />
-                      <button type="submit" className="text-xs font-semibold text-red-600 hover:underline">
+                      <button type="submit" className="botao botao-perigo-suave botao-pequeno">
                         Desativar link
                       </button>
                     </ConfirmarAcao>
@@ -103,7 +104,7 @@ export default async function TabletCheckinPage({
             {postos.length === 0 && (
               <form action={criarPostoCheckin}>
                 <input type="hidden" name="estudio_slug" value={slug} />
-                <button type="submit" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+                <button type="submit" className="botao botao-principal">
                   Criar link do tablet
                 </button>
               </form>
@@ -111,7 +112,7 @@ export default async function TabletCheckinPage({
           </section>
 
           {/* Recolhido: só se lê uma vez, ao montar o tablet. */}
-          <details className="mt-8 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-foreground shadow-card">
+          <details className="abre-suave mt-8 rounded-xl border border-border-subtle bg-surface p-4 text-sm text-foreground shadow-card">
             <summary className="cursor-pointer font-semibold">Como pôr o tablet a funcionar</summary>
             <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-muted">
               <li>

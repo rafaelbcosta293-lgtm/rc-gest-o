@@ -78,7 +78,9 @@ export function useArrastarParaFechar<P extends HTMLElement, F extends HTMLEleme
       }
       setTimeout(aoFechar, ms)
     } else {
-      p.style.transition = `transform 0.45s ${CURVA_IOS}`
+      // Volta ao sítio com uma mola viva (um quase nada de ressalto), como
+      // uma folha largada a meio no iPhone; sem a mola, a curva do iOS.
+      p.style.transition = `transform 0.45s var(--mola-viva, ${CURVA_IOS})`
       p.style.transform = ''
       if (f) {
         f.style.transition = 'opacity 0.3s'

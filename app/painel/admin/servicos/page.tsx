@@ -75,7 +75,7 @@ export default async function ServicosPage({
       <CabecalhoDefinicoes titulo="Serviços / Produtos" />
 
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro mt-2">
           {error}
         </p>
       )}
@@ -117,7 +117,7 @@ export default async function ServicosPage({
         <span />
         <SubmitButton
           pendingText="…"
-          className="col-span-2 whitespace-nowrap rounded-full bg-brand px-3 py-1 text-xs font-bold text-black hover:bg-brand-strong md:col-span-1"
+          className="botao botao-primario botao-pequeno col-span-2 whitespace-nowrap md:col-span-1"
         >
           + Plano
         </SubmitButton>

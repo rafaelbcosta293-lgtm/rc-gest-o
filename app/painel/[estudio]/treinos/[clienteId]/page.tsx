@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import { getSessaoAtual, papeisDaSessao } from '@/lib/data/sessao'
-import { ALERTAS, CORREU, estiloDaNota, tipoDaNota } from '@/lib/data/constantes'
+import { ALERTAS, CORREU, PALETA, estiloDaNota, tipoDaNota } from '@/lib/data/constantes'
 import { iniciarTreino, apagarSessao } from './treino/actions'
 import SubmitButton from '@/components/SubmitButton'
 import { INICIO_CONTROLO } from '@/lib/data/controloInstrutores'
@@ -77,7 +77,7 @@ export default async function FichaClientePage({
 
   return (
     <>
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/treinos`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -86,12 +86,12 @@ export default async function FichaClientePage({
       </Link>
       <AtalhosDoCliente slug={slug} clienteId={clienteId} atual="treinos" />
       {error && (
-        <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{decodeURIComponent(error)}</p>
+        <p role="alert" className="mt-3 aviso aviso-erro">{decodeURIComponent(error)}</p>
       )}
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
             {cliente.nome}
           </h1>
           {cliente.objetivo && (
@@ -109,7 +109,7 @@ export default async function FichaClientePage({
             <input type="hidden" name="cliente_id" value={clienteId} />
             <SubmitButton
               pendingText="A abrir…"
-              className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+              className="botao botao-principal"
             >
               Planear treino
             </SubmitButton>
@@ -141,7 +141,7 @@ export default async function FichaClientePage({
           )
         )}
         {cliente.evento && (
-          <div className="bg-purple-50 px-4 py-2 text-xs text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+          <div className="bg-nogueira-fundo px-4 py-2 text-xs text-nogueira">
             🏁 {cliente.evento}
             {cliente.evento_data && <> — {fmt(cliente.evento_data)}</>}
           </div>
@@ -165,14 +165,14 @@ export default async function FichaClientePage({
       <h2 className="mt-8 text-xs font-semibold uppercase tracking-wider text-muted">
         Histórico de treinos
         {porRegistar > 0 && (
-          <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 normal-case tracking-normal text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+          <span className="etiqueta etiqueta-atencao ml-2 normal-case tracking-normal">
             {porRegistar === 1 ? '1 treino por registar' : `${porRegistar} treinos por registar`}
           </span>
         )}
       </h2>
 
       {lista.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Ainda não há treinos registados para {cliente.nome}.
         </div>
       )}
@@ -180,8 +180,8 @@ export default async function FichaClientePage({
       <div className="mt-3 flex flex-col gap-2">
         {lista.map((s) => {
           const cc = s.correu
-            ? (CORREU[s.correu as keyof typeof CORREU] ?? { bg: '#F2F5FA', tx: '#6B7688' })
-            : { bg: '#F2F5FA', tx: '#6B7688' }
+            ? (CORREU[s.correu as keyof typeof CORREU] ?? PALETA.neutro)
+            : PALETA.neutro
           const numExercicios = s.sessao_exercicios?.[0]?.count ?? 0
           return (
             <div
@@ -208,11 +208,11 @@ export default async function FichaClientePage({
                         {s.correu}
                       </span>
                     ) : soDaApp(s) ? null : s.data > hoje ? (
-                      <span className="rounded-full border border-dashed border-sky-400 px-2 py-0.5 text-xs font-medium text-sky-700 dark:text-sky-300">
+                      <span className="etiqueta etiqueta-info border-dashed border-info-borda bg-transparent">
                         Planeado
                       </span>
                     ) : (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                      <span className="etiqueta etiqueta-atencao">
                         Por registar — como correu?
                       </span>
                     )}
@@ -223,7 +223,7 @@ export default async function FichaClientePage({
                     )}
                     <span className="text-xs text-muted">{s.pt?.nome ?? '—'}</span>
                     {!s.agenda_evento_id && !s.na_app && s.data >= INICIO_CONTROLO && (
-                      <span className="rounded-full border border-amber-500 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                      <span className="etiqueta etiqueta-atencao border-atencao-borda bg-transparent">
                         Sem treino da Agenda associado
                       </span>
                     )}

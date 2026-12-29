@@ -41,7 +41,7 @@ function contarPor<T>(linhas: T[], chaveDe: (l: T) => string): [string, number][
 type Campo = 'data' | 'nome'
 type Direcao = 'asc' | 'desc'
 
-const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-4 shadow-card sm:p-5'
+const CARTAO = 'rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4'
 
 export default function ListaPagamentosMes({
   linhas,
@@ -144,24 +144,20 @@ export default function ListaPagamentosMes({
           value={filtro}
           onChange={(e) => setFiltro(e.target.value)}
           placeholder="Procurar por nome…"
-          className="flex-1 basis-60 rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand"
+          className="campo flex-1 basis-60"
         />
         <button
           type="button"
           aria-pressed={soVouchers}
           onClick={() => setSoVouchers((v) => !v)}
-          className={`rounded-md border px-3 py-2 text-sm font-semibold transition-colors ${
-            soVouchers
-              ? 'border-violet-500 bg-violet-100 text-violet-900 dark:bg-violet-950 dark:text-violet-100'
-              : 'border-border-subtle text-muted hover:border-border-strong hover:bg-brand/[.06]'
-          }`}
+          className={`botao botao-secundario ${soVouchers ? '!border-info-borda !bg-info-fundo !text-info' : ''}`}
         >
           Só vouchers
         </button>
         <select
           value={campo}
           onChange={(e) => mudarCampo(e.target.value as Campo)}
-          className="rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm outline-none"
+          className="campo w-auto"
         >
           <option value="data">Ordenar por data</option>
           <option value="nome">Ordenar por nome</option>
@@ -169,7 +165,7 @@ export default function ListaPagamentosMes({
         <button
           type="button"
           onClick={() => setDirecao(direcao === 'asc' ? 'desc' : 'asc')}
-          className="rounded-md border border-border-subtle px-3 py-2 text-sm text-muted transition-colors hover:border-border-strong hover:bg-brand/[.06]"
+          className="botao botao-secundario"
         >
           {campo === 'nome'
             ? direcao === 'asc'
@@ -203,7 +199,7 @@ export default function ListaPagamentosMes({
       )}
 
       {linhasFiltradas.length === 0 ? (
-        <div className="mt-4 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-4">
           {filtro ? 'Nenhum pagamento com esse nome.' : soVouchers ? `Sem vouchers registados neste ${periodo}.` : `Sem pagamentos registados neste ${periodo}.`}
         </div>
       ) : (
@@ -236,14 +232,14 @@ export default function ListaPagamentosMes({
                   <td className="px-4 py-3 text-left text-muted">
                     {l.plano ?? '—'}
                     {l.voucher && (
-                      <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+                      <span className="pilula pilula-info ml-2">
                         Voucher{l.voucherOferecidoPor ? ` · ${l.voucherOferecidoPor}` : ''}
                       </span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-left text-muted">{fmt(l.dataPagamento)}</td>
                   <td className="px-4 py-3 text-left text-muted">{l.metodo ?? '—'}</td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold text-foreground">
+                  <td className="px-4 py-3 text-right tabular-nums font-semibold text-foreground">
                     {fmtEuro(l.valor)}
                   </td>
                 </tr>

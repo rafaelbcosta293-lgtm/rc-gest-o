@@ -8,7 +8,7 @@ import { AbrirTarefa, EditarComBotaoDireito } from './JanelaTarefas'
 // calendário…). Só cores do tema e variantes "dark:", para servirem nas
 // áreas claras e na escura.
 
-export const campoCls = 'w-full rounded-lg border border-border-subtle bg-surface px-2.5 py-2 text-sm text-foreground outline-none focus:border-brand'
+export const campoCls = 'campo'
 export const rotuloCls = 'flex flex-col gap-1 text-xs font-medium text-muted'
 export const pastilhaCls = 'inline-flex items-center gap-1 rounded-full border border-border-subtle px-2 py-0.5 text-[11px] font-medium text-muted'
 export const botaoPequenoCls =
@@ -33,8 +33,8 @@ export type Contexto = {
 }
 
 const COR_PRIORIDADE: Record<Prioridade, string> = {
-  alta: 'text-red-600 dark:text-red-400',
-  media: 'text-[#806421] dark:text-brand',
+  alta: 'text-erro',
+  media: 'text-accent',
   baixa: 'text-muted',
 }
 const NOME_PRIORIDADE: Record<Prioridade, string> = {
@@ -78,9 +78,9 @@ export function Prazo({ t, hoje, completo = false }: { t: Tarefa; hoje: string; 
     <span
       className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ${
         atrasada
-          ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+          ? 'bg-erro-fundo text-erro'
           : paraHoje
-            ? 'bg-brand/25 text-[#66501c] dark:text-[#eedba6]'
+            ? 'bg-accent-soft text-accent'
             : 'bg-foreground/[.06] text-muted'
       }`}
     >
@@ -103,7 +103,7 @@ export function Pastilhas({ t, ctx }: { t: Tarefa; ctx: Contexto }) {
         <span
           className={
             idade > DIAS_TAREFA_PARADA
-              ? 'inline-flex items-center rounded-full border border-amber-500/60 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200'
+              ? 'etiqueta etiqueta-atencao border-atencao-borda'
               : pastilhaCls
           }
         >
@@ -111,7 +111,7 @@ export function Pastilhas({ t, ctx }: { t: Tarefa; ctx: Contexto }) {
         </span>
       )}
       {t.estado === 'em_curso' && (
-        <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-800 dark:text-sky-200">Em curso</span>
+        <span className="etiqueta etiqueta-info">Em curso</span>
       )}
       {t.prioridade && (
         <span className={pastilhaCls}>
@@ -194,7 +194,7 @@ export function LinhaTarefa({ t, ctx }: { t: Tarefa; ctx: Contexto }) {
             {t.titulo}
           </AbrirTarefa>
           {t.estado === 'em_curso' && (
-            <span className="inline-flex items-center rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-800 dark:text-sky-200">
+            <span className="etiqueta etiqueta-info">
               Em curso
             </span>
           )}
@@ -218,7 +218,7 @@ export function LinhaTarefa({ t, ctx }: { t: Tarefa; ctx: Contexto }) {
         {/* Telemóvel: o resto da informação numa linha por baixo. */}
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted lg:hidden">
           <Prazo t={t} hoje={ctx.hoje} completo />
-          {parada && <span className="font-semibold text-amber-700 dark:text-amber-300">parada {haQuantoTempo(idade)}</span>}
+          {parada && <span className="font-semibold text-atencao">parada {haQuantoTempo(idade)}</span>}
           {repete && (
             <span className="inline-flex items-center gap-1">
               <Repeat className="h-3 w-3" /> {repete}
@@ -235,7 +235,7 @@ export function LinhaTarefa({ t, ctx }: { t: Tarefa; ctx: Contexto }) {
         {t.prazo ? (
           <Prazo t={t} hoje={ctx.hoje} completo />
         ) : (
-          <span className={`text-[11px] ${parada ? 'font-semibold text-amber-700 dark:text-amber-300' : 'text-muted'}`}>
+          <span className={`text-[11px] ${parada ? 'font-semibold text-atencao' : 'text-muted'}`}>
             {feita ? '—' : parada ? `parada ${haQuantoTempo(idade)}` : `criada ${haQuantoTempo(idade)}`}
           </span>
         )}
@@ -256,7 +256,7 @@ export function LinhaTarefa({ t, ctx }: { t: Tarefa; ctx: Contexto }) {
       <div className="hidden min-w-0 text-xs lg:block">
         {quem ? (
           <span className="block truncate text-foreground" title={feita ? `Feita por ${quem}` : `Responsável: ${quem}`}>
-            {feita && <Check className="mr-1 inline h-3 w-3 text-emerald-600" strokeWidth={3} />}
+            {feita && <Check className="mr-1 inline h-3 w-3 text-sucesso" strokeWidth={3} />}
             {quem.split(' ')[0]}
           </span>
         ) : (

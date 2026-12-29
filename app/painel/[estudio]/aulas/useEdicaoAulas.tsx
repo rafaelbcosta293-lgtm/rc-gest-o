@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { EscopoAula } from '@/lib/data/aulas'
 import type { AulaNaAgenda } from '../agenda/AgendaInterativa'
 import { mudarAulaRapido } from './actions'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 
 // O que se pediu ao arrastar (ou esticar) uma aula na grelha.
 type PedidoAula = { id: string; data: string; horaInicio: string; duracaoMin: number }
@@ -108,21 +109,15 @@ function PerguntaAula({
   const botao =
     'w-full rounded-xl border border-border-subtle px-4 py-2.5 text-left text-sm hover:border-brand hover:bg-brand/[.08] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border-subtle disabled:hover:bg-transparent pointer-coarse:py-3.5'
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4" onClick={onCancelar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={repete ? 'Aula que se repete' : 'Mudar a aula'}
-        className="w-full max-w-sm rounded-2xl border border-border-subtle bg-surface p-5 shadow-pop"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <MolduraJanela titulo={repete ? 'Aula que se repete' : 'Mudar a aula'} largura="max-w-sm" aoFechar={onCancelar}>
+      <div className="sm:p-1">
         <h2 className="text-base font-bold text-foreground">{repete ? 'Esta aula repete-se todas as semanas' : 'Mudar esta aula?'}</h2>
         <p className="mt-1 text-sm text-muted">
           {aula.servicoNome}. {descricao}
           {repete ? ' A que aulas aplicar?' : ''}
         </p>
         {aula.inscritos > 0 && (
-          <p className="mt-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p role="status" className="aviso aviso-atencao mt-2">
             Esta aula tem {aula.inscritos} {aula.inscritos === 1 ? 'pessoa inscrita' : 'pessoas inscritas'} — avisa-{aula.inscritos === 1 ? 'a' : 'as'} da mudança.
           </p>
         )}
@@ -151,10 +146,10 @@ function PerguntaAula({
             As que já aconteceram ou foram canceladas ficam como estão.
           </p>
         )}
-        <button type="button" onClick={onCancelar} className="mt-3 w-full text-center text-xs font-semibold text-muted underline hover:text-foreground">
+        <button type="button" onClick={onCancelar} className="botao botao-fantasma botao-pequeno mt-3 w-full text-muted">
           Cancelar (não mudar nada)
         </button>
       </div>
-    </div>
+    </MolduraJanela>
   )
 }

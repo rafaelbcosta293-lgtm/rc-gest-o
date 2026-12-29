@@ -9,7 +9,7 @@ import { fmt } from '@/lib/data/presencas'
 import { apagarAvaliacao } from '../actions'
 import ApagarComConfirmacao from '@/components/ApagarComConfirmacao'
 import type { Avaliacao } from '@/lib/supabase/database.types'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Trash2 } from 'lucide-react'
 import GraficoAvaliacao from '@/components/GraficoAvaliacao'
 import { idadeEm } from '@/lib/data/aniversarios'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -75,7 +75,7 @@ export default async function AvaliacoesClientePage({
 
   return (
     <JanelaAvaliacoes slug={slug} clienteId={clienteId}>
-    <div className="mx-auto max-w-4xl px-4 py-10">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:py-8">
       <Link
         href={`/painel/${slug}/avaliacoes`}
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground"
@@ -86,20 +86,20 @@ export default async function AvaliacoesClientePage({
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
             {cliente.nome}
           </h1>
           <p className="mt-1 text-sm text-muted">
             {idade != null ? `${idade} anos` : 'Sem data de nascimento'} · {lista.length === 1 ? '1 avaliação' : `${lista.length} avaliações`}
           </p>
         </div>
-        <BotaoAbrirJanela className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover">
+        <BotaoAbrirJanela className="botao botao-principal">
           + Avaliação
         </BotaoAbrirJanela>
       </div>
 
       {error && (
-        <p className="mt-4 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="mt-4 aviso aviso-erro">
           {error}
         </p>
       )}
@@ -123,8 +123,8 @@ export default async function AvaliacoesClientePage({
           ).map(([rotulo, valor, antes]) => {
             const dif = anterior ? diferenca(valor, antes ?? null) : null
             return (
-              <div key={rotulo} className="rounded-lg bg-zinc-50 p-3 dark:bg-zinc-900">
-                <strong className="block text-lg text-foreground">{valor ?? '—'}</strong>
+              <div key={rotulo} className="cartao cartao-compacto">
+                <strong className="block text-lg font-semibold tabular-nums text-foreground">{valor ?? "—"}</strong>
                 <span className="text-xs text-muted">
                   {rotulo}
                   {dif !== null && dif !== 0 && (
@@ -142,11 +142,11 @@ export default async function AvaliacoesClientePage({
       )}
 
       {atual?.proxima_reavaliacao && (
-        <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 dark:bg-amber-950">
-          <div className="text-[11px] uppercase tracking-wide text-amber-700 dark:text-amber-300">
+        <div className="mt-4 rounded-2xl border border-info-borda bg-info-fundo p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-info">
             Próxima reavaliação
           </div>
-          <p className="mt-1 text-sm text-amber-900 dark:text-amber-100">
+          <p className="mt-1 text-sm text-foreground">
             {fmt(atual.proxima_reavaliacao)}
           </p>
         </div>
@@ -168,7 +168,7 @@ export default async function AvaliacoesClientePage({
       </h2>
 
       {lista.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Ainda não há avaliações registadas para {cliente.nome}.
         </div>
       )}
@@ -193,10 +193,10 @@ export default async function AvaliacoesClientePage({
               action={apagarAvaliacao}
               confirmacao={`Tens a certeza que queres apagar a avaliação de ${fmt(a.data)}? Esta ação não pode ser desfeita.`}
               campos={{ estudio_slug: slug, cliente_id: clienteId, id: a.id }}
-              className="text-lg text-zinc-400 hover:text-red-600"
+              className="botao-icone botao-icone-perigo"
               ariaLabel="Apagar"
             >
-              ×
+              <Trash2 className="h-4 w-4" aria-hidden />
             </ApagarComConfirmacao>
           </AbrirComBotaoDireito>
         ))}

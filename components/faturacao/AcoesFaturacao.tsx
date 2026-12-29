@@ -29,7 +29,7 @@ export function CaixaRecebido({ linha, confirmado }: { linha: Origem; confirmado
         })
       }
       className={`inline-flex h-6 w-6 items-center justify-center rounded-md border-2 transition-colors disabled:opacity-50 ${
-        confirmado ? 'border-foreground bg-foreground text-background' : erro ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-600'
+        confirmado ? 'border-foreground bg-foreground text-background' : erro ? 'border-erro' : 'border-border-strong'
       }`}
     >
       {confirmado && <Check className="h-4 w-4" strokeWidth={3} />}
@@ -95,7 +95,7 @@ export function PedirFatura({ linha }: { linha: Origem }) {
       >
         {aGravar ? 'A pedir…' : 'Pedir fatura'}
       </button>
-      {erro && <span className="text-xs text-red-600">{erro}</span>}
+      {erro && <span className="text-xs text-erro">{erro}</span>}
     </span>
   )
 }
@@ -146,8 +146,8 @@ export function EmitirFaturas({ ids, rotulo, discreto = false }: { ids: string[]
         disabled={aEmitir || ids.length === 0}
         className={
           discreto
-            ? 'rounded-full border border-border-subtle bg-surface px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-foreground/[.05] disabled:opacity-50'
-            : 'rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong disabled:opacity-60'
+            ? 'botao botao-secundario botao-pequeno'
+            : 'botao botao-primario'
         }
       >
         {aEmitir && estado ? `A emitir… ${estado.feitas} de ${ids.length}` : aEmitir ? 'A emitir…' : rotulo}
@@ -156,7 +156,7 @@ export function EmitirFaturas({ ids, rotulo, discreto = false }: { ids: string[]
         <p className="text-right text-xs text-muted">
           {estado.emitidas} {estado.emitidas === 1 ? 'emitida' : 'emitidas'}
           {estado.erros.length > 0 && (
-            <span className="text-red-600">
+            <span className="text-erro">
               {' '}
               · {estado.erros.length} com erro: {[...new Set(estado.erros.map((e) => e.erro))].slice(0, 2).join(' · ')}
             </span>

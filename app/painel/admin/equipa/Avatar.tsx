@@ -10,8 +10,8 @@ export default function Avatar({ nome, foto, tamanho = 48 }: { nome: string; fot
   return (
     <span
       aria-hidden
-      style={{ ...estilo, fontSize: Math.round(tamanho * 0.36), background: 'linear-gradient(135deg, #ecd9a3, var(--brand))' }}
-      className="grid shrink-0 place-items-center rounded-full font-semibold tracking-wide text-zinc-900"
+      style={{ ...estilo, fontSize: Math.round(tamanho * 0.36), background: 'var(--ouro-cartao)' }}
+      className="grid shrink-0 place-items-center rounded-full font-semibold tracking-wide text-[color:var(--ouro-texto)]"
     >
       {iniciais(nome)}
     </span>

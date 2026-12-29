@@ -30,8 +30,8 @@ import Ajuda from '@/components/Ajuda'
 import JanelaRota from './JanelaRota'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
 
-const campoCls = 'rounded-lg border border-border-subtle bg-surface px-2.5 py-2 text-sm text-foreground outline-none focus:border-brand'
-const rotuloCls = 'flex flex-col gap-1 text-xs font-medium text-muted'
+const campoCls = 'campo'
+const rotuloCls = 'flex flex-col gap-1 text-xs font-semibold text-muted'
 
 // Cor de cada serviço de grupo nos cartões das aulas.
 const COR_SERVICO: Record<string, string> = {
@@ -262,7 +262,7 @@ export default async function ConteudoAulas({
               <span className="inline-flex items-center gap-1.5">
                 Clientes
                 {alertasClientes > 0 && (
-                  <span className="rounded-full bg-red-600 px-1.5 font-mono text-[10px] leading-4 text-white">{alertasClientes}</span>
+                  <span key={alertasClientes} className="rc-pop rounded-full bg-erro-cheio px-1.5 text-[11px] font-semibold leading-4 tabular-nums text-white">{alertasClientes}</span>
                 )}
               </span>
             ),
@@ -335,10 +335,10 @@ export default async function ConteudoAulas({
       </Barra>
 
       {sp.error && (
-        <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{sp.error}</p>
+        <p role="alert" className="aviso aviso-erro mt-3">{sp.error}</p>
       )}
       {sp.ok && mensagemOk[sp.ok] && (
-        <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">{mensagemOk[sp.ok]}</p>
+        <p role="status" className="aviso aviso-sucesso mt-3">{mensagemOk[sp.ok]}</p>
       )}
 
       {resumo}
@@ -372,14 +372,14 @@ export default async function ConteudoAulas({
                 <div
                   key={d}
                   className={`rounded-xl border px-2.5 py-2 ${d === hoje ? 'border-brand' : 'border-border-subtle'} ${
-                    fechados.has(d) ? 'bg-[#fffbeb]/60 dark:bg-[#461901]/30' : 'bg-surface'
+                    fechados.has(d) ? 'bg-atencao-fundo' : 'bg-surface'
                   }`}
                 >
                   <div className="flex items-baseline gap-2 text-xs">
                     <span className="font-semibold text-foreground">{DIAS_SEMANA[i]}</span>
                     <span className="text-muted">{fmt(d).slice(0, 5)}</span>
                     {fechados.has(d) && (
-                      <span className="flex items-center gap-1 text-[11px] font-semibold text-[#973c00] dark:text-[#ffd230]">
+                      <span className="flex items-center gap-1 text-[11px] font-semibold text-atencao">
                         <CalendarOff className="h-3 w-3" /> Fechado
                       </span>
                     )}
@@ -396,10 +396,10 @@ export default async function ConteudoAulas({
                             key={a.id}
                             href={`${basePath}${query(base, { aula: a.id })}`}
                             scroll={false}
-                            className={`flex items-center gap-2 py-1.5 text-sm ${a.estado === 'Cancelada' ? 'opacity-50' : ''}`}
+                            className={`linha-lista -mx-1 flex items-center gap-2 rounded-lg px-1 py-1.5 text-sm ${a.estado === 'Cancelada' ? 'opacity-50' : ''}`}
                           >
-                            <span className={`h-6 w-1 shrink-0 rounded-full ${COR_SERVICO[servico?.chave ?? ''] ?? 'bg-zinc-400'}`} />
-                            <span className={`w-11 font-mono font-semibold text-foreground ${a.estado === 'Cancelada' ? 'line-through' : ''}`}>
+                            <span className={`h-6 w-1 shrink-0 rounded-full ${COR_SERVICO[servico?.chave ?? ''] ?? 'bg-fraco'}`} />
+                            <span className={`w-11 font-semibold tabular-nums text-foreground ${a.estado === 'Cancelada' ? 'line-through' : ''}`}>
                               {hhmm(a.hora_inicio)}
                             </span>
                             <span className="min-w-0 flex-1 truncate text-foreground">
@@ -411,7 +411,7 @@ export default async function ConteudoAulas({
                                 a.estado === 'Cancelada'
                                   ? 'text-muted'
                                   : cheia
-                                    ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
+                                    ? 'bg-erro-fundo text-erro'
                                     : 'bg-foreground/[0.06] text-foreground'
                               }`}
                             >
@@ -461,10 +461,10 @@ export default async function ConteudoAulas({
                   return (
                     <tr key={h.id} className={novoDia && i > 0 ? 'border-t-2 border-t-border-subtle' : ''}>
                       <td className="px-3 py-1.5 font-semibold text-foreground">{novoDia ? DIAS_SEMANA_LONGOS[h.dia_semana - 1] : ''}</td>
-                      <td className="px-3 py-1.5 font-mono">{hhmm(h.hora_inicio)}</td>
+                      <td className="px-3 py-1.5 tabular-nums">{hhmm(h.hora_inicio)}</td>
                       <td className="px-3 py-1.5">
                         <span className="inline-flex items-center gap-1.5">
-                          <span className={`h-2 w-2 rounded-full ${COR_SERVICO[servico?.chave ?? ''] ?? 'bg-zinc-400'}`} />
+                          <span className={`h-2 w-2 rounded-full ${COR_SERVICO[servico?.chave ?? ''] ?? 'bg-fraco'}`} />
                           {servico?.nome ?? '—'}
                         </span>
                       </td>
@@ -486,7 +486,7 @@ export default async function ConteudoAulas({
                             <input type="hidden" name="voltar" value={aqui} />
                             <SubmitButton
                               pendingText="…"
-                              className="rounded-full px-2.5 py-1 text-xs font-semibold text-muted hover:bg-red-50 hover:text-red-700"
+                              className="botao botao-discreto botao-pequeno hover:text-erro"
                             >
                               Terminar
                             </SubmitButton>
@@ -524,7 +524,7 @@ export default async function ConteudoAulas({
               </label>
             ))}
             {ehAdmin && (
-              <SubmitButton pendingText="A guardar…" className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong">
+              <SubmitButton pendingText="A guardar…" className="botao botao-primario botao-pequeno">
                 Guardar
               </SubmitButton>
             )}
@@ -539,7 +539,7 @@ export default async function ConteudoAulas({
             <input type="hidden" name="estudio_id" value={estudio.id} />
             <input type="hidden" name="voltar" value={aqui} />
             <CamposAula servicos={servicosGrupo} equipa={equipa} comData dataOmissao={hoje > fim ? fim : hoje < inicio ? inicio : hoje} />
-            <SubmitButton pendingText="A criar…" className="col-span-2 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
+            <SubmitButton pendingText="A criar…" className="botao botao-primario col-span-2">
               Criar aula
             </SubmitButton>
           </form>
@@ -552,7 +552,7 @@ export default async function ConteudoAulas({
             <input type="hidden" name="estudio_id" value={estudio.id} />
             <input type="hidden" name="voltar" value={aqui} />
             <CamposAula servicos={servicosGrupo} equipa={equipa} />
-            <SubmitButton pendingText="A guardar…" className="col-span-2 rounded-full bg-brand px-4 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
+            <SubmitButton pendingText="A guardar…" className="botao botao-primario col-span-2">
               Guardar no horário
             </SubmitButton>
           </form>

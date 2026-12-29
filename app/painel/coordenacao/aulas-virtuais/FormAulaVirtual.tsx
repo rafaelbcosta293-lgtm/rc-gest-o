@@ -5,9 +5,8 @@ import SubmitButton from '@/components/SubmitButton'
 import { CATEGORIAS_SUGERIDAS, NIVEIS_AULA_VIRTUAL, extrairIdYoutube, ligacaoYoutube, miniaturaYoutube, type AulaVirtual } from '@/lib/data/aulasVirtuais'
 import { guardarAulaVirtual } from './actions'
 
-const campoCls =
-  'w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-sm text-zinc-900 outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
-const rotuloCls = 'flex min-w-0 flex-col gap-1 text-xs font-semibold text-muted'
+const campoCls = 'campo'
+const rotuloCls = 'flex min-w-0 flex-col gap-1.5 text-[13px] font-semibold text-foreground/85'
 
 // O formulário de uma aula virtual (nova, ou a editar uma que já existe).
 // Ao colar a ligação do YouTube mostra logo a capa do vídeo, para se
@@ -23,7 +22,7 @@ export default function FormAulaVirtual({ aula, categorias }: { aula?: AulaVirtu
       {aula && <input type="hidden" name="id" value={aula.id} />}
 
       <div className="flex flex-col gap-1">
-        <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-border-subtle bg-zinc-100 dark:bg-zinc-900">
+        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-foreground/[.05]">
           {id ? (
             // eslint-disable-next-line @next/next/no-img-element -- capa servida pelo YouTube
             <img src={miniaturaYoutube(id)} alt="Capa do vídeo" className="h-full w-full object-cover" />
@@ -90,10 +89,7 @@ export default function FormAulaVirtual({ aula, categorias }: { aula?: AulaVirtu
           <input type="checkbox" name="publicada" defaultChecked={aula ? aula.publicada : true} className="h-4 w-4 accent-[var(--accent)]" />
           Publicada (aparece na app dos clientes com o serviço)
         </label>
-        <SubmitButton
-          pendingText="A guardar…"
-          className="col-span-2 justify-self-end rounded-full bg-brand px-4 py-2 text-xs font-bold text-black hover:bg-brand-strong sm:col-span-1 pointer-coarse:py-2.5 pointer-coarse:text-sm"
-        >
+        <SubmitButton pendingText="A guardar…" className="botao botao-primario col-span-2 justify-self-end sm:col-span-1">
           {aula ? 'Guardar' : 'Adicionar aula'}
         </SubmitButton>
       </div>

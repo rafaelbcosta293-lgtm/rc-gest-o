@@ -18,12 +18,16 @@ export default function FolhaInferior({
   aoFechar,
   titulo,
   escuro = false,
+  vidro = false,
   children,
 }: {
   aberta: boolean
   aoFechar: () => void
   titulo: string
   escuro?: boolean
+  /** Folha de vidro (só para conteúdo leve, como os ícones do "Mais"):
+   *  nada com posição fixa lá dentro, por causa do desfoque. */
+  vidro?: boolean
   children: React.ReactNode
 }) {
   const [montada, setMontada] = useState(aberta)
@@ -74,7 +78,7 @@ export default function FolhaInferior({
       <button ref={fundo} type="button" aria-label="Fechar" onClick={aoFechar} className="animate-aparecer absolute inset-0 bg-black/50" />
       <div
         ref={painel}
-        className="animate-subir relative flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border-t border-border-subtle bg-surface text-foreground shadow-2xl will-change-transform"
+        className={`animate-subir relative flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border-t text-foreground ${vidro ? 'vidro-espesso' : 'border-border-subtle bg-surface shadow-2xl'}`}
       >
         <div {...pega} className="shrink-0 touch-none select-none">
           <div className="flex h-5 items-end justify-center" aria-hidden>

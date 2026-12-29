@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CameraOff } from 'lucide-react'
+import { Visto } from './ui'
 
 type Detetor = { detect: (fonte: HTMLVideoElement) => Promise<{ rawValue: string }[]> }
 type ComDetetor = typeof globalThis & { BarcodeDetector?: new (o: { formats: string[] }) => Detetor }
@@ -13,6 +14,8 @@ export default function LeitorQR({ aoLer }: { aoLer: (texto: string) => void }) 
   const video = useRef<HTMLVideoElement>(null)
   const ultimo = useRef(aoLer)
   const [erro, setErro] = useState<string | null>(null)
+  // Código lido: a moldura fecha e fica verde, e o ✓ desenha-se, antes de seguir.
+  const [lido, setLido] = useState(false)
 
   useEffect(() => {
     ultimo.current = aoLer
@@ -85,7 +88,10 @@ export default function LeitorQR({ aoLer }: { aoLer: (texto: string) => void }) 
         }
         if (!vivo) return
         if (texto) {
-          ultimo.current(texto)
+          const lidoTexto = texto
+          setLido(true)
+          const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          temporizador = setTimeout(() => ultimo.current(lidoTexto), reduzir ? 0 : 260)
           return
         }
         temporizador = setTimeout(() => void ler(), 180)
@@ -98,21 +104,27 @@ export default function LeitorQR({ aoLer }: { aoLer: (texto: string) => void }) 
   }, [])
 
   return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-zinc-900">
+    <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-[#1c120b]">
       {erro ? (
-        <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-zinc-200">
-          <CameraOff className="h-8 w-8 text-zinc-400" />
+        <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center text-white/85">
+          <CameraOff className="h-8 w-8 text-white/55" />
           <p className="text-[0.95rem] leading-snug">{erro}</p>
         </div>
       ) : (
         <>
           <video ref={video} playsInline muted className="h-full w-full object-cover" />
-          {/* Moldura para apontar */}
-          <div aria-hidden className="pointer-events-none absolute inset-[18%]">
-            <span className="absolute top-0 left-0 h-8 w-8 rounded-tl-xl border-t-4 border-l-4 border-white/90" />
-            <span className="absolute top-0 right-0 h-8 w-8 rounded-tr-xl border-t-4 border-r-4 border-white/90" />
-            <span className="absolute bottom-0 left-0 h-8 w-8 rounded-bl-xl border-b-4 border-l-4 border-white/90" />
-            <span className="absolute right-0 bottom-0 h-8 w-8 rounded-br-xl border-r-4 border-b-4 border-white/90" />
+          {/* Moldura para apontar: "respira" enquanto lê; ao ler, fecha e fica verde. */}
+          <div aria-hidden className={`pointer-events-none absolute inset-[18%] transition-transform duration-200 ease-out ${lido ? 'scale-[.86]' : ''}`}>
+            <div className={`absolute inset-0 ${lido ? '' : 'rc-respira'}`}>
+              {['top-0 left-0 rounded-tl-xl border-t-4 border-l-4', 'top-0 right-0 rounded-tr-xl border-t-4 border-r-4', 'bottom-0 left-0 rounded-bl-xl border-b-4 border-l-4', 'right-0 bottom-0 rounded-br-xl border-r-4 border-b-4'].map((c) => (
+                <span key={c} className={`absolute h-8 w-8 transition-colors duration-200 ${c} ${lido ? 'border-[#5cc08a]' : 'border-white/90'}`} />
+              ))}
+            </div>
+            {lido && (
+              <span className="absolute inset-0 grid place-items-center text-[#5cc08a]">
+                <Visto className="h-16 w-16 drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
+              </span>
+            )}
           </div>
         </>
       )}

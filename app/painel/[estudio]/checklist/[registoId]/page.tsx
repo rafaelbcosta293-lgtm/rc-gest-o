@@ -77,7 +77,7 @@ export default async function ChecklistRegistoPage({
         <ArrowLeft className="h-4 w-4" /> Abertura / Fecho
       </Link>
       <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">{registo.tipo}</h1>
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">{registo.tipo}</h1>
         <p className="text-sm text-muted">
           {fmt(registo.data)} · {registo.hora.slice(0, 5)}
           {responsavel ? ` · Responsável: ${responsavel}` : ''}
@@ -90,11 +90,11 @@ export default async function ChecklistRegistoPage({
       )}
 
       {error && (
-        <p className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">{error}</p>
+        <p role="alert" className="aviso aviso-erro mt-2">{error}</p>
       )}
 
       {respostas.length === 0 && (
-        <div className="mt-3 rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-muted">
+        <div className="vazio mt-3">
           Esta checklist não tem itens.
         </div>
       )}

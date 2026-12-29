@@ -2,6 +2,10 @@
 
 import { useFormStatus } from 'react-dom'
 
+// Botão de enviar um formulário. Enquanto envia, a rodinha aparece por
+// cima do rótulo, que fica escondido mas a ocupar o mesmo lugar: o botão
+// não muda de largura (antes trocava o texto por "A guardar…" e saltava).
+// O "pendingText" fica para quem usa um leitor de ecrã.
 export default function SubmitButton({
   children,
   pendingText = 'A processar…',
@@ -21,32 +25,23 @@ export default function SubmitButton({
       type="submit"
       disabled={pending || disabled}
       aria-busy={pending}
-      className={`${className} inline-flex items-center justify-center shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100`}
+      className={`${className} relative inline-flex items-center justify-center ${
+        pending ? 'cursor-progress' : 'disabled:cursor-not-allowed disabled:opacity-60'
+      }`}
       {...rest}
     >
+      <span className={`inline-flex items-center justify-center [gap:inherit] ${pending ? 'invisible' : ''}`}>{children}</span>
       {pending && (
-        <svg
-          className="mr-2 inline-block h-3.5 w-3.5 animate-spin align-[-2px]"
-          viewBox="0 0 24 24"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          />
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-          />
-        </svg>
+        <>
+          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+            <svg className="rc-gira h-4 w-4" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
+            </svg>
+          </span>
+          <span className="sr-only">{pendingText}</span>
+        </>
       )}
-      {pending ? pendingText : children}
     </button>
   )
 }

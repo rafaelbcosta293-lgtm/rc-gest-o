@@ -59,7 +59,7 @@ export default function ChecklistForm({
             <section key={secao} className="flex flex-col rounded-2xl border border-border-subtle bg-surface shadow-card">
               <header className="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-1.5">
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-foreground">{secao}</h2>
-                <span className={`text-[11px] font-semibold tabular-nums ${feitosSecao === itens.length ? 'text-teal-700' : 'text-muted'}`}>
+                <span className={`text-[11px] font-semibold tabular-nums ${feitosSecao === itens.length ? 'text-sucesso' : 'text-muted'}`}>
                   {feitosSecao}/{itens.length}
                 </span>
               </header>
@@ -70,7 +70,7 @@ export default function ChecklistForm({
                     <li key={i.id}>
                       <label
                         className={`flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-1 text-left text-[13px] leading-snug transition-colors hover:bg-foreground/[.04] ${
-                          ok ? 'text-teal-800' : 'text-foreground'
+                          ok ? 'text-sucesso' : 'text-foreground'
                         }`}
                       >
                         <input
@@ -79,7 +79,7 @@ export default function ChecklistForm({
                           value={i.id}
                           checked={ok}
                           onChange={() => alternar(i.id)}
-                          className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+                          className={`mt-0.5 h-4 w-4 shrink-0 accent-[color:var(--sucesso-cheio)] ${ok ? 'rc-pop' : ''}`}
                         />
                         <span>{i.item}</span>
                       </label>
@@ -100,16 +100,16 @@ export default function ChecklistForm({
             rows={2}
             defaultValue={ocorrenciaInicial}
             placeholder={`${ajudaOcorrencias} Ex.: torneira da casa de banho a pingar.`}
-            className="rounded-lg border border-border-subtle bg-background px-3 py-2 text-sm font-normal normal-case tracking-normal text-foreground outline-none focus:border-brand"
+            className="campo w-auto font-normal normal-case tracking-normal"
           />
         </label>
         <div className="flex items-center justify-between gap-4 lg:justify-end">
-          <span className={`text-sm font-semibold tabular-nums ${completos ? 'text-teal-700' : 'text-muted'}`}>
+          <span className={`text-sm font-semibold tabular-nums ${completos ? 'text-sucesso' : 'text-muted'}`}>
             {feitos.size} de {total} feitos
           </span>
           <SubmitButton
             pendingText="A registar…"
-            className="rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-black hover:bg-brand-strong"
+            className="botao botao-principal"
           >
             Registar {tipo.toLowerCase()}
           </SubmitButton>

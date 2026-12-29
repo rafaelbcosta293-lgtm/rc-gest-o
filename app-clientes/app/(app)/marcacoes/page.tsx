@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { CalendarClock, CalendarX2, Salad } from 'lucide-react'
+import { CalendarClock, ChevronRight, Salad } from 'lucide-react'
 import BotaoPedido from '@/components/BotaoPedido'
 import ListaAulas, { CartaoAula } from '@/components/ListaAulas'
 import VistasAulas, { type AulaResumo, type EstadoResumo } from '@/components/VistasAulas'
 import ListaPedidos, { PEDIDOS_DAS_MARCACOES } from '@/components/ListaPedidos'
-import { BlocoData, Cartao, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
+import { corDoServico, Etiqueta, Seccao, TituloPagina, Vazio } from '@/components/ui'
 import { aulasParaReservar, contaAtual, listaDeEspera, marcacoesFuturas, nutricaoInfo, pedidosEmCurso } from '@/lib/dados'
-import { diaPorExtenso, hojeLisboa, instanteAtual, somarDias } from '@/lib/datas'
+import { diaPorExtenso, hojeLisboa, instanteAtual, somarDias, tituloDia } from '@/lib/datas'
 import { HORAS_DESMARCAR_CONSULTA, pedeConfirmacao, podeDesmarcar } from '@/lib/nutricao'
 import { estadoAula, ultimoPedidoPorAlvo, type Marcacao } from '@/lib/vistas'
 
@@ -53,22 +53,23 @@ export default async function MarcacoesPage() {
   const acao = (m: Marcacao) => {
     const pedido = pedidoDe.get(m.id)
     const emCurso = pedido && (pedido.estado === 'pendente' || pedido.estado === 'em_analise')
-    if (m.cancelada) return <p className="text-sm text-muted">Aula cancelada pelo estúdio.</p>
-    if (emCurso) return <p className="text-sm font-medium text-muted">A confirmar com o estúdio…</p>
+    if (m.cancelada) return <p className={NOTA}>Aula cancelada pelo estúdio.</p>
+    if (emCurso) return <p className={`${NOTA} font-medium`}>A confirmar com o estúdio…</p>
     if (m.tipo === 'consulta' && m.consulta) {
       const c = m.consulta
       const texto = `Consulta de nutrição, ${diaPorExtenso(m.data, hoje).toLowerCase()} às ${m.hora}.`
       if (pedeConfirmacao(c, hoje, somarDias(hoje, 1), agora)) {
         return (
-          <div className="flex flex-wrap items-center gap-x-4 py-1">
-            <BotaoPedido tipo="confirmar_nutricao" alvo={m.id} notaFixa="vem" rotulo="Confirmo, vou" variante="discreto" avisoAnterior={recusaRecente(m.id)} />
+          <div className="flex flex-wrap items-center gap-2">
+            <BotaoPedido tipo="confirmar_nutricao" alvo={m.id} notaFixa="vem" rotulo="Confirmo, vou" compacto avisoAnterior={recusaRecente(m.id)} />
             <BotaoPedido
               tipo="confirmar_nutricao"
               alvo={m.id}
               notaFixa="nao_vem"
               rotulo="Não posso ir"
-              variante="discreto"
-              confirmar={{ titulo: 'Desmarcar a consulta?', texto: `${texto} Pode marcar outra na página da Nutrição.`, botao: 'Sim, desmarcar' }}
+              variante="secundario"
+              compacto
+              confirmar={{ titulo: 'Desmarcar a consulta?', texto: `${texto} Pode marcar outra na página da Nutrição.`, botao: 'Sim, desmarcar', perigo: true }}
             />
           </div>
         )
@@ -79,14 +80,14 @@ export default async function MarcacoesPage() {
             tipo="desmarcar_nutricao"
             alvo={m.id}
             rotulo="Desmarcar consulta"
-            icone={<CalendarX2 className="h-4 w-4" />}
             variante="discreto"
+            perigoTexto
             avisoAnterior={recusaRecente(m.id)}
-            confirmar={{ titulo: 'Desmarcar a consulta?', texto: `${texto} O horário fica livre para outra pessoa.`, botao: 'Sim, desmarcar' }}
+            confirmar={{ titulo: 'Desmarcar a consulta?', texto: `${texto} O horário fica livre para outra pessoa.`, botao: 'Sim, desmarcar', perigo: true }}
           />
         )
       }
-      return <p className="text-sm text-muted">A menos de {HORAS_DESMARCAR_CONSULTA} horas: se não puder vir, avise o estúdio.</p>
+      return <p className={NOTA}>A menos de {HORAS_DESMARCAR_CONSULTA} horas: se não puder vir, avise o estúdio.</p>
     }
     if (m.tipo === 'treino') {
       return (
@@ -94,7 +95,6 @@ export default async function MarcacoesPage() {
           tipo="desmarcar_treino"
           alvo={m.id}
           rotulo="Pedir desmarcação"
-          icone={<CalendarX2 className="h-4 w-4" />}
           variante="discreto"
           comNota
           avisoAnterior={recusaRecente(m.id)}
@@ -113,18 +113,32 @@ export default async function MarcacoesPage() {
           tipo="cancelar_aula"
           alvo={m.id}
           rotulo="Cancelar reserva"
-          icone={<CalendarX2 className="h-4 w-4" />}
           variante="discreto"
+          perigoTexto
           avisoAnterior={recusaRecente(m.id)}
           confirmar={{
             titulo: 'Cancelar a reserva?',
             texto: `${m.titulo}, ${diaPorExtenso(m.data, hoje).toLowerCase()} às ${m.hora}. O lugar fica livre para outra pessoa.`,
-            botao: 'Sim, cancelar reserva',
+            botao: 'Sim, cancelar reserva', perigo: true,
           }}
         />
       )
     }
-    return <p className="text-sm text-muted">Se não puder vir, avise a equipa.</p>
+    return <p className={NOTA}>Se não puder vir, avise a equipa.</p>
+  }
+
+  // Agrupadas por dia: o dia fica no título do grupo e não se repete em cada linha.
+  const grupos: { dia: string; itens: Marcacao[] }[] = []
+  for (const m of marcacoes) {
+    const g = grupos[grupos.length - 1]
+    if (g && g.dia === m.data) g.itens.push(m)
+    else grupos.push({ dia: m.data, itens: [m] })
+  }
+  const gruposEspera: { dia: string; itens: typeof emEspera }[] = []
+  for (const a of emEspera) {
+    const g = gruposEspera[gruposEspera.length - 1]
+    if (g && g.dia === a.data) g.itens.push(a)
+    else gruposEspera.push({ dia: a.data, itens: [a] })
   }
 
   return (
@@ -138,101 +152,86 @@ export default async function MarcacoesPage() {
           </Vazio>
         </div>
       ) : (
-        <ul className="rc-cascata mt-4 space-y-3">
-          {marcacoes.map((m) => (
-            <li key={m.chave}>
-              <Cartao className={`px-4 pt-4 pb-2.5 ${m.cancelada ? 'bg-soft/70' : ''}`}>
-                <div className="flex items-start gap-3.5">
-                  <BlocoData dia={m.data} destaque={m.data === hoje} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm text-muted first-letter:uppercase">
-                      {diaPorExtenso(m.data, hoje)} · <span className="font-semibold text-foreground tabular-nums">{m.hora}</span>
-                    </p>
-                    <p className={`mt-0.5 leading-tight font-semibold ${m.cancelada ? 'text-muted line-through decoration-1' : ''}`}>{m.titulo}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {m.duracao} min{m.instrutor ? ` · com ${m.instrutor}` : ''}
-                      {m.onde ? ` · ${m.onde}` : ''}
-                    </p>
-                  </div>
-                  {m.cancelada ? (
-                    <Etiqueta tom="neutro">Cancelada</Etiqueta>
-                  ) : m.tipo === 'aula' ? (
-                    <Etiqueta tom="ok">Reservada</Etiqueta>
-                  ) : m.consulta?.ajustada ? (
-                    <Etiqueta tom="aviso">Horário ajustado</Etiqueta>
-                  ) : m.consulta?.confirmacao === 'vem' ? (
-                    <Etiqueta tom="ok">Confirmada</Etiqueta>
-                  ) : m.tipo === 'consulta' ? (
-                    <Etiqueta tom="ok">Marcada</Etiqueta>
-                  ) : null}
-                </div>
-                <div className="mt-3 border-t border-border pt-1.5 [&>p]:py-2">{acao(m)}</div>
-              </Cartao>
-            </li>
+        <div className="rc-cascata">
+          {grupos.map(({ dia, itens }) => (
+            <section key={dia} className="pt-4">
+              <h2 className="mb-2 px-1 text-[0.8rem] font-semibold tracking-[0.1em] text-label uppercase">{tituloDia(dia, hoje)}</h2>
+              <ul className="cartao divide-y divide-border/60 overflow-hidden rounded-[18px]">
+                {itens.map((m) => (
+                  <Linha
+                    key={m.chave}
+                    hora={m.hora}
+                    cor={m.tipo === 'consulta' ? 'var(--salva)' : m.tipo === 'aula' ? corDoServico(m.titulo) : 'var(--ouro)'}
+                    titulo={m.titulo}
+                    meta={`${m.duracao} min${m.instrutor ? ` · ${m.instrutor}` : ''}${m.onde ? ` · ${m.onde}` : ''}`}
+                    cancelada={m.cancelada}
+                    etiqueta={
+                      m.cancelada ? (
+                        <Etiqueta tom="neutro">Cancelada</Etiqueta>
+                      ) : m.tipo === 'aula' ? (
+                        <Etiqueta tom="ok">Reservada</Etiqueta>
+                      ) : m.consulta?.ajustada ? (
+                        <Etiqueta tom="aviso">Horário ajustado</Etiqueta>
+                      ) : m.consulta?.confirmacao === 'vem' ? (
+                        <Etiqueta tom="ouro">Confirmada</Etiqueta>
+                      ) : m.tipo === 'consulta' ? (
+                        <Etiqueta tom="ok">Marcada</Etiqueta>
+                      ) : null
+                    }
+                  >
+                    {acao(m)}
+                  </Linha>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       {emEspera.length > 0 && (
         <Seccao titulo="Lista de espera">
-          <ul className="space-y-3">
-            {emEspera.map((a) => {
-              const pedido = pedidoDe.get(a.id)
-              const emCurso = pedido && (pedido.estado === 'pendente' || pedido.estado === 'em_analise')
-              return (
-                <li key={a.id}>
-                  <Cartao className="px-4 pt-4 pb-2.5">
-                    <div className="flex items-start gap-3.5">
-                      <BlocoData dia={a.data} destaque={a.data === hoje} />
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm text-muted first-letter:uppercase">
-                          {diaPorExtenso(a.data, hoje)} · <span className="font-semibold text-foreground tabular-nums">{a.hora_inicio.slice(0, 5)}</span>
-                        </p>
-                        <p className="mt-0.5 leading-tight font-semibold">{a.servico}</p>
-                        <p className="mt-1 text-sm text-muted">Se vagar um lugar, fica com ele.</p>
-                      </div>
-                      <Etiqueta tom="espera">n.º {espera.get(a.id)}</Etiqueta>
-                    </div>
-                    <div className="mt-3 border-t border-border pt-1.5 [&>p]:py-2">
+          {gruposEspera.map(({ dia, itens }) => (
+            <div key={dia} className="mt-3 first:mt-0">
+              <p className="mb-1.5 px-1 text-[0.8rem] font-medium text-muted first-letter:uppercase">{tituloDia(dia, hoje)}</p>
+              <ul className="cartao divide-y divide-border/60 overflow-hidden rounded-[18px]">
+                {itens.map((a) => {
+                  const pedido = pedidoDe.get(a.id)
+                  const emCurso = pedido && (pedido.estado === 'pendente' || pedido.estado === 'em_analise')
+                  return (
+                    <Linha
+                      key={a.id}
+                      hora={a.hora_inicio.slice(0, 5)}
+                      cor={corDoServico(a.servico)}
+                      titulo={a.servico}
+                      meta="Se vagar um lugar, fica com ele."
+                      etiqueta={<Etiqueta tom="espera">n.º {espera.get(a.id)}</Etiqueta>}
+                    >
                       {emCurso ? (
-                        <p className="text-sm font-medium text-muted">A confirmar com o estúdio…</p>
+                        <p className={`${NOTA} font-medium`}>A confirmar com o estúdio…</p>
                       ) : (
                         <BotaoPedido
                           tipo="sair_lista_espera"
                           alvo={a.id}
                           rotulo="Sair da lista de espera"
-                          icone={<CalendarX2 className="h-4 w-4" />}
                           variante="discreto"
-                          confirmar={{ titulo: 'Sair da lista de espera?', texto: `${a.servico}, ${diaPorExtenso(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}.`, botao: 'Sim, sair' }}
+                          perigoTexto
+                          confirmar={{ titulo: 'Sair da lista de espera?', texto: `${a.servico}, ${diaPorExtenso(a.data, hoje).toLowerCase()} às ${a.hora_inicio.slice(0, 5)}.`, botao: 'Sim, sair', perigo: true }}
                         />
                       )}
-                    </div>
-                  </Cartao>
-                </li>
-              )
-            })}
-          </ul>
+                    </Linha>
+                  )
+                })}
+              </ul>
+            </div>
+          ))}
         </Seccao>
-      )}
-
-      {/* Quem tem a Nutrição vê sempre o botão, mesmo sem horas livres
-          (a página diz que ainda não há horários e deixa pedir contacto);
-          os outros só quando há horas para marcar. */}
-      {(nutricao.dias.length > 0 || (conta.servicos ?? []).includes('Nutrição')) && (
-        <Link
-          href="/servicos/nutricao"
-          className="mt-4 flex h-12 items-center justify-center gap-2 rounded-xl bg-surface text-[0.95rem] font-semibold text-foreground ring-1 ring-zinc-300 active:bg-soft dark:ring-zinc-600"
-        >
-          <Salad className="h-[1.1rem] w-[1.1rem]" /> Marcar consulta de nutrição
-        </Link>
       )}
 
       <ListaPedidos pedidos={pedidos} tipos={PEDIDOS_DAS_MARCACOES} agora={agora} />
 
       {/* As aulas para reservar, logo aqui (sem página à parte). */}
       {(aulasVisiveis.length > 0 || conta.servicos?.some((s) => SERVICOS_COM_AULAS.has(s))) && (
-        <section id="reservar" className="mt-7 scroll-mt-16">
-          <h2 className="px-1 text-[0.8rem] font-semibold tracking-[0.08em] text-muted uppercase">Reservar aula</h2>
+        <Seccao id="reservar" titulo="Reservar aula">
           {aulasVisiveis.length > 0 ? (
             <VistasAulas
               hoje={hoje}
@@ -244,8 +243,56 @@ export default async function MarcacoesPage() {
           ) : (
             <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />
           )}
-        </section>
+        </Seccao>
+      )}
+
+      {/* Quem tem a Nutrição vê sempre a ligação, mesmo sem horas livres
+          (a página diz que ainda não há horários e deixa pedir contacto);
+          os outros só quando há horas para marcar. */}
+      {(nutricao.dias.length > 0 || (conta.servicos ?? []).includes('Nutrição')) && (
+        <Link href="/servicos/nutricao" className="cartao mt-7 flex h-14 items-center gap-3 rounded-[18px] px-4 transition-transform duration-300 active:scale-[.98] active:duration-100">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-salva/15 text-salva">
+            <Salad className="h-[1.1rem] w-[1.1rem]" />
+          </span>
+          <span className="flex-1 font-semibold">Marcar consulta de nutrição</span>
+          <ChevronRight className="h-5 w-5 text-faint" />
+        </Link>
       )}
     </div>
+  )
+}
+
+const NOTA = 'text-[0.8rem] leading-snug text-muted'
+
+// Uma marcação numa linha: hora, traço na cor do serviço, título e dados
+// numa linha, a etiqueta à direita e, por baixo, a ação (se houver).
+function Linha({
+  hora,
+  cor,
+  titulo,
+  meta,
+  etiqueta,
+  cancelada = false,
+  children,
+}: {
+  hora: string
+  cor: string
+  titulo: string
+  meta: string
+  etiqueta: React.ReactNode
+  cancelada?: boolean
+  children?: React.ReactNode
+}) {
+  return (
+    <li className="relative grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 py-3 pr-3 pl-4">
+      <span aria-hidden className="absolute top-3 bottom-3 left-0 w-[3px] rounded-r-full" style={{ background: cancelada ? 'var(--faint)' : cor }} />
+      <p className={`text-[1.15rem] leading-none font-semibold tracking-[-0.02em] tabular-nums ${cancelada ? 'text-muted line-through decoration-1' : ''}`}>{hora}</p>
+      <div className="min-w-0">
+        <p className={`truncate leading-tight font-semibold ${cancelada ? 'text-muted line-through decoration-1' : ''}`}>{titulo}</p>
+        <p className="mt-0.5 truncate text-sm text-muted tabular-nums">{meta}</p>
+      </div>
+      <div>{etiqueta}</div>
+      {children && <div className="col-span-2 col-start-2 flex min-h-9 flex-wrap items-center [&>.botao-discreto:first-child]:-ml-3">{children}</div>}
+    </li>
   )
 }

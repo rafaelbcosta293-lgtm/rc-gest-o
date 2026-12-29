@@ -349,3 +349,106 @@ páginas da gestão; o tema escuro não mudou.
 - Saudação do dia ("Boa noite, Rafael") em letra normal, não negrito.
 - Visão geral: "Para hoje" num cartão escuro, números em círculo dourado
   (vermelho se urgente).
+
+## Liquid Glass na gestão (28 dez 2026)
+
+Pedido do Rafael: botões com requinte, vidro como no iOS 26, animações
+onde fazem sentido. Tudo no bloco "Liquid Glass" no fim de
+`app/globals.css`.
+
+- Materiais `.vidro`, `.vidro-espesso`, `.vidro-fino` com tokens
+  `--vidro*` (claro no `:root`/`.claro`, escuro em `.contraste`/`.dark`,
+  claro outra vez nas ilhas brancas). Os menus em portal estão fora da
+  classe do tema, por isso o `:root` tem os valores claros.
+- Vidro só em barras (cima, mini-barra, barra de baixo), menus
+  (`.vidro-popover`) e na folha "Mais" (`FolhaInferior vidro`). Nunca em
+  cartões, linhas, botões ou caixas com `fixed` lá dentro.
+- Molas `--mola` e `--mola-viva` (`linear()`, com recuo para
+  `--curva-suave` e `ease-out` em "Reduzir movimento").
+- Botões: classes `.botao` + `-principal/-secundario/-discreto/-perigo/
+  -perigo-suave` para código novo; uma "ponte" dá o aspeto novo aos
+  botões antigos `rounded-full bg-brand`, `bg-red-600` e
+  `border-border-strong bg-surface` (fora as pílulas com `aria-current`
+  ou `.barra-item`).
+- No tema escuro os cartões brancos passaram de 78 % para 96 % opacos
+  (a letra secundária estava a 3,9:1).
+- `IndicadorSegmento` aceita `seletor`, `alvoToque`, `classe` e
+  `vertical`: serve a gota da barra de baixo e a pílula dourada que
+  desliza na barra de cima dos estúdios (`data-pilula`).
+- `NumeroQueConta`: quando o valor muda na mesma página (outro período),
+  conta do anterior para o novo; ao chegar à página conta de 0, como o
+  Rafael pediu (o anterior fica no estado do próprio componente, nunca
+  entre páginas).
+- A ponte dos botões não toca no que está dentro de `data-sem-ponte`: a
+  GrelhaHorarios, o tablet de check-in e a janela de evento da Agenda.
+  Ao passar o rato, dourado e vermelho escurecem (`brightness(0.92)`).
+- A gota da barra de baixo clareia no tema claro (`--gota`, branco a
+  70 %), para o rótulo dourado ficar ≥ 4,5:1.
+- Ficou de fora: `<ViewTransition>`; calhas dos segmentos com vidro fino
+  (a pastilha branca perdia contraste); pílula a deslizar na
+  Administração e na Coordenação.
+
+## Temas Areia do Deserto e Gala Nogueira (decisão de 28 dez 2026)
+
+Decisão do Rafael: nos computadores dos estúdios e nos telemóveis, o tema
+**claro é a Areia do Deserto** (opção 2: mais leve, cansa menos) e o
+**escuro, opcional, é o Gala Nogueira**. **Acabou a "paleta reduzida"**:
+cada estado tem a sua cor (antes verde, azul e roxo eram todos cinzentos).
+
+- Classes do tema: `.claro` (Areia) e `.contraste` (Gala), escolhidas em
+  `lib/tema.ts` (não mudou). Tokens em `app/globals.css`, no início.
+- **Areia**: fundo `#ede3d1`, cartões creme `#fffcf6`, letra `#2a1c12`,
+  secundária `#6a5140` (7,2:1). Botão principal em nogueira com letra creme.
+- **Gala**: fundo quase preto `#060504` com brilho quente (`--bg-glow`),
+  cartões de vidro escuro, letra `#f8f2e6`. Botão principal em ouro
+  champanhe com letra escura. No escuro **tudo é escuro** (cartões, campos,
+  barras): só `.bg-white` e `.ilha-clara` ficam ilhas claras (ex.: o cartão
+  dourado). A classe antiga `.ilha` já não faz ilha clara.
+- `.contraste` liga as variantes `dark:` (como `.dark`), menos dentro das
+  ilhas claras.
+- **Cores dos estados** (letra ≥ 4,5:1 nos dois temas), em classes Tailwind
+  `text-…`, `bg-…-fundo`, `border-…-borda`, `bg-…-cheio`:
+  `sucesso` (salva), `atencao` (mel), `erro` (rubi), `info` (petróleo),
+  mais `nogueira`, `areia`, `realce` (terracota). As famílias do Tailwind
+  (`emerald`, `amber`, `red`, `blue`, `zinc`…) passam a escalas da casa: o
+  que já existe muda sozinho, mas o novo usa os nomes acima.
+- `PALETA` (`lib/data/constantes.ts`) dá pares em variáveis do tema
+  (`var(--sucesso)`, …), nunca hexadecimais: não lhes juntar transparência
+  à mão (usar `color-mix`). Leiria passou de cinzento a nogueira.
+- **Gráficos**: paleta "RC Luxo" em `lib/data/coresGrafico.ts` (`SERIE`,
+  `COR`, `RECEITA`/`DESPESA`, `ESTADO`, `SEQ`). A cor segue a entidade:
+  Fátima ouro, Leiria nogueira. Nunca duas escalas no mesmo eixo. Não pôr
+  lado a lado ouro com terracota nem safira com ametista (daltonismo).
+
+### Classes de componentes (em vez de juntar classes à mão)
+
+```tsx
+<button className="botao botao-primario">Guardar</button>      // também botao-secundario, botao-perigo, botao-fantasma
+<button className="botao botao-secundario botao-pequeno">…</button>
+<button className="botao-icone botao-icone-perigo" aria-label="Apagar">×</button>
+<input className="campo" />  <select className="campo" />  <textarea className="campo" />
+<label className="rotulo-campo">Nome</label>
+<div className="cartao">…</div>                                 // cartao-compacto para p-3
+<a className="cartao-numero tom-sucesso" href="…">               // 60 px no claro, 68 px no escuro
+  <span className="cartao-numero-icone"><Icone /></span>
+  <span className="cartao-numero-texto">
+    <span className="cartao-numero-rotulo">Ativos</span>
+    <span className="cartao-numero-valor">128</span>
+  </span>
+</a>
+<span className="pilula pilula-sucesso">Pago</span>            // -atencao, -erro, -info, -nogueira, -areia, -neutra, -marca
+<p className="aviso aviso-erro" role="alert">…</p>             // -sucesso, -atencao, -info
+<div className="segmentado"><button aria-pressed="true">Mês</button>…</div>
+<p className="vazio">Sem pagamentos neste mês.</p>
+```
+
+- `SubmitButton` não muda de largura a enviar: a rodinha fica por cima do
+  rótulo. A ponte que dá aspeto aos botões antigos continua e respeita
+  `data-sem-ponte`.
+- `TituloSeccao`: letra sempre nogueira; a família só pinta o ponto.
+- A folha de confirmação usa o tema (vidro). O "Cancelar" vai na cor do
+  texto (era azul do iOS) e a ação em dourado (em rubi se apaga).
+- Esqueletos de carregamento com a forma das páginas:
+  `components/painel/Esqueleto.tsx`, usados em `app/loading.tsx` e nos
+  `loading.tsx` de `painel`, `painel/admin`, `painel/coordenacao` e
+  `painel/[estudio]`.

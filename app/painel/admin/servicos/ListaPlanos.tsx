@@ -62,12 +62,12 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
             arrastarSobre(p.id)
           }}
           onDragEnd={aoLargar}
-          className={`${GRELHA} border-b border-border-subtle px-2 py-px last:border-b-0 hover:bg-brand/[.04] max-md:py-2 ${
+          className={`${GRELHA} border-b border-border-subtle px-2 py-px last:border-b-0 transition-colors hover:bg-foreground/[.04] max-md:py-2 ${
             arrastadoId === p.id ? 'opacity-40' : ''
           } ${p.ativo ? '' : 'text-muted'}`}
         >
           <span
-            className="flex cursor-grab justify-center max-md:hidden text-zinc-500 dark:text-zinc-400 active:cursor-grabbing"
+            className="flex cursor-grab justify-center max-md:hidden text-muted active:cursor-grabbing"
             title="Arrastar para reordenar"
           >
             <GripVertical className="h-4 w-4" />
@@ -112,7 +112,7 @@ export default function ListaPlanos({ planos: planosIniciais, servicos }: { plan
             <SubmitButton
               pendingText="…"
               aria-label="Eliminar plano"
-              className="rounded-full p-1 text-zinc-500 !shadow-none hover:bg-red-500/10 hover:text-red-600 dark:text-zinc-400"
+              className="botao-icone botao-icone-perigo !shadow-none"
             >
               <X className="h-3.5 w-3.5" />
             </SubmitButton>

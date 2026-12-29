@@ -142,7 +142,7 @@ export default function GraficoEvolucao({
               strokeLinejoin="round"
             />
             {hoverIndice !== null && (
-              <circle cx={x(hoverIndice)} cy={y(s.pontos[hoverIndice])} r={4} fill={s.cor} stroke="var(--surface)" strokeWidth={2} />
+              <circle key={hoverIndice} className="rc-ponto" cx={x(hoverIndice)} cy={y(s.pontos[hoverIndice])} r={4} fill={s.cor} stroke="var(--surface)" strokeWidth={2} />
             )}
             {/* Ponta final sempre visível, com o valor ao lado — a única
                 etiqueta direta do gráfico (mais que isso vira ruído). */}
@@ -168,7 +168,7 @@ export default function GraficoEvolucao({
       </svg>
 
       {hoverIndice !== null && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border-subtle bg-background/60 px-3 py-1.5 text-xs">
+        <div className="rc-dica flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-border-subtle bg-background/60 px-3 py-1.5 text-xs">
           <span className="font-semibold text-foreground">{MESES[meses[hoverIndice] - 1]}</span>
           {series.map((s) => (
             <span key={s.nome} className="flex items-center gap-1.5">

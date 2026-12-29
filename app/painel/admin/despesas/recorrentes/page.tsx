@@ -121,7 +121,7 @@ export default async function RecorrentesPage({
     <form
       key={rec?.id ?? `${sp.s_categoria ?? ''}|${sp.s_sub ?? ''}`}
         action={guardarRecorrente}
-        className="mt-2 rounded-xl border border-border-subtle bg-surface p-4"
+        className="mt-2 rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4"
       >
         {rec && <input type="hidden" name="id" value={rec.id} />}
         <input type="hidden" name="voltar" value={aqui} />
@@ -203,7 +203,7 @@ export default async function RecorrentesPage({
   )
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <CabecalhoPagina titulo="Despesas" />
       <Ajuda className="mt-1">
         Renda ou prestação, impostos, salários, serviços… Define o valor, o dia de pagamento e com quantos dias de
@@ -234,7 +234,7 @@ export default async function RecorrentesPage({
           <p className="mt-1 text-xs text-muted">
             {ativas.length} ativa{ativas.length === 1 ? '' : 's'} · cerca de {eur(totalMensal)} por mês.
           </p>
-          <div className="mt-2 overflow-x-auto rounded-xl border border-border-subtle bg-surface">
+          <div className="mt-2 overflow-x-auto rounded-2xl border border-border-subtle bg-surface shadow-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-left text-xs uppercase tracking-wider text-muted">
@@ -272,7 +272,7 @@ export default async function RecorrentesPage({
                         {r.dias_aviso === 0 ? 'no próprio dia' : `${r.dias_aviso} dia${r.dias_aviso === 1 ? '' : 's'} antes`}
                         {proximo && <span className="block text-xs">a {dataPt(subtrairDias(proximo, r.dias_aviso))}</span>}
                       </td>
-                      <td className="px-4 py-2 text-right font-mono font-semibold text-foreground">{eur(r.valor)}</td>
+                      <td className="px-4 py-2 text-right tabular-nums font-semibold text-foreground">{eur(r.valor)}</td>
                       <td className="px-4 py-2">
                         <span className="flex items-center justify-end gap-1.5">
                           <Link href={`${aqui}${qs ? '&' : '?'}editar=${r.id}`} scroll={false} className={botaoSecCls}>
@@ -292,7 +292,7 @@ export default async function RecorrentesPage({
                           >
                             <input type="hidden" name="id" value={r.id} />
                             <input type="hidden" name="voltar" value={aqui} />
-                            <button type="submit" className="rounded-full px-2 py-1 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/10">
+                            <button type="submit" className="botao botao-perigo-suave botao-pequeno">
                               Eliminar
                             </button>
                           </ConfirmarAcao>
@@ -329,7 +329,7 @@ export default async function RecorrentesPage({
                       {variosEstudios ? ` · ${nomeEstudio.get(s.estudio_id)}` : ''} · {s.meses} de 12 meses
                     </p>
                   </div>
-                  <span className="font-mono text-sm font-bold text-foreground">{eur(s.valorMedio)}</span>
+                  <span className="tabular-nums text-sm font-bold text-foreground">{eur(s.valorMedio)}</span>
                   <Link href={`${ROTA}?${params.toString()}#form`} className={botaoSecCls}>
                     Usar
                   </Link>

@@ -15,6 +15,7 @@ import AvisosHorario from '@/components/AvisosHorario'
 import CoordenacaoNav from './CoordenacaoNav'
 import SeparadoresCoordenacao from '@/components/painel/SeparadoresCoordenacao'
 import { contarTarefasUrgentes } from '@/lib/data/tarefas'
+import { contarProdutosATerminar } from '@/lib/data/inventario'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 
 // Coordenação é só para o dono e para a conta geral do negócio —
@@ -23,11 +24,12 @@ import { hojeEmLisboa } from '@/lib/data/hoje'
 export default async function CoordenacaoLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
   const tema = await temaAtual()
-  const [sessao, estadosBanner, contactosAgendados, tarefasUrgentes] = await Promise.all([
+  const [sessao, estadosBanner, contactosAgendados, tarefasUrgentes, produtosATerminar] = await Promise.all([
     getSessaoAtual(),
     obterEstadosBanner(supabase),
     listarContactosAgendados(supabase),
     contarTarefasUrgentes(supabase, hojeEmLisboa()),
+    contarProdutosATerminar(supabase),
   ])
 
   if (!podeAcederCoordenacao(sessao.email)) {
@@ -52,7 +54,7 @@ export default async function CoordenacaoLayout({ children }: { children: React.
           <Link href="/painel" className="flex shrink-0 items-center">
             <Image src={logotipoDoTema(tema)} alt="RC Private Fitness Studio" width={638} height={257} className="h-8 w-auto" priority />
           </Link>
-          <CoordenacaoNav tarefasUrgentes={tarefasUrgentes} />
+          <CoordenacaoNav tarefasUrgentes={tarefasUrgentes} produtosATerminar={produtosATerminar} />
           <BotaoTema tema={tema} className="ml-auto flex shrink-0 items-center justify-center rounded-full p-2 text-muted hover:bg-brand/[.07] hover:text-foreground pointer-coarse:p-[11px]" />
         </header>
       </div>

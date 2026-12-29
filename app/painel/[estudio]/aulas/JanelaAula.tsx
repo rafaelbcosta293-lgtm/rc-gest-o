@@ -51,16 +51,15 @@ export type AulaNaJanela = {
 }
 
 const ESTILO_INSCRICAO: Record<EstadoInscricao, string> = {
-  Inscrito: 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200',
-  Presente: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
-  Faltou: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
-  Cancelada: 'bg-zinc-100 text-zinc-500 line-through dark:bg-zinc-800',
+  Inscrito: 'etiqueta-info',
+  Presente: 'etiqueta-sucesso',
+  Faltou: 'etiqueta-erro',
+  Cancelada: 'etiqueta-neutra line-through',
 }
 
-const campoCls =
-  'rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-brand pointer-coarse:py-2.5 pointer-coarse:text-base'
-const botaoCls =
-  'rounded-full border border-border-strong bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-brand/[.08] pointer-coarse:px-4 pointer-coarse:py-2.5 pointer-coarse:text-sm'
+const campoCls = 'campo campo-denso'
+const botaoCls = 'botao botao-secundario botao-pequeno'
+const perigoCls = 'botao botao-perigo-suave botao-pequeno'
 
 const ESCOPOS: { valor: EscopoAula; rotulo: string }[] = [
   { valor: 'um', rotulo: 'Só esta' },
@@ -212,12 +211,8 @@ export default function JanelaAula({
           </div>
           <div className="flex items-center gap-2">
             <span
-              className={`rounded-full px-2.5 py-1 text-xs font-bold ${
-                aula.estado === 'Cancelada'
-                  ? 'bg-zinc-200 text-zinc-600'
-                  : cheia
-                    ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200'
+              className={`etiqueta text-xs tabular-nums ${
+                aula.estado === 'Cancelada' ? 'etiqueta-neutra' : cheia ? 'etiqueta-erro' : 'etiqueta-sucesso'
               }`}
             >
               {aula.estado === 'Cancelada' ? 'Cancelada' : `${ativos.length}/${aula.lotacao}${cheia ? ' · cheia' : ''}`}
@@ -226,22 +221,22 @@ export default function JanelaAula({
               type="button"
               onClick={fechar}
               aria-label="Fechar"
-              className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-foreground/[.08] hover:text-foreground"
+              className="botao-icone"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {erro && <p className="mt-2 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
+        {erro && <p role="alert" className="aviso aviso-erro mt-2">{erro}</p>}
         {aula.estado === 'Cancelada' && (
-          <p className="mt-2 rounded-md bg-zinc-100 px-3 py-2 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+          <p className="aviso mt-2">
             Aula cancelada{aula.motivoCancelamento ? ` — ${aula.motivoCancelamento}` : ''}.
           </p>
         )}
 
         <fieldset disabled={aGravar} className={`min-w-0 ${aGravar ? 'opacity-60' : ''}`}>
-          <h3 className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">Inscritos</h3>
+          <h3 className="rotulo-seccao mt-3">Inscritos</h3>
           {inscritos.length === 0 && <p className="mt-1 text-sm text-muted">Ainda ninguém se inscreveu.</p>}
           <ul className="mt-1 flex flex-col divide-y divide-border-subtle">
             {inscritos.map((i) => (
@@ -249,19 +244,19 @@ export default function JanelaAula({
                 <span className={`flex-1 font-medium ${i.estado === 'Cancelada' ? 'text-muted line-through' : 'text-foreground'}`}>
                   {i.nome}
                   {i.experimental && (
-                    <span className="ml-1.5 rounded-full bg-violet-100 px-1.5 py-0.5 text-[11px] font-semibold text-violet-800 dark:bg-violet-950 dark:text-violet-200">
+                    <span className="etiqueta etiqueta-nogueira ml-1.5">
                       Experimental
                     </span>
                   )}
                   {i.estadoServico && i.estadoServico !== 'Ativo' && (
-                    <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">({i.estadoServico} no serviço)</span>
+                    <span className="ml-1.5 text-[11px] font-semibold text-atencao">({i.estadoServico} no serviço)</span>
                   )}
                   {!i.experimental && !i.estadoServico && (
-                    <span className="ml-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">(sem inscrição no serviço)</span>
+                    <span className="ml-1.5 text-[11px] font-semibold text-atencao">(sem inscrição no serviço)</span>
                   )}
                   {i.origem === 'cliente' && <span className="ml-1.5 text-[11px] text-muted">· pela app</span>}
                 </span>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${ESTILO_INSCRICAO[i.estado]}`}>{i.estado}</span>
+                <span className={`etiqueta ${ESTILO_INSCRICAO[i.estado]}`}>{i.estado}</span>
                 {podeEscrever && aula.estado === 'Aberta' && (
                   <span className="flex gap-1">
                     {i.estado !== 'Presente' && i.estado !== 'Cancelada' && (
@@ -269,7 +264,8 @@ export default function JanelaAula({
                         type="button"
                         title="Marcar presente"
                         onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Presente' }))}
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-emerald-600/40 text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950"
+                        aria-label={`Marcar ${i.nome} presente`}
+                        className="botao-icone h-8 w-8 border border-sucesso-borda text-sucesso hover:bg-sucesso-fundo"
                       >
                         <Check className="h-3.5 w-3.5" />
                       </button>
@@ -279,7 +275,8 @@ export default function JanelaAula({
                         type="button"
                         title="Marcar falta"
                         onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Faltou' }))}
-                        className="flex h-7 w-7 items-center justify-center rounded-full border border-red-600/40 text-xs font-bold text-red-700 hover:bg-red-50 dark:hover:bg-red-950"
+                        aria-label={`Marcar falta a ${i.nome}`}
+                        className="botao-icone h-8 w-8 border border-erro-borda text-xs font-bold text-erro hover:bg-erro-fundo"
                       >
                         F
                       </button>
@@ -290,7 +287,7 @@ export default function JanelaAula({
                         title="Voltar a inscrever"
                         disabled={cheia}
                         onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Inscrito' }))}
-                        className="rounded-full border border-border-strong bg-surface px-2 py-1 text-[11px] font-semibold hover:bg-brand/[.08] disabled:opacity-40"
+                        className="botao botao-secundario botao-pequeno h-8 px-3 text-[11px]"
                       >
                         Reinscrever
                       </button>
@@ -301,7 +298,7 @@ export default function JanelaAula({
                             type="button"
                             title="Desfazer (volta a Inscrito)"
                             onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Inscrito' }))}
-                            className="rounded-full border border-border-strong bg-surface px-2 py-1 text-[11px] font-semibold hover:bg-brand/[.08]"
+                            className="botao botao-secundario botao-pequeno h-8 px-3 text-[11px]"
                           >
                             Desfazer
                           </button>
@@ -310,7 +307,8 @@ export default function JanelaAula({
                           type="button"
                           title="Desistiu: cancelar a inscrição (liberta o lugar e fica no histórico como cancelada)"
                           onClick={() => correr(() => mudarInscricao({ estudioSlug, inscricaoId: i.id, estado: 'Cancelada' }))}
-                          className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-foreground/[.08] hover:text-red-600"
+                          aria-label={`Cancelar a inscrição de ${i.nome}`}
+                          className="botao-icone h-8 w-8 hover:bg-foreground/[.08] hover:text-erro"
                         >
                           <UserMinus className="h-3.5 w-3.5" />
                         </button>
@@ -325,7 +323,7 @@ export default function JanelaAula({
                           if (ok) correr(() => removerInscricao({ estudioSlug, inscricaoId: i.id }))
                         })
                       }}
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950"
+                      className="botao-icone botao-icone-perigo h-8 w-8"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -337,7 +335,7 @@ export default function JanelaAula({
 
           {listaEspera.length > 0 && (
             <>
-              <h3 className="mt-3 text-xs font-semibold uppercase tracking-wider text-muted">Lista de espera</h3>
+              <h3 className="rotulo-seccao mt-3">Lista de espera</h3>
               <ol className="mt-1 flex flex-col divide-y divide-border-subtle">
                 {listaEspera.map((e, n) => (
                   <li key={e.id} className="flex items-center gap-2 py-1.5 text-sm text-foreground">
@@ -353,9 +351,9 @@ export default function JanelaAula({
 
           {podeEscrever && aula.estado === 'Aberta' && (
             <div className="mt-3">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Inscrever</h3>
+              <h3 className="rotulo-seccao">Inscrever</h3>
               {cheia ? (
-                <p className="mt-1 text-sm text-red-700 dark:text-red-300">A aula está cheia ({aula.lotacao} lugares).</p>
+                <p className="mt-1 text-sm text-erro">A aula está cheia ({aula.lotacao} lugares).</p>
               ) : (
                 <>
                   <input
@@ -392,13 +390,13 @@ export default function JanelaAula({
                     <button
                       type="button"
                       onClick={() => setExperimental(true)}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-violet-400 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-800 hover:bg-violet-100 pointer-coarse:py-2.5 pointer-coarse:text-sm dark:bg-violet-950 dark:text-violet-200"
+                      className="botao botao-pequeno mt-2 gap-1.5 border-nogueira/40 bg-nogueira-fundo text-nogueira"
                     >
                       <Sparkles className="h-3.5 w-3.5" /> Sessão experimental (não é cliente)
                     </button>
                   ) : (
                     <form
-                      className="mt-2 flex flex-col gap-3 rounded-lg border border-violet-300 bg-violet-50/60 p-3 dark:border-violet-800 dark:bg-violet-950/40"
+                      className="mt-2 flex flex-col gap-3 rounded-xl border border-nogueira/30 bg-nogueira-fundo p-3"
                       onSubmit={(e) => {
                         e.preventDefault()
                         const f = new FormData(e.currentTarget)
@@ -424,10 +422,10 @@ export default function JanelaAula({
                         })
                       }}
                     >
-                      <p className="text-xs font-semibold text-violet-900 dark:text-violet-200">Ainda não é cliente. Conta para a lotação da aula.</p>
+                      <p className="text-xs font-semibold text-nogueira">Ainda não é cliente. Conta para a lotação da aula.</p>
                       <CamposSessaoExperimental leads={leads} estudioSlug={estudioSlug} estudioId={estudioId} semTipoDeVisita />
                       <div className="flex gap-2">
-                        <button type="submit" className="rounded-full bg-brand px-4 py-1.5 text-sm font-bold text-black hover:bg-brand-strong pointer-coarse:py-2.5">
+                        <button type="submit" className="botao botao-primario botao-pequeno">
                           Adicionar à aula
                         </button>
                         <button type="button" onClick={() => setExperimental(false)} className={botaoCls}>
@@ -464,7 +462,7 @@ export default function JanelaAula({
                     setEditar(false)
                   }}
                   aria-expanded={cancelar}
-                  className={`${botaoCls} border-red-600/40 text-red-700 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950`}
+                  className={perigoCls}
                 >
                   Cancelar a aula
                 </button>
@@ -481,7 +479,7 @@ export default function JanelaAula({
                   setCancelar(false)
                 }}
                 aria-expanded={apagar}
-                className={`${botaoCls} ml-auto inline-flex items-center gap-1 text-muted hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-950`}
+                className="botao botao-discreto botao-pequeno ml-auto gap-1 hover:text-erro"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Apagar
               </button>
@@ -489,13 +487,13 @@ export default function JanelaAula({
           )}
 
           {podeEscrever && cancelar && aula.estado === 'Aberta' && (
-            <div className="mt-2 rounded-xl border border-red-600/30 bg-red-50/60 p-3 dark:bg-red-950/30">
+            <div className="mt-2 rounded-xl border border-erro-borda bg-erro-fundo p-3">
               <p className="text-xs text-muted">
                 {ativos.length > 0
                   ? `A aula fica no mapa como cancelada. Há ${ativos.length} inscrito(s): avisa-os.`
                   : 'A aula fica no mapa como cancelada.'}
               </p>
-              <label className="mt-2 flex flex-col gap-1 text-xs font-medium text-muted">
+              <label className="mt-2 flex flex-col gap-1 text-xs font-semibold text-muted">
                 Motivo (opcional)
                 <input value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={200} className={campoCls} />
               </label>
@@ -507,7 +505,7 @@ export default function JanelaAula({
                   correr(() => cancelarAula({ estudioSlug, aulaId: aula.id, motivo: motivo.trim() || null }))
                   setCancelar(false)
                 }}
-                className={`${botaoCls} mt-2 border-red-600/40 text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-950`}
+                className={`${perigoCls} mt-2`}
               >
                 Confirmar cancelamento
               </button>
@@ -515,22 +513,22 @@ export default function JanelaAula({
           )}
 
           {podeEscrever && apagar && (
-            <div className="mt-2 rounded-xl border border-red-600/30 bg-red-50/60 p-3 dark:bg-red-950/30">
+            <div className="mt-2 rounded-xl border border-erro-borda bg-erro-fundo p-3">
               <p className="text-xs text-muted">
                 {repete
                   ? 'Apagar tira a aula do mapa (não fica como cancelada). As aulas com inscritos nunca são apagadas — cancela-as, para avisares as pessoas.'
                   : 'Apagar tira a aula do mapa (não fica como cancelada). Se tiver inscritos, cancela-a em vez de a apagar.'}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
-                <button type="button" onClick={() => apagarAula('um')} className={`${botaoCls} border-red-600/40 text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-950`}>
+                <button type="button" onClick={() => apagarAula('um')} className={perigoCls}>
                   {repete ? 'Só esta' : 'Apagar esta aula'}
                 </button>
                 {repete && (
                   <>
-                    <button type="button" onClick={() => apagarAula('seguintes')} className={`${botaoCls} border-red-600/40 text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-950`}>
+                    <button type="button" onClick={() => apagarAula('seguintes')} className={perigoCls}>
                       Esta e as seguintes
                     </button>
-                    <button type="button" onClick={() => apagarAula('serie')} className={`${botaoCls} border-red-600/40 text-red-700 hover:bg-red-100 dark:text-red-300 dark:hover:bg-red-950`}>
+                    <button type="button" onClick={() => apagarAula('serie')} className={perigoCls}>
                       Todas as da série
                     </button>
                   </>
@@ -603,7 +601,7 @@ export default function JanelaAula({
               )}
               <button
                 type="submit"
-                className="col-span-2 justify-self-start rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-black hover:bg-brand-strong sm:col-span-3 pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                className="botao botao-primario botao-pequeno col-span-2 justify-self-start sm:col-span-3"
               >
                 Guardar
               </button>

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from '@/components/LinkRapido'
 import { Ban, X } from 'lucide-react'
+import MolduraJanela from '@/components/janela/MolduraJanela'
 import { MAX_MOTIVO_DESMARCACAO, MOTIVOS_DESMARCACAO, corTipoEvento, rotuloTipoEvento } from '@/lib/data/agenda'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { desmarcarEventoRapido, historicoAgendaCliente, type HistoricoAgendaCliente } from './actions'
@@ -93,14 +94,6 @@ export default function HistoricoCliente({
     }
   }, [clienteId])
 
-  useEffect(() => {
-    function tecla(e: KeyboardEvent) {
-      if (e.key === 'Escape') onFechar()
-    }
-    document.addEventListener('keydown', tecla)
-    return () => document.removeEventListener('keydown', tecla)
-  }, [onFechar])
-
   // Abre já no próximo agendamento (o que está "agora" na lista).
   useEffect(() => {
     if (!dados || jaRolou.current) return
@@ -137,15 +130,13 @@ export default function HistoricoCliente({
   const dataPt = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:items-center sm:p-4" onClick={onFechar}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Agendamentos do cliente"
-        className="flex w-full max-w-2xl flex-col rounded-2xl border border-border-subtle bg-surface shadow-pop sm:max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-border-subtle p-4">
+    // A Esc, o fundo, a cruz e o arrastar fecham com a saída da
+    // MolduraJanela.
+    <MolduraJanela
+      titulo="Agendamentos do cliente"
+      aoFechar={onFechar}
+      cabecalho={
+        <div className="flex items-start justify-between gap-3 px-4 py-3">
           <div className="min-w-0">
             <h2 className="truncate text-lg font-bold text-foreground">{dados?.cliente.nome ?? 'A carregar…'}</h2>
             {dados && (
@@ -160,22 +151,24 @@ export default function HistoricoCliente({
             {dados?.cliente.estudioSlug && (
               <Link
                 href={`/painel/${dados.cliente.estudioSlug}/clientes/${dados.cliente.id}`}
-                className="rounded-full border border-border-subtle px-3 py-1 text-xs font-semibold text-foreground hover:bg-brand/[.08]"
+                className="botao botao-secundario botao-pequeno"
               >
                 Ficha
               </Link>
             )}
-            <button type="button" onClick={onFechar} aria-label="Fechar" className="flex h-7 w-7 items-center justify-center rounded-full text-muted hover:bg-foreground/[.08] hover:text-foreground">
-              <X className="h-4 w-4" />
+            <button type="button" aria-label="Fechar" className="botao-icone">
+              <X />
             </button>
           </div>
         </div>
+      }
+    >
 
-        {erro && <p className="m-4 rounded-md bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{erro}</p>}
+        {erro && <p role="alert" className="aviso aviso-erro mb-4">{erro}</p>}
 
         {dados && (
           <>
-            <div className="grid grid-cols-2 gap-2 border-b border-border-subtle p-4 sm:grid-cols-4">
+            <div className="-mx-4 grid grid-cols-2 gap-2 border-b border-border-subtle px-4 pb-4 sm:grid-cols-4">
               {[
                 ['Agendamentos', resumo.total],
                 ['Realizados', resumo.realizados],
@@ -184,7 +177,7 @@ export default function HistoricoCliente({
               ].map(([rotulo, n]) => (
                 <div key={rotulo} className="rounded-xl bg-foreground/[.04] px-3 py-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{rotulo}</p>
-                  <p className="text-xl font-bold text-foreground">{n}</p>
+                  <p className="text-xl font-semibold text-foreground tabular-nums">{n}</p>
                 </div>
               ))}
               {resumo.porTipo.length > 1 && (
@@ -194,9 +187,9 @@ export default function HistoricoCliente({
               )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="pt-4">
               {porMes.length === 0 ? (
-                <p className="text-sm text-muted">Ainda não há nada na agenda para este cliente.</p>
+                <p className="vazio">Ainda não há nada na agenda para este cliente.</p>
               ) : (
                 porMes.map(([mes, eventos]) => (
                   <section key={mes} className="mb-4 last:mb-0">
@@ -218,10 +211,10 @@ export default function HistoricoCliente({
                               className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-brand/[.08] ${cancelado ? 'opacity-55' : ''}`}
                             >
                               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: corTipoEvento(e.tipo).tx }} />
-                              <span className="w-24 shrink-0 font-mono text-xs text-muted">
+                              <span className="w-24 shrink-0 text-xs text-muted tabular-nums">
                                 {diaSemana(e.data)} {e.data.slice(8, 10)}/{e.data.slice(5, 7)}
                               </span>
-                              <span className="w-12 shrink-0 font-mono text-xs text-foreground">{e.horaInicio.slice(0, 5)}</span>
+                              <span className="w-12 shrink-0 text-xs text-foreground tabular-nums">{e.horaInicio.slice(0, 5)}</span>
                               <span className={`min-w-0 flex-1 truncate text-foreground ${cancelado ? 'line-through' : ''}`}>
                                 {rotuloTipoEvento(e.tipo, e.titulo)}
                                 {e.nomePt && <span className="text-muted"> · {e.nomePt.split(' ')[0]}</span>}
@@ -233,11 +226,11 @@ export default function HistoricoCliente({
                               <span
                                 className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${podeDesmarcar ? 'max-sm:hidden' : ''} ${
                                   cancelado
-                                    ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+                                    ? 'bg-erro-fundo text-erro'
                                     : e.estado === 'Concluído'
-                                      ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                                      ? 'bg-sucesso-fundo text-sucesso'
                                       : futuro
-                                        ? 'bg-sky-500/15 text-sky-800 dark:text-sky-200'
+                                        ? 'bg-info-fundo text-info'
                                         : 'bg-foreground/[.06] text-muted'
                                 }`}
                               >
@@ -287,7 +280,7 @@ export default function HistoricoCliente({
                                     maxLength={MAX_MOTIVO_DESMARCACAO}
                                     placeholder="Escolhe em cima ou escreve o motivo"
                                     aria-label="Motivo da desmarcação"
-                                    className="rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-sm outline-none focus:border-brand"
+                                    className="campo"
                                   />
                                 </fieldset>
                                 {e.data <= hoje && (
@@ -314,13 +307,13 @@ export default function HistoricoCliente({
                                     </button>
                                   </div>
                                 </fieldset>
-                                {erroDesmarcar && <p className="rounded-md bg-red-500/15 px-3 py-2 text-xs text-red-700 dark:text-red-300">{erroDesmarcar}</p>}
+                                {erroDesmarcar && <p role="alert" className="aviso aviso-erro text-xs">{erroDesmarcar}</p>}
                                 <div className="flex items-center gap-2">
                                   <button
                                     type="button"
                                     disabled={aPendente || contarComoRealizado === null || foiRemarcado === null || !motivo.trim()}
                                     onClick={() => confirmarDesmarcar(e)}
-                                    className="rounded-full bg-foreground px-4 py-1.5 text-xs font-semibold text-background hover:opacity-90 disabled:opacity-40 pointer-coarse:py-2.5 pointer-coarse:text-sm"
+                                    className="botao botao-principal botao-pequeno"
                                   >
                                     {aPendente ? 'A desmarcar…' : 'Desmarcar treino'}
                                   </button>
@@ -345,7 +338,6 @@ export default function HistoricoCliente({
             </div>
           </>
         )}
-      </div>
-    </div>
+    </MolduraJanela>
   )
 }

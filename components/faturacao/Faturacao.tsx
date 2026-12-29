@@ -106,12 +106,12 @@ export default async function Faturacao({
   const outrosMeses = pendentesNoutrosMeses.filter((p) => p.mes !== mes)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
       <Link href={voltar.href} className="inline-flex items-center gap-1 text-sm text-muted hover:text-foreground">
         <ArrowLeft className="h-4 w-4" /> {voltar.rotulo}
       </Link>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Faturação</h1>
+        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.022em] text-foreground sm:text-[28px]">Faturação</h1>
         {separadores}
       </div>
       <p className="mt-1 text-sm text-muted">
@@ -231,8 +231,8 @@ function Etiqueta({ children, tom }: { children: React.ReactNode; tom: 'forte' |
     forte: 'bg-foreground/[.08] text-foreground',
     cinza: 'bg-foreground/[.05] text-muted',
     feita: 'bg-foreground/[.05] text-foreground/80',
-    pronta: 'bg-brand/25 text-foreground',
-    vermelho: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300',
+    pronta: 'bg-accent-soft text-foreground',
+    vermelho: 'bg-erro-fundo text-erro',
   }[tom]
   return <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-semibold ${cls}`}>{children}</span>
 }
@@ -317,16 +317,16 @@ function TotaisDoMes({ linhas }: { linhas: LinhaFaturacao[] }) {
       {totais.map((t) => {
         const tudo = t.confirmados === t.n
         return (
-          <div key={t.metodo} className="rounded-2xl border border-border-subtle bg-surface p-4 shadow-card">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">{t.metodo}</p>
-            <p className="mt-2 text-[24px] leading-none font-light tracking-tight tabular-nums text-foreground sm:text-[26px]">
+          <div key={t.metodo} className="rounded-2xl border border-border-subtle bg-surface p-3.5 shadow-card sm:p-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{t.metodo}</p>
+            <p className="mt-1.5 text-2xl leading-none font-medium tracking-[-0.025em] tabular-nums text-foreground sm:text-[26px]">
               <NumeroQueConta valor={euros(t.valor)} />
             </p>
             {/* Parte confirmada (fecho de caixa ou extrato) a dourado. */}
-            <div className="mt-3 h-1.5 rounded-full bg-zinc-900/[.06] dark:bg-white/[.08]" aria-hidden>
-              <div className="rc-cresce-x h-full rounded-full bg-brand" style={{ width: `${t.n > 0 ? (t.confirmados / t.n) * 100 : 0}%` }} />
+            <div className="mt-2.5 h-1.5 rounded-full bg-[color:var(--calha)]" aria-hidden>
+              <div className="rc-cresce-x h-full rounded-full bg-serie-1" style={{ width: `${t.n > 0 ? (t.confirmados / t.n) * 100 : 0}%` }} />
             </div>
-            <p className={`mt-1.5 text-xs ${tudo ? 'text-muted' : 'text-red-600 dark:text-red-400'}`}>
+            <p className={`mt-1.5 text-xs ${tudo ? 'text-muted' : 'text-atencao'}`}>
               {t.confirmados} de {t.n} confirmados
             </p>
           </div>

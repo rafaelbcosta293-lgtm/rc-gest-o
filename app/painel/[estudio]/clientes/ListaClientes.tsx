@@ -121,7 +121,7 @@ export default function ListaClientes({
               />
             ))}
             {comEscolhas && (
-              <button type="button" onClick={() => setEscolhas({})} className="rounded-full px-2 py-1 text-xs font-semibold text-muted hover:text-foreground">
+              <button type="button" onClick={() => setEscolhas({})} className="barra-item">
                 Limpar filtros
               </button>
             )}
@@ -157,7 +157,7 @@ export default function ListaClientes({
                 genero: l.genero,
               })
             }}
-            className={`flex items-center gap-3 bg-surface px-4 py-3 text-sm transition-colors ${i > 0 ? 'border-t border-border-subtle' : ''}`}
+            className={`linha-lista flex items-center gap-3 bg-surface px-4 py-3 text-sm ${i > 0 ? 'border-t border-border-subtle' : ''}`}
           >
             <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: l.alertaDot }} />
             <div className="min-w-0 flex-1">
@@ -174,7 +174,7 @@ export default function ListaClientes({
                   {l.pagamentoEmDia === null ? (
                     l.pagamentoLabel
                   ) : (
-                    <span className={l.pagamentoEmDia ? '' : 'font-medium text-red-600'}>{l.pagamentoLabel}</span>
+                    <span className={l.pagamentoEmDia ? '' : 'font-medium text-erro'}>{l.pagamentoLabel}</span>
                   )}
                 </span>
                 <span className="sm:w-32 sm:shrink-0">{l.treinosLabel}</span>
@@ -182,7 +182,7 @@ export default function ListaClientes({
                 <span className="sm:hidden">{l.telefone ?? 'sem contacto'}</span>
               </div>
               {mostrarEmFalta && l.emFalta.length > 0 && (
-                <div className="mt-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">Falta: {l.emFalta.join(' · ')}</div>
+                <div className="mt-0.5 text-xs font-medium text-atencao">Falta: {l.emFalta.join(' · ')}</div>
               )}
             </div>
             <span className="w-28 shrink-0 text-right text-xs text-muted max-sm:hidden">{l.telefone ?? 'sem contacto'}</span>
@@ -198,7 +198,7 @@ export default function ListaClientes({
       </div>
 
       {linhasFiltradas.length === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border-subtle p-8 text-center text-sm text-muted">
+        <div className="vazio mt-4">
           {filtro ? 'Nenhum cliente com esse nome.' : 'Ainda não há clientes com este filtro.'}
         </div>
       )}

@@ -68,18 +68,18 @@ export default async function TreinosPage({
 
   return (
     <JanelaClientes slug={slug}>
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-[26px] font-semibold tracking-[-0.022em] sm:text-[28px] text-foreground">
             Treinos
           </h1>
           <p className="mt-1 text-sm text-muted">
             {estudio.nome} · {clientes.length} clientes ativos
           </p>
         </div>
-        <BotaoAbrirJanela className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover">
+        <BotaoAbrirJanela className="botao botao-principal">
           + Cliente
         </BotaoAbrirJanela>
       </div>

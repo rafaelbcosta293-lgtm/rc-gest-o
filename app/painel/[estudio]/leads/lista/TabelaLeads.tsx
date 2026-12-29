@@ -68,7 +68,7 @@ const COLUNAS: Coluna[] = [
 
 const ESTADOS = Object.keys(ESTADOS_LEAD) as EstadoLead[]
 const fmtData = (d: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}` : '')
-const COR_TEMP: Record<string, string> = { Fria: 'bg-zinc-400', Morna: 'bg-brand', Quente: 'bg-red-500' }
+const COR_TEMP: Record<string, string> = { Fria: 'bg-info-cheio', Morna: 'bg-brand', Quente: 'bg-erro-cheio' }
 
 function texto(l: LinhaLead, c: Coluna): string {
   if (c.chave === 'interesse') return [l.interesse, l.modalidade_interesse].filter(Boolean).join(' · ')
@@ -206,7 +206,7 @@ export default function TabelaLeads({
               <tr
                 key={l.id}
                 onClick={() => router.push(`/painel/${slug}/leads/${l.id}`)}
-                className="group cursor-pointer odd:bg-foreground/[0.015] hover:bg-brand/[0.06]"
+                className="linha-lista group cursor-pointer odd:bg-foreground/[0.015]"
               >
                 {COLUNAS.map((c, i) => {
                   const base = `border-b border-border-subtle/70 px-2.5 py-1.5 align-middle ${c.largura}`
@@ -242,7 +242,7 @@ export default function TabelaLeads({
                   }
                   if (c.chave === 'telefone')
                     return (
-                      <td key={c.chave} className={`${base} whitespace-nowrap font-mono text-xs`}>
+                      <td key={c.chave} className={`${base} whitespace-nowrap text-xs tabular-nums`}>
                         {l.telefone ? (
                           <a href={`tel:${l.telefone}`} onClick={(e) => e.stopPropagation()} className="hover:underline">
                             {l.telefone}
@@ -253,7 +253,7 @@ export default function TabelaLeads({
                   if (c.chave === 'proximo_contacto') {
                     const v = l.proximo_contacto
                     const aberta = l.estado !== 'Ganha' && l.estado !== 'Perdida'
-                    const cor = !v || !aberta ? '' : v < hoje ? 'text-red-600 font-semibold' : v === hoje ? 'text-amber-700 font-semibold' : ''
+                    const cor = !v || !aberta ? '' : v < hoje ? 'text-erro font-semibold' : v === hoje ? 'text-atencao font-semibold' : ''
                     return (
                       <td key={c.chave} className={`${base} whitespace-nowrap tabular-nums ${cor}`}>
                         {fmtData(v)}

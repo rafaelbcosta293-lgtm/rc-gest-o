@@ -13,7 +13,7 @@ export type PedidoVoucherForm = { id: string; comprador: string; telefone: strin
 
 const METODOS = ['Numerário', 'Multibanco', 'MB Way', 'Transferência']
 const inputCls =
-  'rounded-lg border border-border-subtle bg-surface px-3 py-2 text-sm outline-none focus:border-brand'
+  'campo'
 const labelCls = 'text-[11px] font-semibold uppercase tracking-wide text-muted'
 
 // Venda de um voucher de oferta. Quem compra normalmente não é cliente e
@@ -49,12 +49,12 @@ export default function VoucherForm({
   )
 
   return (
-    <form key={pedido?.id ?? 'novo'} action={action} className="rounded-xl border border-violet-300 bg-surface p-4 dark:border-violet-800">
+    <form key={pedido?.id ?? 'novo'} action={action} className="cartao border-nogueira/30">
       <input type="hidden" name="estudio_slug" value={slug} />
       {pedido && (
         <>
           <input type="hidden" name="pedido_id" value={pedido.id} />
-          <p className="mb-3 rounded-lg bg-violet-100 px-3 py-2 text-sm text-violet-950 dark:bg-violet-950 dark:text-violet-100">
+          <p className="mb-3 rounded-xl bg-nogueira-fundo px-3 py-2 text-sm text-nogueira">
             Pedido na app: <strong>{pedido.comprador}</strong> quer oferecer {pedido.resumo}. Ao vender, recebe o código na app.
           </p>
         </>
@@ -156,7 +156,7 @@ export default function VoucherForm({
           campoCls={`${inputCls} font-normal normal-case tracking-normal text-foreground`}
         />
         <div className="flex items-end">
-          <SubmitButton pendingText="A registar…" className="rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black hover:bg-brand-strong">
+          <SubmitButton pendingText="A registar…" className="botao botao-primario">
             Vender voucher
           </SubmitButton>
         </div>

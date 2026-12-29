@@ -11,10 +11,10 @@ import { useState } from 'react'
 // Caixas brancas (também no modo escuro), compactas, para preencher
 // depressa uma avaliação inteira sem andar a rolar.
 const inputCls =
-  'w-full rounded-md border border-zinc-300 bg-white px-2 py-1.5 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-brand focus:ring-1 focus:ring-brand/40'
+  'campo campo-denso'
 const labelCls = 'text-xs font-medium text-foreground/80'
 const calculadoCls =
-  'w-full rounded-md border border-dashed border-zinc-300 bg-zinc-50 px-2 py-1.5 text-sm font-semibold text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200'
+  'w-full rounded-lg border border-dashed border-border-strong bg-areia px-2 py-1.5 text-sm font-semibold tabular-nums text-foreground'
 
 function Campo({
   id,
@@ -122,7 +122,7 @@ export default function AvaliacaoForm({
       {avaliacao && <input type="hidden" name="id" value={avaliacao.id} />}
 
       {error && (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="aviso aviso-erro">
           {error}
         </p>
       )}
@@ -245,7 +245,7 @@ export default function AvaliacaoForm({
 
       <SubmitButton
         pendingText="A guardar…"
-        className="self-start rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-black shadow-pop hover:bg-brand-strong hover:shadow-card-hover"
+        className="botao botao-principal self-start"
       >
         {avaliacao ? 'Guardar alterações' : 'Guardar avaliação'}
       </SubmitButton>

@@ -13,7 +13,7 @@ const ROTA = '/painel/admin/calendario'
 export default async function CalendarioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mes?: string; dia?: string; error?: string; ok?: string; erroSenha?: string }>
+  searchParams: Promise<{ mes?: string; dia?: string; editar?: string; error?: string; ok?: string; erroSenha?: string }>
 }) {
   const sp = await searchParams
   const supabase = await createClient()
@@ -43,7 +43,30 @@ export default async function CalendarioPage({
   const ateProximos = somarDiasISO(hoje, 7)
   const de = inicioMes < deAtrasados ? inicioMes : deAtrasados
   const ate = fimMes > ateProximos ? fimMes : ateProximos
-  const [itens, estudios] = await Promise.all([carregarItensCalendario(supabase, de, ate, hoje), getEstudios(supabase)])
+  // "Editar" num lembrete: o formulário do lado abre com os dados dele.
+  const idEditar = /^[0-9a-f-]{36}$/i.test(sp.editar ?? '') ? sp.editar! : null
+  const [itens, estudios, { data: aEditar }] = await Promise.all([
+    carregarItensCalendario(supabase, de, ate, hoje),
+    getEstudios(supabase),
+    idEditar
+      ? supabase
+          .from('lembretes')
+          .select('id, titulo, data, tipo, periodicidade, fim, valor, notas, estudio_id')
+          .eq('id', idEditar)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ])
 
-  return <VistaCalendario itens={itens} estudios={estudios} mes={mes} diaSel={diaSel} hoje={hoje} ok={sp.ok} error={sp.error} />
+  return (
+    <VistaCalendario
+      itens={itens}
+      estudios={estudios}
+      mes={mes}
+      diaSel={diaSel}
+      hoje={hoje}
+      aEditar={aEditar}
+      ok={sp.ok}
+      error={sp.error}
+    />
+  )
 }

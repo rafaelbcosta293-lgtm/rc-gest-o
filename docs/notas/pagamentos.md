@@ -190,3 +190,8 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   Grava no pagamento (só se estiver vazio; fica na auditoria) e na fatura,
   com o método do ZS Go das Definições. Vinham do antigo botão de seguro
   (nota "Pagamento do seguro"), que não pedia método; o registo atual pede.
+
+- Calendário da Administração (pedido de 29 dez 2026): cada lembrete tem
+  "Editar", que abre o formulário do lado com os dados dele
+  (`?editar=<id>`). Num lembrete que se repete, a mudança vale para todas
+  as ocorrências; as já dadas como feitas continuam feitas.

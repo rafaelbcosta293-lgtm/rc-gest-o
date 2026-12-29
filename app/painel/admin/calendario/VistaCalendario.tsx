@@ -15,7 +15,7 @@ import { marcarDespesaPaga } from '../despesas/actions'
 import { botaoCls, botaoSecCls, dataPt, eur, inputCls, nomeMes } from '../despesas/partes'
 import SubmitButton from '@/components/SubmitButton'
 import ConfirmarAcao from '@/components/ConfirmarAcao'
-import { alternarLembreteFeito, criarLembrete, eliminarLembrete, pararLembrete } from './actions'
+import { alternarLembreteFeito, atualizarLembrete, criarLembrete, eliminarLembrete, pararLembrete } from './actions'
 
 const ROTA = '/painel/admin/calendario'
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
@@ -23,6 +23,7 @@ const MAX_POR_DIA = 4
 
 const MENSAGENS_OK: Record<string, string> = {
   criado: 'Lembrete criado.',
+  editado: 'Lembrete alterado.',
   eliminado: 'Lembrete eliminado.',
   parado: 'O lembrete deixa de se repetir a partir desse dia.',
   paga: 'Despesa marcada como paga.',
@@ -127,6 +128,12 @@ function Acoes({ item, voltar }: { item: ItemCalendario; voltar: string }) {
           {item.feito ? 'Desfazer' : 'Feito'}
         </SubmitButton>
       </form>
+      <Link
+        href={`${voltar}&editar=${item.lembreteId}#lembrete`}
+        className="text-xs text-muted underline hover:text-foreground"
+      >
+        Editar
+      </Link>
       {item.repete && (
         <ConfirmarAcao
           action={pararLembrete}
@@ -199,9 +206,21 @@ export default function VistaCalendario({
   mes,
   diaSel,
   hoje,
+  aEditar = null,
   ok,
   error,
 }: {
+  aEditar?: {
+    id: string
+    titulo: string
+    data: string
+    tipo: string
+    periodicidade: string
+    fim: string | null
+    valor: number | null
+    notas: string | null
+    estudio_id: number | null
+  } | null
   itens: ItemCalendario[]
   estudios: { id: number; nome: string }[]
   mes: string
@@ -345,18 +364,33 @@ export default function VistaCalendario({
               </ul>
             )}
 
-            <form action={criarLembrete} className="mt-4 flex flex-col gap-2.5 border-t border-border-subtle pt-4">
+            <form
+              key={aEditar?.id ?? 'novo'}
+              id="lembrete"
+              action={aEditar ? atualizarLembrete : criarLembrete}
+              className="mt-4 flex scroll-mt-24 flex-col gap-2.5 border-t border-border-subtle pt-4"
+            >
               <input type="hidden" name="voltar" value={voltar} />
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Novo lembrete</p>
-              <input name="titulo" required placeholder="Ex.: Entregar IVA, pagar seguro, ligar ao contabilista" className={inputCls} />
+              {aEditar && <input type="hidden" name="lembrete_id" value={aEditar.id} />}
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">{aEditar ? 'Editar lembrete' : 'Novo lembrete'}</p>
+              {aEditar && aEditar.periodicidade !== 'unica' && (
+                <p className="text-xs text-muted">Repete-se: a mudança vale para todos os dias em que aparece.</p>
+              )}
+              <input
+                name="titulo"
+                required
+                defaultValue={aEditar?.titulo ?? ''}
+                placeholder="Ex.: Entregar IVA, pagar seguro, ligar ao contabilista"
+                className={inputCls}
+              />
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Dia
-                  <input type="date" name="data" required defaultValue={diaSel} className={inputCls} />
+                  <input type="date" name="data" required defaultValue={aEditar?.data ?? diaSel} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Tipo
-                  <select name="tipo" defaultValue="tarefa" className={inputCls}>
+                  <select name="tipo" defaultValue={aEditar?.tipo ?? 'tarefa'} className={inputCls}>
                     {TIPOS_LEMBRETE.map((t) => (
                       <option key={t.valor} value={t.valor}>
                         {t.rotulo}
@@ -366,7 +400,7 @@ export default function VistaCalendario({
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Repetir
-                  <select name="periodicidade" defaultValue="unica" className={inputCls}>
+                  <select name="periodicidade" defaultValue={aEditar?.periodicidade ?? 'unica'} className={inputCls}>
                     {REPETICOES.map((r) => (
                       <option key={r.valor} value={r.valor}>
                         {r.rotulo}
@@ -376,15 +410,21 @@ export default function VistaCalendario({
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Repetir até (opcional)
-                  <input type="date" name="fim" className={inputCls} />
+                  <input type="date" name="fim" defaultValue={aEditar?.fim ?? ''} className={inputCls} />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Valor € (opcional)
-                  <input name="valor" inputMode="decimal" placeholder="0,00" className={inputCls} />
+                  <input
+                    name="valor"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    defaultValue={aEditar?.valor != null ? String(aEditar.valor).replace('.', ',') : ''}
+                    className={inputCls}
+                  />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted">
                   Estúdio (opcional)
-                  <select name="estudio_id" defaultValue="" className={inputCls}>
+                  <select name="estudio_id" defaultValue={aEditar?.estudio_id != null ? String(aEditar.estudio_id) : ''} className={inputCls}>
                     <option value="">Geral</option>
                     {estudios.map((e) => (
                       <option key={e.id} value={e.id}>
@@ -394,10 +434,17 @@ export default function VistaCalendario({
                   </select>
                 </label>
               </div>
-              <textarea name="notas" rows={2} placeholder="Notas (opcional)" className={inputCls} />
-              <SubmitButton pendingText="A guardar…" className={`self-start ${botaoCls}`}>
-                Adicionar lembrete
-              </SubmitButton>
+              <textarea name="notas" rows={2} defaultValue={aEditar?.notas ?? ''} placeholder="Notas (opcional)" className={inputCls} />
+              <div className="flex items-center gap-3">
+                <SubmitButton pendingText="A guardar…" className={botaoCls}>
+                  {aEditar ? 'Guardar alterações' : 'Adicionar lembrete'}
+                </SubmitButton>
+                {aEditar && (
+                  <Link href={voltar} scroll={false} className="text-sm text-muted underline hover:text-foreground">
+                    Cancelar
+                  </Link>
+                )}
+              </div>
             </form>
           </section>
 

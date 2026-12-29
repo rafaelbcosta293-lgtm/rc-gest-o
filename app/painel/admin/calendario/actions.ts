@@ -34,8 +34,8 @@ async function clienteAdmin() {
   return { supabase: await createClient(), userId: sessao.userId }
 }
 
-export async function criarLembrete(formData: FormData) {
-  const { supabase, userId } = await clienteAdmin()
+// Lê e valida os campos do formulário (criar e editar usam os mesmos).
+function camposDoLembrete(formData: FormData) {
   const titulo = texto(formData, 'titulo')
   const data = texto(formData, 'data')
   const tipo = texto(formData, 'tipo') ?? 'tarefa'
@@ -52,7 +52,7 @@ export async function criarLembrete(formData: FormData) {
   if (valor != null && (!Number.isFinite(valor) || valor < 0)) voltar(formData, { error: 'O valor tem de ser um número.' })
   if (fim && (!DATA.test(fim) || fim < data!)) voltar(formData, { error: 'A data de fim tem de ser depois do primeiro dia.' })
 
-  const { error } = await supabase.from('lembretes').insert({
+  return {
     titulo,
     data,
     tipo,
@@ -61,10 +61,27 @@ export async function criarLembrete(formData: FormData) {
     valor,
     notas: texto(formData, 'notas'),
     estudio_id: estudioId ? Number(estudioId) : null,
-    criado_por: userId,
-  })
+  }
+}
+
+export async function criarLembrete(formData: FormData) {
+  const { supabase, userId } = await clienteAdmin()
+  const campos = camposDoLembrete(formData)
+  const { error } = await supabase.from('lembretes').insert({ ...campos, criado_por: userId })
   if (error) voltar(formData, { error: error.message })
   voltar(formData, { ok: 'criado' })
+}
+
+// Muda um lembrete que já existe. Num que se repete, a mudança vale para
+// todas as ocorrências; as que já foram dadas como feitas continuam feitas.
+export async function atualizarLembrete(formData: FormData) {
+  const { supabase } = await clienteAdmin()
+  const id = texto(formData, 'lembrete_id')
+  if (!id) voltar(formData)
+  const campos = camposDoLembrete(formData)
+  const { error } = await supabase.from('lembretes').update(campos).eq('id', id)
+  if (error) voltar(formData, { error: error.message })
+  voltar(formData, { ok: 'editado' })
 }
 
 // Dá uma ocorrência como feita (ou desfaz).

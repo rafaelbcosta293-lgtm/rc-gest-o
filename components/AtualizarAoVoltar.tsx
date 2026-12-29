@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 // Quando a app fica aberta em segundo plano (telemóvel bloqueado, outra
 // app à frente) e se volta a ela, a página continuava com os dados de
@@ -10,10 +10,10 @@ import { useRouter } from 'next/navigation'
 //
 // Os números do menu (A tratar, Pagamentos, pendências…) são calculados no
 // layout, que o Next não volta a calcular ao mudar de página. Por isso,
-// com a app à vista, pede os dados de novo de minuto a minuto — menos
+// com a app à vista, pede os dados de novo a cada 2 minutos — menos
 // quando se está a escrever num campo, para não interromper.
 const ESPERA_MS = 15_000
-const INTERVALO_MS = 60_000
+const INTERVALO_MS = 120_000
 
 function aEscrever(): boolean {
   const el = document.activeElement
@@ -22,6 +22,9 @@ function aEscrever(): boolean {
 
 export default function AtualizarAoVoltar() {
   const router = useRouter()
+  // O teclado do check-in (tablet) fica ligado o dia todo e não precisa:
+  // não se atualiza sozinho, para poupar pedidos ao servidor.
+  const noCheckin = usePathname().startsWith('/checkin')
 
   useEffect(() => {
     let escondidaDesde = document.visibilityState === 'hidden' ? Date.now() : 0
@@ -40,7 +43,7 @@ export default function AtualizarAoVoltar() {
       if (e.persisted) router.refresh()
     }
 
-    const relogio = setInterval(() => {
+    const relogio = noCheckin ? undefined : setInterval(() => {
       if (document.visibilityState === 'visible' && !aEscrever()) router.refresh()
     }, INTERVALO_MS)
 
@@ -51,7 +54,7 @@ export default function AtualizarAoVoltar() {
       document.removeEventListener('visibilitychange', aoMudar)
       window.removeEventListener('pageshow', aoMostrar)
     }
-  }, [router])
+  }, [router, noCheckin])
 
   return null
 }

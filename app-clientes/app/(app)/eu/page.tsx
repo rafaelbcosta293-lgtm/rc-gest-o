@@ -68,7 +68,7 @@ export default async function EuPage() {
 
       {/* O perfil não espera pelas presenças. */}
       <Suspense fallback={<div aria-busy="true" aria-label="A carregar a assiduidade" className="esqueleto mt-7 h-40 rounded-[18px]" />}>
-        <Progresso parte="assiduidade" />
+        <Progresso />
       </Suspense>
     </div>
   )

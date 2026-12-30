@@ -1,9 +1,12 @@
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { criarSupabase } from './supabase'
-import { aulaVisivel, juntarMarcacoes, type Marcacao } from './vistas'
+import { aulaVisivel, juntarMarcacoes, type LimiteConta, type Marcacao } from './vistas'
 import { sessaoParaPresenca, type SessaoHoje } from './presenca'
 import { lerNutricaoInfo, type Consulta, type NutricaoInfo } from './nutricao'
+
+// Perfil para a página Eu (vem da gestão): idade e mensalidades em vigor.
+export type PerfilConta = { idade?: number | null; mensalidades?: { servico: string; plano: string; valido_ate: string }[] }
 
 export type Conta = {
   id: string
@@ -18,6 +21,9 @@ export type Conta = {
   // cada aula): só as aulas destes se podem reservar. null = ainda não
   // se sabe (não se esconde nenhum botão).
   servicos: string[] | null
+  // Limites do plano por serviço (aviso antes de reservar) e perfil (Eu).
+  limites: LimiteConta[] | null
+  perfil: PerfilConta | null
 }
 export type AulaVirtual = {
   id: string
@@ -76,7 +82,7 @@ export const contaAtual = cache(async (): Promise<Conta> => {
   const { data: claims } = await supabase.auth.getClaims()
   const userId = claims?.claims?.sub
   if (!userId) redirect('/entrar')
-  const data = ler(await supabase.from('contas').select('id, numero, nome, estudio_nome, estudio_slug, ativa, aulas_virtuais, servicos').eq('id', userId).maybeSingle())
+  const data = ler(await supabase.from('contas').select('id, numero, nome, estudio_nome, estudio_slug, ativa, aulas_virtuais, servicos, limites, perfil').eq('id', userId).maybeSingle())
   // Só sai quando a conta já não existe ou foi desativada, e só neste
   // aparelho (um erro de rede nunca termina a sessão).
   if (!data || !data.ativa) {

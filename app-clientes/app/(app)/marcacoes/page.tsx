@@ -237,11 +237,11 @@ export default async function MarcacoesPage() {
               hoje={hoje}
               aulas={aulasVisiveis.map((a): AulaResumo => ({ id: a.id, data: a.data, hora: a.hora_inicio, servico: a.servico, estado: resumoDe(a) }))}
               cartoes={Object.fromEntries(
-                aulasVisiveis.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />])
+                aulasVisiveis.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} limites={conta.limites} />])
               )}
             />
           ) : (
-            <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />
+            <ListaAulas aulas={aulasVisiveis} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} limites={conta.limites} />
           )}
         </Seccao>
       )}

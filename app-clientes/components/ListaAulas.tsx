@@ -5,7 +5,7 @@ import AoConfirmar from '@/components/AoConfirmar'
 import { corDoServico, Etiqueta, Vazio } from '@/components/ui'
 import type { Aula, Pedido } from '@/lib/dados'
 import { quandoAbre, tituloDia } from '@/lib/datas'
-import { estadoAula, vagas } from '@/lib/vistas'
+import { avisoDeLimite, estadoAula, vagas, type LimiteConta } from '@/lib/vistas'
 
 // As aulas que o cliente pode reservar (só dos seus serviços, e as que já
 // reservou), dia a dia, com uma fila de dias presa ao topo. Está em
@@ -18,6 +18,7 @@ export default function ListaAulas({
   espera,
   hoje,
   agora,
+  limites,
 }: {
   aulas: Aula[]
   inscrito: Set<string>
@@ -25,6 +26,7 @@ export default function ListaAulas({
   espera: Map<string, number>
   hoje: string
   agora: Date
+  limites?: LimiteConta[] | null
 }) {
   if (aulas.length === 0) {
     return (
@@ -42,7 +44,7 @@ export default function ListaAulas({
     d.ids.push(a.id)
     if (inscrito.has(a.id) && a.estado === 'Aberta') d.reservada = true
   }
-  const cartoes = Object.fromEntries(aulas.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} />]))
+  const cartoes = Object.fromEntries(aulas.map((a) => [a.id, <CartaoAula key={a.id} a={a} inscrito={inscrito} pedidoDe={pedidoDe} espera={espera} hoje={hoje} agora={agora} limites={limites} />]))
   return <ListaDias dias={dias} hoje={hoje} cartoes={cartoes} />
 }
 
@@ -56,6 +58,7 @@ export function CartaoAula({
   espera,
   hoje,
   agora,
+  limites,
 }: {
   a: Aula
   inscrito: Set<string>
@@ -63,6 +66,7 @@ export function CartaoAula({
   espera: Map<string, number>
   hoje: string
   agora: Date
+  limites?: LimiteConta[] | null
 }) {
   const eu = inscrito.has(a.id)
   const pedido = pedidoDe.get(a.id)
@@ -72,6 +76,9 @@ export function CartaoAula({
   const cor = corDoServico(a.servico)
   const reservada = !cancelada && (e.tipo === 'cancelar' || e.tipo === 'inscrito')
   const emEspera = e.tipo === 'cheia' && espera.has(a.id)
+  // Plano: com o mês cheio não se reserva; acima do número da semana pede-se confirmação.
+  const limite = e.tipo === 'reservar' ? avisoDeLimite(a, limites) : null
+  const mesCheio = limite?.tipo === 'mes_cheio'
   // Linha compacta (cerca de 64 px): hora · serviço com a lotação (ou o
   // estado) · ação à direita. Os textos longos ficam numa linha pequena.
   const nota =
@@ -81,7 +88,9 @@ export function CartaoAula({
         ? 'Se vagar um lugar, fica com ele e recebe um aviso aqui.'
         : cancelada && eu
           ? 'Esta aula foi cancelada pelo estúdio. A sua reserva ficou sem efeito.'
-          : null
+          : limite?.tipo === 'mes_cheio'
+            ? limite.texto
+            : null
   return (
     <li className={`relative grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 py-3 pr-3 pl-4 ${reservada ? 'bg-ok/[.07]' : ''}`}>
       <span aria-hidden className="absolute top-3 bottom-3 left-0 w-[3px] rounded-r-full" style={{ background: cancelada ? 'var(--faint)' : cor }} />
@@ -124,7 +133,17 @@ export function CartaoAula({
 
       {/* "contents": o botão fica na 3.ª coluna e um erro do pedido ocupa a linha de baixo. */}
       <div className="contents">
-        {e.tipo === 'reservar' && <BotaoPedido tipo="inscrever_aula" alvo={a.id} rotulo="Reservar" compacto avisoAnterior={recusa} />}
+        {e.tipo === 'reservar' && mesCheio && <Etiqueta tom="neutro">Limite do mês</Etiqueta>}
+        {e.tipo === 'reservar' && !mesCheio && (
+          <BotaoPedido
+            tipo="inscrever_aula"
+            alvo={a.id}
+            rotulo="Reservar"
+            compacto
+            avisoAnterior={recusa}
+            confirmar={limite?.tipo === 'semana' ? { titulo: limite.titulo, texto: limite.texto, botao: limite.botao } : undefined}
+          />
+        )}
         {e.tipo === 'cancelar' && (
           <BotaoPedido
             tipo="cancelar_aula"

@@ -116,11 +116,11 @@ O Rafael pediu para não ler a aplicação toda em cada sessão.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (87 ficheiros, 712 testes),
+`npx eslint app components lib`, `npx vitest run` (88 ficheiros, 716 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
-Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4
-ficheiros, 33 testes) e o mesmo build.
+Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (5
+ficheiros, 36 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de

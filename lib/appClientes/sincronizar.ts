@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { montarLimites, montarPerfil, type PagamentoMensalidade } from './limites'
 import { primeiroNomeExibicao } from '@/lib/data/clientes'
 import { hojeEmLisboa } from '@/lib/data/hoje'
 import { CHAVE_SERVICO_VIRTUAIS, montarAulasVirtuaisApp, type AulaVirtual } from '@/lib/data/aulasVirtuais'
@@ -349,8 +350,8 @@ export async function sincronizarAppClientes(
   if (devidas.length === 0) return rel
 
   const ids = devidas.map((c) => c.cliente_id)
-  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR] = await Promise.all([
-    admin.from('clientes').select('id, nome, nome_preferido').in('id', ids),
+  const [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR, pagamentosR] = await Promise.all([
+    admin.from('clientes').select('id, nome, nome_preferido, nascimento').in('id', ids),
     admin
       .from('agenda_eventos')
       .select('id, cliente_id, tipo, data, hora_inicio, duracao_min, estado, pt_id, servico_id')
@@ -405,8 +406,18 @@ export async function sincronizarAppClientes(
       .in('cliente_id', ids)
       .gte('data', somarDiasIso(hoje, -DIAS_CONSULTAS_ANTES))
       .limit(2000),
+    // Mensalidades recentes: o plano (vezes por semana) para os limites de
+    // reservas e as mensalidades em vigor para o perfil.
+    admin
+      .from('pagamentos')
+      .select('cliente_id, servico_id, valido_ate, data_pagamento, plano:planos!inner(nome, servico_id, sessoes_por_semana)')
+      .in('cliente_id', ids)
+      .is('anulado_em', null)
+      .eq('mensalidade', true)
+      .gte('valido_ate', somarDiasIso(hoje, -60))
+      .limit(5000),
   ])
-  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR]) if (r.error) throw new Error(r.error.message)
+  for (const r of [clientesR, eventosR, presencasR, inscricoesR, avaliacoesR, planosR, servicosR, avisosR, esperaR, consultasR, pagamentosR]) if (r.error) throw new Error(r.error.message)
   const aulasEmEspera = [...new Set((esperaR.data ?? []).map((e) => e.aula_id as string))].filter((id) => aulasNaApp.has(id))
   const listas = aulasEmEspera.length
     ? (await admin.from('aulas_lista_espera').select('aula_id, cliente_id, criado_em').in('aula_id', aulasEmEspera).eq('estado', 'em_espera').limit(5000)).data ?? []
@@ -430,6 +441,7 @@ export async function sincronizarAppClientes(
   const servicosDe = agrupar((servicosR.data ?? []) as { cliente_id: string; servico_id: number }[])
   const avisosDe = agrupar((avisosR.data ?? []) as AvisoGestao[])
   const consultasDe = agrupar((consultasR.data ?? []) as ConsultaGestaoApp[])
+  const pagamentosDe = agrupar((pagamentosR.data ?? []) as unknown as (PagamentoMensalidade & { cliente_id: string })[])
 
   const mudaram: { conta: Conta; dados: DadosConta; hash: string }[] = []
   const iguais: Conta[] = []
@@ -451,6 +463,15 @@ export async function sincronizarAppClientes(
       espera: posicoesNaEspera(listas as EntradaEspera[], conta.cliente_id),
       consultas: montarConsultasApp(consultasDe.get(conta.cliente_id) ?? [], nomesEstudios),
     })
+    const pags = pagamentosDe.get(conta.cliente_id) ?? []
+    dados.limites = montarLimites({
+      pagamentos: pags,
+      inscricoes: inscricoes.get(conta.cliente_id) ?? [],
+      servicosDoCliente: (servicosDe.get(conta.cliente_id) ?? []).map((x) => x.servico_id),
+      servicos,
+      hoje,
+    })
+    dados.perfil = montarPerfil({ nascimento: (cli?.nascimento as string | null) ?? null, pagamentos: pags, servicos, hoje })
     // As inscrições dependem das aulas que estão na app: entram na impressão.
     const hash = impressao(dados)
     if (hash !== conta.hash_dados || afetados.has(conta.conta_id)) mudaram.push({ conta, dados, hash })
@@ -462,6 +483,15 @@ export async function sincronizarAppClientes(
     const { error } = await app.rpc('sync_substituir_dados', { p_token: token, p_dados: lote.map((l) => l.dados) })
     if (error) {
       rel.erros.push(`dados: ${error.message}`)
+      continue
+    }
+    // Limites de reservas e perfil (página Eu) vão à parte.
+    const { error: erroExtra } = await app.rpc('sync_guardar_extra', {
+      p_token: token,
+      p_dados: lote.map((l) => ({ conta_id: l.dados.conta_id, limites: l.dados.limites ?? [], perfil: l.dados.perfil ?? {} })),
+    })
+    if (erroExtra) {
+      rel.erros.push(`limites: ${erroExtra.message}`)
       continue
     }
     await Promise.all(

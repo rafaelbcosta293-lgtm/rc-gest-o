@@ -253,3 +253,22 @@ Nogueira"; a app segue o modo do telemóvel (`prefers-color-scheme`).
   O "puxar para atualizar" desce a página com o dedo.
 - A barra de baixo é uma cápsula flutuante: contraria a decisão antiga
   "sem comprimido". Fica até o Rafael decidir com imagens.
+
+## Limites do plano nas reservas e página Eu (30 de dezembro de 2026)
+
+- Pedido do Rafael: na app, o cliente vê todas as aulas mas só reserva o que
+  o plano dá. Numa semana pode passar do número do plano (ex.: 3.ª aula num
+  plano 2×, para compensar férias) com confirmação; o mês nunca passa.
+- Limite do mês = vezes por semana × dias do mês / 7, para cima (a mesma
+  conta dos treinos a mais). Contam as aulas não canceladas do serviço no
+  mês. Quem recusa é a gestão: `inscrever_em_aula_app` usa `pack_semanal`,
+  `limite_mensal` e `aulas_marcadas`. A equipa, na gestão, marca sem limite.
+- A gestão envia por conta `limites` e `perfil` (`lib/appClientes/limites.ts`,
+  rpc `sync_guardar_extra` na base da app, colunas `contas.limites` e
+  `contas.perfil`). Na app, `avisoDeLimite` (`lib/vistas.ts`): mês cheio →
+  "Limite do mês" em vez de Reservar; acima da semana → folha "Marcar a 3.ª
+  aula desta semana?".
+- Página Eu: nome, estúdio, n.º e idade; "O meu plano" (mensalidades em
+  vigor e validade); botões "Avaliação física" (`/eu/avaliacao`) e "Conta"
+  (`/conta`: notificações, palavra-passe, usar como app, terminar sessão);
+  por baixo a assiduidade.

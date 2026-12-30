@@ -155,3 +155,49 @@ export function resumoExercicio(e: Pick<ExercicioPlano, 'series' | 'reps' | 'car
   const volume = series && reps ? (series === '1' ? reps : `${series} × ${reps}`) : series ? `${series} séries` : reps || ''
   return [volume, e.carga?.trim()].filter(Boolean).join(' · ')
 }
+
+// Limites do plano (30 dez 2026): numa semana pode marcar-se mais do que o
+// plano (com confirmação), mas não passar o limite do mês. Quem recusa de
+// facto acima do limite do mês é a gestão; aqui só se avisa antes.
+export type LimiteConta = {
+  servico: string
+  por_semana: number
+  meses: Record<string, { limite: number; marcadas: number }>
+  semanas: Record<string, number>
+}
+
+export type AvisoLimite =
+  | { tipo: 'mes_cheio'; texto: string }
+  | { tipo: 'semana'; titulo: string; texto: string; botao: string }
+
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+
+function segundaFeira(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
+  return d.toISOString().slice(0, 10)
+}
+
+export function avisoDeLimite(aula: Pick<Aula, 'servico' | 'data'>, limites: LimiteConta[] | null | undefined): AvisoLimite | null {
+  const l = (limites ?? []).find((x) => x.servico === aula.servico)
+  if (!l || !(l.por_semana > 0)) return null
+  const mes = l.meses?.[aula.data.slice(0, 7)]
+  if (!mes) return null
+  const nomeMes = MESES[Number(aula.data.slice(5, 7)) - 1]
+  if (mes.marcadas >= mes.limite) {
+    return { tipo: 'mes_cheio', texto: `Já tem as ${mes.limite} aulas de ${nomeMes} do seu plano (${l.por_semana}× por semana). Se precisar de mais, fale com a equipa.` }
+  }
+  const naSemana = l.semanas?.[segundaFeira(aula.data)] ?? 0
+  if (naSemana < l.por_semana) return null
+  const sobram = mes.limite - mes.marcadas - 1
+  return {
+    tipo: 'semana',
+    titulo: `Marcar a ${naSemana + 1}.ª aula desta semana?`,
+    texto:
+      `Já tem ${plural(naSemana, 'aula', 'aulas')} de ${aula.servico} nesta semana e o seu plano é ${l.por_semana}× por semana. ` +
+      (sobram > 0
+        ? `Pode marcar, mas fica só com ${plural(sobram, 'aula', 'aulas')} para o resto de ${nomeMes}.`
+        : `Pode marcar, mas com esta atinge o limite de ${nomeMes}.`),
+    botao: 'Sim, marcar',
+  }
+}

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import type { LimiteApp, PerfilApp } from './limites'
 import { primeiroNome } from '@/lib/data/clientes'
 import { instanteLisboa } from './tempo'
 import type { AvisoApp } from './avisos'
@@ -174,6 +175,9 @@ export type DadosConta = {
   espera: { aula_id: string; posicao: number }[]
   // Consultas de nutrição (marcadas e feitas).
   consultas: ConsultaApp[]
+  // Limites de reservas e perfil: vão por sync_guardar_extra.
+  limites?: LimiteApp[]
+  perfil?: PerfilApp
 }
 
 const porDataHora = <T extends { data: string; hora_inicio?: string; id: string }>(a: T, b: T) =>

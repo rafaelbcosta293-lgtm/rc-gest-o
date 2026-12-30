@@ -26,7 +26,9 @@ function Variacao({ valor, unidade, bom }: { valor: number | null; unidade: stri
 }
 
 // Avaliação física e assiduidade (no separador "Eu").
-export default async function Progresso() {
+// parte: a avaliação física tem página própria (Eu → Avaliação física); a
+// assiduidade fica na página Eu (pedido de 30 dez 2026).
+export default async function Progresso({ parte }: { parte: 'avaliacao' | 'assiduidade' }) {
   const hoje = hojeLisboa()
   const supabase = await criarSupabase()
   // Dois anos chegam para os gráficos (6 meses) e para o objetivo do mês.
@@ -84,6 +86,7 @@ export default async function Progresso() {
 
   return (
     <>
+      {parte === 'avaliacao' && (
       <Seccao titulo="Avaliação física">
         {!ultima ? (
           <Vazio Icone={ClipboardList} titulo="Ainda sem avaliações">
@@ -180,7 +183,9 @@ export default async function Progresso() {
           </>
         )}
       </Seccao>
+      )}
 
+      {parte === 'assiduidade' && (
       <Seccao titulo="Assiduidade">
         {meses.length === 0 ? (
           <Vazio Icone={ClipboardList} titulo="Ainda sem presenças">
@@ -231,6 +236,7 @@ export default async function Progresso() {
           </Cartao>
         )}
       </Seccao>
+      )}
     </>
   )
 }

@@ -133,3 +133,13 @@ export async function sincronizarAlertaContagem(
     await db.from('alerts').update({ estado: 'Resolvido', resolvido_em: agora, atualizado_em: agora }).in('id', fechar)
   }
 }
+
+// Para o menu do estúdio: 1 se a contagem marcada está por fazer, senão 0.
+export async function contarContagemEmFalta(db: SupabaseClient, estudioId: number, hoje: string): Promise<number> {
+  const [{ data: agenda }, { data: ultima }] = await Promise.all([
+    db.from('inventario_agenda').select('estudio_id, meses, regra, dia, ordem, dia_semana, desde').eq('estudio_id', estudioId).maybeSingle(),
+    db.from('inventario_contagens').select('feito_em').eq('estudio_id', estudioId).eq('completa', true).order('feito_em', { ascending: false }).limit(1).maybeSingle(),
+  ])
+  if (!agenda) return 0
+  return contagemEmFalta(agenda as AgendaInventario, hoje, ultima?.feito_em ?? null) ? 1 : 0
+}

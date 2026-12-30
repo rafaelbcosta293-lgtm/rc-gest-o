@@ -48,8 +48,11 @@ function classeContador(id: string, ativo = false): string {
   if (ativo) return 'bg-black/15 text-black'
   // Alertas a rubi (o red-600 da casa dá ≥ 5:1 com branco nos dois
   // temas); os outros números em nogueira.
-  return id === 'alertas' ? 'bg-red-600 text-white' : 'bg-serie-3 text-white'
+  return id === 'alertas' || id === 'inventario' ? 'bg-red-600 text-white' : 'bg-serie-3 text-white'
 }
+
+// O Inventário não tem um número: mostra "!" quando a contagem está em falta.
+const textoAviso = (id: string, n: number) => (id === 'inventario' ? '!' : n)
 
 // Recebe só o id (uma string) e procura o ícone/cor aqui dentro — um
 // componente de ícone (função) não pode atravessar a fronteira
@@ -93,7 +96,7 @@ export function NavLinkTopBar({ href, id, aviso = 0, rotulo }: { href: string; i
   return (
     <Link
       href={href}
-      title={soIcone ? (aviso > 0 ? `${nome} (${aviso})` : nome) : undefined}
+      title={soIcone ? (aviso > 0 ? `${nome} (${id === 'inventario' ? 'contagem em falta' : aviso})` : nome) : undefined}
       className={`flex shrink-0 whitespace-nowrap font-medium tracking-tight text-foreground transition-colors ${formaPilula(modo)} ${ativo ? '' : 'hover:bg-foreground/[.05] active:bg-foreground/[.08]'}`}
       data-pilula={ativo ? 'ativa' : ''}
       style={{
@@ -103,7 +106,7 @@ export function NavLinkTopBar({ href, id, aviso = 0, rotulo }: { href: string; i
     >
       <Icone className="h-3.5 w-3.5" strokeWidth={2.25} />
       {!soIcone && nome}
-      {aviso > 0 && <span key={aviso} className={`rc-pop rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{aviso}</span>}
+      {aviso > 0 && <span key={aviso} className={`rc-pop rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(id, ativo)}`}>{textoAviso(id, aviso)}</span>}
     </Link>
   )
 }
@@ -211,7 +214,7 @@ export function NavLinkComSubpastas({
                     <m.icone className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} style={{ color: subAtivo ? undefined : PALETA[m.cor].tx }} />
                     {m.nome}
                     {(avisos[m.id] ?? 0) > 0 && (
-                      <span key={avisos[m.id]} className={`rc-pop ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(m.id)}`}>{avisos[m.id]}</span>
+                      <span key={avisos[m.id]} className={`rc-pop ml-auto rounded-full px-1.5 text-[11px] leading-5 font-semibold ${classeContador(m.id)}`}>{textoAviso(m.id, avisos[m.id])}</span>
                     )}
                   </Link>
                 ) : (
@@ -395,7 +398,7 @@ export function NavLinkPhone({ href, id, aviso = 0, rotulo }: { href: string; id
       style={{ color: ativo ? 'var(--accent)' : 'var(--texto-vidro)' }}
     >
       <Icone className={`h-[22px] w-[22px] ${ativo ? 'rc-icone-ativo' : ''}`} strokeWidth={ativo ? 2.75 : 2.25} />
-      {aviso > 0 && <span key={aviso} className={`rc-pop absolute top-0 left-1/2 ml-1.5 rounded-full px-1.5 text-[10px] leading-4 font-semibold ${classeContador(id)}`}>{aviso}</span>}
+      {aviso > 0 && <span key={aviso} className={`rc-pop absolute top-0 left-1/2 ml-1.5 rounded-full px-1.5 text-[10px] leading-4 font-semibold ${classeContador(id)}`}>{textoAviso(id, aviso)}</span>}
       <span className={`max-w-full truncate text-[11px] ${ativo ? 'font-semibold' : 'font-medium'}`}>{curto ?? nome}</span>
     </Link>
   )

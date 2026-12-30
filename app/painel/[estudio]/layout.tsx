@@ -24,6 +24,7 @@ import AvisoCheckinSemMensalidade from '@/components/AvisoCheckinSemMensalidade'
 import AvisoPedidosApp from '@/components/AvisoPedidosApp'
 import { contarTarefasUrgentes } from '@/lib/data/tarefas'
 import { contarAlertasAbertos } from '@/lib/data/alertasAbertos'
+import { contarContagemEmFalta } from '@/lib/data/inventarioAgenda'
 import { contarMensagensNaoEnviadas } from '@/lib/data/estadoMensagens'
 import { contarConsultasPorRever, contarLeadsParaHoje, contarPagamentosEmAtraso } from '@/lib/data/contagensMenu'
 import { hojeEmLisboa } from '@/lib/data/hoje'
@@ -129,7 +130,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
   }
   const hoje = hojeEmLisboa()
   const contar = (id: string, f: (e: NonNullable<typeof estudio>) => Promise<number>) => (estudio && temModulo(id) ? f(estudio).catch(() => 0) : Promise.resolve(0))
-  const [estadosBanner, contactosAgendados, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever, mensagensNaoEnviadas] = await Promise.all([
+  const [estadosBanner, contactosAgendados, tarefasUrgentes, alertasAbertos, leadsParaHoje, pagamentosEmAtraso, consultasPorRever, mensagensNaoEnviadas, contagemEmFalta] = await Promise.all([
     obterEstadosBanner(supabase),
     listarContactosAgendados(supabase),
     // Tarefas com o prazo passado ou para hoje (deste estúdio e da empresa toda).
@@ -143,6 +144,8 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     contar('nutricao', (e) => contarConsultasPorRever(supabase, e.id, hoje)),
     // Lembretes por SMS que não saíram (A tratar → Mensagens).
     contar('mensagens', (e) => contarMensagensNaoEnviadas(supabase, e)),
+    // Contagem do inventário marcada e ainda por fazer (sinal vermelho "!").
+    contar('inventario', (e) => contarContagemEmFalta(supabase, e.id, hoje)),
   ])
   const tituloBloqueado = (m: (typeof MODULOS)[number]) => {
     if (!m.pronto) return `${m.nome} — brevemente`
@@ -160,6 +163,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
     pagamentos: pagamentosEmAtraso,
     nutricao: consultasPorRever,
     mensagens: mensagensNaoEnviadas,
+    inventario: contagemEmFalta,
   }
   // Só há número nos módulos a que a conta tem acesso.
   const avisoProprio = (id: string) => {

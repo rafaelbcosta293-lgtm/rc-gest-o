@@ -15,7 +15,7 @@ import {
   Palmtree,
   ListTodo,
   Users,
-  Salad, MessageSquare
+  Salad, MessageSquare, Package
 } from 'lucide-react'
 import { IconeGrupo, IconePilates } from '@/components/icones'
 import { CANAIS_LEAD, CANAL_WALK_IN } from './relatorioComercial'
@@ -280,6 +280,7 @@ export const MODULOS: Modulo[] = [
   { id: 'tarefas', nome: 'Tarefas', icone: ListTodo, cor: 'azul', desc: 'O que há para fazer na empresa, quem trata e até quando', pronto: true },
   { id: 'alertas', nome: 'Alertas', icone: BellRing, cor: 'vermelho', desc: 'Leads, clientes e pagamentos que precisam de atenção agora', pronto: true },
   { id: 'mensagens', nome: 'Mensagens', icone: MessageSquare, cor: 'vermelho', desc: 'Lembretes por SMS: o que falta enviar e reenviar quando o telemóvel falha', pronto: true },
+  { id: 'inventario', nome: 'Inventário', icone: Package, cor: 'neutro', desc: 'Contagem dos consumíveis do estúdio', pronto: true },
   { id: 'checklist', nome: 'Abertura / Fecho', curto: 'Checklist', icone: KeyRound, cor: 'neutro', desc: 'Checklist diária do estúdio', pronto: true },
   { id: 'leads', nome: 'Leads', icone: Megaphone, cor: 'laranja', desc: 'Contactos, origem e seguimento', pronto: true },
   { id: 'objetivos', nome: 'Resultados', icone: Target, cor: 'verde', desc: 'Objetivos do mês, relatório, retenção e comercial', pronto: true },

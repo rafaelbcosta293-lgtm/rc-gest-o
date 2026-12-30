@@ -41,3 +41,13 @@ Detalhe das funcionalidades. Ler só quando se trabalha nesta parte.
   2026): "Diga-nos", "consigo", "lhe ligamos". Nunca "tu"/"teu". As
   mensagens prontas (`lib/data/leadsDoDia.ts`, `ContactoRapido.tsx`) e os
   lembretes por SMS já seguem isto.
+
+## Resumo na Administração (pedido de 30 dez 2026)
+
+- O resumo da manhã e o acompanhamento das leads passaram das tarefas
+  agendadas do Claude Code para o topo da Visão geral da Administração
+  (`app/painel/admin/ResumoDaManha.tsx`, contas em `lib/data/resumoDoDia.ts`):
+  o que precisa do Rafael hoje, os estúdios hoje, o que acompanhar, e as
+  leads tratadas ontem/hoje, por tratar, as 3 mais importantes e as
+  esquecidas há mais de 30 dias. A coordenadora continua a trabalhar na
+  Coordenação (Leads do dia usa as mesmas regras).

@@ -21,6 +21,8 @@ import NumeroQueConta from '@/components/NumeroQueConta'
 import CabecalhoDoDia from '@/components/CabecalhoDoDia'
 import AnelProgresso from '@/components/AnelProgresso'
 import { BarraOpcoes } from '@/components/Barra'
+import { carregarAcompanhamentoLeads, carregarResumoDoDia } from '@/lib/data/resumoDoDia'
+import ResumoDaManha from './ResumoDaManha'
 
 // Visão geral da Administração (guia visual do dono, 21 dez 2026): os
 // números do estúdio escolhido, comparados com o mesmo pedaço do
@@ -51,10 +53,12 @@ export default async function AdminPage({
   const hoje = hojeEmLisboa()
   const ano = Number(hoje.slice(0, 4))
 
-  const [sessao, evolucao, visao] = await Promise.all([
+  const [sessao, evolucao, visao, resumoDoDia, acompanhamentoLeads] = await Promise.all([
     getSessaoAtual(),
     getEvolucaoMensal(supabase, estudios, ano),
     estudio ? carregarVisaoGeral(supabase, estudio, periodo, hoje) : null,
+    carregarResumoDoDia(supabase, estudios, hoje),
+    carregarAcompanhamentoLeads(supabase, estudios, hoje),
   ])
 
   function series(serieEstudio: typeof evolucao.novosSocios) {
@@ -99,6 +103,9 @@ export default async function AdminPage({
       {error && (
         <p role="alert" className="aviso aviso-erro mt-4">{error}</p>
       )}
+
+      {/* O resumo da manhã e o trabalho das leads, dos dois estúdios. */}
+      <ResumoDaManha hoje={hoje} resumo={resumoDoDia} leads={acompanhamentoLeads} />
 
       {visao && estudio && (
         <>

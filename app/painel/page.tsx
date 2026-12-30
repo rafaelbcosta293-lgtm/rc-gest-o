@@ -2,7 +2,8 @@ import { Suspense } from 'react'
 import { classeDoTema, temaAtual } from '@/lib/tema'
 import BotaoTema from '@/components/BotaoTema'
 import Link from '@/components/LinkRapido'
-import { ArrowRight, ArrowLeft, Network, ShieldCheck, Church, Castle, Landmark, type LucideIcon } from 'lucide-react'
+import EntrarAoAbrir from '@/components/AoAbrir'
+import { ArrowLeft, Network, ShieldCheck, Church, Castle, Landmark, type LucideIcon } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudios } from '@/lib/data/estudios'
@@ -88,7 +89,7 @@ export default async function PainelPage({
         </p>
       )}
 
-      <div className="grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grelha-entrada grid w-full max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
         {estudiosVisiveis.map((e) => {
           const cor = corEstudio(e.slug)
           const Icone = iconeEstudio(e.slug)
@@ -97,7 +98,7 @@ export default async function PainelPage({
             <Link
               key={e.id}
               href={`/painel/${e.slug}`}
-              className="group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
+              className="cartao-entrada group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
             >
               <span
                 className="flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-pop ring-1 ring-[#D9B96A]/40 ring-offset-2 ring-offset-surface transition-transform duration-300 group-hover:scale-105"
@@ -113,9 +114,7 @@ export default async function PainelPage({
               <p className="mt-1 text-sm text-muted">
                 {n} {n === 1 ? 'cliente ativo' : 'clientes ativos'}
               </p>
-              <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-foreground transition-transform group-hover:translate-x-0.5">
-                Entrar <ArrowRight className="h-4 w-4" />
-              </span>
+  <EntrarAoAbrir />
             </Link>
           )
         })}
@@ -123,7 +122,7 @@ export default async function PainelPage({
         {temCoordenacao && (
           <Link
             href="/painel/coordenacao"
-            className="group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
+            className="cartao-entrada group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700 shadow-pop">
               <Network className="h-5 w-5" strokeWidth={2.25} />
@@ -134,15 +133,13 @@ export default async function PainelPage({
             <p className="mt-1 text-sm text-muted">
               Fátima e Leiria, na mesma página.
             </p>
-            <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-foreground transition-transform group-hover:translate-x-0.5">
-              Entrar <ArrowRight className="h-4 w-4" />
-            </span>
+<EntrarAoAbrir />
           </Link>
         )}
         {temAdmin && (
           <Link
             href="/painel/admin"
-            className="group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
+            className="cartao-entrada group rounded-3xl border border-border-subtle bg-surface p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-border-strong hover:shadow-card-hover"
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-zinc-100 text-zinc-700 shadow-pop">
               <ShieldCheck className="h-5 w-5" strokeWidth={2.25} />
@@ -153,9 +150,7 @@ export default async function PainelPage({
             <p className="mt-1 text-sm text-muted">
               Fátima e Leiria, na mesma página.
             </p>
-            <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-foreground transition-transform group-hover:translate-x-0.5">
-              Entrar <ArrowRight className="h-4 w-4" />
-            </span>
+<EntrarAoAbrir />
           </Link>
         )}
       </div>

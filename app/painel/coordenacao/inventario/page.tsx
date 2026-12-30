@@ -22,7 +22,7 @@ import {
 } from '@/lib/data/inventario'
 import { desbloquearCoordenacao } from '../actions'
 import { apagarProduto, criarProduto, editarProduto, guardarLista } from './actions'
-import BarraGuardar from './BarraGuardar'
+import BarraGuardar from '@/components/BarraGuardar'
 
 const ROTA = '/painel/coordenacao/inventario'
 
@@ -57,19 +57,30 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
   const estudio = estudios.find((e) => String(e.id) === sp.estudio) ?? estudios[0]
   if (!estudio) return null
 
-  const { data, error } = await supabase.from('inventario_produtos').select(COLUNAS_PRODUTO).eq('estudio_id', estudio.id)
+  const { data, error } = await supabase
+    .from('inventario_produtos')
+    .select(`${COLUNAS_PRODUTO}, contador:perfis!inventario_produtos_contado_por_fkey(nome)`)
+    .eq('estudio_id', estudio.id)
   if (error) throw new Error(error.message)
-  const todos: ProdutoInventario[] = (data ?? []).map((p) => ({ ...p, quantidade: numero(p.quantidade), minimo: numero(p.minimo) }))
+  type ComContador = ProdutoInventario & { contador: { nome: string } | { nome: string }[] | null }
+  const quemContou = (p: ProdutoInventario & { contador?: ComContador["contador"] }) => {
+    const c = Array.isArray(p.contador) ? p.contador[0] : p.contador
+    return c?.nome?.trim().split(/\s+/)[0] ?? null
+  }
+  const todos: ComContador[] = ((data ?? []) as unknown as ComContador[]).map((p) => ({ ...p, quantidade: numero(p.quantidade), minimo: numero(p.minimo) }))
+  const outrosEstudios = estudios.filter((e) => e.id !== estudio.id)
 
-  const estado = (p: ProdutoInventario) => estadoDoProduto(p.quantidade, p.minimo)
+  // Os produtos ainda por contar ficam fora dos avisos e dos números.
+  const estado = (p: ProdutoInventario): EstadoProduto | 'por_contar' => (p.contado_em ? estadoDoProduto(p.quantidade, p.minimo) : 'por_contar')
   const esgotados = todos.filter((p) => estado(p) === 'esgotado').length
   const aTerminar = todos.filter((p) => estado(p) === 'a_terminar').length
-  const contagens = todos.map((p) => p.contado_em).filter((d): d is string => !!d).sort()
-  const ultimaContagem = contagens.at(-1) ?? null
-  const dias = diasDesde(ultimaContagem)
+  const ultimo = todos.filter((p) => p.contado_em).sort((a, b) => b.contado_em!.localeCompare(a.contado_em!))[0] ?? null
+  const dias = diasDesde(ultimo?.contado_em ?? null)
+  const porContar = todos.filter((p) => !p.contado_em).length
+  const quando = (d: number | null) => (d === null ? '' : d === 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`)
 
   const filtro = sp.filtro === 'alerta' || sp.filtro === 'ok' ? sp.filtro : null
-  const visiveis = todos.filter((p) => (filtro === 'alerta' ? estado(p) !== 'ok' : filtro === 'ok' ? estado(p) === 'ok' : true))
+  const visiveis = todos.filter((p) => (filtro === 'alerta' ? estado(p) === 'esgotado' || estado(p) === 'a_terminar' : filtro === 'ok' ? estado(p) === 'ok' : true))
   const grupos = agruparPorCategoria(visiveis)
   const categorias = [...new Set([...CATEGORIAS_SUGERIDAS, ...todos.map((p) => p.categoria)])].sort((a, b) => a.localeCompare(b, 'pt'))
   const url = (extra: Record<string, string>) => `${ROTA}?${new URLSearchParams({ estudio: String(estudio.id), ...extra })}`
@@ -85,7 +96,13 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
           <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] text-foreground sm:text-[28px]">Inventário</h1>
           <p className="mt-1 text-[13px] text-muted tabular-nums">
             {todos.length} produtos
-            {dias !== null && <> · última contagem {dias === 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`}</>}
+            {ultimo && dias !== null && (
+              <>
+                {' '}· última contagem {quando(dias)}
+                {quemContou(ultimo) && <> por {quemContou(ultimo)}</>}
+              </>
+            )}
+            {porContar > 0 && <> · {porContar} por contar</>}
           </p>
         </div>
         <nav aria-label="Estúdio" className="segmentado">
@@ -121,7 +138,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
             <span className="h-2 w-2 rounded-full bg-erro-cheio" aria-hidden /> Esgotados {esgotados}
             <span className="ml-1 h-2 w-2 rounded-full bg-brand" aria-hidden /> A terminar {aTerminar}
           </Link>
-          <Link href={url({ filtro: 'ok' })} className={chip(filtro === 'ok')}>Com stock {todos.length - esgotados - aTerminar}</Link>
+          <Link href={url({ filtro: 'ok' })} className={chip(filtro === 'ok')}>Com stock {todos.length - esgotados - aTerminar - porContar}</Link>
         </nav>
       )}
 
@@ -136,7 +153,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
         {todos.length > 0 && (
           <div className="hidden grid-cols-[1fr_6.5rem_5.5rem_6rem_2rem] items-center gap-3 border-b border-border-subtle px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted sm:grid">
             <span>Produto</span>
-            <span className="text-right">Quantidade</span>
+            <span className="text-right">Contado</span>
             <span className="text-right">Avisar com</span>
             <span className="text-center">Estado</span>
             <span />
@@ -150,8 +167,9 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
             <h2 className="bg-foreground/[.03] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{g.categoria}</h2>
             <ul className="divide-y divide-border-subtle">
               {g.produtos.map((p) => {
-                const e = ROTULO_ESTADO[estado(p)]
-                const qtd = formatarQuantidade(p.quantidade).replace(',', '.')
+                const est = estado(p)
+                const e = est === 'por_contar' ? { texto: 'Por contar', classe: 'bg-foreground/[.06] text-muted' } : ROTULO_ESTADO[est]
+                const quem = quemContou(p)
                 const min = formatarQuantidade(p.minimo).replace(',', '.')
                 return (
                   <li key={p.id}>
@@ -162,18 +180,17 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
                           <p className="truncate text-sm font-medium text-foreground">{p.nome}</p>
                           {p.notas && <p className="truncate text-xs text-muted">{p.notas}</p>}
                         </div>
-                        <label className="order-3 col-span-2 flex items-center gap-1.5 text-xs text-muted sm:order-none sm:col-span-1 sm:justify-end">
-                          <span className="sm:hidden">Qtd.</span>
-                          <input
-                            form="inv-lista"
-                            name={`q_${p.id}`}
-                            defaultValue={qtd}
-                            inputMode="decimal"
-                            aria-label={`Quantidade de ${p.nome}`}
-                            className={`${CAMPO_LINHA} w-16`}
-                          />
-                          <span className="w-11 truncate sm:w-9">{p.unidade}</span>
-                        </label>
+                        <div className="order-3 col-span-2 text-xs text-muted sm:order-none sm:col-span-1 sm:text-right" title={p.contado_em ? `Contado ${quando(diasDesde(p.contado_em))}${quem ? ` por ${quem}` : ''}` : 'Ainda não foi contado no estúdio'}>
+                          <span className="sm:hidden">Contado: </span>
+                          {p.contado_em ? (
+                            <>
+                              <span className="text-sm font-semibold tabular-nums text-foreground">{formatarQuantidade(p.quantidade)}</span> {p.unidade}
+                              <span className="block text-[11px]">{quando(diasDesde(p.contado_em))}{quem && <> · {quem}</>}</span>
+                            </>
+                          ) : (
+                            '—'
+                          )}
+                        </div>
                         <label className="order-4 flex items-center justify-end gap-1.5 text-xs text-muted sm:order-none">
                           <span className="sm:hidden">Avisar</span>
                           <input
@@ -230,10 +247,20 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
             <input name="nome" required maxLength={80} placeholder="Nome (ex.: Rolos de papel)" aria-label="Nome" className={CAMPO} />
             <input name="categoria" list="inv-categorias" maxLength={40} placeholder="Categoria" aria-label="Categoria" className={CAMPO} />
             <input name="unidade" list="inv-unidades" maxLength={15} placeholder="Unidade" aria-label="Unidade" className={CAMPO} />
-            <input name="quantidade" inputMode="decimal" required placeholder="Qtd." aria-label="Quantidade atual" className={`${CAMPO} tabular-nums`} />
+            <input name="quantidade" inputMode="decimal" placeholder="Qtd. (opcional)" aria-label="Quantidade atual (opcional)" className={`${CAMPO} tabular-nums`} />
             <input name="minimo" inputMode="decimal" required placeholder="Avisar com" aria-label="Avisar com" className={`${CAMPO} tabular-nums`} />
             <SubmitButton className={BOTAO} pendingText="A adicionar…">Adicionar</SubmitButton>
             <input name="notas" maxLength={300} placeholder="Notas (opcional)" aria-label="Notas" className={`${CAMPO} sm:col-span-6`} />
+            {outrosEstudios.length > 0 && (
+              <div className="flex flex-wrap gap-3 text-sm text-foreground sm:col-span-6">
+                {outrosEstudios.map((o) => (
+                  <label key={o.id} className="inline-flex items-center gap-2">
+                    <input type="checkbox" name="tambem_em" value={o.id} defaultChecked />
+                    Criar também em {o.nome}
+                  </label>
+                ))}
+              </div>
+            )}
           </form>
         </details>
       </div>
@@ -241,9 +268,10 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
       <BarraGuardar formId="inv-lista" />
 
       <Ajuda className="mt-4">
-        Escreva a quantidade que existe e o número com que quer ser avisado; carregue em Guardar para gravar todas as linhas mudadas. Quando a quantidade chega
-        ao &quot;Avisar com&quot; (ou abaixo), aparece um alerta em Alertas e o número no menu Inventário; fecha-se sozinho quando o produto é reposto. Toque no
-        lápis para mudar o nome, a categoria, a unidade ou as notas.
+        Aqui define os produtos e o número com que quer ser avisado (&quot;Avisar com&quot;); carregue em Guardar para gravar as linhas mudadas. A contagem é
+        feita no estúdio, em Inventário, pelos instrutores: aqui aparece o que contaram, quando e quem. Quando a quantidade chega ao &quot;Avisar com&quot; (ou
+        abaixo), aparece um alerta e o número no menu; fecha-se sozinho quando o produto é reposto. Um produto novo pode ficar logo nos dois estúdios. Toque
+        no lápis para mudar o nome, a categoria, a unidade ou as notas.
       </Ajuda>
     </div>
   )

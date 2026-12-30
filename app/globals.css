@@ -2994,3 +2994,131 @@ body {
     --texto-vidro: var(--foreground);
   }
 }
+
+/* ── Entrar num estúdio e arranque (30 dez 2026) ────────────────────────
+   Resposta imediata ao toque num cartão da escolha de estúdio: o cartão
+   tocado ganha um contorno dourado que respira e os outros recuam; o
+   "Entrar" passa a "A abrir…" (components/AoAbrir.tsx). Na primeira
+   abertura da app, enquanto o dia é preparado, aparece o ecrã de arranque
+   (components/EcraDeArranque.tsx). Tudo infinito ou com transição: nunca
+   `forwards` nem `both`. */
+.rc-roda {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in srgb, var(--brand) 30%, transparent);
+  border-top-color: var(--brand);
+  animation: rc-roda 0.8s linear infinite;
+}
+@keyframes rc-roda {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cartao-entrada {
+  -webkit-tap-highlight-color: transparent;
+}
+.cartao-entrada:active {
+  transform: scale(0.98);
+  transition-duration: 120ms;
+}
+.cartao-entrada[data-pendente] {
+  opacity: 1;
+  border-color: var(--brand);
+  animation: rc-respira 1.4s ease-in-out infinite;
+}
+.grelha-entrada:has([data-pendente]) > .cartao-entrada:not([data-pendente]) {
+  opacity: 0.45;
+  transform: scale(0.98);
+}
+@keyframes rc-respira {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--brand-ring);
+  }
+  50% {
+    box-shadow: 0 0 0 6px var(--brand-ring);
+  }
+}
+
+/* Ecrã de arranque: só na primeira carga da página (o atributo vem de um
+   script no <head> e sai quando a app fica pronta); nas navegações
+   dentro da app continua o esqueleto. */
+html:not([data-arranque]) .so-no-arranque {
+  display: none;
+}
+html[data-arranque] .fora-do-arranque {
+  display: none;
+}
+.rc-arranque-logo {
+  animation: rc-arranque-logo 1.8s ease-in-out infinite;
+}
+@keyframes rc-arranque-logo {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+.rc-arranque-barra {
+  position: relative;
+  overflow: hidden;
+}
+.rc-arranque-barra::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--brand);
+  animation: rc-barra-navegacao 1.1s ease-in-out infinite;
+}
+/* As frases vão rodando, só com CSS (funciona antes de a app arrancar). */
+.rc-arranque-frases {
+  display: grid;
+}
+.rc-arranque-frases > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: rc-arranque-frase 6s ease-in-out infinite;
+}
+.rc-arranque-frases > span:nth-child(2) {
+  animation-delay: 2s;
+}
+.rc-arranque-frases > span:nth-child(3) {
+  animation-delay: 4s;
+}
+@keyframes rc-arranque-frase {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  8%,
+  30% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  38% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-roda,
+  .cartao-entrada[data-pendente],
+  .rc-arranque-logo,
+  .rc-arranque-barra::after {
+    animation: none;
+  }
+  .rc-arranque-frases > span {
+    animation: none;
+  }
+  .rc-arranque-frases > span:first-child {
+    opacity: 1;
+  }
+}

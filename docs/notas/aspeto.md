@@ -452,3 +452,15 @@ cada estado tem a sua cor (antes verde, azul e roxo eram todos cinzentos).
   `components/painel/Esqueleto.tsx`, usados em `app/loading.tsx` e nos
   `loading.tsx` de `painel`, `painel/admin`, `painel/coordenacao` e
   `painel/[estudio]`.
+
+## Arranque e entrada num estúdio (pedido de 30 dez 2026)
+
+- Na primeira carga da página (abrir a app), os `loading.tsx` de `painel`,
+  `admin`, `coordenacao` e `[estudio]` mostram o ecrã de arranque
+  (`components/EcraDeArranque.tsx`): o símbolo a respirar, uma barra a
+  correr e frases que mudam, só com CSS. Um script no `<head>` põe
+  `html[data-arranque]`; sai quando a página a sério substitui o ecrã.
+  Nas navegações dentro da app continua o esqueleto.
+- Na escolha do estúdio, o cartão tocado ganha contorno dourado a respirar,
+  os outros recuam e "Entrar" passa a "A abrir…" (`components/AoAbrir.tsx`,
+  classes `cartao-entrada` e `grelha-entrada`).

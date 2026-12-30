@@ -128,6 +128,7 @@ export type ItemLeadsDoDia = {
   temperatura: string | null
   acao: AcaoLead
   motivo: string
+  diasSemContacto: number
   mensagem: string | null
   // Passada hoje a um instrutor.
   passadaA: { nome: string; hora: string; feita: boolean } | null
@@ -240,6 +241,7 @@ export async function carregarLeadsDoDia(
       temperatura: dados.temperatura,
       acao,
       motivo: motivoDaAcao(acao, dados, hoje),
+      diasSemContacto: diasEntre(dados.ultimoContacto ?? dados.entrouEm, hoje),
       mensagem: mensagemDaAcao(acao, { nome: l.nome as string, estado: dados.estado, objetivo: dados.objetivo, diasSemContacto: diasEntre(dados.ultimoContacto ?? dados.entrouEm, hoje) }, estudio.nome),
       passadaA: tarefa
         ? {

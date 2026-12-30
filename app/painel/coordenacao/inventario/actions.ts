@@ -44,7 +44,7 @@ function normalizar(p: Record<string, unknown>): ProdutoInventario {
 }
 
 function mensagemDeErro(code: string | undefined, fallback: string): string {
-  return code === '23505' ? 'Já existe um produto com esse nome neste estúdio.' : fallback
+  return code === '23505' ? 'Já existe um produto com esse nome (neste estúdio ou no outro escolhido).' : fallback
 }
 
 function lerCampos(formData: FormData) {
@@ -63,22 +63,38 @@ function semMinimo<T extends { minimo: unknown }>(c: T) {
   return resto
 }
 
+// Um produto novo pode ficar logo nos dois estúdios ("também em…"). A
+// quantidade é opcional: sem ela, o produto fica "por contar" até à primeira
+// contagem no estúdio, e não dá aviso.
 export async function criarProduto(formData: FormData) {
   const { sessao, estudioId, supabase, nomeEstudio } = await contexto(formData)
   const campos = lerCampos(formData)
-  const quantidade = lerQuantidade(formData.get('quantidade') ?? '0')
+  const brutoQ = String(formData.get('quantidade') ?? '').trim()
+  const quantidade = brutoQ === '' ? null : lerQuantidade(brutoQ)
   if (!campos.nome) comErro(estudioId, 'Escreva o nome do produto.')
-  if (campos.minimo === null || quantidade === null) comErro(estudioId, 'A quantidade e o mínimo têm de ser números iguais ou maiores que 0.')
+  if (campos.minimo === null || (brutoQ !== '' && quantidade === null)) comErro(estudioId, 'A quantidade e o mínimo têm de ser números iguais ou maiores que 0.')
+  const outros = formData
+    .getAll('tambem_em')
+    .map(Number)
+    .filter((id) => Number.isInteger(id) && id > 0 && id !== estudioId && nomeEstudio(id))
   const agora = new Date().toISOString()
-  const { data, error } = await supabase
-    .from('inventario_produtos')
-    .insert({ ...campos, estudio_id: estudioId, quantidade, contado_em: agora, atualizado_por: sessao.userId })
-    .select(COLUNAS_PRODUTO)
-    .single()
-  if (error || !data) comErro(estudioId, mensagemDeErro(error?.code, 'Não foi possível adicionar o produto.'))
-  const produto = normalizar(data)
-  await supabase.from('inventario_movimentos').insert({ produto_id: produto.id, estudio_id: estudioId, tipo: 'contagem', antes: 0, depois: produto.quantidade, feito_por: sessao.userId })
-  await sincronizarAlertasInventario(supabase, [produto], nomeEstudio)
+  const linhas = [estudioId, ...outros].map((id) => ({
+    ...campos,
+    estudio_id: id,
+    quantidade: id === estudioId ? (quantidade ?? 0) : 0,
+    contado_em: id === estudioId && quantidade !== null ? agora : null,
+    contado_por: id === estudioId && quantidade !== null ? sessao.userId : null,
+    atualizado_por: sessao.userId,
+  }))
+  const { data, error } = await supabase.from('inventario_produtos').insert(linhas).select(COLUNAS_PRODUTO)
+  if (error || !data?.length) comErro(estudioId, mensagemDeErro(error?.code, 'Não foi possível adicionar o produto.'))
+  const contados = data.map(normalizar).filter((p) => p.contado_em)
+  if (contados.length) {
+    await supabase
+      .from('inventario_movimentos')
+      .insert(contados.map((p) => ({ produto_id: p.id, estudio_id: p.estudio_id, tipo: 'contagem', antes: 0, depois: p.quantidade, feito_por: sessao.userId })))
+    await sincronizarAlertasInventario(supabase, contados, nomeEstudio)
+  }
   revalidatePath('/painel', 'layout')
   voltar(estudioId, '&ok=adicionado')
 }
@@ -144,7 +160,8 @@ export async function guardarLista(formData: FormData) {
     atualizados.push({ ...p, quantidade: q, minimo: m })
   }
   if (movimentos.length) await supabase.from('inventario_movimentos').insert(movimentos)
-  await sincronizarAlertasInventario(supabase, atualizados, nomeEstudio)
+  // Um produto ainda por contar não dá aviso.
+  await sincronizarAlertasInventario(supabase, atualizados.filter((p) => p.contado_em), nomeEstudio)
   revalidatePath('/painel', 'layout')
   voltar(estudioId, `&ok=lista&n=${atualizados.length}`)
 }

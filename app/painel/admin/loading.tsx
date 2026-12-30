@@ -1,3 +1,4 @@
+import EcraDeArranque from '@/components/EcraDeArranque'
 import { EsqueletoCabecalho, EsqueletoLista, EsqueletoNumeros } from '@/components/painel/Esqueleto'
 
 // Esqueleto da Administração: cabeçalho, quatro números, o gráfico largo
@@ -5,7 +6,9 @@ import { EsqueletoCabecalho, EsqueletoLista, EsqueletoNumeros } from '@/componen
 // números, como Financeiro e Análise).
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10" aria-busy="true" aria-label="A carregar">
+    <>
+    <EcraDeArranque />
+    <div className="fora-do-arranque mx-auto max-w-7xl px-4 py-8 sm:py-10" aria-busy="true" aria-label="A carregar">
       <EsqueletoCabecalho />
       <div className="mt-6">
         <EsqueletoNumeros />
@@ -18,5 +21,6 @@ export default function Loading() {
         <EsqueletoLista linhas={4} />
       </div>
     </div>
+    </>
   )
 }

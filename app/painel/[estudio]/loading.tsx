@@ -1,3 +1,4 @@
+import EcraDeArranque from '@/components/EcraDeArranque'
 import { EsqueletoLista, EsqueletoNumeros } from '@/components/painel/Esqueleto'
 
 // Esqueleto das páginas do estúdio: título com a pesquisa ao lado, a fila
@@ -5,7 +6,9 @@ import { EsqueletoLista, EsqueletoNumeros } from '@/components/painel/Esqueleto'
 // da moldura do estúdio (menu e barra), que não volta a carregar.
 export default function Loading() {
   return (
-    <div className="px-4 py-4 sm:px-6" aria-busy="true" aria-label="A carregar">
+    <>
+    <EcraDeArranque />
+    <div className="fora-do-arranque px-4 py-4 sm:px-6" aria-busy="true" aria-label="A carregar">
       <div className="flex flex-wrap items-center gap-3">
         <div className="esqueleto h-8 w-48 rounded-xl" />
         <div className="esqueleto ml-auto h-10 w-full rounded-xl sm:w-72" />
@@ -17,5 +20,6 @@ export default function Loading() {
         <EsqueletoLista linhas={8} />
       </div>
     </div>
+    </>
   )
 }

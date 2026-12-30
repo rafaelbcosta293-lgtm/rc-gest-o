@@ -4,6 +4,7 @@ import "./globals.css";
 import MemoriaDaNavegacao from "@/components/MemoriaDaNavegacao";
 import TemaDoSistema from "@/components/TemaDoSistema";
 import AtualizarAoVoltar from "@/components/AtualizarAoVoltar";
+import { FimDoArranque } from "@/components/EcraDeArranque";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,8 +46,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // escuro/"tech") — trocar é só pôr ou tirar "dark" aqui, sem tocar
       // em nenhuma página.
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      // O atributo data-arranque é posto pelo script abaixo antes de a
+      // página aparecer (ecrã de arranque, components/EcraDeArranque.tsx).
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.setAttribute('data-arranque','')" }} />
+      </head>
       <body className="min-h-full flex flex-col">
+        <FimDoArranque />
         <MemoriaDaNavegacao />
         <TemaDoSistema />
         <AtualizarAoVoltar />

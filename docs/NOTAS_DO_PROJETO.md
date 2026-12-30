@@ -116,7 +116,7 @@ O Rafael pediu para não ler a aplicação toda em cada sessão.
 ## Antes de cada commit
 
 Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
-`npx eslint app components lib`, `npx vitest run` (85 ficheiros, 707 testes),
+`npx eslint app components lib`, `npx vitest run` (87 ficheiros, 712 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
 Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (4

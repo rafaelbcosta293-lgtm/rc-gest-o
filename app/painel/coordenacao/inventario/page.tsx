@@ -1,5 +1,5 @@
 import Link from '@/components/LinkRapido'
-import { AlertCircle, CheckCircle2, Pencil, Plus } from 'lucide-react'
+import { AlertCircle, CalendarClock, CheckCircle2, Pencil, Plus } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { areaBloqueada } from '@/lib/data/gate'
 import { getEstudios } from '@/lib/data/estudios'
@@ -16,12 +16,23 @@ import {
   estadoDoProduto,
   formatarQuantidade,
   numero,
-  UNIDADES_SUGERIDAS,
   type EstadoProduto,
   type ProdutoInventario,
 } from '@/lib/data/inventario'
 import { desbloquearCoordenacao } from '../actions'
-import { apagarProduto, criarProduto, editarProduto, guardarLista } from './actions'
+import { apagarAgenda, apagarProduto, criarProduto, editarProduto, guardarAgenda, guardarLista } from './actions'
+import {
+  contagemEmFalta,
+  dataPorExtenso,
+  datasDaContagem,
+  descreverAgenda,
+  NOMES_DIA_SEMANA,
+  NOMES_ORDEM,
+  OPCOES_MESES,
+  UNIDADES,
+  type AgendaInventario,
+} from '@/lib/data/inventarioAgenda'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 import BarraGuardar from '@/components/BarraGuardar'
 
 const ROTA = '/painel/coordenacao/inventario'
@@ -42,6 +53,22 @@ const MENSAGEM_OK: Record<string, string> = {
   adicionado: 'Produto adicionado.',
   guardado: 'Produto guardado.',
   apagado: 'Produto apagado.',
+  agenda: 'Calendário da contagem guardado.',
+  agenda_apagada: 'Calendário da contagem retirado.',
+}
+
+// Escolha da unidade: a lista fixa e, se um produto antigo tiver outra, essa também.
+function EscolherUnidade({ atual }: { atual?: string }) {
+  const opcoes = atual && !UNIDADES.includes(atual) ? [atual, ...UNIDADES] : UNIDADES
+  return (
+    <select name="unidade" defaultValue={atual ?? 'un.'} aria-label="Unidade" className={CAMPO}>
+      {opcoes.map((u) => (
+        <option key={u} value={u}>
+          {u}
+        </option>
+      ))}
+    </select>
+  )
 }
 
 type Parametros = { estudio?: string; filtro?: string; ok?: string; n?: string; error?: string; erroSenha?: string }
@@ -57,11 +84,32 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
   const estudio = estudios.find((e) => String(e.id) === sp.estudio) ?? estudios[0]
   if (!estudio) return null
 
-  const { data, error } = await supabase
-    .from('inventario_produtos')
-    .select(`${COLUNAS_PRODUTO}, contador:perfis!inventario_produtos_contado_por_fkey(nome)`)
-    .eq('estudio_id', estudio.id)
+  const [{ data, error }, { data: agendaData }, { data: contagensData }] = await Promise.all([
+    supabase
+      .from('inventario_produtos')
+      .select(`${COLUNAS_PRODUTO}, contador:perfis!inventario_produtos_contado_por_fkey(nome)`)
+      .eq('estudio_id', estudio.id),
+    supabase.from('inventario_agenda').select('estudio_id, meses, regra, dia, ordem, dia_semana, desde').eq('estudio_id', estudio.id).maybeSingle(),
+    supabase
+      .from('inventario_contagens')
+      .select('id, feito_em, completa, produtos, observacoes, quem:perfis!inventario_contagens_feito_por_fkey(nome)')
+      .eq('estudio_id', estudio.id)
+      .order('feito_em', { ascending: false })
+      .limit(6),
+  ])
   if (error) throw new Error(error.message)
+  const agenda = (agendaData ?? null) as AgendaInventario | null
+  const hoje = hojeEmLisboa()
+  type Contagem = { id: string; feito_em: string; completa: boolean; produtos: number; observacoes: string | null; quem: { nome: string } | { nome: string }[] | null }
+  const contagens = (contagensData ?? []) as unknown as Contagem[]
+  const ultimaCompleta = contagens.find((c) => c.completa)?.feito_em ?? null
+  const devida = agenda ? contagemEmFalta(agenda, hoje, ultimaCompleta) : null
+  const proxima = agenda ? datasDaContagem(agenda, hoje).proxima : null
+  const primeiroNome = (q: Contagem['quem']) => (Array.isArray(q) ? q[0] : q)?.nome?.trim().split(/\s+/)[0] ?? null
+  const mesSeguinte = (() => {
+    const [a, m] = hoje.split('-').map(Number)
+    return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`
+  })()
   type ComContador = ProdutoInventario & { contador: { nome: string } | { nome: string }[] | null }
   const quemContou = (p: ProdutoInventario & { contador?: ComContador["contador"] }) => {
     const c = Array.isArray(p.contador) ? p.contador[0] : p.contador
@@ -143,7 +191,83 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
       )}
 
       <datalist id="inv-categorias">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
-      <datalist id="inv-unidades">{UNIDADES_SUGERIDAS.map((u) => <option key={u} value={u} />)}</datalist>
+
+      {/* Quando se conta: aparece no estúdio e abre um alerta no dia marcado. */}
+      <details className="cartao abre-suave mt-3 p-0 sm:p-0" open={!agenda}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+          <CalendarClock className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+          <span className="min-w-0 flex-1 text-sm">
+            {agenda ? (
+              <>
+                <span className="font-medium text-foreground">{descreverAgenda(agenda)}</span>
+                <span className="block text-xs text-muted">
+                  {devida ? <>Contagem de {dataPorExtenso(devida)} ainda por fazer</> : <>Próxima: {proxima && dataPorExtenso(proxima)}</>}
+                </span>
+              </>
+            ) : (
+              <span className="font-medium text-foreground">Marcar quando se conta</span>
+            )}
+          </span>
+          {devida && <span className={`pilula ${ESTILO_POR_PAGAR}`}>Por contar</span>}
+          <span className="text-xs font-medium text-accent">{agenda ? 'Mudar' : ''}</span>
+        </summary>
+        <div className="border-t border-dashed border-border-subtle bg-foreground/[.02] px-4 py-3">
+          <form action={guardarAgenda} className="grid gap-3 text-sm text-foreground">
+            <input type="hidden" name="estudio_id" value={estudio.id} />
+            <div className="flex flex-wrap items-center gap-2">
+              <select name="meses" defaultValue={agenda?.meses ?? 3} aria-label="De quanto em quanto tempo" className={CAMPO}>
+                {OPCOES_MESES.map((o) => (
+                  <option key={o.valor} value={o.valor}>
+                    {o.texto}
+                  </option>
+                ))}
+              </select>
+              <span className="text-muted">a começar em</span>
+              <input type="month" name="desde" required defaultValue={agenda?.desde.slice(0, 7) ?? mesSeguinte} aria-label="Mês da primeira contagem" className={CAMPO} />
+            </div>
+            <label className="flex flex-wrap items-center gap-2">
+              <input type="radio" name="regra" value="semana" defaultChecked={agenda?.regra !== 'dia'} />
+              Na
+              <select name="ordem" defaultValue={agenda?.ordem ?? 1} aria-label="Semana do mês" className={CAMPO}>
+                {[1, 2, 3, 4, 5].map((o) => (
+                  <option key={o} value={o}>
+                    {NOMES_ORDEM[o]}
+                  </option>
+                ))}
+              </select>
+              <select name="dia_semana" defaultValue={agenda?.dia_semana ?? 1} aria-label="Dia da semana" className={CAMPO}>
+                {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+                  <option key={d} value={d}>
+                    {NOMES_DIA_SEMANA[d]}
+                  </option>
+                ))}
+              </select>
+              do mês
+            </label>
+            <label className="flex flex-wrap items-center gap-2">
+              <input type="radio" name="regra" value="dia" defaultChecked={agenda?.regra === 'dia'} />
+              Ao dia
+              <input name="dia" type="number" min={1} max={28} defaultValue={agenda?.dia ?? 1} aria-label="Dia do mês" className={`${CAMPO} w-20 tabular-nums`} />
+              do mês
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <SubmitButton className={BOTAO} pendingText="A guardar…">
+                Guardar
+              </SubmitButton>
+            </div>
+          </form>
+          {agenda && (
+            <ApagarComConfirmacao
+              action={apagarAgenda}
+              confirmacao={`Deixar de marcar a contagem do inventário de ${estudio.nome}? Deixa de aparecer o alerta no estúdio.`}
+              campos={{ estudio_id: String(estudio.id) }}
+              className="botao botao-perigo-suave botao-pequeno mt-2"
+            >
+              Tirar o calendário
+            </ApagarComConfirmacao>
+          )}
+        </div>
+      </details>
       {/* Formulário da lista: os campos das linhas ligam-se a ele com form=. */}
       <form id="inv-lista" action={guardarLista}>
         <input type="hidden" name="estudio_id" value={estudio.id} />
@@ -217,7 +341,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
                           <input type="hidden" name="id" value={p.id} />
                           <input name="nome" required maxLength={80} defaultValue={p.nome} aria-label="Nome" className={CAMPO} />
                           <input name="categoria" list="inv-categorias" maxLength={40} defaultValue={p.categoria} aria-label="Categoria" className={CAMPO} />
-                          <input name="unidade" list="inv-unidades" maxLength={15} defaultValue={p.unidade} aria-label="Unidade" className={CAMPO} />
+                          <EscolherUnidade atual={p.unidade} />
                           <SubmitButton className={BOTAO} pendingText="A guardar…">Guardar</SubmitButton>
                           <input name="notas" maxLength={300} defaultValue={p.notas ?? ''} placeholder="Notas (ex.: onde comprar)" aria-label="Notas" className={`${CAMPO} sm:col-span-4`} />
                         </form>
@@ -246,7 +370,7 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
             <input type="hidden" name="estudio_id" value={estudio.id} />
             <input name="nome" required maxLength={80} placeholder="Nome (ex.: Rolos de papel)" aria-label="Nome" className={CAMPO} />
             <input name="categoria" list="inv-categorias" maxLength={40} placeholder="Categoria" aria-label="Categoria" className={CAMPO} />
-            <input name="unidade" list="inv-unidades" maxLength={15} placeholder="Unidade" aria-label="Unidade" className={CAMPO} />
+            <EscolherUnidade />
             <input name="quantidade" inputMode="decimal" placeholder="Qtd. (opcional)" aria-label="Quantidade atual (opcional)" className={`${CAMPO} tabular-nums`} />
             <input name="minimo" inputMode="decimal" required placeholder="Avisar com" aria-label="Avisar com" className={`${CAMPO} tabular-nums`} />
             <SubmitButton className={BOTAO} pendingText="A adicionar…">Adicionar</SubmitButton>
@@ -267,11 +391,34 @@ export default async function InventarioPage({ searchParams }: { searchParams: P
 
       <BarraGuardar formId="inv-lista" />
 
+      {contagens.length > 0 && (
+        <section className="cartao mt-4 p-0 sm:p-0">
+          <h2 className="border-b border-border-subtle px-4 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted">Últimas contagens</h2>
+          <ul className="divide-y divide-border-subtle">
+            {contagens.map((c) => (
+              <li key={c.id} className="px-4 py-2.5 text-sm">
+                <p className="text-foreground">
+                  <span className="font-medium">
+                    {new Date(c.feito_em).toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', timeZone: 'Europe/Lisbon' })}
+                  </span>
+                  <span className="text-muted">
+                    {primeiroNome(c.quem) && <> · {primeiroNome(c.quem)}</>} · {c.completa ? 'contou tudo' : `${c.produtos} ${c.produtos === 1 ? 'produto' : 'produtos'}`}
+                  </span>
+                </p>
+                {c.observacoes && <p className="mt-0.5 whitespace-pre-line text-[13px] text-foreground/80">{c.observacoes}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <Ajuda className="mt-4">
         Aqui define os produtos e o número com que quer ser avisado (&quot;Avisar com&quot;); carregue em Guardar para gravar as linhas mudadas. A contagem é
         feita no estúdio, em Inventário, pelos instrutores: aqui aparece o que contaram, quando e quem. Quando a quantidade chega ao &quot;Avisar com&quot; (ou
         abaixo), aparece um alerta e o número no menu; fecha-se sozinho quando o produto é reposto. Um produto novo pode ficar logo nos dois estúdios. Toque
-        no lápis para mudar o nome, a categoria, a unidade ou as notas.
+        no lápis para mudar o nome, a categoria, a unidade ou as notas. Em &quot;Marcar quando se conta&quot; escolhe de quanto em quanto tempo e em que dia se
+        conta: o estúdio vê a próxima data e, nesse dia, recebe um alerta que fecha quando a contagem é feita. As observações da contagem aparecem em
+        &quot;Últimas contagens&quot;.
       </Ajuda>
     </div>
   )

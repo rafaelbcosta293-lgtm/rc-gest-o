@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getSessaoAtual } from '@/lib/data/sessao'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
+import { sincronizarAlertaContagem } from '@/lib/data/inventarioAgenda'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 import { lerQuantidade, numero, sincronizarAlertasInventario, type ProdutoInventario } from '@/lib/data/inventario'
 
 // Contagem feita no estúdio (30 dez 2026). A gravação passa pela função
@@ -33,9 +35,15 @@ export async function guardarContagem(formData: FormData) {
     if (q === null) redirect(`${rota}?error=${encodeURIComponent('As quantidades têm de ser números iguais ou maiores que 0.')}`)
     contagens.push({ id, q })
   }
-  if (contagens.length === 0) redirect(`${rota}?ok=0`)
+  const observacoes = String(formData.get('observacoes') ?? '').trim().slice(0, 1000)
+  if (contagens.length === 0 && !observacoes) redirect(`${rota}?ok=0`)
 
-  const { data, error } = await supabase.rpc('contar_inventario', { p_estudio: estudio.id, p_contagens: contagens })
+  const { data, error } = await supabase.rpc('contar_inventario', {
+    p_estudio: estudio.id,
+    p_contagens: contagens,
+    p_observacoes: observacoes || null,
+    p_completa: tudo,
+  })
   if (error) redirect(`${rota}?error=${encodeURIComponent('Não foi possível guardar a contagem. Tente outra vez.')}`)
   const contados: ProdutoInventario[] = ((data ?? []) as Record<string, unknown>[]).map((p) => ({
     ...(p as ProdutoInventario),
@@ -43,6 +51,8 @@ export async function guardarContagem(formData: FormData) {
     minimo: numero(p.minimo),
   }))
   await sincronizarAlertasInventario(supabase, contados, () => estudio.nome)
+  // Uma contagem completa fecha logo o alerta "contar o inventário".
+  if (tudo) await sincronizarAlertaContagem(supabase, hojeEmLisboa(), [{ id: estudio.id, nome: estudio.nome }])
   revalidatePath('/painel', 'layout')
-  redirect(`${rota}?ok=${contados.length}`)
+  redirect(`${rota}?ok=${contados.length}${observacoes ? '&obs=1' : ''}`)
 }

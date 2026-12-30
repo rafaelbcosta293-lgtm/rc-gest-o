@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { AlertCircle, CalendarClock, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getEstudioPorSlug } from '@/lib/data/estudios'
 import SubmitButton from '@/components/SubmitButton'
@@ -16,6 +16,8 @@ import {
   type EstadoProduto,
   type ProdutoInventario,
 } from '@/lib/data/inventario'
+import { contagemEmFalta, dataPorExtenso, datasDaContagem, type AgendaInventario } from '@/lib/data/inventarioAgenda'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 import { guardarContagem } from './actions'
 
 // Contagem do inventário no estúdio (pedido do Rafael a 30 dez 2026): os
@@ -38,7 +40,7 @@ export default async function InventarioEstudioPage({
   searchParams,
 }: {
   params: Promise<{ estudio: string }>
-  searchParams: Promise<{ ok?: string; error?: string }>
+  searchParams: Promise<{ ok?: string; obs?: string; error?: string }>
 }) {
   const { estudio: slug } = await params
   const sp = await searchParams
@@ -46,21 +48,44 @@ export default async function InventarioEstudioPage({
   const estudio = await getEstudioPorSlug(supabase, slug)
   if (!estudio) notFound()
 
-  const { data, error } = await supabase.from('inventario_produtos').select(COLUNAS_PRODUTO).eq('estudio_id', estudio.id)
+  const [{ data, error }, { data: agendaData }, { data: ultimaData }] = await Promise.all([
+    supabase.from('inventario_produtos').select(COLUNAS_PRODUTO).eq('estudio_id', estudio.id),
+    supabase.from('inventario_agenda').select('estudio_id, meses, regra, dia, ordem, dia_semana, desde').eq('estudio_id', estudio.id).maybeSingle(),
+    supabase.from('inventario_contagens').select('feito_em').eq('estudio_id', estudio.id).eq('completa', true).order('feito_em', { ascending: false }).limit(1).maybeSingle(),
+  ])
   if (error) throw new Error(error.message)
+  const agenda = (agendaData ?? null) as AgendaInventario | null
+  const hoje = hojeEmLisboa()
+  const devida = agenda ? contagemEmFalta(agenda, hoje, ultimaData?.feito_em ?? null) : null
+  const proxima = agenda ? datasDaContagem(agenda, hoje).proxima : null
   const produtos: ProdutoInventario[] = (data ?? []).map((p) => ({ ...p, quantidade: numero(p.quantidade), minimo: numero(p.minimo) }))
   const grupos = agruparPorCategoria(produtos)
   const emFalta = produtos.filter((p) => p.contado_em && estadoDoProduto(p.quantidade, p.minimo) !== 'ok').length
 
   const n = Number(sp.ok)
-  const okMsg = sp.ok === undefined ? null : n > 0 ? `Contagem guardada (${n} ${n === 1 ? 'produto' : 'produtos'}).` : 'Nada mudou.'
+  const okMsg =
+    sp.ok === undefined
+      ? null
+      : n > 0
+        ? `Contagem guardada (${n} ${n === 1 ? 'produto' : 'produtos'})${sp.obs ? ' com as observações' : ''}.`
+        : sp.obs
+          ? 'Observações guardadas.'
+          : 'Nada mudou.'
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.022em] text-foreground sm:text-[28px]">Inventário</h1>
       <p className="mt-1 text-[13px] text-muted tabular-nums">
         {produtos.length} produtos{emFalta > 0 && <> · {emFalta} a repor</>}
+        {proxima && !devida && <> · próxima contagem {dataPorExtenso(proxima)}</>}
       </p>
+
+      {devida && (
+        <p role="status" className="aviso aviso-atencao mt-3">
+          <CalendarClock aria-hidden />
+          Está na altura de contar o inventário (marcado para {dataPorExtenso(devida)}). Conte tudo e carregue em &quot;Contei tudo&quot;.
+        </p>
+      )}
 
       {sp.error && (
         <p role="alert" className="aviso aviso-erro mt-3">
@@ -123,6 +148,18 @@ export default async function InventarioEstudioPage({
             ))}
           </div>
 
+          <label className="mt-4 block">
+            <span className="text-[13px] font-medium text-foreground">Observações</span>
+            <textarea
+              form="inv-contagem"
+              name="observacoes"
+              rows={2}
+              maxLength={1000}
+              placeholder="Ex.: Betadine fora de validade, embalagem de copos rasgada…"
+              className="campo mt-1 w-full"
+            />
+          </label>
+
           <div className="mt-3 flex justify-end">
             <SubmitButton form="inv-contagem" name="tudo" value="1" className="botao botao-primario" pendingText="A guardar…">
               Contei tudo · Guardar
@@ -134,7 +171,8 @@ export default async function InventarioEstudioPage({
 
       <Ajuda className="mt-4">
         Escreva quantos há de cada produto. &quot;Contei tudo&quot; grava a lista inteira, também o que ficou igual; se só mudou umas linhas, use o Guardar da
-        barra que aparece em baixo. Quando um produto chega ao mínimo definido pela Coordenação, aparece um aviso.
+        barra que aparece em baixo. As observações (fora de validade, estragado…) chegam à Coordenação. Quando um produto chega ao mínimo definido pela
+        Coordenação, aparece um aviso; no dia marcado para a contagem aparece também um alerta, que fecha quando carregar em &quot;Contei tudo&quot;.
       </Ajuda>
     </div>
   )

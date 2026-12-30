@@ -22,7 +22,6 @@ export type EstadoProduto = 'ok' | 'a_terminar' | 'esgotado'
 export const COLUNAS_PRODUTO = 'id, estudio_id, nome, categoria, unidade, quantidade, minimo, notas, contado_em, atualizado_em'
 
 export const CATEGORIAS_SUGERIDAS = ['Limpeza', 'Higiene', 'Bar', 'Treino', 'Escritório', 'Geral']
-export const UNIDADES_SUGERIDAS = ['un.', 'rolos', 'caixas', 'pacotes', 'garrafas', 'L', 'kg']
 
 // Números da base chegam como texto (numeric): normalizar sempre.
 export function numero(v: unknown): number {

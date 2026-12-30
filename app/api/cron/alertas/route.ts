@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/admin'
+import { sincronizarAlertaContagem } from '@/lib/data/inventarioAgenda'
 import { todasAsLinhas } from '@/lib/supabase/todasAsLinhas'
 import { getEstudios } from '@/lib/data/estudios'
 import { somarDias } from '@/lib/data/horarios'
@@ -65,6 +66,12 @@ export async function GET(request: Request) {
 
   const estudios = await getEstudios(admin)
   const estudioIds = estudios.map((e) => e.id)
+  // O lembrete de contar o inventário (independente das regras do CRM).
+  try {
+    await sincronizarAlertaContagem(admin, hojeISO, estudios)
+  } catch (e) {
+    console.error('Alerta de contagem do inventário não atualizado:', e)
+  }
   if (estudioIds.length === 0) {
     return Response.json({ ok: true, criados: 0, resolvidos: 0, reabertos: 0 })
   }

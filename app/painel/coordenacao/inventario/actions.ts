@@ -13,6 +13,8 @@ import {
   sincronizarAlertasInventario,
   type ProdutoInventario,
 } from '@/lib/data/inventario'
+import { OPCOES_MESES, sincronizarAlertaContagem, UNIDADES } from '@/lib/data/inventarioAgenda'
+import { hojeEmLisboa } from '@/lib/data/hoje'
 
 const ROTA = '/painel/coordenacao/inventario'
 
@@ -51,7 +53,7 @@ function lerCampos(formData: FormData) {
   return {
     nome: texto(formData, 'nome', 80),
     categoria: texto(formData, 'categoria', 40) || 'Geral',
-    unidade: texto(formData, 'unidade', 15) || 'un.',
+    unidade: UNIDADES.includes(texto(formData, 'unidade', 15)) ? texto(formData, 'unidade', 15) : 'un.',
     notas: texto(formData, 'notas', 300) || null,
     minimo: lerQuantidade(formData.get('minimo') ?? '0'),
   }
@@ -164,4 +166,44 @@ export async function guardarLista(formData: FormData) {
   await sincronizarAlertasInventario(supabase, atualizados.filter((p) => p.contado_em), nomeEstudio)
   revalidatePath('/painel', 'layout')
   voltar(estudioId, `&ok=lista&n=${atualizados.length}`)
+}
+
+// Quando se conta o inventário deste estúdio (30 dez 2026).
+export async function guardarAgenda(formData: FormData) {
+  const { sessao, estudioId, supabase, nomeEstudio } = await contexto(formData)
+  const meses = Number(formData.get('meses'))
+  const regra = formData.get('regra') === 'dia' ? 'dia' : 'semana'
+  const dia = Number(formData.get('dia'))
+  const ordem = Number(formData.get('ordem'))
+  const diaSemana = Number(formData.get('dia_semana'))
+  const desde = String(formData.get('desde') ?? '')
+  if (!OPCOES_MESES.some((o) => o.valor === meses)) comErro(estudioId, 'Escolha de quanto em quanto tempo se conta.')
+  if (!/^\d{4}-\d{2}$/.test(desde)) comErro(estudioId, 'Escolha o mês da primeira contagem.')
+  if (regra === 'dia' && !(Number.isInteger(dia) && dia >= 1 && dia <= 28)) comErro(estudioId, 'O dia do mês tem de ser entre 1 e 28.')
+  if (regra === 'semana' && !(ordem >= 1 && ordem <= 5 && diaSemana >= 1 && diaSemana <= 7)) comErro(estudioId, 'Escolha a semana e o dia.')
+
+  const { error } = await supabase.from('inventario_agenda').upsert({
+    estudio_id: estudioId,
+    meses,
+    regra,
+    dia: regra === 'dia' ? dia : null,
+    ordem: regra === 'semana' ? ordem : null,
+    dia_semana: regra === 'semana' ? diaSemana : null,
+    desde: `${desde}-01`,
+    atualizado_em: new Date().toISOString(),
+    atualizado_por: sessao.userId,
+  })
+  if (error) comErro(estudioId, 'Não foi possível guardar o calendário da contagem.')
+  await sincronizarAlertaContagem(supabase, hojeEmLisboa(), [{ id: estudioId, nome: nomeEstudio(estudioId) }])
+  revalidatePath('/painel', 'layout')
+  voltar(estudioId, '&ok=agenda')
+}
+
+export async function apagarAgenda(formData: FormData) {
+  const { estudioId, supabase, nomeEstudio } = await contexto(formData)
+  const { error } = await supabase.from('inventario_agenda').delete().eq('estudio_id', estudioId)
+  if (error) comErro(estudioId, 'Não foi possível tirar o calendário da contagem.')
+  await sincronizarAlertaContagem(supabase, hojeEmLisboa(), [{ id: estudioId, nome: nomeEstudio(estudioId) }])
+  revalidatePath('/painel', 'layout')
+  voltar(estudioId, '&ok=agenda_apagada')
 }

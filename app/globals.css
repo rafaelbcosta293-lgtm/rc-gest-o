@@ -1612,6 +1612,25 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+/* Barra de cima no iPhone (30 dez 2026): com a app aberta a partir do
+   ecrã principal, a página começa por baixo da hora e da bateria e a
+   barra ficava escondida lá debaixo (não se via nem se tocava). O topo
+   desce a altura dessa faixa e a faixa fica com o vidro da barra. Fora
+   do iPhone a altura é 0 e nada muda. */
+.topo-seguro {
+  padding-top: env(safe-area-inset-top);
+}
+.topo-seguro::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top);
+  background: var(--vidro-brilho), var(--vidro);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+  pointer-events: none;
+}
+
 /* Barra de baixo do telemóvel: pílula de vidro a flutuar, com contorno
    claro e brilho no topo (como a barra do iOS 26). */
 .barra-flutuante {

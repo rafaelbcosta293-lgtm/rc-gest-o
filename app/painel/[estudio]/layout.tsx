@@ -194,7 +194,7 @@ export default async function EstudioLayout({ children, painel, params }: Layout
           "sticky" — cada uma sticky à parte faria a barra tapar a
           faixa ao fazer scroll (duas sticky top-0 ocupam o mesmo
           lugar; só uma, com ambas dentro, as mantém empilhadas). */}
-      <div className="sticky top-0 z-10 flex flex-col">
+      <div className="topo-seguro sticky top-0 z-10 flex flex-col">
         <BarraSmsGatewayOffline estadosIniciais={estadosBanner} apenasEstudio={slug} />
         <AlertaContactosAgendados contactosIniciais={contactosAgendados} apenasEstudio={slug} semFaixaNaAgenda />
         {/* Em Suspense: o aviso tem a sua própria consulta e, sem isto, a

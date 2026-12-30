@@ -41,7 +41,7 @@ export default async function CoordenacaoLayout({ children }: { children: React.
     <div className={`${classeDoTema(tema)} flex min-h-full flex-col`}>
       {/* Faixa + barra num único wrapper sticky — ver nota equivalente
           em app/painel/[estudio]/layout.tsx. */}
-      <div className="sticky top-0 z-10 flex flex-col">
+      <div className="topo-seguro sticky top-0 z-10 flex flex-col">
         <BarraSmsGatewayOffline estadosIniciais={estadosBanner} />
         <AlertaContactosAgendados contactosIniciais={contactosAgendados} />
         {/* Em Suspense: o aviso tem a sua própria consulta e, sem isto, a

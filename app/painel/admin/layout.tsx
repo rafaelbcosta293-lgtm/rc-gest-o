@@ -51,7 +51,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className={`${classeDoTema(tema)} campos-claros flex min-h-full flex-col`}>
       {/* Faixa + barra num único wrapper sticky — ver nota equivalente
           em app/painel/[estudio]/layout.tsx. */}
-      <div className="sticky top-0 z-10 flex flex-col">
+      <div className="topo-seguro sticky top-0 z-10 flex flex-col">
         <BarraSmsGatewayOffline estadosIniciais={estadosBanner} />
         <AlertaContactosAgendados contactosIniciais={contactosAgendados} />
         <AlertaDespesas avisos={avisosDespesas} />

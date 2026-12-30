@@ -464,3 +464,10 @@ cada estado tem a sua cor (antes verde, azul e roxo eram todos cinzentos).
 - Na escolha do estúdio, o cartão tocado ganha contorno dourado a respirar,
   os outros recuam e "Entrar" passa a "A abrir…" (`components/AoAbrir.tsx`,
   classes `cartao-entrada` e `grelha-entrada`).
+
+- Barra de cima no iPhone (30 dez 2026): com a gestão aberta a partir do
+  ecrã principal, a página começa por baixo da hora/bateria e a barra de
+  cima ficava escondida. O invólucro sticky do topo (estúdio, Administração,
+  Coordenação) tem a classe `topo-seguro`: desce `env(safe-area-inset-top)`
+  e pinta essa faixa com o vidro. Barras sticky com `top-[Npx]` por baixo
+  do topo somam o mesmo valor.

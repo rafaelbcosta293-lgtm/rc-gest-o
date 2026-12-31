@@ -2,7 +2,6 @@ import Link from '@/components/LinkRapido'
 import Image from 'next/image'
 import { logout } from './login/actions'
 import { getSessaoAtual } from '@/lib/data/sessao'
-import { podeAcederAdmin } from '@/lib/data/acessos'
 import SubmitButton from '@/components/SubmitButton'
 
 export default async function Home() {
@@ -12,9 +11,9 @@ export default async function Home() {
   const sessao = await getSessaoAtual()
   const emLogado = sessao.userId !== null
 
-  // Quem tem acesso à Administração salta a grelha de módulos e vai
-  // direto para lá, já combinada para todos os estúdios.
-  const destino = emLogado && podeAcederAdmin(sessao.email) ? '/painel/admin' : '/painel'
+  // Todos passam pela grelha de painéis, incluindo quem tem acesso à
+  // Administração, que a escolhe lá (pedido de 31 dez 2026).
+  const destino = '/painel'
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 px-4 text-center">

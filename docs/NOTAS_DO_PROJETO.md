@@ -56,6 +56,8 @@ Equipa Vercel: `team_pgekrG5CQ51M5thwgcLeH2s4`.
    `now() + interval '100 years'`.
 10. A Administração só abre com o email do dono (`lib/data/acessos.ts`). Não
     contornar essa verificação em código que vá para o repositório.
+    Ao entrar, o dono vai para a grelha de painéis (`/painel`), nunca
+    direto para a Administração (pedido de 31 dez 2026).
 11. A ação `enviarSmsTeste` não verifica quem a chama. O Rafael disse para não
     mexer nela; não a usar nem a "corrigir" sem ele pedir.
 
@@ -119,8 +121,8 @@ Na gestão (raiz): `npx tsc --noEmit` (ignorar o erro de `LayoutProps`),
 `npx eslint app components lib`, `npx vitest run` (88 ficheiros, 716 testes),
 `env -u AI_AGENT -u CLAUDECODE npm run build` e depois `rm -rf .next`.
 
-Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (5
-ficheiros, 36 testes) e o mesmo build.
+Na app do cliente (`app-clientes/`): `npx eslint .`, `npx vitest run` (6
+ficheiros, 40 testes) e o mesmo build.
 
 Depois do push, confirmar na Vercel que a publicação ficou "READY". Nunca
 enviar código que dependa de uma migração ainda por aplicar. Mensagens de

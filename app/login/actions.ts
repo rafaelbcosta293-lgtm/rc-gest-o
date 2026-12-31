@@ -42,11 +42,12 @@ export async function login(formData: FormData) {
 
   revalidatePath('/', 'layout')
 
-  // Quem tem acesso à Administração não precisa de passar pela grelha de
-  // módulos — vai direto para lá, já combinada para todos os estúdios.
+  // Quem tem acesso à Administração entra pela grelha de painéis e escolhe
+  // lá para onde vai: assim, se estiver a mostrar a app à equipa, a
+  // Administração não abre sozinha (pedido de 31 dez 2026).
   const sessao = await getSessaoAtual()
   if (podeAcederAdmin(sessao.email)) {
-    redirect('/painel/admin')
+    redirect('/painel')
   }
 
   redirect('/')
